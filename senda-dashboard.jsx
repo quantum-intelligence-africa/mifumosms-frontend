@@ -17004,6 +17004,44 @@ function VoiceUsageTab() {
             </div>
           )}
 
+          {data.by_day.length > 0 && (() => {
+            const max = Math.max(...data.by_day.map(x => x.inbound + x.outbound), 1);
+            const H = 120, plot = H - 22;
+            return (
+              <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'16px 18px',marginBottom:14}}>
+                <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:10,flexWrap:'wrap',marginBottom:16}}>
+                  <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Calls by day</div>
+                  <div style={{display:'flex',gap:14,fontSize:11,color:'#64748b'}}>
+                    <span style={{display:'inline-flex',alignItems:'center',gap:5}}><i style={{width:9,height:9,borderRadius:2,background:BRAND}}/>Incoming</span>
+                    <span style={{display:'inline-flex',alignItems:'center',gap:5}}><i style={{width:9,height:9,borderRadius:2,background:'#bfdbfe'}}/>Outgoing</span>
+                  </div>
+                </div>
+                <div style={{display:'flex',alignItems:'flex-end',gap:12,height:H,borderBottom:'1px solid #eef2f7'}}>
+                  {data.by_day.map(d => {
+                    const total = d.inbound + d.outbound;
+                    const inH = Math.round((d.inbound / max) * plot);
+                    const outH = Math.round((d.outbound / max) * plot);
+                    return (
+                      <div key={d.day} title={`${d.day}: ${d.inbound} in, ${d.outbound} out, ${d.connected_minutes} min`}
+                        style={{flex:1,minWidth:0,height:'100%',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',gap:6}}>
+                        <div style={{fontSize:11,fontWeight:700,color:'#334155'}}>{total ? fmtN(total) : ''}</div>
+                        <div style={{width:'100%',maxWidth:46,display:'flex',flexDirection:'column',justifyContent:'flex-end',borderRadius:'4px 4px 0 0',overflow:'hidden'}}>
+                          {outH > 0 && <div style={{height:outH,background:'#bfdbfe'}}/>}
+                          {inH > 0 && <div style={{height:inH,background:BRAND}}/>}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{display:'flex',gap:12,marginTop:8}}>
+                  {data.by_day.map(d => (
+                    <div key={d.day} style={{flex:1,minWidth:0,textAlign:'center',fontSize:10.5,color:'#94a3b8',whiteSpace:'nowrap'}}>{d.day.slice(5)}</div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
           <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',marginBottom:14}}>
             <div style={{padding:'10px 14px',fontSize:13,fontWeight:800,color:'#0f172a'}}>By organization</div>
             <div style={{overflowX:'auto'}}>
@@ -17045,17 +17083,6 @@ function VoiceUsageTab() {
             </div>
           )}
 
-          {data.by_day.length > 0 && (
-            <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'10px 14px',marginBottom:14}}>
-              <div style={{fontSize:13,fontWeight:800,color:'#0f172a',marginBottom:6}}>By day</div>
-              <div style={{display:'flex',gap:4,alignItems:'flex-end',height:70,overflowX:'auto'}}>
-                {data.by_day.map(d => { const max = Math.max(...data.by_day.map(x => x.inbound + x.outbound), 1); const h = Math.max(3, Math.round(((d.inbound + d.outbound) / max) * 60)); return (
-                  <div key={d.day} title={`${d.day}: ${d.inbound} in, ${d.outbound} out, ${d.connected_minutes} min`} style={{textAlign:'center',fontSize:9,color:'#94a3b8'}}>
-                    <div style={{width:18,height:h,background:BRAND,borderRadius:3}}/>{d.day.slice(5)}
-                  </div>); })}
-              </div>
-            </div>
-          )}
         </>
       )}
 
