@@ -80,6 +80,7 @@ const InviteAccept = lazy(() => import("./pages/InviteAccept"));
 const PortalUnavailable = lazy(() => import("./pages/PortalUnavailable"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const DeleteAccount = lazy(() => import("./pages/DeleteAccount"));
 const DownloadApp = lazy(() => import("./pages/DownloadApp"));
 const PertinaInsights = lazy(() => import("./pages/PertinaInsights"));
 const AIAgents = lazy(() => import("./pages/AIAgents"));
@@ -310,6 +311,7 @@ const AppContent = () => {
               <Route path="/smsactivation" element={<PublicOnly><Smsactivation /></PublicOnly>} />
               <Route path="/terms" element={<PublicOnly><Terms /></PublicOnly>} />
               <Route path="/privacy" element={<PublicOnly><Privacy /></PublicOnly>} />
+              <Route path="/delete-account" element={<DeleteAccount />} />
               <Route path="/download" element={<PublicOnly><DownloadApp /></PublicOnly>} />
               <Route path="/developer" element={<PublicOnly><SiteDevelopers /></PublicOnly>} />
               <Route path="/dashboard" element={
