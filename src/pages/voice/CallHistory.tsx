@@ -202,6 +202,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
   const [sentiment, setSentiment] = useState("any");
   const [selectedCallIds, setSelectedCallIds] = useState<Set<string>>(new Set());
   const [openSummaries, setOpenSummaries] = useState<Set<string>>(new Set()); // AI summaries expanded via "Read more"
+  const [openCallers, setOpenCallers] = useState<Set<string>>(new Set()); // long caller names expanded via "Read more"
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisMessage, setAnalysisMessage] = useState<string | null>(null);
   // Deleting call logs is allowed only while SENDA support has switched it on for this organization (owners/admins only).
@@ -595,6 +596,15 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                         const started = new Date(call.started_at);
                         const Icon = missed ? PhoneMissed : call.direction === "outbound" ? PhoneOutgoing : PhoneIncoming;
                         const iconTone = missed ? "text-destructive" : call.direction === "outbound" ? "text-blue-600" : "text-emerald-600";
+                        const party = otherParty(call);
+                        const callerOpen = openCallers.has(call.id);
+                        const subtitle =
+                          call.analysis?.intent ||
+                          (missed
+                            ? `${outcomeLabel(call, t)}${call.outcome_detail ? ` · ${t(`cc.history.detail_${call.outcome_detail}` as never)}` : ""}${call.followup_status ? ` · ${t("cc.calls.followup", { status: t(`cc.missed.status_${call.followup_status}` as never) })}` : ""}`
+                            : call.direction === "outbound"
+                              ? t("voice.calls.outbound_call")
+                              : t("voice.calls.inbound_call"));
                         return (
                           <Fragment key={call.id}>
                             <TableRow
@@ -620,30 +630,43 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                   </span>
                                 )}
                               </TableCell>
-                              <TableCell className="whitespace-nowrap">
-                                <div className="flex items-center gap-1.5 font-mono text-sm font-semibold text-foreground">
-                                  <Icon className={cn("h-3.5 w-3.5 shrink-0", iconTone)} />
-                                  {otherParty(call)}
+                              <TableCell>
+                                <div className="max-w-[12rem]">
+                                  <div className="flex items-center gap-1.5 font-mono text-sm font-semibold text-foreground">
+                                    <Icon className={cn("h-3.5 w-3.5 shrink-0", iconTone)} />
+                                    <span className={cn("min-w-0", !callerOpen && "truncate")} title={party}>{party}</span>
+                                    {party.length > 20 && (
+                                      <button
+                                        type="button"
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          setOpenCallers((prev) => {
+                                            const next = new Set(prev);
+                                            next.has(call.id) ? next.delete(call.id) : next.add(call.id);
+                                            return next;
+                                          });
+                                        }}
+                                        className="shrink-0 font-sans text-xs font-normal text-primary hover:underline"
+                                      >
+                                        {callerOpen ? t("voice.calls.read_less") : t("voice.calls.read_more")}
+                                      </button>
+                                    )}
+                                  </div>
+                                  <p className="mt-0.5 truncate pl-5 text-xs text-muted-foreground" title={subtitle}>
+                                    {subtitle}
+                                  </p>
+                                  {call.group && (
+                                    <Badge
+                                      variant="secondary"
+                                      className="ml-5 mt-1"
+                                      title={t("voice.calls.group_hint", { total: call.group.count, answered: call.group.answered })}
+                                    >
+                                      {call.group.answered > 0
+                                        ? t("voice.calls.group_answered", { count: call.group.answered })
+                                        : t("voice.calls.group_calls", { count: call.group.count })}
+                                    </Badge>
+                                  )}
                                 </div>
-                                <p className="mt-0.5 pl-5 text-xs text-muted-foreground">
-                                  {call.analysis?.intent ||
-                                    (missed
-                                      ? `${outcomeLabel(call, t)}${call.outcome_detail ? ` · ${t(`cc.history.detail_${call.outcome_detail}` as never)}` : ""}${call.followup_status ? ` · ${t("cc.calls.followup", { status: t(`cc.missed.status_${call.followup_status}` as never) })}` : ""}`
-                                      : call.direction === "outbound"
-                                        ? t("voice.calls.outbound_call")
-                                        : t("voice.calls.inbound_call"))}
-                                </p>
-                                {call.group && (
-                                  <Badge
-                                    variant="secondary"
-                                    className="ml-5 mt-1"
-                                    title={t("voice.calls.group_hint", { total: call.group.count, answered: call.group.answered })}
-                                  >
-                                    {call.group.answered > 0
-                                      ? t("voice.calls.group_answered", { count: call.group.answered })
-                                      : t("voice.calls.group_calls", { count: call.group.count })}
-                                  </Badge>
-                                )}
                               </TableCell>
                               <TableCell className="whitespace-nowrap">
                                 {!call.agent && call.missed_for ? (
