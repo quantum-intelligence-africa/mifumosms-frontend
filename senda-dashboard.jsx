@@ -1560,6 +1560,9 @@ function TransactionsTab() {
     { id:'all_time',  label:'All Time',   pt:'all_time'   },
   ];
 
+  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const statGrid   = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10,marginBottom:12};
+
   return (
     <div className="senda-fade-in">
       {error && (
@@ -1569,6 +1572,7 @@ function TransactionsTab() {
       )}
 
       {/* ── Header KPIs ────────────────────────────────────────────────── */}
+      <div style={groupLabel}>Key Performance Indicators</div>
       <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:16}}>
         {[
           { label:'Total Revenue',      value: fmtTzs(totals.total_revenue),                                                              accent: BRAND,   Icon: Wallet         },
@@ -3132,8 +3136,8 @@ function KycPage() {
   return (
     <div className="senda-fade-in">
       <div style={{marginBottom:14}}>
-        <h1 style={{fontSize:22,fontWeight:800,color:'#0f172a',margin:0}}>KYC Documents</h1>
-        <p style={{fontSize:13,color:'#64748b',margin:'2px 0 0'}}>Review sender-name KYC, or browse every uploaded document.</p>
+        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>KYC Documents</h2>
+        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Review sender-name KYC, or browse every uploaded document.</p>
       </div>
       <div style={{display:'inline-flex',gap:4,padding:4,background:'#f1f5f9',borderRadius:10,marginBottom:16}}>
         <TabBtn id="senders" label="Sender IDs" />
@@ -4806,6 +4810,11 @@ function LoginActivityTab() {
 
   return (
     <div className="senda-fade-in">
+      <div style={{marginBottom:18}}>
+        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Login Activity</h2>
+        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Monitor user login patterns and audit failed authentication attempts</p>
+      </div>
+
       {/* ── KPI strip — driven entirely by /users/last-logins `summary` ─── */}
       <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?140:180}px,1fr))`,gap:12,marginBottom:18}}>
         {[
@@ -5426,6 +5435,9 @@ function PackagesTab() {
     { id:'senderid', label:'Sender ID Reg',         count: senderTotal                },
   ];
 
+  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const statGrid   = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10,marginBottom:12};
+
   if (loading) return <LoadingState label="Loading package analytics..."/>;
 
   return (
@@ -5437,6 +5449,7 @@ function PackagesTab() {
       )}
 
       {/* ── Cross-channel KPI strip ── */}
+      <div style={groupLabel}>Channel Summary</div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:10,marginBottom:14}}>
         {[
           { label:'Total Revenue',    value: compactNumber(totalRev)  + ' TZS',  accent: BRAND   },
@@ -5646,6 +5659,7 @@ function PackagesTab() {
       {section === 'custom' && (
         <div>
           {/* Custom KPIs */}
+          <div style={groupLabel}>Custom Deals Metrics</div>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:10,marginBottom:20}}>
             {[
               { label:'Custom Purchases',  value: custBuyers.toLocaleString(),                accent: VIOLET  },
@@ -5713,6 +5727,7 @@ function PackagesTab() {
       {section === 'senderid' && (
         <div>
           {/* Sender-reg KPIs */}
+          <div style={groupLabel}>Sender ID Metrics</div>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:10,marginBottom:20}}>
             {[
               { label:'Total Requests',    value: senderTotal.toLocaleString(),                  accent: BRAND  },
@@ -6816,8 +6831,8 @@ function PartnersTab() {
       {/* ── Header ── */}
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12,flexWrap:'wrap',gap:8}}>
         <div>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>Partner Directory</h3>
-          <p style={{fontSize:12,color:'#94a3b8',marginTop:2}}>{filtered.length} partners shown</p>
+          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Partner Directory</h2>
+          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>{filtered.length} partners shown</p>
         </div>
       </div>
 
@@ -9329,6 +9344,8 @@ function ApiAccountsTab() {
   const pages = meta.total_pages || 1;
   const total = meta.total || 0;
   const lbl = {fontSize:11,fontWeight:700,color:'#475569',display:'block',marginBottom:4};
+  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:12,marginBottom:16};
 
   const StatChip = ({ label, value, color }) => (
     <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 140px', minWidth:140}}>
@@ -9350,7 +9367,8 @@ function ApiAccountsTab() {
       </div>
 
       {/* Summary chips */}
-      <div style={{display:'flex',gap:12,marginBottom:16,flexWrap:'wrap'}}>
+      <div style={groupLabel}>API Activity</div>
+      <div style={statGrid}>
         <StatChip label="API accounts" value={summary.total_accounts} />
         <StatChip label="SMS sent via API" value={summary.api_sms_sent} color={GREEN} />
         <StatChip label="Failed via API" value={summary.api_sms_failed} color={RED} />
@@ -9775,6 +9793,8 @@ function SmsBySenderSummary() {
 
   const pages = meta.total_pages || 1;
   const total = meta.total || 0;
+  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(120px,1fr))',gap:12,marginBottom:16};
 
   const resetFilters = () => {
     setSearch(''); setDebounced(''); setStatusF('all'); setUserType('all');
@@ -10221,7 +10241,8 @@ function SmsBySenderSummary() {
   return (
     <div>
       {/* Summary chips */}
-      <div style={{display:'flex',gap:12,marginBottom:16,flexWrap:'wrap'}}>
+      <div style={groupLabel}>SMS Activity Overview</div>
+      <div style={statGrid}>
         <StatChip label="Sender IDs" value={summary.senders} />
         <StatChip label="Total SMS" value={summary.total} />
         <StatChip label="Sent" value={summary.sent} color={GREEN} />
@@ -10881,6 +10902,9 @@ function SystemSmsLogTab() {
     setDateFrom(''); setDateTo(''); setPage(1);
   };
 
+  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(120px,1fr))',gap:12,marginBottom:16};
+
   const StatChip = ({ label, value, color }) => (
     <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 120px', minWidth:120}}>
       <p style={{fontSize:11,color:'#94a3b8',margin:0,fontWeight:600}}>{label}</p>
@@ -10891,7 +10915,8 @@ function SystemSmsLogTab() {
   return (
     <div className="senda-fade-in">
       {/* Summary chips */}
-      <div style={{display:'flex',gap:12,marginBottom:16,flexWrap:'wrap'}}>
+      <div style={groupLabel}>SMS Log Summary</div>
+      <div style={statGrid}>
         <StatChip label="Total (filtered)" value={summary.total} />
         <StatChip label="Sent" value={summary.sent} color={GREEN} />
         <StatChip label="Failed" value={summary.failed} color={RED} />
@@ -12636,6 +12661,7 @@ function SmsIntelligenceTab() {
       </div>
 
       {/* Stats */}
+      <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Analysis Summary</div>
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:12, marginBottom:16 }}>
         <StatCard title="SMS Analyzed" value={compactNumber(summary?.total_sms_analyzed)} icon={MessageSquare} accent={BRAND}/>
         <StatCard title="Clients Analyzed" value={compactNumber(summary?.total_clients_analyzed)} icon={Users} accent={VIOLET}/>
@@ -14279,20 +14305,25 @@ function FreeSmsPoolTab() {
   const [viewing, setViewing] = useState(null);
   const { rows, loading, error, page, setPage, hasNext, count, pageSize, setPageSize, summary, reload } =
     usePagedList('/api/admin/v1/free-sms-pool/partners', { search }, onLogout);
+  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:12,marginBottom:16};
 
   if (viewing) return <FreePoolHistory partner={viewing} onBack={()=>{ setViewing(null); reload(); }}/>;
   return (
     <div>
       <SectionHeader title="Free SMS pool" subtitle="Free SMS Mifumo sets aside for a partner (such as Kuza). The partner's system gives it to its own customers; this page controls how much it may give."/>
       {summary && (
-        <div style={{display:'flex',gap:12,marginBottom:14,flexWrap:'wrap'}}>
-          {[['Set aside (all partners)', summary.assigned], ['Given out', summary.granted], ['Left to give', summary.remaining], ['Partners with a pool', summary.pools]].map(([label, value]) => (
-            <div key={label} className="senda-card" style={{padding:'10px 16px'}}>
-              <div style={{fontSize:11,color:'#94a3b8'}}>{label}</div>
-              <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{Number(value).toLocaleString()}</div>
-            </div>
-          ))}
-        </div>
+        <>
+          <div style={groupLabel}>Pool Summary</div>
+          <div style={statGrid}>
+            {[['Set aside (all partners)', summary.assigned], ['Given out', summary.granted], ['Left to give', summary.remaining], ['Partners with a pool', summary.pools]].map(([label, value]) => (
+              <div key={label} className="senda-card" style={{padding:'10px 16px'}}>
+                <div style={{fontSize:11,color:'#94a3b8'}}>{label}</div>
+                <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{Number(value).toLocaleString()}</div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
       <div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search partner, email or account id…" value={search} onChange={e=>setSearch(e.target.value)} style={{width:300,height:38,fontSize:13}}/>
@@ -15671,8 +15702,8 @@ function AnalysisAlertsTab() {
     <div style={{display:'grid',gap:16}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a'}}>Analysis Alerts</h2>
-          <p style={{fontSize:13,color:'#64748b',marginTop:2}}>Call analyses that failed in a way someone should act on. Each one is also emailed to SENDA staff.</p>
+          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Analysis Alerts</h2>
+          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Call analyses that failed in a way someone should act on. Each one is also emailed to SENDA staff.</p>
         </div>
         <label style={{fontSize:13,color:'#475569',display:'flex',alignItems:'center',gap:6}}>
           <input type="checkbox" checked={showAll} onChange={e=>setShowAll(e.target.checked)}/> Show resolved
@@ -15900,7 +15931,7 @@ function DemoRequestsTab() {
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap'}}>
         <div>
           <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a'}}>Demo Requests</h2>
-          <p style={{fontSize:13,color:'#64748b',marginTop:2}}>People who filled in the website's "Book a demo" form. Review each lead, note what was discussed and move it through the pipeline.</p>
+          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>People who filled in the website's "Book a demo" form. Review each lead, note what was discussed and move it through the pipeline.</p>
         </div>
         <button className="senda-btn senda-btn-sm" onClick={exportCsv}><Download size={14}/> Export CSV</button>
       </div>
@@ -16044,7 +16075,7 @@ function DeletionRequestsTab() {
     <div style={{display:'grid',gap:16}}>
       <div>
         <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a'}}>Inbox Data Deletion</h2>
-        <p style={{fontSize:13,color:'#64748b',marginTop:2}}>Organizations whose owner or admin asked to delete the shared Team Inbox data (conversations, messages, notes, WhatsApp call records). Accounts and everything else stay. Nothing is removed until you approve it here, and approval is permanent.</p>
+        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Organizations whose owner or admin asked to delete the shared Team Inbox data (conversations, messages, notes, WhatsApp call records). Accounts and everything else stay. Nothing is removed until you approve it here, and approval is permanent.</p>
       </div>
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
         {STATUSES.map(s => (
@@ -16900,12 +16931,15 @@ function VoiceUsageTab() {
   const RECON = { matched:['Matched','#15803d'], duration_mismatch:['Duration mismatch','#b91c1c'], pending_provider_data:['Pending provider data','#b45309'], missing_provider_record:['Missing provider record','#b91c1c'], needs_review:['Needs review','#b91c1c'], cost_mismatch:['Cost mismatch','#b91c1c'] };
   const card = (label, value, onClick, tone = '#0f172a', sub) => (
     <button key={label} onClick={onClick} disabled={!onClick}
-      style={{textAlign:'left',background:'#fff',border:'1px solid #eef2f7',borderRadius:10,padding:'10px 14px',minWidth:150,cursor:onClick ? 'pointer' : 'default'}}>
-      <div style={{fontSize:20,fontWeight:800,color:tone}}>{value}</div>
-      <div style={{fontSize:11,color:'#94a3b8',fontWeight:600}}>{label}</div>
-      {sub && <div style={{fontSize:10.5,color:'#94a3b8'}}>{sub}</div>}
+      style={{textAlign:'left',width:'100%',background:'#fff',border:'1px solid #eef2f7',borderRadius:10,padding:'12px 14px',minWidth:0,cursor:onClick ? 'pointer' : 'default'}}>
+      <div style={{fontSize:20,fontWeight:800,color:tone,lineHeight:1.15}}>{value}</div>
+      <div style={{fontSize:11,color:'#64748b',fontWeight:600,marginTop:2}}>{label}</div>
+      {sub && <div style={{fontSize:10.5,color:'#94a3b8',marginTop:1}}>{sub}</div>}
     </button>
   );
+  // Even, responsive stat grid + a faint section label, so the many numbers read as grouped blocks, not one loose wall.
+  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(168px,1fr))',gap:8,marginBottom:8};
+  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
   const th = {padding:'8px 10px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em',textAlign:'left'};
   const td = {padding:'8px 10px',fontSize:13,verticalAlign:'top'};
   const sel = {height:36,fontSize:13,width:'auto',minWidth:120};
@@ -16945,7 +16979,8 @@ function VoiceUsageTab() {
 
       {T && (
         <>
-          <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}>
+          <div style={groupLabel}>Call volume</div>
+          <div style={statGrid}>
             {card('Organizations using voice', fmtN(T.organizations), () => setFilter({}))}
             {card('Unique callers', fmtN(T.unique_callers))}
             {card('Incoming calls', fmtN(T.inbound_calls), () => setFilter({ direction: 'inbound' }))}
@@ -16955,15 +16990,19 @@ function VoiceUsageTab() {
             {card('Failed', fmtN(T.failed), () => setFilter({ metric: 'failed' }), '#b91c1c')}
             {card('AI / person / transferred', `${fmtN(T.ai_handled)} / ${fmtN(T.human_handled)} / ${fmtN(T.transferred)}`)}
           </div>
-          <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}>
+          <div style={groupLabel}>Minutes &amp; cost</div>
+          <div style={statGrid}>
             {card('Connected minutes', fmtN(T.connected_minutes, 1), null, '#0f172a', 'time an agent or the AI was connected')}
             {card('Customer-billable minutes', fmtN(T.customer_billable_minutes, 1), null, '#0f172a', "by each plan's billing policy")}
             {card('Provider-billable minutes', T.provider_billable_minutes === null ? 'not set' : fmtN(T.provider_billable_minutes, 1), null, T.provider_billable_minutes === null ? '#b45309' : '#0f172a', data.provider_billing_step_known ? `${T.calls_with_provider_report} calls with a provider report` : "set the provider's billing step below")}
             {card('Provider-reported cost', cost(T.provider_cost), null, '#0f172a', `${T.calls_with_provider_cost} of ${T.calls_total} calls report an amount`)}
             {card('Expected provider cost', cost(T.expected_provider_cost), null, '#0f172a', T.calls_with_expected_cost ? `${T.calls_with_expected_cost} calls with a rate` : 'enter the provider rates below')}
             {card('Cost variance', cost(T.cost_variance), () => setFilter({ recon: 'cost_mismatch' }), '#0f172a', 'expected minus reported')}
-            {card('Minute requests waiting', fmtN(T.pending_minute_requests), null, T.pending_minute_requests ? '#b45309' : '#0f172a')}
             {card('Duration variance', T.duration_variance_minutes === null ? '—' : `${T.duration_variance_minutes > 0 ? '+' : ''}${fmtN(T.duration_variance_minutes, 2)} min`, () => setFilter({ recon: 'issues' }), Math.abs(T.duration_variance_minutes || 0) > 0 ? '#b45309' : '#0f172a', 'customer-billable minus provider-billable')}
+          </div>
+          <div style={groupLabel}>Limits &amp; requests</div>
+          <div style={statGrid}>
+            {card('Minute requests waiting', fmtN(T.pending_minute_requests), null, T.pending_minute_requests ? '#b45309' : '#0f172a')}
             {card('Near their limit', fmtN(T.orgs_approaching_limit), null, '#b45309', '80% or more used')}
             {card('Allowance used up', fmtN(T.orgs_exhausted), null, '#b91c1c')}
           </div>
@@ -17579,14 +17618,17 @@ function VoiceCallLogsTab() {
       </div>
 
       {summary && (
-        <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
+        <>
+          <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Summary</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10,marginBottom:12}}>
           {[['Calls', summary.total, '#0f172a'], ['Answered', summary.answered, '#15803d'], ['Missed (all kinds)', summary.missed, '#b91c1c'], ['Abandoned in queue', summary.abandoned, '#b91c1c'], ['Voicemail', summary.voicemail, '#b45309'], ['Deleted by the organization', summary.deleted, '#64748b']].map(([label, n, color]) => (
             <div key={label} style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:10,padding:'8px 14px',minWidth:110}}>
               <div style={{fontSize:20,fontWeight:800,color}}>{Number(n).toLocaleString()}</div>
               <div style={{fontSize:11,color:'#94a3b8',fontWeight:600}}>{label}</div>
             </div>
           ))}
-        </div>
+          </div>
+        </>
       )}
       <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}>
         These numbers use the same rules as the organization's own Call history (same days in its time zone, same definition of missed). Counts above include deleted calls unless you hide them below; the organization itself no longer sees the deleted ones.
@@ -18332,10 +18374,9 @@ function VoiceNumbersTab() {
         )}
       </div>
 
-      <div role="tablist" style={{display:'flex',gap:6,marginBottom:16,borderBottom:'1px solid #eef2f7'}}>
+      <div role="tablist" className="tab-wrapper" style={{marginBottom:20}}>
         {[['numbers', 'Numbers'], ['settings', 'Settings']].map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={view === id} onClick={() => setView(id)}
-            style={{padding:'9px 16px',border:'none',background:'none',cursor:'pointer',fontSize:13,fontWeight:view === id ? 800 : 600,color:view === id ? BRAND : '#64748b',borderBottom:view === id ? `2px solid ${BRAND}` : '2px solid transparent',marginBottom:-1}}>
+          <button key={id} role="tab" aria-selected={view === id} className={`tab-btn${view === id ? ' active' : ''}`} onClick={() => setView(id)}>
             {label}
           </button>
         ))}
@@ -19415,8 +19456,8 @@ function WaOtpTab() {
   return (
     <div style={{padding:'28px 32px',maxWidth:900,margin:'0 auto'}}>
       <div style={{marginBottom:22}}>
-        <h2 style={{fontSize:22,fontWeight:800,color:'#0f172a',margin:0}}>WhatsApp Verification Codes</h2>
-        <p style={{fontSize:13.5,color:'#64748b',margin:'6px 0 0',lineHeight:1.55,maxWidth:680}}>
+        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>WhatsApp Verification Codes</h2>
+        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0',lineHeight:1.55,maxWidth:680}}>
           Send sign-up, account-confirmation and password-reset codes over WhatsApp. If WhatsApp cannot deliver, the code goes by SMS as before.
           Your WhatsApp number and its approved templates come from the credentials saved under WhatsApp Credentials.
         </p>
@@ -20534,6 +20575,10 @@ function SettingsTab() {
 function OperationsTab() {
   return (
     <div className="senda-fade-in">
+      <div style={{marginBottom:18}}>
+        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Operations</h2>
+        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>External system administration and platform configuration links</p>
+      </div>
       <DefaultWhatsAppCredentials />
       <div className="senda-card" style={{
         padding:'14px 18px', marginBottom:20,
@@ -22878,11 +22923,11 @@ function PartnerSendersTab() {
             {isSenders ? <Tag size={18} color={BRAND} strokeWidth={2.2}/>
              : isMessages ? <MessageSquare size={18} color={BRAND} strokeWidth={2.2}/>
              : <AlertTriangle size={18} color="#d97706" strokeWidth={2.2}/>}
-            <h3 style={{ fontSize:16, fontWeight:800, color:'#0f172a' }}>
+            <h2 style={{ fontSize:18, fontWeight:800, color:'#0f172a', margin:0 }}>
               {isSenders ? 'Partner clients · Approved Sender IDs'
                : isMessages ? 'Partner clients · Messages sent'
                : 'Partner clients · Missing phone number'}
-            </h3>
+            </h2>
           </div>
           <div style={{ fontSize:12, color:'#64748b' }}>
             {isSenders
@@ -23260,18 +23305,18 @@ function ApprovedSendersTab() {
         <div style={{ padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
           <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:4 }}>
             <Tag size={18} color={BRAND} strokeWidth={2.2}/>
-            <h3 style={{ fontSize:16, fontWeight:800, color:'#0f172a' }}>
+            <h2 style={{ fontSize:18, fontWeight:800, color:'#0f172a', margin:0 }}>
               Approved Sender IDs · {isPartners ? 'Partner clients' : 'Direct users'}
-            </h3>
+            </h2>
           </div>
-          <div style={{ fontSize:12, color:'#64748b' }}>
+          <p style={{ fontSize:12.5, color:'#94a3b8', margin:'4px 0 0' }}>
             {isPartners
               ? "All approved sender names belonging to partners' clients."
               : 'All approved sender names belonging to directly-registered customers.'}
             <span style={{ color:'#94a3b8' }}> Click a row to review KYC or change its status.</span>
-          </div>
+          </p>
 
-          <div style={{ display:'flex', gap:10, marginTop:12 }}>
+          <div style={{ display:'flex', gap:10, marginTop:14 }}>
             <Chip label="Total approved" value={summary.total} active={!noProvider} onClick={()=>setNoProvider(false)}/>
             <Chip label="No provider" value={summary.no_provider} active={noProvider} onClick={()=>setNoProvider(!noProvider)} color="#d97706"/>
           </div>
@@ -23672,39 +23717,46 @@ const NAV_GROUPS = [
     { id:'deletionrequests', Icon:Trash2,    label:'Inbox Data Deletion' },
     { id:'demorequests', Icon:Target,      label:'Demo Requests' },
   ]},
-  { title: 'Messaging', items: [
-    { id:'broadcast',     Icon:Megaphone,    label:'Broadcast'        },
-    { id:'smstemplates',  Icon:LayoutTemplate, label:'SMS Templates'  },
-    { id:'whatsapp',      Icon:Send,         label:'WhatsApp'         },
-    { id:'notifications', Icon:Bell,         label:'Push Notifications' },
-    { id:'systemsms',     Icon:Mail,         label:'System SMS Log'   },
-    { id:'smslogstextify', Icon:ListChecks,  label:'SMS Logs - Textify' },
-    { id:'smsbysender',   Icon:MessageSquare, label:'SMS by Sender'   },
-    { id:'apiaccounts',   Icon:Key,          label:'API Keys & Sends' },
+  { title: 'Messaging', sections: [
+    { label: 'SMS', items: [
+      { id:'broadcast',     Icon:Megaphone,    label:'Broadcast'        },
+      { id:'smstemplates',  Icon:LayoutTemplate, label:'SMS Templates'  },
+      { id:'systemsms',     Icon:Mail,         label:'System SMS Log'   },
+      { id:'smslogstextify', Icon:ListChecks,  label:'SMS Logs - Textify' },
+      { id:'smsbysender',   Icon:MessageSquare, label:'SMS by Sender'   },
+      { id:'apiaccounts',   Icon:Key,          label:'API Keys & Sends' },
+      { id:'notifications', Icon:Bell,         label:'Push Notifications' },
+    ]},
+    { label: 'WhatsApp', items: [
+      { id:'whatsapp',      Icon:Send,         label:'WhatsApp'         },
+      { id:'waotp',         Icon:ShieldCheck,  label:'WhatsApp Codes'   },
+    ]},
+    { label: 'Sender IDs', items: [
+      { id:'senderids',     Icon:Tag,          label:'Sender IDs'       },
+      { id:'kyc',           Icon:FileText,     label:'KYC Documents'    },
+      { id:'approvedsenders', Icon:ShieldCheck, label:'Approved Senders' },
+      { id:'textifysendernames', Icon:Send,    label:'Textify Sender Names' },
+    ]},
   ]},
-  { title: 'Sender IDs', items: [
-    { id:'senderids',     Icon:Tag,          label:'Sender IDs'       },
-    { id:'kyc',           Icon:FileText,     label:'KYC Documents'    },
-    { id:'approvedsenders', Icon:ShieldCheck, label:'Approved Senders' },
-    { id:'textifysendernames', Icon:Send,    label:'Textify Sender Names' },
-  ]},
-  { title: 'Voice / IVR', items: [
-    { id:'ivrflows',       Icon:Workflow,    label:'IVR Flows'        },
-    { id:'voicenumbers',   Icon:Phone,       label:'Voice Numbers'    },
-    { id:'agentaccounts',  Icon:Users,       label:'Agent Accounts'   },
-    { id:'calllogs',       Icon:ListChecks,  label:'Call Logs'        },
-    { id:'voicerecordings', Icon:Sparkles,    label:'Recordings (A/B)' },
-    { id:'voiceusage',     Icon:BarChart3,   label:'Voice Usage'      },
-  ]},
-  { title: 'Voice reports', items: [
-    { id:'analysisemails', Icon:Mail,        label:'Analysis Emails'  },
-    { id:'analysiswhatsapp', Icon:Send,      label:'WhatsApp Reports' },
-    { id:'analysisalerts', Icon:AlertTriangle, label:'Analysis Alerts'  },
-  ]},
-  { title: 'Voice setup', items: [
-    { id:'voiceproviders', Icon:Phone,       label:'Voice Providers'  },
-    { id:'aiproviders',    Icon:Sparkles,    label:'AI Provider'      },
-    { id:'callcenterplans', Icon:CreditCard, label:'Call Center Plans' },
+  { title: 'Voice', sections: [
+    { label: 'Operations', items: [
+      { id:'ivrflows',       Icon:Workflow,    label:'IVR Flows'        },
+      { id:'voicenumbers',   Icon:Phone,       label:'Voice Numbers'    },
+      { id:'agentaccounts',  Icon:Users,       label:'Agent Accounts'   },
+      { id:'calllogs',       Icon:ListChecks,  label:'Call Logs'        },
+      { id:'voicerecordings', Icon:Sparkles,   label:'Recordings (A/B)' },
+      { id:'voiceusage',     Icon:BarChart3,   label:'Voice Usage'      },
+    ]},
+    { label: 'Reports & alerts', items: [
+      { id:'analysisemails', Icon:Mail,        label:'Analysis Emails'  },
+      { id:'analysiswhatsapp', Icon:Send,      label:'WhatsApp Reports' },
+      { id:'analysisalerts', Icon:AlertTriangle, label:'Analysis Alerts' },
+    ]},
+    { label: 'Setup', items: [
+      { id:'voiceproviders', Icon:Phone,       label:'Voice Providers'  },
+      { id:'aiproviders',    Icon:Sparkles,    label:'AI Provider'      },
+      { id:'callcenterplans', Icon:CreditCard, label:'Call Center Plans' },
+    ]},
   ]},
   { title: 'Billing', items: [
     { id:'transactions',  Icon:CreditCard,   label:'Transactions'     },
@@ -23717,27 +23769,30 @@ const NAV_GROUPS = [
     { id:'partnersenders', Icon:Tag,         label:'Partner Clients'  },
     { id:'freesmspool',    Icon:Gift,        label:'Free SMS Pool'    },
   ]},
-  { title: 'Reports', items: [
-    { id:'emailreports',  Icon:Mail,         label:'Email Reports'    },
-  ]},
-  { title: 'System', items: [
-    { id:'loginactivity', Icon:ShieldCheck,  label:'Login Activity'   },
-    { id:'comingsoon',    Icon:Hourglass,    label:'Coming Soon'      },
-    { id:'waotp',         Icon:ShieldCheck,  label:'WhatsApp Codes'   },
-    { id:'settings',      Icon:Settings,     label:'Settings'         },
-    { id:'operations',    Icon:Globe,        label:'Operations'       },
+  { title: 'Platform', sections: [
+    { label: 'Reports', items: [
+      { id:'emailreports',  Icon:Mail,         label:'Email Reports'    },
+    ]},
+    { label: 'System', items: [
+      { id:'loginactivity', Icon:ShieldCheck,  label:'Login Activity'   },
+      { id:'settings',      Icon:Settings,     label:'Settings'         },
+      { id:'operations',    Icon:Globe,        label:'Operations'       },
+      { id:'comingsoon',    Icon:Hourglass,    label:'Coming Soon'      },
+    ]},
   ]},
 ];
 
+// A group is either flat (`items`) or split into labeled sub-sections (`sections: [{label, items}]`).
+const groupItems = (g) => (g.sections ? g.sections.flatMap(s => s.items) : g.items);
 // Flattened list for lookups (e.g. resolving the active tab's label/icon).
-const NAV = NAV_GROUPS.flatMap(g => g.items);
+const NAV = NAV_GROUPS.flatMap(groupItems);
 
 // Which sidebar groups are open: a group is closed until clicked, except the one holding the page you are on (and the first one).
 // A search over every menu entry replaces the groups while something is typed.
 function useNavState(active) {
   const [openMap, setOpenMap] = useState({});
   const [query, setQuery] = useState('');
-  const isOpen = (group, index) => openMap[group.title] ?? (index === 0 || group.items.some(n => n.id === active));
+  const isOpen = (group, index) => openMap[group.title] ?? (index === 0 || groupItems(group).some(n => n.id === active));
   const toggle = (group, index) => setOpenMap(m => ({ ...m, [group.title]: !isOpen(group, index) }));
   const needle = query.trim().toLowerCase();
   const hits = needle ? NAV.filter(n => n.label.toLowerCase().includes(needle)) : [];
@@ -23776,6 +23831,30 @@ function Sidebar({ active, setActive, onLogout, mode }) {
   if (mode === 'hidden') return null;
   const collapsed = mode === 'icon';
   const w = collapsed ? 60 : 220;
+
+  const navBtn = (n) => (
+    <button key={n.id} className={`senda-nav-item${active===n.id?' active':''}`}
+      onClick={()=>setActive(n.id)}
+      title={collapsed?n.label:''}
+      style={{justifyContent:collapsed?'center':'flex-start', borderLeft:active===n.id&&!collapsed?`3px solid ${BRAND}`:'3px solid transparent', paddingLeft:collapsed?undefined:9}}>
+      <n.Icon className="senda-nav-icon" strokeWidth={2.2} />
+      {!collapsed && <span>{n.label}</span>}
+      {n.id === 'analysisalerts' && alertCount > 0 && (
+        <span title={`${alertCount} open alert(s)`} style={{marginLeft:collapsed?0:'auto',background:'#dc2626',color:'#fff',fontSize:10,fontWeight:800,borderRadius:999,padding:'1px 6px',minWidth:16,textAlign:'center'}}>{alertCount}</span>
+      )}
+    </button>
+  );
+  // A group's body: flat items, or labeled sub-sections (a faint sub-header in full mode, a divider when collapsed).
+  const navBody = (group) => group.sections
+    ? group.sections.map((sec, si) => (
+        <div key={sec.label}>
+          {collapsed
+            ? (si > 0 ? <div style={{height:1,background:'#f1f5f9',margin:'4px 12px'}}/> : null)
+            : <div style={{fontSize:9,fontWeight:700,color:'#cbd5e1',letterSpacing:'.08em',textTransform:'uppercase',padding:'6px 10px 2px 12px'}}>{sec.label}</div>}
+          {sec.items.map(navBtn)}
+        </div>
+      ))
+    : group.items.map(navBtn);
 
   return (
     <aside style={{
@@ -23818,21 +23897,10 @@ function Sidebar({ active, setActive, onLogout, mode }) {
           return (
           <div key={group.title} style={{marginBottom: collapsed ? 4 : 6}}>
             {!collapsed
-              ? <NavGroupHeader title={group.title} open={open} onClick={() => navState.toggle(group, gi)} badge={group.items.some(n => n.id === 'analysisalerts') ? alertCount : 0}/>
+              ? <NavGroupHeader title={group.title} open={open} onClick={() => navState.toggle(group, gi)} badge={groupItems(group).some(n => n.id === 'analysisalerts') ? alertCount : 0}/>
               : (gi > 0 ? <div style={{height:1,background:'#f1f5f9',margin:'5px 10px'}}/> : null)
             }
-            {open && group.items.map(n=>(
-              <button key={n.id} className={`senda-nav-item${active===n.id?' active':''}`}
-                onClick={()=>setActive(n.id)}
-                title={collapsed?n.label:''}
-                style={{justifyContent:collapsed?'center':'flex-start', borderLeft:active===n.id&&!collapsed?`3px solid ${BRAND}`:'3px solid transparent', paddingLeft:collapsed?undefined:9}}>
-                <n.Icon className="senda-nav-icon" strokeWidth={2.2} />
-                {!collapsed && <span>{n.label}</span>}
-                {n.id === 'analysisalerts' && alertCount > 0 && (
-                  <span title={`${alertCount} open alert(s)`} style={{marginLeft:collapsed?0:'auto',background:'#dc2626',color:'#fff',fontSize:10,fontWeight:800,borderRadius:999,padding:'1px 6px',minWidth:16,textAlign:'center'}}>{alertCount}</span>
-                )}
-              </button>
-            ))}
+            {open && navBody(group)}
           </div>
           );
         })}
@@ -23857,6 +23925,42 @@ function Sidebar({ active, setActive, onLogout, mode }) {
 // drawer has room for the full label of every section without truncation.
 function LeftDrawerNav({ open, onClose, active, setActive, onLogout, adminInfo }) {
   const navState = useNavState(active);
+  const mobileBtn = (n) => {
+    const isActive = active === n.id;
+    return (
+      <button
+        key={n.id}
+        onClick={() => { setActive(n.id); onClose(); }}
+        style={{
+          width:'100%', display:'flex', alignItems:'center', gap:12,
+          padding:'11px 12px', borderRadius:9, border:'none',
+          background: isActive ? `${BRAND}14` : 'transparent',
+          color: isActive ? BRAND : '#475569',
+          fontWeight: isActive ? 700 : 500, fontSize:13.5,
+          cursor:'pointer', marginBottom:2, textAlign:'left',
+          transition:'background .12s, color .12s',
+        }}
+      >
+        <span style={{
+          width:30, height:30, borderRadius:8,
+          background: isActive ? BRAND : '#f1f5f9',
+          display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0,
+        }}>
+          <n.Icon size={16} strokeWidth={2.2} color={isActive ? '#fff' : '#64748b'}/>
+        </span>
+        <span style={{flex:1, minWidth:0, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}}>{n.label}</span>
+        {isActive && <span style={{width:6, height:6, borderRadius:'50%', background:BRAND, flexShrink:0}}/>}
+      </button>
+    );
+  };
+  const mobileBody = (group) => group.sections
+    ? group.sections.map((sec) => (
+        <div key={sec.label}>
+          <div style={{fontSize:9,fontWeight:700,color:'#cbd5e1',letterSpacing:'.08em',textTransform:'uppercase',padding:'8px 12px 2px'}}>{sec.label}</div>
+          {sec.items.map(mobileBtn)}
+        </div>
+      ))
+    : group.items.map(mobileBtn);
   return (
     <>
       {/* backdrop */}
@@ -23923,37 +24027,9 @@ function LeftDrawerNav({ open, onClose, active, setActive, onLogout, adminInfo }
           return (
           <div key={group.title} style={{marginBottom:6}}>
             {navState.needle
-              ? <div style={{fontSize:10,fontWeight:700,color:'#94a3b8',letterSpacing:'.1em',textTransform:'uppercase',padding:'8px 12px 4px'}}>{group.items.length ? 'Results' : 'Nothing matches'}</div>
+              ? <div style={{fontSize:10,fontWeight:700,color:'#94a3b8',letterSpacing:'.1em',textTransform:'uppercase',padding:'8px 12px 4px'}}>{groupItems(group).length ? 'Results' : 'Nothing matches'}</div>
               : <NavGroupHeader title={group.title} open={open} onClick={() => navState.toggle(group, gi)} badge={0}/>}
-            {open && group.items.map(n => {
-            const isActive = active === n.id;
-            return (
-              <button
-                key={n.id}
-                onClick={() => { setActive(n.id); onClose(); }}
-                style={{
-                  width:'100%', display:'flex', alignItems:'center', gap:12,
-                  padding:'11px 12px', borderRadius:9,
-                  border:'none',
-                  background: isActive ? `${BRAND}14` : 'transparent',
-                  color: isActive ? BRAND : '#475569',
-                  fontWeight: isActive ? 700 : 500, fontSize:13.5,
-                  cursor:'pointer', marginBottom:2, textAlign:'left',
-                  transition:'background .12s, color .12s',
-                }}
-              >
-                <span style={{
-                  width:30, height:30, borderRadius:8,
-                  background: isActive ? BRAND : '#f1f5f9',
-                  display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0,
-                }}>
-                  <n.Icon size={16} strokeWidth={2.2} color={isActive ? '#fff' : '#64748b'}/>
-                </span>
-                <span style={{flex:1, minWidth:0, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}}>{n.label}</span>
-                {isActive && <span style={{width:6, height:6, borderRadius:'50%', background:BRAND, flexShrink:0}}/>}
-              </button>
-            );
-          })}
+            {open && mobileBody(group)}
           </div>
           );
           })}
@@ -25521,13 +25597,20 @@ function InsightsTab() {
       </div>
 
       {/* ── At-a-glance KPI strip — sourced from stats.<key>.value/.label ── */}
-      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:18}}>
+      <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>User Metrics</div>
+      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:16}}>
         <KPI Icon={UserCheck}     color={BRAND}     label="Registrations · Today"  value={statLabel('registrations_today') || regToday.toLocaleString()} sub={`${regWeek} this week · ${regMonth} this month`}/>
         <KPI Icon={DollarSign}    color={GREEN}     label="Paying vs Non-Paying"   value={`${paidCount} / ${unpaidCount}`} sub={`${conversionPct}% have paid`}/>
         <KPI Icon={MoonStar}      color={AMBER}     label="Buyers inactive > 7d"   value={(statLabel('purchasers_inactive_7d') || idleBuyersCount).toLocaleString()} sub="Paying users, no recent login"/>
-        <KPI Icon={MessageSquare} color={VIOLET}    label="Total Messages Sent"    value={statLabel('sms_sent') || compactNumber(smsSent)} sub={`${compactNumber(smsAllTime)} all time`}/>
         <KPI Icon={UserX}         color={RED}       label="Inactive Users"         value={statLabel('inactive_users') || inactiveUsersCount.toLocaleString()} sub={`${inactivePct}% · last seen > 30d`}/>
+      </div>
+      <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Message Metrics</div>
+      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:16}}>
+        <KPI Icon={MessageSquare} color={VIOLET}    label="Total Messages Sent"    value={statLabel('sms_sent') || compactNumber(smsSent)} sub={`${compactNumber(smsAllTime)} all time`}/>
         <KPI Icon={AlertTriangle} color={ORANGE}    label="Failed Messages"        value={statLabel('failed_messages') || failed.toLocaleString()} sub={`${failPct}% fail rate · ${failedAll} all time`}/>
+      </div>
+      <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Revenue & Senders</div>
+      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:18}}>
         <KPI Icon={Wallet}        color={CYAN}      label="Revenue · All Time"     value={statLabel('total_revenue_all_time') || `${compactNumber(totalRevenue)} TZS`} sub={`${compactNumber(periodRevenue)} TZS this period`}/>
         <KPI Icon={Tag}           color={'#6366f1'} label="Approved · No Credits"  value={(statLabel('approved_unpaid_sender_ids') || approvedNoPayment.length).toLocaleString()} sub="Approved sender, owner never bought credits"/>
       </div>
@@ -26752,6 +26835,9 @@ function ApprovedSendersView() {
       .finally(() => setSavingId(null));
   };
 
+  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(168px,1fr))',gap:8,marginBottom:8};
+  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+
   return (
     <div>
       {/* Audience toggle — include or exclude partner-network applications */}
@@ -26776,6 +26862,7 @@ function ApprovedSendersView() {
       </div>
 
       {/* Amount collected by period (registration fees + SMS spend) */}
+      <div style={groupLabel}>Revenue by period</div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:10,marginBottom:12}}>
         {[
           { label:'Paid · Today',      d: paySummary?.today },
@@ -26797,6 +26884,7 @@ function ApprovedSendersView() {
       </div>
 
       {/* Page-summary cards */}
+      <div style={groupLabel}>Payment status overview</div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:10,marginBottom:14}}>
         {[
           { label:'Total',        value: summaryCards.total,               color: BRAND },
@@ -27898,8 +27986,8 @@ function WhatsAppTab() {
   return (
     <div className="senda-fade-in">
       <div style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', margin: 0 }}>WhatsApp</h2>
-        <p style={{ fontSize: 13, color: '#64748b', margin: '4px 0 0' }}>
+        <h2 style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', margin: 0 }}>WhatsApp</h2>
+        <p style={{ fontSize: 12.5, color: '#94a3b8', margin: '4px 0 0' }}>
           Save the Meta WhatsApp credentials used to send messages — the platform default for normal customers,
           and each partner's own number for that partner and all of their clients — and send approved templates.
         </p>
