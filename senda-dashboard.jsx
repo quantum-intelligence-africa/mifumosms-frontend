@@ -17047,6 +17047,27 @@ function VoiceUsageTab() {
             </div>
           </div>
 
+          {data.by_number && data.by_number.length > 0 && (
+            <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',marginBottom:14}}>
+              <div style={{padding:'10px 14px',fontSize:13,fontWeight:800,color:'#0f172a'}}>By phone number
+                <span style={{fontSize:11,fontWeight:600,color:'#94a3b8',marginLeft:8}}>the SENDA line each call used · provider cost is what Africa's Talking reported per call</span>
+              </div>
+              <div style={{overflowX:'auto'}}>
+                <table style={{width:'100%',borderCollapse:'collapse'}}>
+                  <thead><tr style={{background:'#f8fafc'}}><th style={th}>Number</th><th style={th}>Calls</th><th style={th}>In / out</th><th style={th}>Connected min</th><th style={th}>Customer-billable</th><th style={th}>Provider cost</th></tr></thead>
+                  <tbody>
+                    {data.by_number.map(r => (
+                      <tr key={r.number} style={{borderTop:'1px solid #f1f5f9'}}>
+                        <td style={td}><b>{r.number}</b></td><td style={td}>{fmtN(r.calls)}</td><td style={td}>{r.inbound} / {r.outbound}</td>
+                        <td style={td}>{fmtN(r.connected_minutes, 1)}</td><td style={td}>{fmtN(r.customer_billable_minutes, 1)}</td><td style={td}>{cost(r.provider_cost)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {data.by_day.length > 0 && (
             <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'10px 14px',marginBottom:14}}>
               <div style={{fontSize:13,fontWeight:800,color:'#0f172a',marginBottom:6}}>By day</div>
