@@ -260,7 +260,7 @@ const Privacy = () => {
           <h3 className="text-xl sm:text-2xl font-semibold text-black mb-4">{t('legal.privacy.s13_dpo_title')}</h3>
           <p className="text-gray-800 text-lg mb-6 leading-relaxed">
             {t('legal.privacy.label_email')} <a className="underline" href="mailto:communications@quantumintelligence.co.tz">communications@quantumintelligence.co.tz</a><br/>
-            {t('legal.privacy.label_phone')} +255 614 459 923<br/>
+            {t('legal.privacy.label_phone')} +255 615 229 007<br/>
             {t('legal.privacy.label_address')} Dar es Salaam, Tanzania
           </p>
 

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 
 const SUPPORT_EMAIL = "communications@quantumintelligence.co.tz";
-const SUPPORT_PHONE = "+255 614 459 923";
+const SUPPORT_PHONE = "+255 615 229 007";
 
 const DeleteAccount = () => {
   // Force light theme on marketing/legal surfaces (same as Privacy/Terms)
