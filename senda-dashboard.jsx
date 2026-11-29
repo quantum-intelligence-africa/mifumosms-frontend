@@ -2979,7 +2979,7 @@ function TextifySenderNamesTab() {
     <div className="senda-fade-in">
       <SectionHeader
         title="Textify Sender Names"
-        subtitle="Request, edit, assign and delete sender names directly on Textify's own platform."
+        subtitle="Manage sender names on Textify's platform."
         actions={
           <>
             <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={fetchRows}>
@@ -4812,7 +4812,7 @@ function LoginActivityTab() {
     <div className="senda-fade-in">
       <div style={{marginBottom:18}}>
         <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Login Activity</h2>
-        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Monitor user login patterns and audit failed authentication attempts</p>
+        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Logins and failed sign-in attempts.</p>
       </div>
 
       {/* ── KPI strip — driven entirely by /users/last-logins `summary` ─── */}
@@ -8729,7 +8729,7 @@ function PushNotificationsTab() {
     <div className="senda-fade-in">
       <SectionHeader
         title="Push Notifications"
-        subtitle="Every web push sent to users — automated events, system alerts, manual sends and broadcasts."
+        subtitle="Every web push sent to users."
         actions={
           <>
             <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={refreshAll}>
@@ -12533,7 +12533,7 @@ function SmsIntelligenceTab() {
     <div className="senda-fade-in">
       <SectionHeader
         title="SMS Intelligence"
-        subtitle="How your clients are using SENDA — SMS groups, top senders, and campaign opportunities."
+        subtitle="SMS groups, top senders, and campaign opportunities."
         actions={
           <>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={()=>setProviderSettingsOpen(true)}
@@ -12568,7 +12568,7 @@ function SmsIntelligenceTab() {
           <div>
             <div style={{ fontSize:13.5, fontWeight:700, color:'#1e40af' }}>Processing the entire backlog in the background</div>
             <div style={{ fontSize:12, color:'#3b5c92' }}>
-              {compactNumber(summary?.pending_classification_count)} pattern(s) still awaiting their first scan — this page refreshes automatically every few seconds. You can navigate away; it keeps running on the server either way.
+              {compactNumber(summary?.pending_classification_count)} pattern(s) left to scan. Refreshes on its own; keeps running if you leave.
             </div>
           </div>
         </div>
@@ -12599,7 +12599,7 @@ function SmsIntelligenceTab() {
           <div>
             <div style={{ fontSize:13.5, fontWeight:700, color:'#1e40af' }}>Analyzing new SMS…</div>
             <div style={{ fontSize:12, color:'#3b5c92' }}>
-              Each new message pattern is sent to the AI provider for classification — this can take a few seconds up to a minute or two. Please don't close the page or click again until it finishes.
+              Classifying new patterns. Takes up to ~2 min.
             </div>
           </div>
         </div>
@@ -12781,7 +12781,7 @@ function SmsIntelligenceTab() {
 
       {/* Campaign Opportunities */}
       <div style={{ marginBottom:16 }}>
-        <SectionHeader title="Campaign Opportunities" subtitle="Ideas surfaced from real usage — nothing is ever sent automatically."/>
+        <SectionHeader title="Campaign Opportunities" subtitle="Ideas from real usage. Manual only."/>
         {opportunities.length === 0 ? (
           <div className="senda-card" style={{ padding:18, fontSize:13, color:'#94a3b8' }}>No pending opportunities right now.</div>
         ) : (
@@ -12866,7 +12866,7 @@ function SmsIntelligenceTab() {
       {/* Needs Review */}
       <div className="senda-card senda-table-wrap" style={{ overflow:'hidden' }}>
         <div style={{ padding:'16px 18px 4px' }}>
-          <SectionHeader title="Needs Review" subtitle="Low-confidence classifications — correct once, and future matches reuse it."/>
+          <SectionHeader title="Needs Review" subtitle="Correct once; future matches reuse it."/>
         </div>
         <div style={{ overflowX:'auto' }}>
           <table className="senda-table" style={{ minWidth:760 }}>
@@ -13171,7 +13171,7 @@ function LowCreditWarningSettings() {
                   type="number" min="1" className="senda-input" value={drafts.resend_cooldown_days}
                   onChange={e => setDrafts(prev => ({ ...prev, resend_cooldown_days: e.target.value }))}
                   style={{height:40,fontSize:13}}/>
-                <p style={{fontSize:11,color:'#94a3b8',margin:'4px 0 0'}}>While still at/below threshold, resend the SMS this often (checked at least once a day).</p>
+                <p style={{fontSize:11,color:'#94a3b8',margin:'4px 0 0'}}>How often to resend while at or below threshold.</p>
               </div>
             </div>
 
@@ -14217,7 +14217,7 @@ function FreePoolDialog({ partner, onClose, onDone }) {
           <p style={{fontSize:12,color:valid?'#0f172a':'#94a3b8',minHeight:18}}>
             {valid ? `After saving, ${partner.name} will have ${after.toLocaleString()} free SMS left to give.` : 'Enter a whole number.'}
           </p>
-          <p style={{fontSize:11,color:'#94a3b8',marginTop:6}}>Credit already given to customers is not affected. Expired credit does not come back to the pool; credit taken back does.</p>
+          <p style={{fontSize:11,color:'#94a3b8',marginTop:6}}>Credit already given stays. Taken-back credit returns to the pool; expired credit does not.</p>
         </div>
         <div style={{display:'flex',justifyContent:'flex-end',gap:8,padding:'14px 22px',borderTop:'1px solid #eef2f7',background:'#f8fafc'}}>
           <button className="senda-btn senda-btn-ghost" onClick={onClose}>Cancel</button>
@@ -14237,7 +14237,7 @@ function FreePoolHistory({ partner, onBack }) {
   return (
     <div>
       <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={onBack} style={{marginBottom:12}}>‹ All partners</button>
-      <SectionHeader title={`${partner.name} — free SMS history`} subtitle={kind === 'pool' ? 'Every time the pool was set or topped up, newest first. Choose "Everything" to also see what was given to customers, taken back or expired.' : 'Everything given, taken back, expired or changed in the pool, newest first'}/>
+      <SectionHeader title={`${partner.name} — free SMS history`} subtitle={kind === 'pool' ? 'Pool changes, newest first. Pick "Everything" to include credit given, taken back or expired.' : 'Everything given, taken back, expired or changed in the pool, newest first'}/>
       {summary && (
         <div style={{display:'flex',gap:12,marginBottom:14,flexWrap:'wrap'}}>
           {[['Set aside', summary.assigned], ['Given out', summary.granted], ['Left to give', summary.remaining]].map(([label, value]) => (
@@ -14311,7 +14311,7 @@ function FreeSmsPoolTab() {
   if (viewing) return <FreePoolHistory partner={viewing} onBack={()=>{ setViewing(null); reload(); }}/>;
   return (
     <div>
-      <SectionHeader title="Free SMS pool" subtitle="Free SMS Mifumo sets aside for a partner (such as Kuza). The partner's system gives it to its own customers; this page controls how much it may give."/>
+      <SectionHeader title="Free SMS pool" subtitle="Free SMS set aside for a partner to give its own customers. Control how much here."/>
       {summary && (
         <>
           <div style={groupLabel}>Pool Summary</div>
@@ -15015,7 +15015,7 @@ function EmailReportsTab() {
 
   return (
     <div className="senda-fade-in">
-      <SectionHeader title="Email Reports" subtitle="Choose who receives the daily admin reports and assign system issues by email"/>
+      <SectionHeader title="Email Reports" subtitle="Who gets the daily admin reports and issue assignments."/>
       <div style={{display:'flex',gap:4,marginBottom:16,flexWrap:'wrap'}}>
         {tabs.map(t => (
           <button key={t.id} className="senda-btn senda-btn-sm" onClick={() => setSub(t.id)}
@@ -15184,7 +15184,7 @@ function CreditAlertsTab() {
   ];
   return (
     <div className="senda-fade-in">
-      <SectionHeader title="Credit Alerts" subtitle="Low-balance notifications for every tenant with an approved sender ID; free-credit-expiry notifications for direct customers only"/>
+      <SectionHeader title="Credit Alerts" subtitle="Low-balance and free-credit-expiry notifications."/>
       <div style={{display:'flex',gap:4,marginBottom:16,flexWrap:'wrap'}}>
         {tabs.map(t => (
           <button key={t.id} className="senda-btn senda-btn-sm" onClick={()=>setSub(t.id)}
@@ -15281,7 +15281,7 @@ function NetProfitTab() {
 
   return (
     <div className="senda-fade-in">
-      <SectionHeader title="Net Profit" subtitle="Revenue, cost and profit for SMS, sender IDs and the call center, each on its own. The last tab, All together, adds them up." />
+      <SectionHeader title="Net Profit" subtitle="Revenue, cost and profit per product. All together sums them up." />
 
       <div className="senda-card" style={{ padding:'16px 18px', marginBottom:16 }}>
         <div style={{ fontSize:13, fontWeight:700, color:'#0f172a', marginBottom:4 }}>What each product costs us</div>
@@ -15472,8 +15472,7 @@ function AgentAccountsTab() {
     <div style={{padding:24}}>
       <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Agent Accounts</h2>
       <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 14px',maxWidth:820,lineHeight:1.55}}>
-        Choose an organization to see its call-center agent logins. Press <b>Generate temporary passwords</b> to give the chosen agents new ones and get a plain report you can copy and send to the
-        organization. Passwords cannot be read back later, so the report is shown only once. Every agent must choose their own password at their first sign-in.
+        Pick an organization to see its agent logins. <b>Generate temporary passwords</b> gives a one-time report to send on; agents reset theirs at first sign-in.
       </p>
       {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10}}>{error}</div>}
 
@@ -15588,7 +15587,7 @@ function IvrFlowsTab() {
         <div>
           <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>IVR Flows</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            Call-flow content across every tenant — separate from SMS/message content in Messaging.
+            Call-flow content across every tenant.
           </p>
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
@@ -15703,7 +15702,7 @@ function AnalysisAlertsTab() {
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}>
         <div>
           <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Analysis Alerts</h2>
-          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Call analyses that failed in a way someone should act on. Each one is also emailed to SENDA staff.</p>
+          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Call analyses that failed and need a look. Also emailed to staff.</p>
         </div>
         <label style={{fontSize:13,color:'#475569',display:'flex',alignItems:'center',gap:6}}>
           <input type="checkbox" checked={showAll} onChange={e=>setShowAll(e.target.checked)}/> Show resolved
@@ -15931,7 +15930,7 @@ function DemoRequestsTab() {
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap'}}>
         <div>
           <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a'}}>Demo Requests</h2>
-          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>People who filled in the website's "Book a demo" form. Review each lead, note what was discussed and move it through the pipeline.</p>
+          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Leads from the website's "Book a demo" form.</p>
         </div>
         <button className="senda-btn senda-btn-sm" onClick={exportCsv}><Download size={14}/> Export CSV</button>
       </div>
@@ -16075,7 +16074,7 @@ function DeletionRequestsTab() {
     <div style={{display:'grid',gap:16}}>
       <div>
         <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a'}}>Inbox Data Deletion</h2>
-        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Organizations whose owner or admin asked to delete the shared Team Inbox data (conversations, messages, notes, WhatsApp call records). Accounts and everything else stay. Nothing is removed until you approve it here, and approval is permanent.</p>
+        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Requests to delete shared Team Inbox data. Accounts stay. Approval here is required and permanent.</p>
       </div>
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
         {STATUSES.map(s => (
@@ -16271,8 +16270,7 @@ function AnalysisWhatsAppTab() {
     <div style={{padding:24}}>
       <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>WhatsApp Reports</h2>
       <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 14px'}}>
-        The call-center report, as a PDF on WhatsApp, sent from SENDA's WhatsApp number at the same times as the email report. For each organization, choose who receives it. Below is a log of
-        every WhatsApp sent: who, when and for which organization. Switching it on and the report times are the same as for the email report; only the numbers are different.
+        The call-center report as a PDF on WhatsApp, on the same schedule as email. Pick who receives it per organization. Full send log below.
       </p>
       {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10}}>{error}</div>}
 
@@ -16616,9 +16614,7 @@ function AnalysisEmailsTab() {
     <div style={{padding:24}}>
       <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Analysis Emails</h2>
       <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 14px'}}>
-        For each organization, choose the language of its call-analysis emails and exactly who receives them. Below is a log of every email sent: who, when and for which organization.
-        When you choose "Only the assigned addresses", nobody else gets the analysis, not even the organization's owner.
-        When the reports are sent, and whether call summaries are emailed at all, is set under Voice Numbers → Report and summary emails.
+        Set the language and recipients of each org's call-analysis emails. Full send log below. Timing lives under Voice Numbers → Report and summary emails.
       </p>
       {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10}}>{error}</div>}
 
@@ -16733,7 +16729,7 @@ function AnalysisEmailsTab() {
           )}
           <div style={{borderTop:'1px solid #eef2f7',paddingTop:10,marginBottom:10}}>
             <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>The analysis email</div>
-            <p style={{fontSize:11.5,color:'#94a3b8',margin:'3px 0 6px'}}>See exactly what the organization receives, in the language chosen above. Nothing is sent. It uses this organization's latest finished analysis, or a marked sample when it has none.</p>
+            <p style={{fontSize:11.5,color:'#94a3b8',margin:'3px 0 6px'}}>Preview what the organization gets, in the language above. Not sent.</p>
             <div style={{display:'flex',gap:8,marginBottom:12}}>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => previewAnalysisEmail('instant')}>Preview the email after each call</button>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => previewAnalysisEmail('digest')}>Preview the digest email</button>
@@ -16745,8 +16741,7 @@ function AnalysisEmailsTab() {
               Send the Daily Call Intelligence Report (one-page PDF + email) every evening
             </label>
             <p style={{fontSize:11.5,color:'#94a3b8',margin:'3px 0 6px'}}>
-              Goes to the same addresses and in the same language as chosen above, once a day after 20:00 in the organization's time zone. It is built from that day's real call records.
-              Preview shows today's report so far; nothing is sent.
+              Sent once a day after 18:00 in the org's time zone, to the same addresses and language. Preview shows today so far; not sent.
             </p>
             <div style={{display:'flex',gap:8}}>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => preview('html')}>Preview email</button>
@@ -16764,7 +16759,7 @@ function AnalysisEmailsTab() {
           <div style={{borderTop:'1px solid #eef2f7',paddingTop:10,marginBottom:10}}>
             <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Send the report now</div>
             <p style={{fontSize:11.5,color:'#94a3b8',margin:'3px 0 6px'}}>
-              One-page PDF plus an email, in the language chosen above, to the assigned addresses only. It covers the last 24 hours or the last 7 days up to this moment, from the real call records. The link in the email opens this organization's own domain. Preview first: nothing is sent.
+              PDF and email to the assigned addresses, in the language above, covering the last 24 hours or 7 days. Preview first; not sent.
             </p>
             <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => preview('pdf', 1, 24)}>Preview last 24 hours (PDF)</button>
@@ -16773,7 +16768,7 @@ function AnalysisEmailsTab() {
               <button className="senda-btn senda-btn-sm" disabled={busy} onClick={() => sendNow('7d')}>Send last 7 days now</button>
             </div>
           </div>
-          <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}>Nobody receives the analysis just for being an owner or an admin: an address gets it only when it is assigned (here, or by the organization in its AI settings under "Send the analysis to"). The same addresses receive the daily and weekly reports. English uses the analysis' English version. If a call has none yet, that email is sent in Swahili and says so. Nothing is sent to anyone until the next call analysis finishes.</p>
+          <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}>Only assigned addresses get the analysis and the daily/weekly reports. English uses the English version; if a call has none, that email goes in Swahili and says so.</p>
           <div style={{display:'flex',gap:8}}>
             <button className="senda-btn senda-btn-sm" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setEdit(null)}>Cancel</button>
@@ -16960,8 +16955,7 @@ function VoiceUsageTab() {
         <div>
           <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Voice Usage &amp; Billing</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            Real call usage per plan, compared with what the provider reported. Reporting time zone: <b>{data?.timezone || '…'}</b>
-            {data ? ` · ${data.period.from} to ${data.period.to}` : ''}. Click any number to see the calls behind it.
+            Call usage per plan. Time zone: <b>{data?.timezone || '…'}</b>{data ? ` · ${data.period.from} to ${data.period.to}` : ''}. Click any number for the calls behind it.
           </p>
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
@@ -16970,7 +16964,6 @@ function VoiceUsageTab() {
           </select>
           {range === 'custom' && <><input type="date" className="senda-input" style={{...sel,minWidth:140}} value={from} onChange={e => setFrom(e.target.value)}/><input type="date" className="senda-input" style={{...sel,minWidth:140}} value={to} onChange={e => setTo(e.target.value)}/></>}
           <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={exportCsv}>Export CSV</button>
-          <button className="senda-btn senda-btn-sm" disabled={busy} onClick={reconcileNow}>{busy ? 'Checking…' : 'Reconcile now'}</button>
         </div>
       </div>
 
@@ -16992,13 +16985,9 @@ function VoiceUsageTab() {
           </div>
           <div style={groupLabel}>Minutes &amp; cost</div>
           <div style={statGrid}>
-            {card('Connected minutes', fmtN(T.connected_minutes, 1), null, '#0f172a', 'time an agent or the AI was connected')}
-            {card('Customer-billable minutes', fmtN(T.customer_billable_minutes, 1), null, '#0f172a', "by each plan's billing policy")}
-            {card('Provider-billable minutes', T.provider_billable_minutes === null ? 'not set' : fmtN(T.provider_billable_minutes, 1), null, T.provider_billable_minutes === null ? '#b45309' : '#0f172a', data.provider_billing_step_known ? `${T.calls_with_provider_report} calls with a provider report` : "set the provider's billing step below")}
-            {card('Provider-reported cost', cost(T.provider_cost), null, '#0f172a', `${T.calls_with_provider_cost} of ${T.calls_total} calls report an amount`)}
-            {card('Expected provider cost', cost(T.expected_provider_cost), null, '#0f172a', T.calls_with_expected_cost ? `${T.calls_with_expected_cost} calls with a rate` : 'enter the provider rates below')}
-            {card('Cost variance', cost(T.cost_variance), () => setFilter({ recon: 'cost_mismatch' }), '#0f172a', 'expected minus reported')}
-            {card('Duration variance', T.duration_variance_minutes === null ? '—' : `${T.duration_variance_minutes > 0 ? '+' : ''}${fmtN(T.duration_variance_minutes, 2)} min`, () => setFilter({ recon: 'issues' }), Math.abs(T.duration_variance_minutes || 0) > 0 ? '#b45309' : '#0f172a', 'customer-billable minus provider-billable')}
+            {card('Connected minutes', fmtN(T.connected_minutes, 1), null, '#0f172a', 'agent or AI on the line')}
+            {card('Customer-billable minutes', fmtN(T.customer_billable_minutes, 1), null, '#0f172a', "by each plan's policy")}
+            {card('Provider-reported cost', cost(T.provider_cost), null, '#0f172a', `${T.calls_with_provider_cost} of ${T.calls_total} calls`)}
           </div>
           <div style={groupLabel}>Limits &amp; requests</div>
           <div style={statGrid}>
@@ -17006,19 +16995,7 @@ function VoiceUsageTab() {
             {card('Near their limit', fmtN(T.orgs_approaching_limit), null, '#b45309', '80% or more used')}
             {card('Allowance used up', fmtN(T.orgs_exhausted), null, '#b91c1c')}
           </div>
-          <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 12px'}}>{data.variance_note} Customer revenue is not shown: plans are subscriptions, so there is no per-minute customer charge to total.</p>
-
-          <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:12}}>
-            <span style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Reconciliation:</span>
-            {Object.entries(RECON).map(([k, [label, color]]) => (
-              <button key={k} onClick={() => setFilter({ recon: k })} style={{border:`1px solid ${color}33`,background:'#fff',color,borderRadius:8,padding:'3px 10px',fontSize:12,fontWeight:700,cursor:'pointer'}}>{label} · {fmtN(data.recon[k])}</button>
-            ))}
-            <span style={{fontSize:11.5,color:'#94a3b8'}}>
-              Last successful sync: {fmtT(data.sync.last_successful_run)} · latest provider report: {fmtT(data.sync.latest_provider_report_at)}
-              {data.sync.failed_runs_recent ? <b style={{color:'#b91c1c'}}> · {data.sync.failed_runs_recent} failed run(s) in 2 days</b> : null}
-            </span>
-          </div>
-          <p style={{fontSize:11.5,color:'#94a3b8',margin:'-6px 0 12px'}}>{data.sync.note}</p>
+          <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 12px'}}>Plans are subscriptions, so there's no per-minute customer charge to total.</p>
 
           {(data.exhausted.length > 0 || data.approaching.length > 0) && (
             <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'8px 12px',marginBottom:12,fontSize:12.5}}>
@@ -17139,8 +17116,7 @@ function VoiceUsageTab() {
           <div>
             <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Usage notice emails</div>
             <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 0',maxWidth:640}}>
-              When an organization reaches 80%, 90% and 100% of its minutes, the notice always shows in its app. When this is <b>Allowed</b>, the notice is also emailed to its owners and admins.
-              While <b>Paused</b> no usage email is sent (use this while testing). A notice created while paused stays in the app only; it is not emailed later.
+              Alerts at 80%, 90% and 100% always show in the org's app. <b>Allowed</b> also emails owners and admins; <b>Paused</b> is app-only.
             </p>
           </div>
           {cfg && (
@@ -17156,44 +17132,8 @@ function VoiceUsageTab() {
       </div>
 
       <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Provider reconciliation settings</div>
-        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>The provider's billing step comes from its price list and is not guessed: until you set it, provider-billable minutes show as "not set".</p>
-        {cfg && (
-          <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end'}}>
-            {numInput(cfg, setCfg, 'provider_increment_seconds', "Provider billing step (s)", 'e.g. 60')}
-            {numInput(cfg, setCfg, 'recon_tolerance_seconds', 'Match tolerance (s)')}
-            {numInput(cfg, setCfg, 'recon_window_minutes', 'Wait for provider report (min)')}
-            {numInput(cfg, setCfg, 'recon_cost_tolerance_percent', 'Cost tolerance (%)')}
-            <button className="senda-btn senda-btn-sm" onClick={saveCfg}>Save</button>
-          </div>
-        )}
-      </div>
-
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Provider rates (from the provider's price list)</div>
-        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>With a rate for a direction and currency, the provider's billing step above and a reported amount, SENDA works out the cost it expected and flags calls that differ. Rates are only added: a new one applies from its date, so past calls keep theirs. Nothing is guessed: without a rate there is no expected cost.</p>
-        <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'flex-end',marginBottom:8}}>
-          <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Direction
-            <select className="senda-input" style={{...sel,height:32}} value={rate.direction} onChange={e => setRate({ ...rate, direction: e.target.value })}><option value="inbound">Incoming</option><option value="outbound">Outgoing</option></select></label>
-          {numInput(rate, setRate, 'currency', 'Currency', 'KES')}
-          {numInput(rate, setRate, 'rate_per_minute', 'Rate per minute', '1.50')}
-          <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>From
-            <input type="date" className="senda-input" style={{...sel,height:32,minWidth:140}} value={rate.effective_from} onChange={e => setRate({ ...rate, effective_from: e.target.value })}/></label>
-          {numInput(rate, setRate, 'note', 'Note', 'price list 2026')}
-          <button className="senda-btn senda-btn-sm" disabled={!rate.currency || !rate.rate_per_minute} onClick={addRate}>Add rate</button>
-        </div>
-        {rates.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No rates yet.</div>}
-        {rates.map(r => (
-          <div key={r.id} style={{display:'flex',justifyContent:'space-between',gap:8,border:'1px solid #eef2f7',borderRadius:8,padding:'5px 10px',marginBottom:4,fontSize:12.5}}>
-            <span><b>{r.direction === 'inbound' ? 'Incoming' : 'Outgoing'}</b> · {r.currency} {r.rate_per_minute} per minute · from {r.effective_from}{r.note ? ` · ${r.note}` : ''}</span>
-            <button onClick={() => removeRate(r.id)} style={{border:'none',background:'none',color:'#b91c1c',fontWeight:700,cursor:'pointer'}}>Remove</button>
-          </div>
-        ))}
-      </div>
-
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
         <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Requests for more minutes</div>
-        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Approving adds the minutes to that organization's allowance as an audited adjustment. There is no online payment here: confirm payment first.</p>
+        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Approving adds the minutes to the org's allowance. Confirm payment first — there's no online payment here.</p>
         {requests.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No requests.</div>}
         {requests.map(r => (
           <div key={r.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap',border:'1px solid #eef2f7',borderRadius:8,padding:'6px 10px',marginBottom:4,fontSize:12.5}}>
@@ -17393,8 +17333,7 @@ function VoiceRecordingsTab() {
       <div style={{marginBottom:14}}>
         <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Recordings: original and enhanced</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-          Every organization's recordings. Listen to the original and its noise-reduced copy one after the other (use "Hear the other from here" to continue from the same second),
-          and make a copy for any recording that has none. The original is never changed.
+          Every organization's recordings. Compare original and noise-reduced copy, or make a copy where there's none. Originals stay untouched.
         </p>
       </div>
 
@@ -17610,7 +17549,7 @@ function VoiceCallLogsTab() {
         <div>
           <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Call logs</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            Every organization's calls, read-only. Calls an organization deleted stay here, marked deleted. Click a call for its IVR path, queue events, agents, notes and AI summary.
+            Every organization's calls, read-only. Click a call for its IVR path, queue events, agents, notes and AI summary.
           </p>
         </div>
         <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={csv} disabled={!data.results.length}>Download this page (CSV)</button>
@@ -18379,8 +18318,8 @@ function VoiceNumbersTab() {
           <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>{view === 'numbers' ? 'Voice Numbers' : 'Voice settings'}</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
             {view === 'numbers'
-              ? "Every tenant's number assignment across the platform — release one to free it back into the unassigned pool."
-              : 'Platform-wide voice settings, grouped by what they do. They apply to every organization.'}
+              ? "Number assignments across every tenant. Release one to free it up."
+              : 'Platform-wide voice settings. Apply to every organization.'}
           </p>
         </div>
         {view === 'numbers' && (
@@ -18509,7 +18448,7 @@ function VoiceNumbersTab() {
         <div style={{display:'flex',flexDirection:'column',gap:8}}>
           <label style={{display:'flex',gap:8,alignItems:'flex-start',fontSize:13,cursor:'pointer'}}>
             <input type="radio" name="sum-mode" checked={sumMode === 'instant'} onChange={() => setSumMode('instant')} style={{marginTop:3}}/>
-            <span><b>{callSummaryEmails ? 'Right after each call' : 'No set times'}</b><br/><span style={{fontSize:12,color:'#64748b'}}>{callSummaryEmails ? 'One email per finished call.' : 'The 24-hour report is sent once a day at the standard time (20:00).'}</span></span>
+            <span><b>{callSummaryEmails ? 'Right after each call' : 'No set times'}</b><br/><span style={{fontSize:12,color:'#64748b'}}>{callSummaryEmails ? 'One email per finished call.' : 'The 24-hour report is sent once a day at the standard time (18:00).'}</span></span>
           </label>
           <label style={{display:'flex',gap:8,alignItems:'flex-start',fontSize:13,cursor:'pointer'}}>
             <input type="radio" name="sum-mode" checked={sumMode === 'digest'} onChange={() => { setSumMode('digest'); if (sumTimes.length === 0) setSumTimes(['18:00']); }} style={{marginTop:3}}/>
@@ -19000,10 +18939,7 @@ function UserFeatureAccessTab() {
         <div>
           <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Feature Access</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            Grant or revoke each user's access to SMS/messaging and to the Voice/IVR flow builder —
-            give a user SMS only, IVR only, or both, based on what they've paid for. Both toggles are
-            deny/allow per user with no automatic bypass by role: SMS starts on for everyone, IVR
-            starts off until switched on here.
+            Grant each user SMS, IVR, or both. SMS starts on for everyone; IVR starts off until switched on here.
           </p>
         </div>
         <input className="senda-input" placeholder="Search by name, email..." value={search}
@@ -19361,8 +19297,7 @@ function OrganizationsPanel() {
     <div style={{padding:24}}>
       <div style={{display:'flex',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}}>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:0,maxWidth:560}}>
-          Organization-level access. Open an organization to manage its plan, feature overrides, branding/domains, usage and audit history.
-          Per-user SMS/IVR toggles are under <b>Users</b>.
+          Open an organization to manage its plan, feature overrides, branding, usage and audit history. Per-user SMS/IVR toggles live under <b>Users</b>.
         </p>
         <input className="senda-input" placeholder="Search name, subdomain, member email…" value={q}
           onChange={e=>{setQ(e.target.value);setOffset(0);}} style={{width:280,height:38,fontSize:13}}/>
@@ -19479,8 +19414,7 @@ function WaOtpTab() {
       <div style={{marginBottom:22}}>
         <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>WhatsApp Verification Codes</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0',lineHeight:1.55,maxWidth:680}}>
-          Send sign-up, account-confirmation and password-reset codes over WhatsApp. If WhatsApp cannot deliver, the code goes by SMS as before.
-          Your WhatsApp number and its approved templates come from the credentials saved under WhatsApp Credentials.
+          Send sign-up, confirmation and reset codes over WhatsApp, falling back to SMS. Number and templates come from WhatsApp Credentials.
         </p>
       </div>
       {error ? (
@@ -19599,9 +19533,7 @@ function ComingSoonTab() {
       <div style={{marginBottom:18}}>
         <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Coming Soon</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-          Mark a feature as "Coming Soon" for every user at once — it stays visible in the
-          nav with a "Soon" badge, but opening it shows a locked notice instead of the real
-          page. Independent of the per-user Feature Access toggles.
+          Flag a feature as "Coming Soon" for everyone. It stays in the nav with a "Soon" badge but opens a locked notice. Separate from per-user Feature Access.
         </p>
       </div>
 
@@ -20598,7 +20530,7 @@ function OperationsTab() {
     <div className="senda-fade-in">
       <div style={{marginBottom:18}}>
         <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Operations</h2>
-        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>External system administration and platform configuration links</p>
+        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>External admin and config links</p>
       </div>
       <DefaultWhatsAppCredentials />
       <div className="senda-card" style={{
@@ -20610,7 +20542,7 @@ function OperationsTab() {
           <div>
             <p style={{fontSize:13,fontWeight:600,color:'#92400e',margin:0}}>Session Cookie Authentication Required</p>
             <p style={{fontSize:12,color:'#b45309',margin:'3px 0 0',lineHeight:1.5}}>
-              These pages use Django session authentication — not Bearer tokens. Log in as a staff or superuser on sys-admin-control-v3 before opening these links.
+              These pages use session login, not tokens. Sign in as staff on sys-admin-control-v3 first.
             </p>
           </div>
         </div>
@@ -22733,7 +22665,7 @@ function SmsTemplatesTab() {
 
   return (
     <div className="senda-fade-in">
-      <SectionHeader title="SMS Templates" subtitle="Ready-made Swahili marketing SMS — edit any of them, then send straight to the Broadcast composer. Usage count only ticks up on an actual send, not on preview." />
+      <SectionHeader title="SMS Templates" subtitle="Ready-made Swahili marketing SMS. Edit, then send to the Broadcast composer." />
 
       <div style={{ display:'flex', flexWrap:'wrap', gap:6, margin:'14px 0' }}>
         {TEMPLATE_CATEGORIES.map(c => (
