@@ -16822,7 +16822,7 @@ function VoiceUsageTab() {
   const [page, setPage]       = useState(1);
   const [orgId, setOrgId]     = useState(null);
   const [org, setOrg]         = useState(null);
-  const [adj, setAdj]         = useState({ meter: 'outbound', minutes: '', reason: '' });
+  const [adj, setAdj]         = useState({ meter: 'outbound', minutes: '', reason: '', notify: true });
   const [policies, setPolicies] = useState([]);
   const [pol, setPol]         = useState(null);          // policy being edited
   const [cfg, setCfg]         = useState(null);
@@ -16831,6 +16831,8 @@ function VoiceUsageTab() {
   const [rate, setRate]       = useState({ direction: 'inbound', currency: '', rate_per_minute: '', effective_from: '', note: '' });
   const [requests, setRequests] = useState([]);
   const [grant, setGrant]     = useState({});           // request id -> minutes to approve
+  const [billCfg, setBillCfg] = useState(null);         // usage-based billing rates + schedule
+  const [bills, setBills]     = useState([]);
   const [PAGE, setPageSize] = useAdminPageSize('voice-usage-calls');
 
   const q = (extra = {}) => {
@@ -16859,12 +16861,28 @@ function VoiceUsageTab() {
   useEffect(() => {
     voiceAdminFetch('/voice/admin/voice-usage/policies/', {}, onLogout).then(res => { if (res.success) setPolicies(res.data || []); });
     voiceAdminFetch('/voice/admin/voice-usage/settings/', {}, onLogout).then(res => { if (res.success) setCfg(res.data); });
+    voiceAdminFetch('/voice/admin/voice-usage/billing/', {}, onLogout).then(res => { if (res.success) setBillCfg(res.data); });
     loadRatesAndRequests();
+    loadBills();
   }, [onLogout]);   // eslint-disable-line react-hooks/exhaustive-deps
   const loadRatesAndRequests = () => {
     voiceAdminFetch('/voice/admin/voice-usage/rates/', {}, onLogout).then(res => { if (res.success) setRates(res.data || []); });
     voiceAdminFetch('/voice/admin/voice-usage/requests/', {}, onLogout).then(res => { if (res.success) setRequests(res.data || []); });
   };
+  const loadBills = () => voiceAdminFetch('/voice/admin/voice-usage/bills/', {}, onLogout).then(res => { if (res.success) setBills(res.data || []); });
+  const saveBilling = () => {
+    voiceAdminFetch('/voice/admin/voice-usage/billing/', { method: 'PUT', body: JSON.stringify(billCfg) }, onLogout).then(res => {
+      if (!res.success) { showToast?.(errText(res, 'Could not save billing settings.'), 'error'); return; }
+      setBillCfg(res.data); showToast?.('Billing settings saved.', 'success');
+    });
+  };
+  const sendBill = (tenantId, resend = false) => {
+    voiceAdminFetch('/voice/admin/voice-usage/bills/send/', { method: 'POST', body: JSON.stringify({ tenant_id: tenantId, resend }) }, onLogout).then(res => {
+      if (!res.success) { showToast?.(errText(res, 'Could not send the bill.'), 'error'); return; }
+      showToast?.(`Bill ${res.data.number} · ${res.data.currency} ${res.data.amount} ${res.data.status}.`, 'success'); loadBills();
+    });
+  };
+  const markBillPaid = (id, paid) => voiceAdminFetch(`/voice/admin/voice-usage/bills/${id}/paid/`, { method: 'POST', body: JSON.stringify({ paid }) }, onLogout).then(res => { if (res.success) loadBills(); });
   const addRate = () => {
     voiceAdminFetch('/voice/admin/voice-usage/rates/', { method: 'POST', body: JSON.stringify(rate) }, onLogout).then(res => {
       if (!res.success) { showToast?.(errText(res, 'Could not save the rate.'), 'error'); return; }
@@ -16902,8 +16920,8 @@ function VoiceUsageTab() {
   const saveAdjust = () => {
     voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/adjust/`, { method: 'POST', body: JSON.stringify({ ...adj, minutes: Number(adj.minutes) }) }, onLogout).then(res => {
       if (!res.success) { showToast?.(errText(res, 'Could not save the adjustment.'), 'error'); return; }
-      showToast?.('Adjustment saved and recorded.', 'success');
-      setAdj({ meter: adj.meter, minutes: '', reason: '' });
+      showToast?.(res.data?.notified ? 'Saved. The organization was emailed.' : 'Adjustment saved and recorded.', 'success');
+      setAdj({ meter: adj.meter, minutes: '', reason: '', notify: adj.notify });
       voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/`, {}, onLogout).then(r => { if (r.success) setOrg(r.data); });
     });
   };
@@ -17133,8 +17151,16 @@ function VoiceUsageTab() {
             </label>
             <button className="senda-btn senda-btn-sm" disabled={!adj.minutes || !adj.reason.trim()} onClick={saveAdjust}>Save adjustment</button>
           </div>
+          <label style={{fontSize:12,color:'#334155',display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
+            <input type="checkbox" checked={adj.notify} onChange={e => setAdj({ ...adj, notify: e.target.checked })}/>
+            Notify the organization when adding minutes (email + dashboard notice)
+          </label>
           {org.adjustments.length > 0 && <div style={{fontSize:12,color:'#64748b'}}>{org.adjustments.map((a, i) => <div key={i}>{fmtT(a.at)} · {a.meter} {a.minutes > 0 ? '+' : ''}{a.minutes} min · {a.reason} · {a.by}</div>)}</div>}
           {org.notices.length > 0 && <div style={{fontSize:12,color:'#64748b',marginTop:6}}><b>Notices sent:</b>{org.notices.map((n, i) => <div key={i}>{fmtT(n.at)} · {n.meter} {n.threshold}% · {n.emailed ? 'emailed' : 'dashboard only'}</div>)}</div>}
+          <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
+            <button className="senda-btn senda-btn-sm" onClick={() => sendBill(org.tenant_id)}>Send bill (last month)</button>
+            <span style={{fontSize:11.5,color:'#94a3b8'}}>Usage-based invoice (PDF email + SMS) for the previous month.</span>
+          </div>
         </div>
       )}
 
@@ -17156,6 +17182,48 @@ function VoiceUsageTab() {
             </div>
           )}
         </div>
+      </div>
+
+      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Monthly voice billing</div>
+        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Usage-based: organizations are billed for the voice minutes they used, at the per-minute rates below. Invoices go out as a PDF email + SMS summary — automatically each month and/or with each organization's "Send bill" button.</p>
+        {billCfg && (
+          <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end',marginBottom:10}}>
+            {numInput(billCfg, setBillCfg, 'customer_rate_inbound', 'Incoming / min')}
+            {numInput(billCfg, setBillCfg, 'customer_rate_outbound', 'Outgoing / min')}
+            {numInput(billCfg, setBillCfg, 'billing_currency', 'Currency', 'TZS')}
+            {numInput(billCfg, setBillCfg, 'billing_sms_sender_id', 'SMS sender ID')}
+            {numInput(billCfg, setBillCfg, 'billing_day', 'Auto day (1–28)')}
+            <label style={{fontSize:12,color:'#334155',display:'flex',alignItems:'center',gap:6}}><input type="checkbox" checked={!!billCfg.billing_auto_enabled} onChange={e => setBillCfg({ ...billCfg, billing_auto_enabled: e.target.checked })}/>Send automatically each month</label>
+            <button className="senda-btn senda-btn-sm" onClick={saveBilling}>Save</button>
+          </div>
+        )}
+        {bills.length === 0
+          ? <div style={{fontSize:12.5,color:'#94a3b8'}}>No bills yet. Use an organization's "Send bill" button, or turn on automatic monthly billing above.</div>
+          : (
+          <div style={{overflowX:'auto'}}>
+            <table style={{width:'100%',borderCollapse:'collapse'}}>
+              <thead><tr style={{background:'#f8fafc'}}><th style={th}>Number</th><th style={th}>Organization</th><th style={th}>Period</th><th style={th}>In / out min</th><th style={th}>Amount</th><th style={th}>Status</th><th style={th}>Sent</th><th style={th}></th></tr></thead>
+              <tbody>
+                {bills.map(b => (
+                  <tr key={b.id} style={{borderTop:'1px solid #f1f5f9'}}>
+                    <td style={td}>{b.number}</td><td style={td}>{b.tenant}</td><td style={td}>{b.period}</td>
+                    <td style={td}>{fmtN(b.inbound_minutes)} / {fmtN(b.outbound_minutes)}</td>
+                    <td style={td}><b>{b.currency} {b.amount}</b></td>
+                    <td style={{...td,fontWeight:700,color:b.status === 'paid' ? '#15803d' : b.status === 'sent' ? '#0f172a' : '#64748b'}}>{b.status}</td>
+                    <td style={td}>{b.emailed ? '✉' : ''}{b.sms_sent ? ' ✆' : ''}</td>
+                    <td style={{...td,whiteSpace:'nowrap'}}>
+                      {b.status !== 'paid'
+                        ? <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => markBillPaid(b.id, true)}>Mark paid</button>
+                        : <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => markBillPaid(b.id, false)}>Unpaid</button>}
+                      <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => sendBill(b.tenant_id, true)}>Resend</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          )}
       </div>
 
       <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>

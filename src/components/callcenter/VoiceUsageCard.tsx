@@ -27,6 +27,7 @@ interface UsagePayload {
   active_calls: number;
   notices: Array<{ id: string; meter: string; threshold: number; at: string; message_en: string; message_sw: string; unread: boolean }>;
   recent_calls: Array<{ call_id: string; direction: string; started_at: string; call_seconds: number; billable_minutes: number }>;
+  grants?: Array<{ id: string; meter: string; minutes: number; reason: string; at: string }>;
 }
 
 export function VoiceUsageCard() {
@@ -113,6 +114,17 @@ export function VoiceUsageCard() {
         {unread.length > 0 && (
           <Button size="sm" variant="outline" onClick={markRead}>{t(ccKey("cc.usage.mark_read"))}</Button>
         )}
+        {(data.grants ?? []).slice(0, 3).map((g) => (
+          <p key={g.id} className="flex items-start gap-2 rounded-md bg-emerald-50 p-2.5 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
+            <span className="mt-0.5 shrink-0">✓</span>
+            <span className="flex-1">
+              {language === "sw"
+                ? `Dakika ${g.minutes.toLocaleString()} ${g.meter === "outbound" ? "za kupiga simu" : g.meter === "inbound" ? "za kupokea simu" : "za simu"} zimeongezwa kwenye mpango wako · ${when(g.at)}`
+                : `${g.minutes.toLocaleString()} ${g.meter === "shared" ? "voice" : g.meter} minutes added to your plan · ${when(g.at)}`}
+              {g.reason ? ` · ${g.reason}` : ""}
+            </span>
+          </p>
+        ))}
         <div className="grid gap-4 sm:grid-cols-2">
           {data.meters.map((m) => {
             const pct = Math.min(100, Math.round(m.percent ?? 0));
