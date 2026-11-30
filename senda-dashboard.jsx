@@ -16821,6 +16821,7 @@ function VoiceUsageTab() {
   const [calls, setCalls]     = useState({ count: 0, results: [] });
   const [page, setPage]       = useState(1);
   const [orgId, setOrgId]     = useState(null);
+  const [orgErr, setOrgErr]   = useState(null);
   const [org, setOrg]         = useState(null);
   const [adj, setAdj]         = useState({ meter: 'outbound', minutes: '', reason: '', notify: true });
   const [policies, setPolicies] = useState([]);
@@ -16897,8 +16898,12 @@ function VoiceUsageTab() {
     });
   };
   useEffect(() => {
-    if (!orgId) { setOrg(null); return; }
-    voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/`, {}, onLogout).then(res => { if (res.success) setOrg(res.data); });
+    if (!orgId) { setOrg(null); setOrgErr(null); return; }
+    setOrg(null); setOrgErr(null);
+    voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/`, {}, onLogout).then(res => {
+      if (res.success) setOrg(res.data); else setOrgErr(errText(res, 'Could not load this organization.'));
+    });
+    setTimeout(() => document.getElementById('org-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }, [orgId, onLogout]);
 
   const exportCsv = async () => {
@@ -17129,8 +17134,14 @@ function VoiceUsageTab() {
         <PagerFooter pageSize={PAGE} setPageSize={setPageSize} page={page} setPage={setPage} hasNext={page * PAGE < calls.count} count={calls.count} label="calls" />
       </div>
 
+      {orgId && !org && (
+        <div id="org-detail" style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'14px 16px',marginBottom:14,fontSize:13,display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
+          <span style={{color:orgErr ? '#b91c1c' : '#64748b'}}>{orgErr || 'Loading organization…'}</span>
+          <button onClick={() => setOrgId(null)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Close</button>
+        </div>
+      )}
       {org && (
-        <div style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
+        <div id="org-detail" style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
             <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>{org.tenant} <span style={{fontWeight:500,color:'#64748b'}}>· {org.plan?.name || 'no plan'} ({org.plan_source}) · cycle {fmtT(org.period.start)} → {fmtT(org.period.end)}</span></div>
             <button onClick={() => setOrgId(null)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Close</button>
