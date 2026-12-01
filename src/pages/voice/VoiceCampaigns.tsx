@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { AppSidebar } from "@/components/layout/AppSidebar";
+import { AppHeader } from "@/components/layout/AppHeader";
 import { useToast } from "@/hooks/use-toast";
 import { voiceApi } from "@/services/voiceApi";
 
@@ -27,6 +29,7 @@ const ACTIVE = new Set(["queued", "running", "scheduled"]);
 
 export default function VoiceCampaigns() {
   const { toast } = useToast();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [list, setList] = useState<Campaign[]>([]);
   const [sel, setSel] = useState<Campaign | null>(null);
   const [recips, setRecips] = useState<Recipient[]>([]);
@@ -122,7 +125,12 @@ export default function VoiceCampaigns() {
 
   const st = sel?.stats || {};
   return (
-    <div className="space-y-4 p-4 sm:p-6">
+    <div className="flex h-screen overflow-hidden bg-background">
+      <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <AppHeader onMenuClick={() => setSidebarOpen(true)} />
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4">
+          <div className="mx-auto max-w-6xl space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Megaphone className="h-5 w-5 text-primary" />
@@ -257,6 +265,9 @@ export default function VoiceCampaigns() {
         ) : (
           <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Select a campaign, or create one.</CardContent></Card>
         )}
+      </div>
+          </div>
+        </main>
       </div>
     </div>
   );
