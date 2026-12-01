@@ -67,6 +67,7 @@ export function getCallCenterSections(user: User | null | undefined): CallCenter
       tabs: ivr
         ? [
             { labelKey: "nav.phone_numbers", href: "/voice/numbers" },
+            { labelKey: "nav.voice_campaigns", href: "/voice/campaigns" },
             { labelKey: "nav.ivr_flows", href: "/voice/ivr" },
             { labelKey: "nav.audio_prompts", href: "/voice/prompts" },
             // Numbers a flow's "transfer" box can ring — not logins (those are Manage → Agents).

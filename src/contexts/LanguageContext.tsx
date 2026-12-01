@@ -57,6 +57,7 @@ const translations = {
     "nav.voice_ivr": "Voice / IVR",
     "nav.ivr_flows": "IVR Flows",
     "nav.phone_numbers": "Phone Numbers",
+    "nav.voice_campaigns": "Voice Campaigns",
     "nav.calls": "Calls",
     "nav.recordings": "Recordings",
     "nav.audio_prompts": "Audio Prompts",

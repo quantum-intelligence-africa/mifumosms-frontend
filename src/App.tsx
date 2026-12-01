@@ -96,6 +96,7 @@ const AISettings = lazy(() => import("./pages/voice/AISettings"));
 const RecordingEnhancement = lazy(() => import("./pages/voice/RecordingEnhancement"));
 const VoiceOverview = lazy(() => import("./pages/voice/VoiceOverview"));
 const IvrFlowBuilder = lazy(() => import("./pages/voice/IvrFlowBuilder"));
+const VoiceCampaigns = lazy(() => import("./pages/voice/VoiceCampaigns"));
 const CallCenterHome = lazy(() => import("./pages/callcenter/Home"));
 const CallCenterAnalytics = lazy(() => import("./pages/callcenter/Analytics"));
 const CallCenterTeams = lazy(() => import("./pages/callcenter/Teams"));
@@ -535,6 +536,11 @@ const AppContent = () => {
               <Route path="/voice/numbers" element={
                 <ProtectedRoute requireIvrAccess comingSoonKey="voice_ivr">
                   <VoiceNumbers />
+                </ProtectedRoute>
+              } />
+              <Route path="/voice/campaigns" element={
+                <ProtectedRoute requireIvrAccess comingSoonKey="voice_ivr">
+                  <VoiceCampaigns />
                 </ProtectedRoute>
               } />
               <Route path="/voice/calls" element={

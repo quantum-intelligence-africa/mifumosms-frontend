@@ -17178,9 +17178,9 @@ function VoiceUsageTab() {
       <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}>
           <div>
-            <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Usage notice emails</div>
-            <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 0',maxWidth:640}}>
-              Alerts at 80%, 90% and 100% always show in the org's app. <b>Allowed</b> also emails owners and admins; <b>Paused</b> is app-only.
+            <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Usage alerts (email + SMS)</div>
+            <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 0',maxWidth:660}}>
+              Alerts at 80%, 90% and 100% always show in the org's app. <b>Allowed</b> also emails <i>and SMSes</i> owners/admins (SMS uses the sender ID set under Monthly billing, and shows in System SMS Log); <b>Paused</b> is app-only.
             </p>
           </div>
           {cfg && (
@@ -17188,8 +17188,8 @@ function VoiceUsageTab() {
               <b style={{color:cfg.usage_emails_enabled ? '#15803d' : '#b45309'}}>{cfg.usage_emails_enabled ? 'Allowed' : 'Paused'}</b>
               <button className="senda-btn senda-btn-sm" onClick={() => voiceAdminFetch('/voice/admin/voice-usage/settings/', { method: 'PUT', body: JSON.stringify({ usage_emails_enabled: !cfg.usage_emails_enabled }) }, onLogout).then(res => {
                 if (!res.success) { showToast?.(errText(res, 'Could not change it.'), 'error'); return; }
-                setCfg(res.data); showToast?.(res.data.usage_emails_enabled ? 'Usage emails are allowed.' : 'Usage emails are paused.', 'success');
-              })}>{cfg.usage_emails_enabled ? 'Pause emails' : 'Allow emails'}</button>
+                setCfg(res.data); showToast?.(res.data.usage_emails_enabled ? 'Usage alerts are allowed.' : 'Usage alerts are paused.', 'success');
+              })}>{cfg.usage_emails_enabled ? 'Pause alerts' : 'Allow alerts'}</button>
             </div>
           )}
         </div>
@@ -17205,10 +17205,13 @@ function VoiceUsageTab() {
             {numInput(billCfg, setBillCfg, 'billing_currency', 'Currency', 'TZS')}
             {numInput(billCfg, setBillCfg, 'billing_sms_sender_id', 'SMS sender ID')}
             {numInput(billCfg, setBillCfg, 'billing_day', 'Auto day (1–28)')}
+            {numInput(billCfg, setBillCfg, 'notify_wa_template', 'WhatsApp template')}
+            {numInput(billCfg, setBillCfg, 'notify_wa_language', 'WA language', 'en')}
             <label style={{fontSize:12,color:'#334155',display:'flex',alignItems:'center',gap:6}}><input type="checkbox" checked={!!billCfg.billing_auto_enabled} onChange={e => setBillCfg({ ...billCfg, billing_auto_enabled: e.target.checked })}/>Send automatically each month</label>
             <button className="senda-btn senda-btn-sm" onClick={saveBilling}>Save</button>
           </div>
         )}
+        <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}>WhatsApp template is an approved template with one body variable {'{{1}}'} = the message; it's used for usage alerts, minutes-added and bills. Blank = no WhatsApp. SMS + WhatsApp sends show in System SMS Log / WhatsApp with delivery status.</p>
         {bills.length === 0
           ? <div style={{fontSize:12.5,color:'#94a3b8'}}>No bills yet. Use an organization's "Send bill" button, or turn on automatic monthly billing above.</div>
           : (

@@ -28,6 +28,11 @@ const VOICE_API_URL = import.meta.env.DEV
 class VoiceApiClient {
   constructor(private baseURL: string) {}
 
+  /** The absolute base URL (e.g. for building file-download links like CSV exports). */
+  get baseUrl(): string {
+    return this.baseURL;
+  }
+
   private getHeaders(includeContentType = true): Record<string, string> {
     const token = localStorage.getItem('access_token');
     const headers: Record<string, string> = { 'Accept-Language': appLanguage() };
