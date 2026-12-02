@@ -2818,7 +2818,7 @@ function TextifySenderNameModal({ onClose, onSaved, editing }) {
 
         <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{width:42,height:42,borderRadius:12,flexShrink:0,
-            background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:`0 6px 16px ${BRAND}40`,
+            background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:'0 1px 3px rgba(16,24,40,.14)',
             display:'flex',alignItems:'center',justifyContent:'center'}}>
             <Send size={19} strokeWidth={2.3} color="#fff"/>
           </div>
@@ -7754,7 +7754,7 @@ function UserFormModal({ user, onClose, onSaved }) {
 
         <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{width:42,height:42,borderRadius:12,flexShrink:0,
-            background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:`0 6px 16px ${BRAND}40`,
+            background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:'0 1px 3px rgba(16,24,40,.14)',
             display:'flex',alignItems:'center',justifyContent:'center'}}>
             <UserPlus size={19} strokeWidth={2.3} color="#fff"/>
           </div>
@@ -8520,7 +8520,7 @@ function PushBroadcastModal({ onClose, onSent, editing }) {
         {/* Header */}
         <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{width:42,height:42,borderRadius:12,flexShrink:0,
-            background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:`0 6px 16px ${BRAND}40`,
+            background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:'0 1px 3px rgba(16,24,40,.14)',
             display:'flex',alignItems:'center',justifyContent:'center'}}>
             <Bell size={19} strokeWidth={2.3} color="#fff"/>
           </div>
@@ -27436,7 +27436,7 @@ function MessageComposerModal({ recipients, onClose, onSent }) {
         {/* Header */}
         <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{width:42,height:42,borderRadius:12,flexShrink:0,background:`linear-gradient(135deg,${BRAND},${BRAND2})`,
-            boxShadow:`0 6px 16px ${BRAND}40`,display:'flex',alignItems:'center',justifyContent:'center'}}>
+            boxShadow:'0 1px 3px rgba(16,24,40,.14)',display:'flex',alignItems:'center',justifyContent:'center'}}>
             <Send size={18} strokeWidth={2.3} color="#fff"/>
           </div>
           <div style={{flex:1,minWidth:0}}>
@@ -28798,7 +28798,7 @@ function LoginPage({ onLogin }) {
             <button type="submit" className="senda-btn senda-btn-primary" disabled={loading}
               style={{width:'100%', height:46, fontSize:14, fontWeight:700, borderRadius:6, letterSpacing:'.05em',
                 background: loading ? '#3b82f6' : `linear-gradient(135deg,${BRAND},${BRAND2})`,
-                boxShadow:`0 8px 20px ${BRAND}40`, textTransform:'uppercase',
+                boxShadow:'0 1px 3px rgba(16,24,40,.14)', textTransform:'uppercase',
                 opacity: loading ? .85 : 1,
               }}>
               {loading ? (<><Spinner size={17} color="#fff"/> Logging in…</>) : 'Log In'}
