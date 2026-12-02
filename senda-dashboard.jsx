@@ -538,52 +538,56 @@ body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
 .senda-toast-in{animation:toastIn .35s ease both}
 .senda-toast-out{animation:toastOut .35s ease both}
 
-.senda-card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06);}
-.senda-card:hover{box-shadow:0 4px 16px rgba(37,99,235,.10);}
+/* ── Design system (enterprise, compact, light-first) ─────────────────────────
+   Retuned tokens cascade across every page that uses .senda-* classes:
+   subtle borders/shadows (no glow), compact sizing, restrained colour. */
+.senda-card{background:#fff;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+.senda-card:hover{box-shadow:0 2px 8px rgba(16,24,40,.07);}
 
-.senda-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-weight:600;border-radius:10px;transition:all .18s;}
-.senda-btn:hover{filter:brightness(1.07);}
-.senda-btn:active{transform:scale(.97);}
-.senda-btn-primary{background:linear-gradient(135deg,${BRAND},${BRAND2});color:#fff;padding:0 22px;height:44px;font-size:15px;}
-.senda-btn-sm{padding:0 14px;height:32px;font-size:12px;border-radius:8px;}
-.senda-btn-ghost{background:transparent;color:#64748b;border:1px solid #e2e8f0;}
-.senda-btn-ghost:hover{background:#f8fafc;color:#1e293b;}
-.senda-btn-danger{background:#fee2e2;color:#dc2626;border:1px solid #fecaca;}
-.senda-btn-danger:hover{background:#fecaca;}
-.senda-btn-success{background:#d1fae5;color:#059669;border:1px solid #a7f3d0;}
-.senda-btn-success:hover{background:#a7f3d0;}
+.senda-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;border-radius:8px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s;}
+.senda-btn:hover{filter:none;}
+.senda-btn:active{transform:translateY(.5px);}
+.senda-btn-primary{background:${BRAND};color:#fff;padding:0 16px;height:36px;font-size:13px;}
+.senda-btn-primary:hover{background:#1d4ed8;}
+.senda-btn-sm{padding:0 12px;height:30px;font-size:12.5px;border-radius:7px;}
+.senda-btn-ghost{background:#fff;color:#475569;border:1px solid #e2e8f0;}
+.senda-btn-ghost:hover{background:#f8fafc;color:#172033;border-color:#cbd5e1;}
+.senda-btn-danger{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;}
+.senda-btn-danger:hover{background:#fee2e2;}
+.senda-btn-success{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;}
+.senda-btn-success:hover{background:#dcfce7;}
 
-.senda-input{width:100%;height:44px;border:1.5px solid #e2e8f0;border-radius:10px;padding:0 14px;font-size:14px;font-family:inherit;color:#1e293b;background:#fff;outline:none;transition:border-color .18s,box-shadow .18s;}
+.senda-input{width:100%;height:36px;border:1px solid #e2e8f0;border-radius:8px;padding:0 12px;font-size:13px;font-family:inherit;color:#172033;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;}
 .senda-input:focus{border-color:${BRAND};box-shadow:0 0 0 3px rgba(37,99,235,.12);}
 .senda-input::placeholder{color:#94a3b8;}
 
 .senda-table{width:100%;border-collapse:collapse;}
-.senda-table thead th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#64748b;background:#f8fafc;padding:10px 14px;border-bottom:1px solid #e2e8f0;}
-.senda-table tbody tr{border-bottom:1px solid #f1f5f9;transition:background .15s;}
+.senda-table thead th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748b;background:#f8fafc;padding:9px 14px;border-bottom:1px solid #e2e8f0;}
+.senda-table tbody tr{border-bottom:1px solid #f1f5f9;transition:background .12s;}
 .senda-table tbody tr:hover{background:#f8fafc;}
-.senda-table tbody td{padding:11px 14px;font-size:13px;color:#334155;}
+.senda-table tbody td{padding:10px 14px;font-size:12.5px;color:#334155;}
 .senda-table tbody tr:last-child{border-bottom:none;}
 
-.senda-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;}
-.badge-green{background:#d1fae5;color:#065f46;}
-.badge-red{background:#fee2e2;color:#991b1b;}
-.badge-amber{background:#fef3c7;color:#92400e;}
-.badge-blue{background:#dbeafe;color:#1e40af;}
-.badge-violet{background:#ede9fe;color:#5b21b6;}
-.badge-gray{background:#f1f5f9;color:#475569;}
-.badge-orange{background:#ffedd5;color:#9a3412;}
-.badge-cyan{background:#cffafe;color:#155e75;}
+.senda-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:600;line-height:1.5;}
+.badge-green{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;}
+.badge-red{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;}
+.badge-amber{background:#fffbeb;color:#d97706;border:1px solid #fde68a;}
+.badge-blue{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;}
+.badge-violet{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;}
+.badge-gray{background:#f8fafc;color:#475569;border:1px solid #e2e8f0;}
+.badge-orange{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;}
+.badge-cyan{background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;}
 
-.senda-nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;transition:all .18s;color:#64748b;font-size:13.5px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;white-space:nowrap;}
-.senda-nav-item:hover{background:#f0f4ff;color:${BRAND};}
-.senda-nav-item.active{background:#eff6ff;color:${BRAND};font-weight:700;border-left:3px solid ${BRAND};padding-left:9px;}
-.senda-nav-icon{width:18px;height:18px;flex-shrink:0;}
-.senda-ops-link{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;text-decoration:none;color:#0f172a;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s;}
-.senda-ops-link:hover{background:#f8fafc;border-color:#cbd5e1;transform:translateY(-1px);box-shadow:0 8px 24px rgba(15,23,42,.06);}
-.senda-ops-kind{font-size:10px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.senda-nav-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;cursor:pointer;transition:background .12s,color .12s;color:#64748b;font-size:13px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;white-space:nowrap;}
+.senda-nav-item:hover{background:#f8fafc;color:#172033;}
+.senda-nav-item.active{background:#eff6ff;color:${BRAND};font-weight:600;box-shadow:inset 2px 0 0 ${BRAND};}
+.senda-nav-icon{width:17px;height:17px;flex-shrink:0;}
+.senda-ops-link{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;text-decoration:none;color:#172033;transition:background .15s,border-color .15s,box-shadow .15s;}
+.senda-ops-link:hover{background:#f8fafc;border-color:#cbd5e1;box-shadow:0 2px 8px rgba(16,24,40,.06);}
+.senda-ops-kind{font-size:10px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
 
-.tab-wrapper{display:flex;gap:4px;border-bottom:2px solid #e2e8f0;margin-bottom:20px;}
-.tab-btn{padding:8px 16px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:600;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .18s;font-family:inherit;}
+.tab-wrapper{display:flex;gap:2px;border-bottom:1px solid #e2e8f0;margin-bottom:18px;}
+.tab-btn{padding:8px 14px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:600;color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s,border-color .15s;font-family:inherit;}
 .tab-btn.active{color:${BRAND};border-bottom-color:${BRAND};}
 .tab-btn:hover:not(.active){color:#475569;}
 
@@ -24169,7 +24173,7 @@ function Sidebar({ active, setActive, onLogout, mode }) {
     <button key={n.id} className={`senda-nav-item${active===n.id?' active':''}`}
       onClick={()=>setActive(n.id)}
       title={collapsed?n.label:''}
-      style={{justifyContent:collapsed?'center':'flex-start', borderLeft:active===n.id&&!collapsed?`3px solid ${BRAND}`:'3px solid transparent', paddingLeft:collapsed?undefined:9}}>
+      style={{justifyContent:collapsed?'center':'flex-start'}}>
       <n.Icon className="senda-nav-icon" strokeWidth={2.2} />
       {!collapsed && <span>{n.label}</span>}
       {n.id === 'analysisalerts' && alertCount > 0 && (
@@ -24219,7 +24223,7 @@ function Sidebar({ active, setActive, onLogout, mode }) {
             {navState.hits.length === 0 && <div style={{fontSize:12,color:'#94a3b8',padding:'6px 10px'}}>Nothing matches.</div>}
             {navState.hits.map(n => (
               <button key={n.id} className={`senda-nav-item${active===n.id?' active':''}`} onClick={() => { setActive(n.id); navState.setQuery(''); }}
-                style={{justifyContent:'flex-start', borderLeft:active===n.id?`3px solid ${BRAND}`:'3px solid transparent', paddingLeft:9}}>
+                style={{justifyContent:'flex-start'}}>
                 <n.Icon className="senda-nav-icon" strokeWidth={2.2} /><span>{n.label}</span>
               </button>
             ))}
