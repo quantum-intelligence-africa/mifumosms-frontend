@@ -738,7 +738,7 @@ function Toast({ message, type='success', onDone }) {
       borderRadius:12, padding:'12px 18px', boxShadow:'0 8px 24px rgba(0,0,0,.12)',
       fontSize:14, fontWeight:600, minWidth:260, maxWidth:380,
     }}>
-      <span style={{fontSize:18, fontWeight:800}}>{icon}</span>
+      <span style={{fontSize:18, fontWeight:700}}>{icon}</span>
       {message}
     </div>
   );
@@ -964,7 +964,7 @@ function OverviewProfit({ period }) {
   const bigCard = (title, value, color, sub) => (
     <div className="senda-card" style={{ padding: 16 }}>
       <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase' }}>{title}</div>
-      <div style={{ fontSize: 22, fontWeight: 800, color: color || '#0f172a', marginTop: 4 }}>{value}</div>
+      <div style={{ fontSize: 22, fontWeight: 700, color: color || '#0f172a', marginTop: 4 }}>{value}</div>
       {sub && <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 3 }}>{sub}</div>}
     </div>
   );
@@ -1032,8 +1032,8 @@ function OverviewProfit({ period }) {
                 <td style={{ fontSize: 11.5, color: '#64748b' }}>Manual entries staff recorded. Counted in the total, with no cost.</td>
               </tr>
               <tr style={{ background: '#f8fafc' }}>
-                <td style={{ fontWeight: 800 }}>All together</td><td style={{ fontWeight: 800 }}>{tzs(t.revenue)}</td><td style={{ fontWeight: 800 }}>{tzs(t.cost)}</td>
-                <td style={{ fontWeight: 800, color: tone(t.profit) }}>{tzs(t.profit)}</td><td style={{ fontWeight: 800 }}>{pct(t.margin_pct)}</td>
+                <td style={{ fontWeight: 700 }}>All together</td><td style={{ fontWeight: 700 }}>{tzs(t.revenue)}</td><td style={{ fontWeight: 700 }}>{tzs(t.cost)}</td>
+                <td style={{ fontWeight: 700, color: tone(t.profit) }}>{tzs(t.profit)}</td><td style={{ fontWeight: 700 }}>{pct(t.margin_pct)}</td>
                 <td style={{ fontSize: 11.5, color: '#64748b' }}>SMS + Sender IDs + Call center + Other</td>
               </tr>
             </tbody>
@@ -1561,7 +1561,7 @@ function TransactionsTab() {
     { id:'all_time',  label:'All Time',   pt:'all_time'   },
   ];
 
-  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
   const statGrid   = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10,marginBottom:12};
 
   return (
@@ -1588,7 +1588,7 @@ function TransactionsTab() {
                 <c.Icon size={17} strokeWidth={2.2} color={c.accent}/>
               </div>
               <div style={{minWidth:0}}>
-                <div style={{fontSize:16,fontWeight:800,color:'#0f172a',letterSpacing:'-.3px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.value}</div>
+                <div style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.3px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.value}</div>
                 <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',marginTop:3}}>{c.label}</div>
               </div>
             </div>
@@ -1613,7 +1613,7 @@ function TransactionsTab() {
               }}
             >
               <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em'}}>{p.label}</div>
-              <div style={{fontSize:15,fontWeight:800,color:'#0f172a',marginTop:4,letterSpacing:'-.3px'}}>{compactNumber(stat.amount)} TZS</div>
+              <div style={{fontSize:15,fontWeight:700,color:'#0f172a',marginTop:4,letterSpacing:'-.3px'}}>{compactNumber(stat.amount)} TZS</div>
               <div style={{fontSize:11,color:'#64748b',marginTop:2}}>{(stat.count || 0).toLocaleString()} txn{stat.count!==1?'s':''}</div>
             </button>
           );
@@ -1734,7 +1734,7 @@ function TransactionsTab() {
                         {manualVsAuto.map(d => (
                           <div key={d.name} style={{borderLeft:`3px solid ${d.fill}`,padding:'6px 10px',background:'#f8fafc',borderRadius:6}}>
                             <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.06em'}}>{d.name}</div>
-                            <div style={{fontSize:13,fontWeight:800,color:'#0f172a',lineHeight:1.2,marginTop:2}}>{fmtTzs(d.value)}</div>
+                            <div style={{fontSize:13,fontWeight:700,color:'#0f172a',lineHeight:1.2,marginTop:2}}>{fmtTzs(d.value)}</div>
                             <div style={{fontSize:10,color:'#64748b',marginTop:1}}>{mvaTotal ? ((d.value/mvaTotal)*100).toFixed(1) : '0.0'}%</div>
                           </div>
                         ))}
@@ -1925,9 +1925,9 @@ function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
   return createPortal(
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
       <div onClick={e=>e.stopPropagation()} style={{width:'min(640px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #eef2f7'}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
           <div>
-            <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>{detail.row.name}</h3>
+            <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{detail.row.name}</h3>
             <div style={{fontSize:11,color:'#94a3b8',fontFamily:'monospace',marginTop:2}}>{detail.row.id}</div>
           </div>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
@@ -1968,7 +1968,7 @@ function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
                     {docs.map((doc, i) => {
                       const fname = (doc.name || '').split('/').pop() || `Document ${i+1}`;
                       return (
-                        <div key={i} style={{border:'1px solid #eef2f7',borderRadius:10,overflow:'hidden'}}>
+                        <div key={i} style={{border:'1px solid #e2e8f0',borderRadius:10,overflow:'hidden'}}>
                           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'10px 14px',background:'#f8fafc'}}>
                             <span style={{fontSize:12,color:'#0f172a',fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={fname}>{fname}</span>
                             {doc.url
@@ -1993,7 +1993,7 @@ function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
 
         {/* ── Action footer: accept / reject / change status ── */}
         {onProcess && (
-          <div style={{borderTop:'1px solid #eef2f7',padding:'14px 20px',background:'#fff',flexShrink:0}}>
+          <div style={{borderTop:'1px solid #e2e8f0',padding:'14px 20px',background:'#fff',flexShrink:0}}>
             <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:10}}>Process this sender ID</div>
             {allowed.length === 0 ? (
               <div style={{fontSize:12,color:'#94a3b8'}}>
@@ -2100,7 +2100,7 @@ function SenderBulkBar({ count, providers, busy, onApprove, onReject, onClear })
   return (
     <div className="senda-card" style={{padding:'12px 16px',marginBottom:12,border:`1.5px solid ${BRAND}55`,background:`${BRAND}0a`}}>
       <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
-        <span style={{fontSize:13,fontWeight:800,color:BRAND,whiteSpace:'nowrap'}}>{count} selected</span>
+        <span style={{fontSize:13,fontWeight:700,color:BRAND,whiteSpace:'nowrap'}}>{count} selected</span>
         {!mode ? (
           <>
             <button onClick={()=>setMode('approve')} disabled={busy} className="senda-btn senda-btn-sm"
@@ -2439,7 +2439,7 @@ function SenderIdsTab() {
               onMouseEnter={e=>e.currentTarget.style.transform='translateY(-1px)'}
               onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
               <v.Icon size={18} strokeWidth={2} color={v.color} style={{marginBottom:2}}/>
-              <div style={{fontSize:20,fontWeight:800,color:'#0f172a'}}>{counts[k]}</div>
+              <div style={{fontSize:20,fontWeight:700,color:'#0f172a'}}>{counts[k]}</div>
               <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',lineHeight:1.3}}>{v.label}</div>
             </div>
           ))}
@@ -2463,10 +2463,10 @@ function SenderIdsTab() {
                 <div key={g.key} style={{border:`1px solid ${g.color}22`,borderRadius:12,padding:'14px 16px',background:`${g.color}08`}}>
                   <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8,marginBottom:10}}>
                     <div>
-                      <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>{g.label}</div>
+                      <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>{g.label}</div>
                       <div style={{fontSize:10,color:'#94a3b8'}}>{g.hint}</div>
                     </div>
-                    <div style={{fontSize:30,fontWeight:800,color:g.color,lineHeight:1,whiteSpace:'nowrap'}}>{(a.total||0).toLocaleString()}</div>
+                    <div style={{fontSize:30,fontWeight:700,color:g.color,lineHeight:1,whiteSpace:'nowrap'}}>{(a.total||0).toLocaleString()}</div>
                   </div>
                   <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
                     {Object.entries(STATUS_META).map(([k,v]) => (
@@ -2500,10 +2500,10 @@ function SenderIdsTab() {
               const canSync = p.type === 'beem' || p.type === 'textify';
               const summary = summarizeProviderSync(p);
               return (
-                <div key={p.id || 'unassigned'} style={{border:'1px solid #eef2f7',borderRadius:12,padding:'12px 14px'}}>
+                <div key={p.id || 'unassigned'} style={{border:'1px solid #e2e8f0',borderRadius:12,padding:'12px 14px'}}>
                   <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>
                     <div style={{minWidth:0}}>
-                      <div style={{fontSize:13,fontWeight:800,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.name}</div>
+                      <div style={{fontSize:13,fontWeight:700,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.name}</div>
                       <div style={{fontSize:10,color:'#94a3b8',marginTop:1}}>
                         {p.local_count.toLocaleString()} sender ID{p.local_count===1?'':'s'}
                       </div>
@@ -2812,18 +2812,18 @@ function TextifySenderNameModal({ onClose, onSaved, editing }) {
       backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',
       padding:'24px 16px',overflowY:'auto'}}>
       <div onClick={e=>e.stopPropagation()} className="senda-fade-up"
-        style={{width:'100%',maxWidth:440,margin:'auto',background:'#fff',borderRadius:18,
+        style={{width:'100%',maxWidth:440,margin:'auto',background:'#fff',borderRadius:12,
           boxShadow:'0 24px 70px rgba(15,23,42,.28)',display:'flex',flexDirection:'column',
           maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
 
-        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #eef2f7',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{width:42,height:42,borderRadius:12,flexShrink:0,
             background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:`0 6px 16px ${BRAND}40`,
             display:'flex',alignItems:'center',justifyContent:'center'}}>
             <Send size={19} strokeWidth={2.3} color="#fff"/>
           </div>
           <div style={{flex:1,minWidth:0}}>
-            <h3 style={{fontSize:16,fontWeight:800,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit sender name' : 'Request sender name'}</h3>
+            <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit sender name' : 'Request sender name'}</h3>
             <p style={{fontSize:12,color:'#94a3b8',marginTop:1}}>{editing ? 'Updates this name directly on Textify' : 'Submits a new name request to Textify'}</p>
           </div>
           <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:9,
@@ -2856,7 +2856,7 @@ function TextifySenderNameModal({ onClose, onSaved, editing }) {
           </label>
         </div>
 
-        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #eef2f7',flexShrink:0,background:'#fff'}}>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #e2e8f0',flexShrink:0,background:'#fff'}}>
           <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={onClose} disabled={saving}>Cancel</button>
           <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={submit} disabled={saving}>
             {saving ? <><Spinner size={14} color="#fff"/> Saving…</> : (editing ? 'Save changes' : 'Submit request')}
@@ -2895,8 +2895,8 @@ function TextifyAssignUsersModal({ onClose, onSaved, row }) {
     <div onClick={onClose} style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(15,23,42,0.55)',
       backdropFilter:'blur(3px)',display:'flex',alignItems:'center',justifyContent:'center',padding:'24px 16px'}}>
       <div onClick={e=>e.stopPropagation()} className="senda-fade-up"
-        style={{width:'100%',maxWidth:420,background:'#fff',borderRadius:18,boxShadow:'0 24px 70px rgba(15,23,42,.28)',padding:22}}>
-        <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',marginBottom:4}}>Assign users — {row.name}</h3>
+        style={{width:'100%',maxWidth:420,background:'#fff',borderRadius:12,boxShadow:'0 24px 70px rgba(15,23,42,.28)',padding:22}}>
+        <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',marginBottom:4}}>Assign users — {row.name}</h3>
         <p style={{fontSize:12,color:'#94a3b8',marginBottom:14}}>Textify user ids allowed to send with this name. Replaces the full list each time.</p>
         <label style={FIELD_LABEL}>User ids <span style={{color:'#cbd5e1',fontWeight:500}}>· comma-separated</span></label>
         <textarea value={value} onChange={e=>setValue(e.target.value)} rows={3}
@@ -3137,7 +3137,7 @@ function KycPage() {
   return (
     <div className="senda-fade-in">
       <div style={{marginBottom:14}}>
-        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>KYC Documents</h2>
+        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>KYC Documents</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Review sender-name KYC, or browse every uploaded document.</p>
       </div>
       <div style={{display:'inline-flex',gap:4,padding:4,background:'#f1f5f9',borderRadius:10,marginBottom:16}}>
@@ -3682,14 +3682,14 @@ function CallCenterPlansTab() {
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'start', gap:8 }}>
                   <div>
                     <div style={{ fontSize:10, fontWeight:700, color:'#cbd5e1', textTransform:'uppercase', letterSpacing:'.07em' }}>{p.key}</div>
-                    <div style={{ fontSize:17, fontWeight:800, color:'#0f172a' }}>{p.name}</div>
+                    <div style={{ fontSize:17, fontWeight:700, color:'#0f172a' }}>{p.name}</div>
                   </div>
                   <div style={{ display:'flex', gap:4, flexWrap:'wrap', justifyContent:'flex-end' }}>
                     {p.is_popular && <span style={{ background:BRAND, color:'#fff', fontSize:9, fontWeight:700, padding:'2px 8px', borderRadius:99 }}>POPULAR</span>}
                     {!p.is_active && <span style={{ background:'#f1f5f9', color:'#94a3b8', fontSize:9, fontWeight:700, padding:'2px 8px', borderRadius:99 }}>HIDDEN</span>}
                   </div>
                 </div>
-                <div style={{ fontSize:24, fontWeight:800, margin:'10px 0 2px', color:'#0f172a' }}>
+                <div style={{ fontSize:24, fontWeight:700, margin:'10px 0 2px', color:'#0f172a' }}>
                   {p.price === null ? 'Custom' : `${p.currency} ${Number(p.price).toLocaleString()}`}
                   {p.price !== null && <span style={{ fontSize:12, fontWeight:500, color:'#94a3b8' }}> / {p.billing_cycle === 'yearly' ? 'year' : 'month'}</span>}
                 </div>
@@ -3697,7 +3697,7 @@ function CallCenterPlansTab() {
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:6, fontSize:12, marginBottom:12 }}>
                   {CC_LIMIT_FIELDS.map(([k, label]) => (
                     <div key={k} style={{ background:'#f8fafc', borderRadius:8, padding:'6px 8px' }}>
-                      <div style={{ fontWeight:800, color:'#0f172a' }}>{ccLimitText(p[k])}</div>
+                      <div style={{ fontWeight:700, color:'#0f172a' }}>{ccLimitText(p[k])}</div>
                       <div style={{ fontSize:9, color:'#94a3b8', fontWeight:700, textTransform:'uppercase' }}>{label}</div>
                     </div>
                   ))}
@@ -3816,9 +3816,9 @@ function CcModal({ title, onClose, children, footer, width = 520 }) {
   return createPortal(
     <div onMouseDown={onClose} style={{ position:'fixed', inset:0, zIndex:3000, background:'rgba(15,23,42,.55)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
       <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={e => e.stopPropagation()}
-        style={{ background:'#fff', borderRadius:14, width:'100%', maxWidth:width, maxHeight:'calc(100vh - 32px)', display:'flex', flexDirection:'column', boxShadow:'0 24px 60px rgba(0,0,0,.28)' }}>
+        style={{ background:'#fff', borderRadius:12, width:'100%', maxWidth:width, maxHeight:'calc(100vh - 32px)', display:'flex', flexDirection:'column', boxShadow:'0 24px 60px rgba(0,0,0,.28)' }}>
         <div style={{ padding:'14px 18px', borderBottom:'1px solid #f1f5f9', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
-          <div style={{ fontSize:15, fontWeight:800, color:'#0f172a' }}>{title}</div>
+          <div style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>{title}</div>
           <button type="button" onClick={onClose} aria-label="Close" style={{ border:'none', background:'#f1f5f9', width:28, height:28, borderRadius:8, cursor:'pointer', fontSize:16, lineHeight:1, color:'#475569' }}>×</button>
         </div>
         <div style={{ padding:18, overflowY:'auto', display:'flex', flexDirection:'column', gap:12, minHeight:0 }}>{children}</div>
@@ -3891,19 +3891,19 @@ function CcPlanEditor({ plan, onClose, onSaved, onLogout }) {
           <select className="senda-input" style={CC_INPUT} value={f.billing_cycle} onChange={e => set('billing_cycle', e.target.value)}><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select>
         </CcField>
       </div>
-      <div style={{ fontSize:12, fontWeight:800, color:'#0f172a', marginTop:4 }}>Limits <span style={{ fontWeight:500, color:'#94a3b8' }}>— leave empty for unlimited</span></div>
+      <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginTop:4 }}>Limits <span style={{ fontWeight:500, color:'#94a3b8' }}>— leave empty for unlimited</span></div>
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
         {CC_LIMIT_FIELDS.map(([k, label]) => (
           <CcField key={k} label={label}><input className="senda-input" style={CC_INPUT} type="number" min="0" placeholder="Unlimited" value={f[k]} onChange={e => set(k, e.target.value)}/></CcField>
         ))}
       </div>
-      <div style={{ fontSize:12, fontWeight:800, color:'#0f172a', marginTop:4 }}>Included features</div>
+      <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginTop:4 }}>Included features</div>
       {Object.entries(CC_FLAG_LABELS).map(([k, label]) => (
         <label key={k} style={{ display:'flex', gap:8, alignItems:'center', fontSize:13 }}>
           <input type="checkbox" checked={!!f.feature_flags?.[k]} onChange={e => set('feature_flags', { ...f.feature_flags, [k]: e.target.checked })}/> {label}
         </label>
       ))}
-      <div style={{ fontSize:12, fontWeight:800, color:'#0f172a', marginTop:4 }}>Call center capabilities</div>
+      <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginTop:4 }}>Call center capabilities</div>
       {Object.entries(CC_CAPABILITY_LABELS).map(([k, label]) => (
         <label key={k} style={{ display:'flex', gap:8, alignItems:'center', fontSize:13 }}>
           <input type="checkbox" checked={f.feature_flags?.[k] ?? true} onChange={e => set('feature_flags', { ...f.feature_flags, [k]: e.target.checked })}/> {label}
@@ -4044,7 +4044,7 @@ function CcTrialDialog({ plans, onClose, onConfirm, onLogout }) {
         <CcField label="Plan (limits)"><select className="senda-input" style={CC_INPUT} value={plan} onChange={e => setPlan(e.target.value)}>{plans.map(p => <option key={p.key} value={p.key}>{p.name}</option>)}</select></CcField>
         <CcField label="Days" hint="1–90"><input className="senda-input" style={CC_INPUT} type="number" min="1" max="90" value={days} onChange={e => setDays(e.target.value)}/></CcField>
       </div>
-      <div style={{ fontSize:12, fontWeight:800, color:'#0f172a' }}>Features during the trial</div>
+      <div style={{ fontSize:12, fontWeight:700, color:'#0f172a' }}>Features during the trial</div>
       {[['all', 'Every feature'], ['plan', "Only what the plan includes"], ['some', 'Only the features I choose']].map(([v, label]) => (
         <label key={v} style={{ display:'flex', gap:8, alignItems:'center', fontSize:13 }}>
           <input type="radio" name="trial-mode" checked={mode === v} onChange={() => setMode(v)}/> {label}
@@ -4217,7 +4217,7 @@ function ExnSettingsCard({ onLogout, setToast }) {
   return (
     <div className="senda-card" style={{ padding:18, display:'flex', flexDirection:'column', gap:14 }}>
       <div>
-        <div style={{ fontSize:16, fontWeight:800, color:'#0f172a' }}>1. When to warn</div>
+        <div style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>1. When to warn</div>
         <div style={{ fontSize:12, color:'#64748b' }}>Platform-wide rules. The normal plan emails to account users keep working; extra contacts per organization are set in part 2.</div>
       </div>
       <ExnSwitch label={<strong>Send plan expiry notices</strong>} checked={s.enabled} onChange={v => set('enabled', v)} hint="Master switch. Off means nobody gets a notice from this feature."/>
@@ -4230,7 +4230,7 @@ function ExnSettingsCard({ onLogout, setToast }) {
         <ExnSwitch label="Tell them when a payment fails" checked={s.notify_payment_failed} onChange={v => set('notify_payment_failed', v)}/>
       </div>
       <div>
-        <div style={{ fontSize:12, fontWeight:800, color:'#0f172a', marginBottom:6 }}>Channels</div>
+        <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginBottom:6 }}>Channels</div>
         <div style={{ display:'flex', gap:22, flexWrap:'wrap' }}>
           <ExnSwitch label="Email" checked={s.email_enabled} onChange={v => set('email_enabled', v)}/>
           <ExnSwitch label="SMS" checked={s.sms_enabled} onChange={v => set('sms_enabled', v)}/>
@@ -4242,7 +4242,7 @@ function ExnSettingsCard({ onLogout, setToast }) {
         <ExnSmsBox label="SMS text: plan ended" value={s.sms_text_ended} onChange={v => set('sms_text_ended', v)} placeholders={placeholders}/>
       </div>
       <div>
-        <div style={{ fontSize:12, fontWeight:800, color:'#0f172a', marginBottom:6 }}>WhatsApp template</div>
+        <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginBottom:6 }}>WhatsApp template</div>
         <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:10 }}>
           <CcField label="Template name"><input className="senda-input" style={CC_INPUT} value={s.whatsapp_template_name || ''} onChange={e => set('whatsapp_template_name', e.target.value)}/></CcField>
           <CcField label="Language"><input className="senda-input" style={CC_INPUT} value={s.whatsapp_template_language || ''} onChange={e => set('whatsapp_template_language', e.target.value)} placeholder="en"/></CcField>
@@ -4344,7 +4344,7 @@ function ExnTenantForm({ tenantId, onLogout, setToast, onSaved }) {
         </div>
       </div>
       <div>
-        <div style={{ fontSize:12, fontWeight:800, color:'#0f172a', marginBottom:4 }}>Account users who already get the normal email</div>
+        <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginBottom:4 }}>Account users who already get the normal email</div>
         {(d.account_users || []).length === 0
           ? <div style={{ fontSize:12, color:'#94a3b8' }}>No account users found.</div>
           : <div style={{ fontSize:12, color:'#475569', display:'flex', flexDirection:'column', gap:2 }}>{d.account_users.map((u, i) => <span key={i}>{u.name || '—'} · {u.email}</span>)}</div>}
@@ -4362,7 +4362,7 @@ function ExnTenantForm({ tenantId, onLogout, setToast, onSaved }) {
         </CcField>
       </div>
       <div>
-        <div style={{ fontSize:12, fontWeight:800, color:'#0f172a', marginBottom:6 }}>Channels for this organization</div>
+        <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginBottom:6 }}>Channels for this organization</div>
         <div style={{ display:'flex', gap:22, flexWrap:'wrap' }}>
           <ExnSwitch label="Email" checked={f.email_enabled} onChange={v => set('email_enabled', v)}/>
           <ExnSwitch label="SMS" checked={f.sms_enabled} onChange={v => set('sms_enabled', v)}/>
@@ -4380,7 +4380,7 @@ function ExnTenantForm({ tenantId, onLogout, setToast, onSaved }) {
       <div><button className="senda-btn senda-btn-primary" disabled={busy || invalid} onClick={save} style={{ height:36, padding:'0 18px' }}>{busy ? 'Saving…' : 'Save for this organization'}</button></div>
 
       <div style={{ borderTop:'1px solid #e2e8f0', paddingTop:14, display:'flex', flexDirection:'column', gap:10 }}>
-        <div style={{ fontSize:14, fontWeight:800, color:'#0f172a' }}>Send a test</div>
+        <div style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>Send a test</div>
         <div style={{ display:'flex', gap:14, flexWrap:'wrap', fontSize:13 }}>
           <label><input type="radio" name="exn-test-event" checked={testEvent === 'expiring'} onChange={() => setTestEvent('expiring')}/> Ending soon</label>
           <label><input type="radio" name="exn-test-event" checked={testEvent === 'ended'} onChange={() => setTestEvent('ended')}/> Plan ended</label>
@@ -4417,7 +4417,7 @@ function ExnUpcoming({ onLogout, onOpen, refreshKey }) {
   return (
     <div className="senda-card" style={{ padding:18 }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap', marginBottom:12 }}>
-        <div style={{ fontSize:16, fontWeight:800, color:'#0f172a' }}>3. Coming up</div>
+        <div style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>3. Coming up</div>
         <div style={{ display:'flex', gap:6 }}>
           {[14, 30, 60].map(n => (
             <button key={n} onClick={() => setDays(n)} style={{ height:28, padding:'0 12px', fontSize:12, fontWeight:700, borderRadius:99, border:'none', cursor:'pointer', background: days === n ? '#0f172a' : '#f1f5f9', color: days === n ? '#fff' : '#475569' }}>{n} days</button>
@@ -4468,7 +4468,7 @@ function ExnLog({ onLogout, refreshKey }) {
   return (
     <div className="senda-card" style={{ padding:18 }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap', marginBottom:8 }}>
-        <div style={{ fontSize:16, fontWeight:800, color:'#0f172a' }}>4. Sent notices</div>
+        <div style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>4. Sent notices</div>
         <div style={{ display:'flex', gap:8 }}>
           {tenantId && <button className="senda-btn" style={EXN_BTN} onClick={() => { setTenantId(''); setPickerKey(k => k + 1); }}>Show all organizations</button>}
           <button className="senda-btn" style={EXN_BTN} onClick={load}>Refresh</button>
@@ -4519,7 +4519,7 @@ function CcExpiryNotices({ onLogout }) {
 
       <div ref={formRef} className="senda-card" style={{ padding:18, display:'flex', flexDirection:'column', gap:12 }}>
         <div>
-          <div style={{ fontSize:16, fontWeight:800, color:'#0f172a' }}>2. Who gets it</div>
+          <div style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>2. Who gets it</div>
           <div style={{ fontSize:12, color:'#64748b' }}>Choose an organization to add extra contacts, change its channels or days, and send a test.</div>
         </div>
         {(!sel || sel.viaPicker) && (
@@ -4812,7 +4812,7 @@ function LoginActivityTab() {
   return (
     <div className="senda-fade-in">
       <div style={{marginBottom:18}}>
-        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Login Activity</h2>
+        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Login Activity</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Logins and failed sign-in attempts.</p>
       </div>
 
@@ -4827,7 +4827,7 @@ function LoginActivityTab() {
           { label:'Inactive · 30+ d',    value: recencySummary.inactive_30_days_or_more,color: ORANGE },
         ].map(k => (
           <div key={k.label} className="senda-card" style={{padding:'14px 16px',borderLeft:`3px solid ${k.color}`}}>
-            <div style={{fontSize:22,fontWeight:800,color:'#0f172a',letterSpacing:'-.4px',lineHeight:1}}>
+            <div style={{fontSize:22,fontWeight:700,color:'#0f172a',letterSpacing:'-.4px',lineHeight:1}}>
               {k.value != null ? Number(k.value).toLocaleString() : '—'}
             </div>
             <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',marginTop:5}}>{k.label}</div>
@@ -5130,18 +5130,18 @@ function LoginActivityTab() {
                           <div style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={l.user_email}>{l.user_email||l.user}</div>
                           {l.is_disposable && (
                             <span title={`${l.domain} is a disposable / temporary email provider`}
-                              style={{display:'inline-block',marginTop:2,padding:'1px 6px',borderRadius:4,fontSize:9,fontWeight:800,letterSpacing:'.05em',background:'#fef3c7',color:'#92400e'}}>
+                              style={{display:'inline-block',marginTop:2,padding:'1px 6px',borderRadius:4,fontSize:9,fontWeight:700,letterSpacing:'.05em',background:'#fef3c7',color:'#92400e'}}>
                               DISPOSABLE · {l.domain}
                             </span>
                           )}
                           {l.user_status === 'suspended' && (
-                            <span style={{display:'inline-block',marginTop:2,marginLeft:l.is_disposable?4:0,padding:'1px 6px',borderRadius:4,fontSize:9,fontWeight:800,letterSpacing:'.05em',background:'#fee2e2',color:'#991b1b'}}>SUSPENDED</span>
+                            <span style={{display:'inline-block',marginTop:2,marginLeft:l.is_disposable?4:0,padding:'1px 6px',borderRadius:4,fontSize:9,fontWeight:700,letterSpacing:'.05em',background:'#fee2e2',color:'#991b1b'}}>SUSPENDED</span>
                           )}
                         </td>
                         <td style={{fontFamily:'monospace',fontSize:12,color:'#475569'}}>
                           {l.ip}
                           {l.is_ip_blocked && (
-                            <span style={{marginLeft:6,padding:'1px 6px',borderRadius:4,fontSize:9,fontWeight:800,fontFamily:'inherit',background:'#fee2e2',color:'#991b1b'}}>BLOCKED</span>
+                            <span style={{marginLeft:6,padding:'1px 6px',borderRadius:4,fontSize:9,fontWeight:700,fontFamily:'inherit',background:'#fee2e2',color:'#991b1b'}}>BLOCKED</span>
                           )}
                         </td>
                         <td style={{fontSize:12,maxWidth:140,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{l.device}</td>
@@ -5391,7 +5391,7 @@ function PackagesTab() {
         </div>
       )}
       <div style={{fontSize:10,fontWeight:700,color:'#cbd5e1',letterSpacing:'.07em',textTransform:'uppercase',marginBottom:3}}>{p.id}</div>
-      <div style={{fontSize:17,fontWeight:800,color:'#0f172a',marginBottom:2}}>{p.name}</div>
+      <div style={{fontSize:17,fontWeight:700,color:'#0f172a',marginBottom:2}}>{p.name}</div>
       <div style={{fontSize:12,color:'#64748b',marginBottom:14,minHeight:18}}>{p.desc || ''}</div>
 
       {/* Core metrics row */}
@@ -5402,7 +5402,7 @@ function PackagesTab() {
           { label:'TZS/unit',  value:p.per_sms ?? p.per_conversation ?? '—', color: GREEN },
         ].map(m=>(
           <div key={m.label} style={{background:'#f8fafc',borderRadius:8,padding:'8px 10px'}}>
-            <div style={{fontSize:15,fontWeight:800,color:m.color}}>{m.value}</div>
+            <div style={{fontSize:15,fontWeight:700,color:m.color}}>{m.value}</div>
             <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',marginTop:1}}>{m.label}</div>
           </div>
         ))}
@@ -5413,13 +5413,13 @@ function PackagesTab() {
         <div style={{borderTop:'1px solid #f1f5f9',paddingTop:12,display:'flex',gap:16}}>
           {p.purchase_count != null && (
             <div>
-              <div style={{fontSize:16,fontWeight:800,color:BRAND}}>{(p.purchase_count||0).toLocaleString()}</div>
+              <div style={{fontSize:16,fontWeight:700,color:BRAND}}>{(p.purchase_count||0).toLocaleString()}</div>
               <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em'}}>Buyers</div>
             </div>
           )}
           {p.total_revenue != null && (
             <div>
-              <div style={{fontSize:16,fontWeight:800,color:GREEN}}>{compactNumber(p.total_revenue)} TZS</div>
+              <div style={{fontSize:16,fontWeight:700,color:GREEN}}>{compactNumber(p.total_revenue)} TZS</div>
               <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em'}}>Revenue</div>
             </div>
           )}
@@ -5436,7 +5436,7 @@ function PackagesTab() {
     { id:'senderid', label:'Sender ID Reg',         count: senderTotal                },
   ];
 
-  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
   const statGrid   = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10,marginBottom:12};
 
   if (loading) return <LoadingState label="Loading package analytics..."/>;
@@ -5470,7 +5470,7 @@ function PackagesTab() {
           },
         ].map(k => (
           <div key={k.label} className="senda-card" style={{padding:'14px 16px',borderLeft:`3px solid ${k.accent}`}}>
-            <div style={{fontSize:18,fontWeight:800,color:'#0f172a'}}>{k.value}</div>
+            <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{k.value}</div>
             <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',marginTop:3}}>{k.label}</div>
           </div>
         ))}
@@ -5487,7 +5487,7 @@ function PackagesTab() {
             <Tag size={20} strokeWidth={2.2} color={CYAN}/>
           </div>
           <div style={{minWidth:0}}>
-            <div style={{fontSize:13,fontWeight:800,color:'#0f172a',letterSpacing:'.01em'}}>Sender ID Registration Fee</div>
+            <div style={{fontSize:13,fontWeight:700,color:'#0f172a',letterSpacing:'.01em'}}>Sender ID Registration Fee</div>
             <div style={{fontSize:11,color:'#64748b',marginTop:2,lineHeight:1.4}}>
               One-time charge per sender-name approval request. Source: <code style={{fontSize:10,color:'#475569'}}>/api/messaging/sender-requests/fee/</code>
             </div>
@@ -5496,7 +5496,7 @@ function PackagesTab() {
         <div style={{textAlign:'right',flexShrink:0}}>
           {senderFee && senderFee.amount != null ? (
             <>
-              <div style={{fontSize:22,fontWeight:800,color:CYAN,lineHeight:1,letterSpacing:'-.5px'}}>
+              <div style={{fontSize:22,fontWeight:700,color:CYAN,lineHeight:1,letterSpacing:'-.5px'}}>
                 {Number(senderFee.amount).toLocaleString()} <span style={{fontSize:13,fontWeight:700,color:'#64748b'}}>{senderFee.currency}</span>
               </div>
               <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',marginTop:4}}>per request</div>
@@ -5528,7 +5528,7 @@ function PackagesTab() {
           <div style={{display:'flex',justifyContent:'space-around',marginTop:4}}>
             {revMix.map(d=>(
               <div key={d.name} style={{textAlign:'center'}}>
-                <div style={{fontSize:12,fontWeight:800,color:d.color}}>{totalRev>0?((d.value/totalRev)*100).toFixed(1):0}%</div>
+                <div style={{fontSize:12,fontWeight:700,color:d.color}}>{totalRev>0?((d.value/totalRev)*100).toFixed(1):0}%</div>
                 <div style={{fontSize:9,color:'#94a3b8'}}>{d.name}</div>
               </div>
             ))}
@@ -5557,7 +5557,7 @@ function PackagesTab() {
                 padding:'8px 12px', borderRadius:8,
                 background:`${s.color}10`, borderLeft:`3px solid ${s.color}`,
               }}>
-                <div style={{fontSize:15, fontWeight:800, color:s.color, lineHeight:1}}>{s.value}</div>
+                <div style={{fontSize:15, fontWeight:700, color:s.color, lineHeight:1}}>{s.value}</div>
                 <div style={{fontSize:9, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.06em', marginTop:3}}>{s.label}</div>
               </div>
             ))}
@@ -5672,7 +5672,7 @@ function PackagesTab() {
               { label:'Largest Deal',      value: compactNumber(custMax) + ' TZS',            accent: ORANGE  },
             ].map(k=>(
               <div key={k.label} className="senda-card" style={{padding:'16px 18px',borderTop:`3px solid ${k.accent}`}}>
-                <div style={{fontSize:22,fontWeight:800,color:'#0f172a',letterSpacing:'-.5px'}}>{k.value}</div>
+                <div style={{fontSize:22,fontWeight:700,color:'#0f172a',letterSpacing:'-.5px'}}>{k.value}</div>
                 <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',marginTop:4}}>{k.label}</div>
               </div>
             ))}
@@ -5739,7 +5739,7 @@ function PackagesTab() {
               { label:'Current Fee',       value: senderFee?.amount != null ? `${Number(senderFee.amount).toLocaleString()} ${senderFee.currency||'TZS'}` : '—', accent: CYAN   },
             ].map(k=>(
               <div key={k.label} className="senda-card" style={{padding:'16px 18px',borderTop:`3px solid ${k.accent}`}}>
-                <div style={{fontSize:22,fontWeight:800,color:'#0f172a',letterSpacing:'-.5px'}}>{k.value}</div>
+                <div style={{fontSize:22,fontWeight:700,color:'#0f172a',letterSpacing:'-.5px'}}>{k.value}</div>
                 <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',marginTop:4}}>{k.label}</div>
               </div>
             ))}
@@ -5851,7 +5851,7 @@ function PackageDetailPanel({ pkg, transactions, accent, onClose }) {
 
   const KPI = ({ label, value, color = '#0f172a' }) => (
     <div style={{padding:'10px 12px', background:'#fff', borderRadius:8, borderLeft:`3px solid ${color}`, boxShadow:'0 1px 2px rgba(15,23,42,.04)'}}>
-      <div style={{fontSize:18, fontWeight:800, color}}>{value}</div>
+      <div style={{fontSize:18, fontWeight:700, color}}>{value}</div>
       <div style={{fontSize:9, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.06em', marginTop:3}}>{label}</div>
     </div>
   );
@@ -5875,13 +5875,13 @@ function PackageDetailPanel({ pkg, transactions, accent, onClose }) {
           <div style={{
             width:40, height:40, borderRadius:10, background: accent,
             display:'flex', alignItems:'center', justifyContent:'center',
-            color:'#fff', fontWeight:800, fontSize:14, flexShrink:0,
+            color:'#fff', fontWeight:700, fontSize:14, flexShrink:0,
           }}>
             {(pkg.name || '?').charAt(0).toUpperCase()}
           </div>
           <div style={{minWidth:0}}>
             <div style={{display:'flex', alignItems:'center', gap:8, flexWrap:'wrap'}}>
-              <span style={{fontSize:16, fontWeight:800, color:'#0f172a'}}>{pkg.name}</span>
+              <span style={{fontSize:16, fontWeight:700, color:'#0f172a'}}>{pkg.name}</span>
               <span style={{fontSize:9, fontWeight:700, padding:'2px 8px', borderRadius:99, background:`${accent}18`, color:accent, textTransform:'uppercase', letterSpacing:'.06em'}}>
                 {pkg._channel === 'whatsapp' ? 'WhatsApp' : 'SMS'}
               </span>
@@ -6046,7 +6046,7 @@ function PartnerWhatsAppCredentials({ partner }) {
     <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px 32px' }}>
       <div className="senda-card" style={{ maxWidth: 720, padding: 22 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <span style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>Partner WhatsApp Credentials</span>
+          <span style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>Partner WhatsApp Credentials</span>
           <span style={{ padding: '2px 10px', borderRadius: 99, fontSize: 10, fontWeight: 700, background: statusPill.bg, color: statusPill.fg }}>
             {statusPill.t}
           </span>
@@ -6212,7 +6212,7 @@ function PartnerSenderCallback({ partner }) {
     <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px 32px' }}>
       <div className="senda-card" style={{ maxWidth: 760, padding: 22 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <span style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>Sender ID Callback</span>
+          <span style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>Sender ID Callback</span>
           <span style={{ padding: '2px 10px', borderRadius: 99, fontSize: 10, fontWeight: 700, background: on ? `${GREEN}18` : '#f1f5f9', color: on ? GREEN : '#94a3b8' }}>
             {on ? 'Pushing automatically' : 'Not set'}
           </span>
@@ -6270,7 +6270,7 @@ function PartnerSenderCallback({ partner }) {
       </div>
 
       <div className="senda-card" style={{ maxWidth: 760, padding: 22, marginTop: 16 }}>
-        <div style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', marginBottom: 10 }}>What has been sent</div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', marginBottom: 10 }}>What has been sent</div>
         <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 12, color: '#475569', marginBottom: 12 }}>
           {['delivered', 'pending', 'failed'].map(s => (
             <span key={s}><strong style={{ color: CALLBACK_RESULT[s].c, fontSize: 15 }}>{counts[s] || 0}</strong> {CALLBACK_RESULT[s].t.toLowerCase()}</span>
@@ -6446,7 +6446,7 @@ function PartnerSenderIdsModal({ partner, onClose }) {
         </button>
         <div style={{flex:1,minWidth:0}}>
           <div style={{display:'flex',alignItems:'center',gap:8}}>
-            <span style={{fontSize:16,fontWeight:800,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{partner.name}</span>
+            <span style={{fontSize:16,fontWeight:700,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{partner.name}</span>
             <span style={{padding:'2px 9px',borderRadius:99,fontSize:10,fontWeight:700,background:`${tierColor}18`,color:tierColor,flexShrink:0}}>{partner.tier}</span>
             <Badge status={partner.status}/>
           </div>
@@ -6495,7 +6495,7 @@ function PartnerSenderIdsModal({ partner, onClose }) {
             { label:'Await Payment',    value: statusCounts['await_payment']   || 0, color: VIOLET },
           ].map(k => (
             <div key={k.label} style={{flexShrink:0}}>
-              <div style={{fontSize:22,fontWeight:800,color:k.color,lineHeight:1}}>
+              <div style={{fontSize:22,fontWeight:700,color:k.color,lineHeight:1}}>
                 {loading ? '…' : k.value}
               </div>
               <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.07em',marginTop:3}}>{k.label}</div>
@@ -6616,7 +6616,7 @@ function PartnerSenderIdsModal({ partner, onClose }) {
                 { label:'Total Used',        value: totalUsed.toLocaleString(),             color: AMBER  },
               ].map(k => (
                 <div key={k.label} style={{flexShrink:0}}>
-                  <div style={{fontSize:20,fontWeight:800,color:k.color,lineHeight:1}}>{k.value}</div>
+                  <div style={{fontSize:20,fontWeight:700,color:k.color,lineHeight:1}}>{k.value}</div>
                   <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.07em',marginTop:3}}>{k.label}</div>
                 </div>
               ))}
@@ -6791,7 +6791,7 @@ function PartnersTab() {
                 <x.Icon size={16} strokeWidth={2.2} color={x.c} />
               </div>
               <div>
-                <div style={{fontSize:18,fontWeight:800,color:'#0f172a'}}>{x.v}</div>
+                <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{x.v}</div>
                 <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em'}}>{x.l}</div>
               </div>
             </div>
@@ -6832,7 +6832,7 @@ function PartnersTab() {
       {/* ── Header ── */}
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12,flexWrap:'wrap',gap:8}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Partner Directory</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Partner Directory</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>{filtered.length} partners shown</p>
         </div>
       </div>
@@ -6971,8 +6971,8 @@ function TrashTab() {
         <span><b>Trash</b> — everything that was deleted and can still be brought back. Deleted users cannot sign in; their purchases, campaigns and history are kept.</span>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden'}}>
-        <div style={{display:'flex',alignItems:'center',gap:12,padding:'14px 16px',borderBottom:'1px solid #eef2f7',flexWrap:'wrap'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
+        <div style={{display:'flex',alignItems:'center',gap:12,padding:'14px 16px',borderBottom:'1px solid #e2e8f0',flexWrap:'wrap'}}>
           <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Deleted users</div>
           <span style={{fontSize:12,fontWeight:700,background:'#fee2e2',color:'#b91c1c',borderRadius:99,padding:'2px 10px'}}>{total}</span>
           <input className="senda-input" placeholder="Search by name, email…" value={search}
@@ -7018,7 +7018,7 @@ function TrashTab() {
         )}
 
         {pages > 1 && (
-          <div style={{display:'flex',alignItems:'center',justifyContent:'flex-end',gap:8,padding:'12px 16px',borderTop:'1px solid #eef2f7',fontSize:12.5,color:'#64748b'}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'flex-end',gap:8,padding:'12px 16px',borderTop:'1px solid #e2e8f0',fontSize:12.5,color:'#64748b'}}>
             <button className="senda-btn senda-btn-sm" disabled={page<=1} onClick={()=>setPage(p=>p-1)} style={{background:'#f1f5f9',color:'#334155',border:'none'}}>Previous</button>
             <span>Page {page} of {pages}</span>
             <button className="senda-btn senda-btn-sm" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} style={{background:'#f1f5f9',color:'#334155',border:'none'}}>Next</button>
@@ -7625,10 +7625,10 @@ function UserMessageModal({ userIds, onClose, onSent }) {
 
   return (
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,padding:16}}>
-      <div onClick={e=>e.stopPropagation()} className="senda-card" style={{width:'100%',maxWidth:520,background:'#fff',borderRadius:16,padding:22,maxHeight:'90vh',overflowY:'auto'}}>
+      <div onClick={e=>e.stopPropagation()} className="senda-card" style={{width:'100%',maxWidth:520,background:'#fff',borderRadius:12,padding:22,maxHeight:'90vh',overflowY:'auto'}}>
         <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12,marginBottom:4}}>
           <div>
-            <h3 style={{margin:0,fontSize:17,fontWeight:800,color:'#0f172a'}}>Message {count} user{count===1?'':'s'}</h3>
+            <h3 style={{margin:0,fontSize:17,fontWeight:700,color:'#0f172a'}}>Message {count} user{count===1?'':'s'}</h3>
             <p style={{margin:'4px 0 0',fontSize:12.5,color:'#64748b'}}>Choose the channel(s) and write your message.</p>
           </div>
           <button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:'#94a3b8',fontSize:20,lineHeight:1}}>×</button>
@@ -7748,18 +7748,18 @@ function UserFormModal({ user, onClose, onSaved }) {
       backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',
       padding:'24px 16px',overflowY:'auto'}}>
       <div onClick={e=>e.stopPropagation()} className="senda-fade-up"
-        style={{width:'100%',maxWidth:420,margin:'auto',background:'#fff',borderRadius:18,
+        style={{width:'100%',maxWidth:420,margin:'auto',background:'#fff',borderRadius:12,
           boxShadow:'0 24px 70px rgba(15,23,42,.28)',display:'flex',flexDirection:'column',
           maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
 
-        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #eef2f7',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{width:42,height:42,borderRadius:12,flexShrink:0,
             background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:`0 6px 16px ${BRAND}40`,
             display:'flex',alignItems:'center',justifyContent:'center'}}>
             <UserPlus size={19} strokeWidth={2.3} color="#fff"/>
           </div>
           <div style={{flex:1,minWidth:0}}>
-            <h3 style={{fontSize:16,fontWeight:800,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit user' : 'Add user'}</h3>
+            <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit user' : 'Add user'}</h3>
             <p style={{fontSize:12,color:'#94a3b8',marginTop:1}}>{editing ? `Editing ${user.id}` : 'Create a new account'}</p>
           </div>
           <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:9,
@@ -7812,7 +7812,7 @@ function UserFormModal({ user, onClose, onSaved }) {
           )}
         </div>
 
-        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #eef2f7',flexShrink:0,background:'#fff'}}>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #e2e8f0',flexShrink:0,background:'#fff'}}>
           <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={onClose} disabled={saving}>Cancel</button>
           <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={submit} disabled={saving}>
             {saving ? <><Spinner size={14} color="#fff"/> Saving…</> : editing ? 'Save changes' : 'Create user'}
@@ -8157,7 +8157,7 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
         </button>
         <div style={{flex:'1 1 240px',minWidth:0}}>
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
-            <span style={{fontSize:16,fontWeight:800,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{d.name}</span>
+            <span style={{fontSize:16,fontWeight:700,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{d.name}</span>
             <Badge status={d.is_deleted ? 'deleted' : d.role}/>
             {!d.is_deleted && <Badge status={d.status}/>}
           </div>
@@ -8246,7 +8246,7 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
                   ].map(k=>(
                     <div key={k.label} className="senda-card" style={{padding:'14px 18px',minWidth:140,flex:'1 1 140px'}}>
                       <p style={{fontSize:11,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.05em'}}>{k.label}</p>
-                      <p style={{fontSize:20,fontWeight:800,color:'#0f172a',marginTop:4}}>{k.value}</p>
+                      <p style={{fontSize:20,fontWeight:700,color:'#0f172a',marginTop:4}}>{k.value}</p>
                     </div>
                   ))}
                 </div>
@@ -8513,19 +8513,19 @@ function PushBroadcastModal({ onClose, onSent, editing }) {
       backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',
       padding:'24px 16px',overflowY:'auto'}}>
       <div onClick={e=>e.stopPropagation()} className="senda-fade-up"
-        style={{width:'100%',maxWidth:460,margin:'auto',background:'#fff',borderRadius:18,
+        style={{width:'100%',maxWidth:460,margin:'auto',background:'#fff',borderRadius:12,
           boxShadow:'0 24px 70px rgba(15,23,42,.28)',display:'flex',flexDirection:'column',
           maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
 
         {/* Header */}
-        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #eef2f7',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{width:42,height:42,borderRadius:12,flexShrink:0,
             background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:`0 6px 16px ${BRAND}40`,
             display:'flex',alignItems:'center',justifyContent:'center'}}>
             <Bell size={19} strokeWidth={2.3} color="#fff"/>
           </div>
           <div style={{flex:1,minWidth:0}}>
-            <h3 style={{fontSize:16,fontWeight:800,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit schedule' : 'New push'}</h3>
+            <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit schedule' : 'New push'}</h3>
             <p style={{fontSize:12,color:'#94a3b8',marginTop:1}}>{subtitle}</p>
           </div>
           <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:9,
@@ -8560,7 +8560,7 @@ function PushBroadcastModal({ onClose, onSent, editing }) {
           <input className="senda-input" value={url} onChange={e=>setUrl(e.target.value)} placeholder="/dashboard" style={{...inputSm,marginBottom:14}}/>
 
           {mode === 'schedule' && (
-            <div style={{background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:12,padding:16,marginBottom:14}}>
+            <div style={{background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:12,padding:16,marginBottom:14}}>
               <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
                 <div style={{flex:'1 1 140px'}}>
                   <label style={FIELD_LABEL}>Frequency</label>
@@ -8609,7 +8609,7 @@ function PushBroadcastModal({ onClose, onSent, editing }) {
         </div>
 
         {/* Footer (sticky) */}
-        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #eef2f7',flexShrink:0,background:'#fff'}}>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #e2e8f0',flexShrink:0,background:'#fff'}}>
           <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={onClose} disabled={sending}>Cancel</button>
           <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={submit} disabled={sending}>
             {sending ? <><Spinner size={14} color="#fff"/> Saving…</>
@@ -8990,7 +8990,7 @@ function DefaultWhatsAppCredentials() {
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 800, color: '#0f172a', margin: 0 }}>Platform Default WhatsApp Credentials</h3>
+            <h3 style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', margin: 0 }}>Platform Default WhatsApp Credentials</h3>
             <span style={{ padding: '2px 10px', borderRadius: 99, fontSize: 10, fontWeight: 700, background: statusPill.bg, color: statusPill.fg }}>{statusPill.t}</span>
           </div>
           <p style={{ fontSize: 12, color: '#94a3b8', margin: '3px 0 0' }}>
@@ -9345,13 +9345,13 @@ function ApiAccountsTab() {
   const pages = meta.total_pages || 1;
   const total = meta.total || 0;
   const lbl = {fontSize:11,fontWeight:700,color:'#475569',display:'block',marginBottom:4};
-  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
   const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:12,marginBottom:16};
 
   const StatChip = ({ label, value, color }) => (
     <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 140px', minWidth:140}}>
       <p style={{fontSize:11,color:'#94a3b8',margin:0,fontWeight:600}}>{label}</p>
-      <p style={{fontSize:20,fontWeight:800,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
+      <p style={{fontSize:20,fontWeight:700,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
     </div>
   );
 
@@ -9361,7 +9361,7 @@ function ApiAccountsTab() {
   return (
     <div>
       <div style={{marginBottom:16}}>
-        <h2 style={{fontSize:20,fontWeight:800,color:'#0f172a',margin:0}}>API Keys &amp; external sends</h2>
+        <h2 style={{fontSize:20,fontWeight:700,color:'#0f172a',margin:0}}>API Keys &amp; external sends</h2>
         <p style={{fontSize:13,color:'#64748b',margin:'4px 0 0'}}>
           Every account that sends SMS through our public APIs — the owning user, its API keys, and how much it has sent.
         </p>
@@ -9440,7 +9440,7 @@ function ApiAccountsTab() {
                     </td>
                     <td style={td}>{a.company || '—'}</td>
                     <td style={td}>
-                      <span style={{fontSize:11,fontWeight:700,padding:'2px 8px',borderRadius:20,
+                      <span style={{fontSize:11,fontWeight:700,padding:'2px 8px',borderRadius:12,
                         background:a.is_white_label?'#eff6ff':'#f0fdf4',
                         color:a.is_white_label?'#1d4ed8':'#15803d'}}>
                         {a.is_white_label?'Partner':'Direct'}
@@ -9473,7 +9473,7 @@ function ApiAccountsTab() {
                             </thead>
                             <tbody>
                               {a.keys.map(k => (
-                                <tr key={k.id} style={{borderTop:'1px solid #eef2f7'}}>
+                                <tr key={k.id} style={{borderTop:'1px solid #e2e8f0'}}>
                                   <td style={{...td,fontSize:12}}>{k.name || '—'}</td>
                                   <td style={{...td,fontSize:12,fontFamily:'monospace',color:'#475569'}}>{k.key_preview || '—'}</td>
                                   <td style={{...td,fontSize:12}}>
@@ -9654,7 +9654,7 @@ function CustomerBalanceHistory() {
                 {rows.map(r => (
                   <tr key={r.tenant_id}>
                     <td style={{fontWeight:600}}>{r.tenant_name}</td>
-                    <td style={{textAlign:'right',fontWeight:800,color:r.known ? '#0f172a' : '#94a3b8'}}>{r.known ? num(r.balance_at) : 'not recorded'}</td>
+                    <td style={{textAlign:'right',fontWeight:700,color:r.known ? '#0f172a' : '#94a3b8'}}>{r.known ? num(r.balance_at) : 'not recorded'}</td>
                     <td style={{textAlign:'right'}}>{num(r.total_used_at)}</td>
                     <td style={{textAlign:'right'}}>{num(r.balance_now)}</td>
                     <td style={{textAlign:'right',color:r.change_since < 0 ? RED : r.change_since > 0 ? GREEN : '#64748b'}}>{r.change_since === null ? '—' : (r.change_since > 0 ? '+' : '') + num(r.change_since)}</td>
@@ -9681,7 +9681,7 @@ function CustomerBalanceHistory() {
           <div className="senda-card" style={{width:'min(560px,100%)',height:'100%',overflowY:'auto',padding:20,borderRadius:0}} onClick={e => e.stopPropagation()}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
               <div>
-                <div style={{fontSize:16,fontWeight:800,color:'#0f172a'}}>{detail.tenant_name}</div>
+                <div style={{fontSize:16,fontWeight:700,color:'#0f172a'}}>{detail.tenant_name}</div>
                 <div style={{fontSize:12,color:'#64748b'}}>SMS balance, step by step · now <b>{num(detail.balance_now)}</b></div>
               </div>
               <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setDetail(null)}>Close</button>
@@ -9704,7 +9704,7 @@ function CustomerBalanceHistory() {
                     {timeline.steps.map((s, i) => (
                       <tr key={i}>
                         <td style={{fontSize:12}}>{fmtMoment(s.at)}</td>
-                        <td style={{textAlign:'right',fontWeight:800}}>{num(s.balance)}</td>
+                        <td style={{textAlign:'right',fontWeight:700}}>{num(s.balance)}</td>
                         <td style={{textAlign:'right',color:s.used ? RED : '#94a3b8'}}>{s.used ? '−' + num(s.used) : '—'}</td>
                         <td style={{textAlign:'right',color:s.added ? GREEN : '#94a3b8'}}>{s.added ? '+' + num(s.added) : '—'}</td>
                         <td style={{textAlign:'right',color:s.unpaid ? '#b45309' : '#94a3b8',fontWeight:s.unpaid ? 800 : 400}}>{s.unpaid ? num(s.unpaid) : '—'}</td>
@@ -9794,7 +9794,7 @@ function SmsBySenderSummary() {
 
   const pages = meta.total_pages || 1;
   const total = meta.total || 0;
-  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
   const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(120px,1fr))',gap:12,marginBottom:16};
 
   const resetFilters = () => {
@@ -10007,7 +10007,7 @@ function SmsBySenderSummary() {
   const StatChip = ({ label, value, color }) => (
     <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 120px', minWidth:120}}>
       <p style={{fontSize:11,color:'#94a3b8',margin:0,fontWeight:600}}>{label}</p>
-      <p style={{fontSize:20,fontWeight:800,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
+      <p style={{fontSize:20,fontWeight:700,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
     </div>
   );
 
@@ -10015,9 +10015,9 @@ function SmsBySenderSummary() {
 
   const num = (n) => (n ?? 0).toLocaleString();
   const Cell = ({ label, value, color, hint }) => (
-    <div style={{flex:'1 1 110px',minWidth:104,padding:'8px 10px',background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:10}} title={hint}>
+    <div style={{flex:'1 1 110px',minWidth:104,padding:'8px 10px',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10}} title={hint}>
       <div style={{fontSize:10.5,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.04em'}}>{label}</div>
-      <div style={{fontSize:19,fontWeight:800,color:color||'#0f172a',marginTop:2}}>{value}</div>
+      <div style={{fontSize:19,fontWeight:700,color:color||'#0f172a',marginTop:2}}>{value}</div>
     </div>
   );
   const auditPanel = (
@@ -10061,7 +10061,7 @@ function SmsBySenderSummary() {
 
               {(audit.tenants || []).map(tn => (
                 <div key={tn.tenant_id} style={{border:'1px solid #dbeafe',background:'#f8fbff',borderRadius:10,padding:'10px 12px',marginBottom:12}}>
-                  <div style={{fontSize:12.5,fontWeight:800,color:'#0f172a',marginBottom:6}}>SMS credits of {tn.tenant_name}</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:'#0f172a',marginBottom:6}}>SMS credits of {tn.tenant_name}</div>
                   {tn.opening_estimate == null ? (
                     <div style={{fontSize:12,color:'#64748b'}}>Balance now: <b>{num(tn.balance_now)}</b> credits. The balance before a period older than 31 days cannot be worked out from here.</div>
                   ) : (
@@ -10086,7 +10086,7 @@ function SmsBySenderSummary() {
 
               {audit.provider && (
                 <div style={{border:'1px solid #e2e8f0',borderRadius:10,padding:'10px 12px',marginBottom:12}}>
-                  <div style={{fontSize:12.5,fontWeight:800,color:'#0f172a',marginBottom:6}}>
+                  <div style={{fontSize:12.5,fontWeight:700,color:'#0f172a',marginBottom:6}}>
                     What the provider says{(audit.provider.names || []).length ? ` (${audit.provider.names.join(', ')})` : ''}
                   </div>
                   <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}>
@@ -10119,7 +10119,7 @@ function SmsBySenderSummary() {
                     const accepted = t.sent + (audit.provider.failed_by_report || 0);          // what we recorded as accepted by Textify
                     return (
                       <div style={{marginTop:10,borderTop:'1px dashed #e2e8f0',paddingTop:10}}>
-                        <div style={{fontSize:12.5,fontWeight:800,color:'#0f172a',marginBottom:4}}>Textify's own records for this period</div>
+                        <div style={{fontSize:12.5,fontWeight:700,color:'#0f172a',marginBottom:4}}>Textify's own records for this period</div>
                         <div style={{fontSize:11.5,color:'#64748b',lineHeight:1.55,marginBottom:8}}>
                           Reads Textify's message list for the sender name {detailSender} in this period and shows Textify's own status for each. Nothing is sent or charged.
                         </div>
@@ -10177,7 +10177,7 @@ function SmsBySenderSummary() {
 
               {t.failed > 0 && (
                 <div style={{border:'1px solid #fecaca',background:'#fef2f2',borderRadius:10,padding:'10px 12px',marginBottom:12,fontSize:12.5,color:'#334155',lineHeight:1.65}}>
-                  <div style={{fontWeight:800,color:'#0f172a',marginBottom:4}}>The {num(t.failed)} failed — are those numbers also in the sent list?</div>
+                  <div style={{fontWeight:700,color:'#0f172a',marginBottom:4}}>The {num(t.failed)} failed — are those numbers also in the sent list?</div>
                   {(audit.failure_reasons || []).slice(0, 3).map(r => <div key={r.reason}>{num(r.count)} failed: <b>{r.reason}</b></div>)}
                   <div style={{marginTop:4}}>
                     They are <b>{num(t.failed_numbers)}</b> different numbers.{' '}
@@ -10187,7 +10187,7 @@ function SmsBySenderSummary() {
                 </div>
               )}
 
-              <div style={{fontSize:12.5,fontWeight:800,color:'#0f172a',marginBottom:6}}>Why so many?</div>
+              <div style={{fontSize:12.5,fontWeight:700,color:'#0f172a',marginBottom:6}}>Why so many?</div>
               <ul style={{margin:'0 0 12px',paddingLeft:18,fontSize:12.5,color:'#334155',lineHeight:1.65}}>
                 <li><b>{num(t.messages)}</b> sends (batches) produced <b>{num(t.attempts)}</b> attempts to <b>{num(t.distinct_numbers)}</b> different numbers.
                   {t.extra_attempts > 0 ? <> <b style={{color:'#b45309'}}>{num(t.extra_attempts)} attempts were repeats</b>: {num(t.repeated_numbers)} number(s) were tried more than once.</> : ' No number was tried twice.'}</li>
@@ -10370,15 +10370,15 @@ function SmsBySenderSummary() {
       {detailSender && createPortal(
         <div onClick={()=>setDetailSender(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
           <div onClick={e=>e.stopPropagation()} style={{width:'min(680px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #eef2f7'}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
               <div style={{minWidth:0}}>
-                <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>SMS audit — {detailSender}</h3>
+                <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>SMS audit — {detailSender}</h3>
                 <p style={{fontSize:12,color:'#94a3b8',margin:'2px 0 0'}}>How many were sent and failed, the credits, and why. Then resend just the failed numbers or ask the user to.</p>
               </div>
               <button className="senda-btn senda-btn-sm" onClick={()=>setDetailSender(null)} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
             </div>
             {batches.length > 0 && (
-              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'10px 20px',borderBottom:'1px solid #eef2f7',background:'#f8fafc'}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'10px 20px',borderBottom:'1px solid #e2e8f0',background:'#f8fafc'}}>
                 <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12,fontWeight:600,color:'#334155',cursor:'pointer'}}>
                   <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} style={{width:15,height:15}}/>
                   {selected.size > 0 ? `${selected.size} selected` : 'Select all'}
@@ -10414,7 +10414,7 @@ function SmsBySenderSummary() {
                       <span style={{color:'#94a3b8',fontWeight:500}}> / {b.total_recipients}</span>
                     </div>
                   </div>
-                  <div style={{fontSize:12.5,color:'#334155',background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:8,padding:'8px 10px',marginBottom:8,whiteSpace:'pre-wrap',maxHeight:90,overflow:'auto'}}>
+                  <div style={{fontSize:12.5,color:'#334155',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:8,padding:'8px 10px',marginBottom:8,whiteSpace:'pre-wrap',maxHeight:90,overflow:'auto'}}>
                     {b.message || '—'}
                   </div>
                   {b.failed_recipients && b.failed_recipients.length > 0 && (
@@ -10574,7 +10574,7 @@ function SmsBySenderTab() {
   const StatChip = ({ label, value, color }) => (
     <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 120px', minWidth:120}}>
       <p style={{fontSize:11,color:'#94a3b8',margin:0,fontWeight:600}}>{label}</p>
-      <p style={{fontSize:20,fontWeight:800,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
+      <p style={{fontSize:20,fontWeight:700,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
     </div>
   );
 
@@ -10768,8 +10768,8 @@ function SmsBySenderTab() {
       {detail && createPortal(
         <div onClick={()=>setDetail(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
           <div onClick={e=>e.stopPropagation()} style={{width:'min(560px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #eef2f7'}}>
-              <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>Message detail</h3>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
+              <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>Message detail</h3>
               <button className="senda-btn senda-btn-sm" onClick={()=>setDetail(null)} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
             </div>
             <div style={{flex:1,overflowY:'auto',padding:'18px 20px'}}>
@@ -10784,7 +10784,7 @@ function SmsBySenderTab() {
               </div>
 
               <div style={{fontSize:11,fontWeight:700,color:'#475569',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:6}}>Message</div>
-              <div style={{background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:10,padding:'12px 14px',fontSize:13,color:'#0f172a',whiteSpace:'pre-wrap',wordBreak:'break-word',marginBottom:16}}>
+              <div style={{background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',fontSize:13,color:'#0f172a',whiteSpace:'pre-wrap',wordBreak:'break-word',marginBottom:16}}>
                 {detail.message || '—'}
               </div>
 
@@ -10903,13 +10903,13 @@ function SystemSmsLogTab() {
     setDateFrom(''); setDateTo(''); setPage(1);
   };
 
-  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
   const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(120px,1fr))',gap:12,marginBottom:16};
 
   const StatChip = ({ label, value, color }) => (
     <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 120px', minWidth:120}}>
       <p style={{fontSize:11,color:'#94a3b8',margin:0,fontWeight:600}}>{label}</p>
-      <p style={{fontSize:20,fontWeight:800,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
+      <p style={{fontSize:20,fontWeight:700,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
     </div>
   );
 
@@ -11045,8 +11045,8 @@ function SystemSmsLogTab() {
       {detail && createPortal(
         <div onClick={()=>setDetail(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
           <div onClick={e=>e.stopPropagation()} style={{width:'min(640px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #eef2f7'}}>
-              <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>SMS detail</h3>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
+              <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>SMS detail</h3>
               <button className="senda-btn senda-btn-sm" onClick={()=>setDetail(null)} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
             </div>
             <div style={{flex:1,overflowY:'auto',padding:'18px 20px'}}>
@@ -11060,14 +11060,14 @@ function SystemSmsLogTab() {
                 <span style={{color:'#94a3b8'}}>Date</span><span style={{color:'#0f172a'}}>{detail.created_at ? new Date(detail.created_at).toLocaleString() : '—'}</span>
               </div>
               <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:6}}>Message</div>
-              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:10,padding:'12px 14px',marginBottom:18}}>{detail.message_body || '—'}</div>
+              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',marginBottom:18}}>{detail.message_body || '—'}</div>
               {detail.error_message && (
                 <div style={{fontSize:12,color:'#dc2626',marginBottom:18,whiteSpace:'pre-wrap'}}>Error: {detail.error_message}</div>
               )}
               {detail.metadata && Object.keys(detail.metadata).length > 0 && (
                 <>
                   <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:6}}>Metadata</div>
-                  <pre style={{fontSize:12,color:'#334155',background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:10,padding:'12px 14px',overflowX:'auto',margin:0}}>
+                  <pre style={{fontSize:12,color:'#334155',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',overflowX:'auto',margin:0}}>
 {JSON.stringify(detail.metadata, null, 2)}
                   </pre>
                 </>
@@ -11328,7 +11328,7 @@ function SmsLogsSendaRecords() {
       <div style={{display:'flex',gap:10,marginBottom:16,flexWrap:'wrap'}}>
         <div className="senda-card" style={{padding:'10px 14px',flex:'1 1 120px',minWidth:120}}>
           <p style={{fontSize:11,color:'#94a3b8',margin:0,fontWeight:600}}>Total{hasFilters ? ' (filtered)' : ''}</p>
-          <p style={{fontSize:20,fontWeight:800,color:'#0f172a',margin:'2px 0 0'}}>{sumTotal.toLocaleString()}</p>
+          <p style={{fontSize:20,fontWeight:700,color:'#0f172a',margin:'2px 0 0'}}>{sumTotal.toLocaleString()}</p>
         </div>
         {TEXTIFY_STATUSES.map(s => {
           const n = by[s.key] || 0;
@@ -11337,10 +11337,10 @@ function SmsLogsSendaRecords() {
             <button key={s.key} type="button" onClick={() => toggleStatus(s.key)} title={active ? 'Click to clear this filter' : `Show only ${s.label}`}
               className="senda-card"
               style={{padding:'10px 14px',flex:'1 1 120px',minWidth:120,textAlign:'left',cursor:'pointer',
-                border: active ? `2px solid ${s.color}` : '1px solid #eef2f7',
+                border: active ? `2px solid ${s.color}` : '1px solid #e2e8f0',
                 background: active ? s.bg : '#fff', opacity: statusF && !active ? .6 : 1}}>
               <p style={{fontSize:11,color:s.color,margin:0,fontWeight:700}}>{s.label}</p>
-              <p style={{fontSize:20,fontWeight:800,color:s.color,margin:'2px 0 0'}}>
+              <p style={{fontSize:20,fontWeight:700,color:s.color,margin:'2px 0 0'}}>
                 {n.toLocaleString()} <span style={{fontSize:11,fontWeight:600,color:'#94a3b8'}}>{pct(n)}</span>
               </p>
             </button>
@@ -11486,16 +11486,16 @@ function SmsLogsSendaRecords() {
       {detail && createPortal(
         <div onClick={()=>setDetail(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
           <div onClick={e=>e.stopPropagation()} style={{width:'min(560px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #eef2f7'}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
               <div style={{display:'flex',alignItems:'center',gap:10}}>
-                <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>SMS detail</h3>
+                <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>SMS detail</h3>
                 <TextifyStatusBadge row={detail}/>
               </div>
               <button className="senda-btn senda-btn-sm" onClick={()=>setDetail(null)} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
             </div>
             <div style={{flex:1,overflowY:'auto',padding:'18px 20px'}}>
               <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:6}}>Message</div>
-              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',wordBreak:'break-word',background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:10,padding:'12px 14px',marginBottom:16}}>{detail.message || '—'}</div>
+              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',wordBreak:'break-word',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',marginBottom:16}}>{detail.message || '—'}</div>
               <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:'8px 16px',fontSize:13}}>
                 {detailRows.map(([k, v, mono, copyVal]) => (
                   <React.Fragment key={k}>
@@ -11508,7 +11508,7 @@ function SmsLogsSendaRecords() {
                 ))}
               </div>
             </div>
-            <div style={{padding:'14px 20px',borderTop:'1px solid #eef2f7'}}>
+            <div style={{padding:'14px 20px',borderTop:'1px solid #e2e8f0'}}>
               <button className="senda-btn" onClick={()=>refreshRow(detail)} disabled={refreshingRow}
                 style={{width:'100%',height:38,background:BRAND,color:'#fff',border:'none',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:8}}>
                 <RefreshCw size={14} strokeWidth={2.2}/> {refreshingRow ? 'Refreshing…' : 'Refresh status from Textify'}
@@ -11683,7 +11683,7 @@ function SmsLogsTextifyLive() {
       <div style={{display:'flex',gap:10,marginBottom:16,flexWrap:'wrap'}}>
         <div className="senda-card" style={{padding:'10px 14px',flex:'1 1 120px',minWidth:120}}>
           <p style={{fontSize:11,color:'#94a3b8',margin:0,fontWeight:600}}>Total</p>
-          <p style={{fontSize:20,fontWeight:800,color:'#0f172a',margin:'2px 0 0'}}>{sumLoading && !summary ? '…' : sumTotal.toLocaleString()}</p>
+          <p style={{fontSize:20,fontWeight:700,color:'#0f172a',margin:'2px 0 0'}}>{sumLoading && !summary ? '…' : sumTotal.toLocaleString()}</p>
         </div>
         {TEXTIFY_LIVE_STATUSES.map(s => {
           const n = by[s.key];
@@ -11694,10 +11694,10 @@ function SmsLogsTextifyLive() {
             <button key={s.key} type="button" onClick={()=>toggleStatus(s.key)} className="senda-card"
               title={isNull ? (err || 'Count unavailable') : (active ? 'Click to clear this filter' : `Show only ${s.label}`)}
               style={{padding:'10px 14px',flex:'1 1 120px',minWidth:120,textAlign:'left',cursor:'pointer',
-                border: active ? `2px solid ${s.color}` : '1px solid #eef2f7',
+                border: active ? `2px solid ${s.color}` : '1px solid #e2e8f0',
                 background: active ? s.bg : '#fff', opacity: statusF && !active ? .6 : 1}}>
               <p style={{fontSize:11,color:s.color,margin:0,fontWeight:700}}>{s.label}</p>
-              <p style={{fontSize:20,fontWeight:800,color:s.color,margin:'2px 0 0'}}>
+              <p style={{fontSize:20,fontWeight:700,color:s.color,margin:'2px 0 0'}}>
                 {isNull ? (sumLoading ? '…' : '—') : n.toLocaleString()}
                 {!isNull && <span style={{fontSize:11,fontWeight:600,color:'#94a3b8',marginLeft:6}}>{sumTotal > 0 ? `${((n / sumTotal) * 100).toFixed(1)}%` : '0%'}</span>}
               </p>
@@ -11707,7 +11707,7 @@ function SmsLogsTextifyLive() {
         <div className="senda-card" style={{padding:'10px 14px',flex:'1 1 150px',minWidth:150,border:'1px solid #fecdd3',background:'#fff1f2'}}
           title="Textify cannot filter by reason, so these are counted from its failed + undelivered messages. Included in Failed/Undelivered above.">
           <p style={{fontSize:11,color:'#be123c',margin:0,fontWeight:700}}>Operator Rejected</p>
-          <p style={{fontSize:20,fontWeight:800,color:'#be123c',margin:'2px 0 0'}}>
+          <p style={{fontSize:20,fontWeight:700,color:'#be123c',margin:'2px 0 0'}}>
             {rejLoading && !rej ? '…' : rej ? `${rej.complete ? '' : '≥ '}${(rej.rejected || 0).toLocaleString()}` : '—'}
             {rej && rej.of > 0 && <span style={{fontSize:11,fontWeight:600,color:'#94a3b8',marginLeft:6}}>{`${((rej.rejected / (sumTotal || rej.of)) * 100).toFixed(1)}%`}</span>}
           </p>
@@ -11811,9 +11811,9 @@ function SmsLogsTextifyLive() {
       {detail && createPortal(
         <div onClick={()=>setDetail(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
           <div onClick={e=>e.stopPropagation()} style={{width:'min(560px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #eef2f7'}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
               <div style={{display:'flex',alignItems:'center',gap:10}}>
-                <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>SMS detail (live)</h3>
+                <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>SMS detail (live)</h3>
                 <TextifyStatusBadge row={detail}/>
               </div>
               <button className="senda-btn senda-btn-sm" onClick={()=>setDetail(null)} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
@@ -11823,7 +11823,7 @@ function SmsLogsTextifyLive() {
                 <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.05em'}}>Message</div>
                 <button type="button" onClick={()=>copy(detail.message, 'Message')} style={{border:'none',background:'none',color:BRAND,cursor:'pointer',fontSize:11,fontWeight:700,padding:0}}>Copy</button>
               </div>
-              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',wordBreak:'break-word',background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:10,padding:'12px 14px',marginBottom:16}}>{detail.message || '—'}</div>
+              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',wordBreak:'break-word',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',marginBottom:16}}>{detail.message || '—'}</div>
               <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:'8px 16px',fontSize:13}}>
                 {detailRows.map(([k, v, mono, copyVal]) => (
                   <React.Fragment key={k}>
@@ -11887,9 +11887,9 @@ function SmsIntelSectionLabel({ children }) {
 
 function SmsIntelMiniStat({ label, value }) {
   return (
-    <div style={{ background:'#f8fafc', border:'1px solid #eef2f7', borderRadius:10, padding:'10px 12px' }}>
+    <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, padding:'10px 12px' }}>
       <div style={{ fontSize:10, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.05em' }}>{label}</div>
-      <div style={{ fontSize:18, fontWeight:800, color:'#0f172a', marginTop:2 }}>{value}</div>
+      <div style={{ fontSize:18, fontWeight:700, color:'#0f172a', marginTop:2 }}>{value}</div>
     </div>
   );
 }
@@ -11921,9 +11921,9 @@ function SmsIntelGroupDrawer({ groupId, onClose }) {
   return createPortal(
     <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', justifyContent:'flex-end', zIndex:1000 }}>
       <div onClick={e=>e.stopPropagation()} style={{ width:'min(640px,100%)', height:'100%', background:'#fff', display:'flex', flexDirection:'column' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
           <div>
-            <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a', margin:0 }}>{data?.name || 'Group'}</h3>
+            <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a', margin:0 }}>{data?.name || 'Group'}</h3>
             {data?.category_name && <div style={{ fontSize:11, color:'#94a3b8', marginTop:2 }}>{data.category_name}</div>}
           </div>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff' }}><X size={16}/></button>
@@ -11977,7 +11977,7 @@ function SmsIntelGroupDrawer({ groupId, onClose }) {
                 {(data.example_messages || []).length === 0
                   ? <span style={{ fontSize:12, color:'#94a3b8' }}>No examples yet.</span>
                   : data.example_messages.map((m, i) => (
-                    <div key={i} style={{ fontSize:12.5, color:'#334155', background:'#f8fafc', border:'1px solid #eef2f7', borderRadius:8, padding:'10px 12px' }}>{m}</div>
+                    <div key={i} style={{ fontSize:12.5, color:'#334155', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:8, padding:'10px 12px' }}>{m}</div>
                   ))}
               </div>
 
@@ -12005,9 +12005,9 @@ function SmsIntelListModal({ title, items, renderItem, onClose, empty }) {
   if (!items) return null;
   return createPortal(
     <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:20 }}>
-      <div onClick={e=>e.stopPropagation()} style={{ width:'min(480px,100%)', maxHeight:'80vh', background:'#fff', borderRadius:14, display:'flex', flexDirection:'column', overflow:'hidden' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 18px', borderBottom:'1px solid #eef2f7' }}>
-          <h3 style={{ fontSize:14, fontWeight:800, color:'#0f172a', margin:0 }}>{title}</h3>
+      <div onClick={e=>e.stopPropagation()} style={{ width:'min(480px,100%)', maxHeight:'80vh', background:'#fff', borderRadius:12, display:'flex', flexDirection:'column', overflow:'hidden' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 18px', borderBottom:'1px solid #e2e8f0' }}>
+          <h3 style={{ fontSize:14, fontWeight:700, color:'#0f172a', margin:0 }}>{title}</h3>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{ height:30, border:'1.5px solid #e2e8f0', background:'#fff' }}><X size={15}/></button>
         </div>
         <div style={{ flex:1, overflowY:'auto', padding:'12px 18px' }}>
@@ -12180,9 +12180,9 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
   return createPortal(
     <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', justifyContent:'flex-end', zIndex:1000 }}>
       <div onClick={e=>e.stopPropagation()} style={{ width:'min(520px,100%)', height:'100%', background:'#fff', display:'flex', flexDirection:'column' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
           <div>
-            <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a', margin:0 }}>Provider Settings</h3>
+            <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a', margin:0 }}>Provider Settings</h3>
             <div style={{ fontSize:11, color:'#94a3b8', marginTop:2 }}>Powers SMS classification + similarity grouping — stored encrypted, editable here instead of .env.</div>
           </div>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff' }}><X size={16}/></button>
@@ -12197,7 +12197,7 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
                 {(settings?.llm_provider_choices || []).map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
               {llmFields.length > 0 && (
-                <div style={{ background:'#f8fafc', border:'1px solid #eef2f7', borderRadius:10, padding:'12px 14px', marginBottom:20 }}>
+                <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, padding:'12px 14px', marginBottom:20 }}>
                   {llmFields}
                 </div>
               )}
@@ -12211,7 +12211,7 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
                 {(settings?.embedding_provider_choices || []).map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
               {embeddingFields.length > 0 && (
-                <div style={{ background:'#f8fafc', border:'1px solid #eef2f7', borderRadius:10, padding:'12px 14px', marginBottom:20 }}>
+                <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, padding:'12px 14px', marginBottom:20 }}>
                   {embeddingFields}
                 </div>
               )}
@@ -12226,7 +12226,7 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
           )}
         </div>
 
-        <div style={{ display:'flex', gap:8, padding:'14px 20px', borderTop:'1px solid #eef2f7' }}>
+        <div style={{ display:'flex', gap:8, padding:'14px 20px', borderTop:'1px solid #e2e8f0' }}>
           <button className="senda-btn senda-btn-sm" onClick={handleSave} disabled={saving || !!error}
             style={{ height:36, flex:1, background:BRAND, color:'#fff', border:'none', display:'inline-flex', alignItems:'center', justifyContent:'center', gap:6 }}>
             {saving ? <Spinner size={14}/> : null} Save
@@ -12662,7 +12662,7 @@ function SmsIntelligenceTab() {
       </div>
 
       {/* Stats */}
-      <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Analysis Summary</div>
+      <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Analysis Summary</div>
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:12, marginBottom:16 }}>
         <StatCard title="SMS Analyzed" value={compactNumber(summary?.total_sms_analyzed)} icon={MessageSquare} accent={BRAND}/>
         <StatCard title="Clients Analyzed" value={compactNumber(summary?.total_clients_analyzed)} icon={Users} accent={VIOLET}/>
@@ -12791,7 +12791,7 @@ function SmsIntelligenceTab() {
               <div key={o.id} className="senda-card" style={{ padding:16 }}>
                 <h4 style={{ fontSize:13.5, fontWeight:700, color:'#0f172a', margin:'0 0 6px' }}>{o.title}</h4>
                 <p style={{ fontSize:12.5, color:'#475569', margin:'0 0 8px' }}>{o.observation}</p>
-                <div style={{ fontSize:12.5, color:'#0f172a', background:'#f8fafc', border:'1px solid #eef2f7', borderRadius:8, padding:'8px 10px', marginBottom:10 }}>
+                <div style={{ fontSize:12.5, color:'#0f172a', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:8, padding:'8px 10px', marginBottom:10 }}>
                   {o.suggested_campaign}
                 </div>
                 <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
@@ -12834,7 +12834,7 @@ function SmsIntelligenceTab() {
                 )}
                 <div style={{ display:'flex', flexDirection:'column', gap:6, marginBottom:10 }}>
                   {(p.example_messages || []).slice(0, 3).map((m, i) => (
-                    <div key={i} style={{ fontSize:12, color:'#334155', background:'#f8fafc', border:'1px solid #eef2f7', borderRadius:8, padding:'8px 10px' }}>{m}</div>
+                    <div key={i} style={{ fontSize:12, color:'#334155', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:8, padding:'8px 10px' }}>{m}</div>
                   ))}
                 </div>
                 <div style={{ display:'flex', gap:8, flexWrap:'wrap', alignItems:'center' }}>
@@ -12932,7 +12932,7 @@ function SmsIntelligenceTab() {
           empty="No group has been linked to this opportunity yet."
           onClose={()=>setMessagesModal(null)}
           renderItem={(m, i) => (
-            <div key={i} style={{ fontSize:12.5, color:'#334155', background:'#f8fafc', border:'1px solid #eef2f7', borderRadius:8, padding:'10px 12px', marginBottom:8 }}>{m}</div>
+            <div key={i} style={{ fontSize:12.5, color:'#334155', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:8, padding:'10px 12px', marginBottom:8 }}>{m}</div>
           )}
         />
       )}
@@ -14187,11 +14187,11 @@ function FreePoolDialog({ partner, onClose, onDone }) {
 
   return createPortal((
     <div onClick={onClose} style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'24px 16px',overflowY:'auto'}}>
-      <div onClick={e=>e.stopPropagation()} className="senda-fade-up" style={{width:'100%',maxWidth:440,margin:'auto',background:'#fff',borderRadius:18,boxShadow:'0 24px 70px rgba(15,23,42,.28)',overflow:'hidden'}}>
-        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #eef2f7'}}>
+      <div onClick={e=>e.stopPropagation()} className="senda-fade-up" style={{width:'100%',maxWidth:440,margin:'auto',background:'#fff',borderRadius:12,boxShadow:'0 24px 70px rgba(15,23,42,.28)',overflow:'hidden'}}>
+        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0'}}>
           <div style={{width:42,height:42,borderRadius:12,background:`linear-gradient(135deg,${BRAND},${BRAND2})`,display:'flex',alignItems:'center',justifyContent:'center'}}><Gift size={19} color="#fff"/></div>
           <div style={{flex:1,minWidth:0}}>
-            <h3 style={{fontSize:16,fontWeight:800,color:'#0f172a'}}>Free SMS pool</h3>
+            <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a'}}>Free SMS pool</h3>
             <p style={{fontSize:12,color:'#94a3b8',marginTop:1}}>{partner.name}</p>
           </div>
           <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:9,width:32,height:32,cursor:'pointer',color:'#64748b'}}><X size={16}/></button>
@@ -14220,7 +14220,7 @@ function FreePoolDialog({ partner, onClose, onDone }) {
           </p>
           <p style={{fontSize:11,color:'#94a3b8',marginTop:6}}>Credit already given stays. Taken-back credit returns to the pool; expired credit does not.</p>
         </div>
-        <div style={{display:'flex',justifyContent:'flex-end',gap:8,padding:'14px 22px',borderTop:'1px solid #eef2f7',background:'#f8fafc'}}>
+        <div style={{display:'flex',justifyContent:'flex-end',gap:8,padding:'14px 22px',borderTop:'1px solid #e2e8f0',background:'#f8fafc'}}>
           <button className="senda-btn senda-btn-ghost" onClick={onClose}>Cancel</button>
           <button className="senda-btn" disabled={!valid || busy} onClick={save} style={{background:BRAND,color:'#fff',border:'none',opacity:(!valid||busy)?0.6:1}}>{busy ? 'Saving…' : 'Save'}</button>
         </div>
@@ -14306,7 +14306,7 @@ function FreeSmsPoolTab() {
   const [viewing, setViewing] = useState(null);
   const { rows, loading, error, page, setPage, hasNext, count, pageSize, setPageSize, summary, reload } =
     usePagedList('/api/admin/v1/free-sms-pool/partners', { search }, onLogout);
-  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
   const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:12,marginBottom:16};
 
   if (viewing) return <FreePoolHistory partner={viewing} onBack={()=>{ setViewing(null); reload(); }}/>;
@@ -15258,7 +15258,7 @@ function NetProfitTab() {
   const Card = ({ label, value, color, hint }) => (
     <div className="senda-card" style={{ padding:16 }} title={hint}>
       <div style={{ fontSize:11, color:'#94a3b8', fontWeight:700, textTransform:'uppercase' }}>{label}</div>
-      <div style={{ fontSize:22, fontWeight:800, color: color || '#0f172a', marginTop:4 }}>{value}</div>
+      <div style={{ fontSize:22, fontWeight:700, color: color || '#0f172a', marginTop:4 }}>{value}</div>
     </div>
   );
   const Cards = ({ children }) => <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:12, marginBottom:16 }}>{children}</div>;
@@ -15391,8 +15391,8 @@ function NetProfitTab() {
               {[['sms', 'SMS'], ['sender_id', 'Sender IDs'], ['call_center', 'Call center']].map(([k, label]) => (
                 <tr key={k}><td style={{ fontWeight:700 }}>{label}</td><td>{fmtTzs(t[k].revenue)}</td><td>{fmtTzs(t[k].cost)}</td>{profitCell(t[k])}<td>{pctText(t[k].margin_pct)}</td></tr>))}
               <tr><td style={{ fontWeight:700 }}>Other (manual entries)</td><td>{fmtTzs(t.other.revenue)}</td><td>—</td><td>—</td><td>—</td></tr>
-              <tr style={{ background:'#f8fafc' }}><td style={{ fontWeight:800 }}>All together</td><td style={{ fontWeight:800 }}>{fmtTzs(t.total.revenue)}</td><td style={{ fontWeight:800 }}>{fmtTzs(t.total.cost)}</td>
-                <td style={{ fontWeight:800, color: profitColor(t.total.profit) }}>{fmtTzs(t.total.profit)}</td><td style={{ fontWeight:800 }}>{pctText(t.total.margin_pct)}</td></tr>
+              <tr style={{ background:'#f8fafc' }}><td style={{ fontWeight:700 }}>All together</td><td style={{ fontWeight:700 }}>{fmtTzs(t.total.revenue)}</td><td style={{ fontWeight:700 }}>{fmtTzs(t.total.cost)}</td>
+                <td style={{ fontWeight:700, color: profitColor(t.total.profit) }}>{fmtTzs(t.total.profit)}</td><td style={{ fontWeight:700 }}>{pctText(t.total.margin_pct)}</td></tr>
             </Table>
             <div style={{ fontSize:13, fontWeight:700, color:'#0f172a', margin:'16px 0 8px' }}>Month by month</div>
             <Table head={['Month', 'SMS profit', 'Sender ID profit', 'Call center profit', 'Other revenue', 'Total revenue', 'Total cost', 'Net profit', 'Margin']}>
@@ -15465,13 +15465,13 @@ function AgentAccountsTab() {
 
   const th = { padding:'8px 10px', fontSize:11, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.05em', textAlign:'left' };
   const td = { padding:'9px 10px', fontSize:13, verticalAlign:'top' };
-  const card = { background:'#fff', border:'1px solid #eef2f7', borderRadius:12, overflow:'hidden', marginBottom:16 };
+  const card = { background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, overflow:'hidden', marginBottom:16 };
   const fmt = (t) => t ? new Date(t).toLocaleString() : 'never';
   const shown = (tenants || []).filter(t => t.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <div style={{padding:24}}>
-      <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Agent Accounts</h2>
+      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Agent Accounts</h2>
       <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 14px',maxWidth:820,lineHeight:1.55}}>
         Pick an organization to see its agent logins. <b>Generate temporary passwords</b> gives a one-time report to send on; agents reset theirs at first sign-in.
       </p>
@@ -15500,7 +15500,7 @@ function AgentAccountsTab() {
       {open && (
         <div style={{...card,border:'2px solid #dbeafe',padding:'14px 16px'}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:10}}>
-            <div style={{fontSize:15,fontWeight:800,color:'#0f172a'}}>{open.name}: {accounts.length} account{accounts.length === 1 ? '' : 's'}</div>
+            <div style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>{open.name}: {accounts.length} account{accounts.length === 1 ? '' : 's'}</div>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => { setOpen(null); setReport(null); }}>Close</button>
           </div>
           <div style={{overflowX:'auto',marginBottom:12}}>
@@ -15586,7 +15586,7 @@ function IvrFlowsTab() {
     <div style={{padding:24}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>IVR Flows</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>IVR Flows</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
             Call-flow content across every tenant.
           </p>
@@ -15611,7 +15611,7 @@ function IvrFlowsTab() {
         </div>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
           <thead>
             <tr style={{background:'#f8fafc',textAlign:'left'}}>
@@ -15702,7 +15702,7 @@ function AnalysisAlertsTab() {
     <div style={{display:'grid',gap:16}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Analysis Alerts</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Analysis Alerts</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Call analyses that failed and need a look. Also emailed to staff.</p>
         </div>
         <label style={{fontSize:13,color:'#475569',display:'flex',alignItems:'center',gap:6}}>
@@ -15930,7 +15930,7 @@ function DemoRequestsTab() {
     <div style={{display:'grid',gap:16}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap'}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a'}}>Demo Requests</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>Demo Requests</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Leads from the website's "Book a demo" form.</p>
         </div>
         <button className="senda-btn senda-btn-sm" onClick={exportCsv}><Download size={14}/> Export CSV</button>
@@ -16074,7 +16074,7 @@ function DeletionRequestsTab() {
   return (
     <div style={{display:'grid',gap:16}}>
       <div>
-        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a'}}>Inbox Data Deletion</h2>
+        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>Inbox Data Deletion</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>Requests to delete shared Team Inbox data. Accounts stay. Approval here is required and permanent.</p>
       </div>
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
@@ -16264,12 +16264,12 @@ function AnalysisWhatsAppTab() {
   const td = {padding:'8px 10px',fontSize:13,verticalAlign:'top'};
   const sel = {height:36,fontSize:13,width:'auto',minWidth:120};
   const KIND = { daily:'Daily report', weekly:'Weekly report', manual:'Sent on request', test:'Test' };
-  const card = {background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',marginBottom:16};
+  const card = {background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:16};
   const pages = Math.max(1, Math.ceil((log.count || 0) / (log.page_size || 25)));
 
   return (
     <div style={{padding:24}}>
-      <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>WhatsApp Reports</h2>
+      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>WhatsApp Reports</h2>
       <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 14px'}}>
         The call-center report as a PDF on WhatsApp, on the same schedule as email. Pick who receives it per organization. Full send log below.
       </p>
@@ -16290,7 +16290,7 @@ function AnalysisWhatsAppTab() {
         return (
           <div style={{...card,padding:'12px 16px'}}>
             <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}}>
-              <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Template</div>
+              <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Template</div>
               {pill(cfg.number_ready ? "SENDA's WhatsApp number is ready" : "SENDA's WhatsApp number is not saved or not active (Admin, WhatsApp, Credentials)", cfg.number_ready)}
               {!own && (autoOk ? pill('Automatic: a template is chosen for you', true) : pill('Automatic: no approved template fits yet, nothing is sent', false))}
               {own && !cfg.template_name && pill('Pick a template below', false)}
@@ -16324,7 +16324,7 @@ function AnalysisWhatsAppTab() {
       })()}
 
       <div style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'14px 16px',marginBottom:16}}>
-        <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Send a report now</div>
+        <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Send a report now</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 10px',lineHeight:1.5}}>
           Send any organization's report (the PDF) on WhatsApp right now, for the last 24 hours, the last 7 days, or a specific date, to any number you type here. Use it to check a change on your own
           phone first. Leave "Send to" empty to use the numbers assigned to the organization. Every send is written to the log below.
@@ -16379,11 +16379,11 @@ function AnalysisWhatsAppTab() {
                   <td style={td}>{o.language === 'en' ? 'English' : 'Swahili'}</td>
                   <td style={td}>
                     {!o.whatsapp_enabled
-                      ? <div style={{fontSize:11,fontWeight:800,color:'#64748b'}}>OFF: not sent on WhatsApp</div>
+                      ? <div style={{fontSize:11,fontWeight:700,color:'#64748b'}}>OFF: not sent on WhatsApp</div>
                       : (o.whatsapp_recipients || []).length === 0
-                        ? <div style={{fontSize:11,fontWeight:800,color:'#b91c1c'}}>NOBODY: no number is assigned, so nothing is sent</div>
+                        ? <div style={{fontSize:11,fontWeight:700,color:'#b91c1c'}}>NOBODY: no number is assigned, so nothing is sent</div>
                         : <>
-                            <div style={{fontSize:11,fontWeight:800,color:'#15803d'}}>ONLY THESE RECEIVE IT</div>
+                            <div style={{fontSize:11,fontWeight:700,color:'#15803d'}}>ONLY THESE RECEIVE IT</div>
                             {o.whatsapp_recipients.map(n => <div key={n}>+{n}</div>)}
                           </>}
                     {!o.whatsapp_enabled && (o.whatsapp_recipients || []).length > 0 && <div style={{fontSize:11,color:'#94a3b8',marginTop:3}}>Saved but not used: {o.whatsapp_recipients.map(n => `+${n}`).join(', ')}</div>}
@@ -16402,7 +16402,7 @@ function AnalysisWhatsAppTab() {
 
       {edit && (
         <div style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'12px 16px',marginBottom:16}}>
-          <div style={{fontSize:14,fontWeight:800,marginBottom:8}}>{edit.tenant}</div>
+          <div style={{fontSize:14,fontWeight:700,marginBottom:8}}>{edit.tenant}</div>
           <label style={{fontSize:13,fontWeight:700,color:'#0f172a',display:'flex',alignItems:'center',gap:8}}>
             <input type="checkbox" checked={edit.on} onChange={e => setEdit({ ...edit, on: e.target.checked })}/>
             Send the daily and weekly report (PDF) on WhatsApp
@@ -16613,14 +16613,14 @@ function AnalysisEmailsTab() {
 
   return (
     <div style={{padding:24}}>
-      <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Analysis Emails</h2>
+      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Analysis Emails</h2>
       <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 14px'}}>
         Set the language and recipients of each org's call-analysis emails. Full send log below. Timing lives under Voice Numbers → Report and summary emails.
       </p>
       {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10}}>{error}</div>}
 
       <div style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'14px 16px',marginBottom:16}}>
-        <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Send a report now</div>
+        <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Send a report now</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 10px',lineHeight:1.5}}>
           Send any organization's report (the PDF plus the email) right now, for the last 24 hours, the last 7 days, or a specific date (choose "A specific date" under Report, then pick the day), to any address you type here. Use it to check a change on your own
           address first. Leave "Send to" empty to use the addresses assigned to the organization. Every send is written to the log below.
@@ -16663,7 +16663,7 @@ function AnalysisEmailsTab() {
         </div>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',marginBottom:16}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:16}}>
         <div style={{overflowX:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
             <thead><tr style={{background:'#f8fafc'}}><th style={th}>Organization</th><th style={th}>Language</th><th style={th}>Who receives it</th><th style={th}>Last 30 days</th><th style={th}></th></tr></thead>
@@ -16675,9 +16675,9 @@ function AnalysisEmailsTab() {
                   <td style={td}>{o.language === 'en' ? 'English' : 'Swahili'}</td>
                   <td style={td}>
                     {o.effective_recipients.length === 0
-                      ? <div style={{fontSize:11,fontWeight:800,color:'#b91c1c'}}>NOBODY: no address is assigned, so no report or analysis email is sent. Add one below.</div>
+                      ? <div style={{fontSize:11,fontWeight:700,color:'#b91c1c'}}>NOBODY: no address is assigned, so no report or analysis email is sent. Add one below.</div>
                       : <>
-                          <div style={{fontSize:11,fontWeight:800,color:'#15803d'}}>{o.recipient_mode === 'everyone' ? 'OWNERS, ADMINS, THE AGENT + ASSIGNED' : 'ONLY THESE RECEIVE IT'}</div>
+                          <div style={{fontSize:11,fontWeight:700,color:'#15803d'}}>{o.recipient_mode === 'everyone' ? 'OWNERS, ADMINS, THE AGENT + ASSIGNED' : 'ONLY THESE RECEIVE IT'}</div>
                           {o.effective_recipients.map(a => <div key={a}>{a}{o.assigned_recipients.includes(a) ? <><span style={{color:'#94a3b8'}}> (assigned by you)</span> <button type="button" title="Remove this address" disabled={quickBusy === o.tenant_id} onClick={() => removeQuick(o, a)} style={{border:'none',background:'none',color:'#b91c1c',cursor:'pointer',fontWeight:700,fontSize:12}}>✕</button></> : (o.tenant_extra_addresses.includes(a) ? <span style={{color:'#94a3b8'}}> (organization's list)</span> : null)}</div>)}
                         </>}
                     {o.recipient_mode !== 'everyone' && o.owners_and_admins.filter(a => !o.effective_recipients.includes(a)).length > 0 && (
@@ -16708,7 +16708,7 @@ function AnalysisEmailsTab() {
 
       {edit && (
         <div id="analysis-edit-panel" style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'12px 16px',marginBottom:16}}>
-          <div style={{fontSize:14,fontWeight:800,marginBottom:8}}>{edit.tenant}</div>
+          <div style={{fontSize:14,fontWeight:700,marginBottom:8}}>{edit.tenant}</div>
           <div style={{display:'flex',gap:14,flexWrap:'wrap',marginBottom:10}}>
             <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Language of the analysis email
               <select className="senda-input" style={{...sel,height:34}} value={edit.language} onChange={e => setEdit({ ...edit, language: e.target.value })}>
@@ -16728,7 +16728,7 @@ function AnalysisEmailsTab() {
               <textarea className="senda-input" style={{height:90,padding:8,fontSize:13}} value={edit.text} onChange={e => setEdit({ ...edit, text: e.target.value })} placeholder="manager@company.com"/>
             </label>
           )}
-          <div style={{borderTop:'1px solid #eef2f7',paddingTop:10,marginBottom:10}}>
+          <div style={{borderTop:'1px solid #e2e8f0',paddingTop:10,marginBottom:10}}>
             <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>The analysis email</div>
             <p style={{fontSize:11.5,color:'#94a3b8',margin:'3px 0 6px'}}>Preview what the organization gets, in the language above. Not sent.</p>
             <div style={{display:'flex',gap:8,marginBottom:12}}>
@@ -16736,7 +16736,7 @@ function AnalysisEmailsTab() {
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => previewAnalysisEmail('digest')}>Preview the digest email</button>
             </div>
           </div>
-          <div style={{borderTop:'1px solid #eef2f7',paddingTop:10,marginBottom:10}}>
+          <div style={{borderTop:'1px solid #e2e8f0',paddingTop:10,marginBottom:10}}>
             <label style={{fontSize:13,fontWeight:700,color:'#0f172a',display:'flex',alignItems:'center',gap:8}}>
               <input type="checkbox" checked={edit.daily} onChange={e => setEdit({ ...edit, daily: e.target.checked })}/>
               Send the Daily Call Intelligence Report (one-page PDF + email) every evening
@@ -16757,7 +16757,7 @@ function AnalysisEmailsTab() {
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => preview('pdf', 7)}>Preview weekly PDF</button>
             </div>
           </div>
-          <div style={{borderTop:'1px solid #eef2f7',paddingTop:10,marginBottom:10}}>
+          <div style={{borderTop:'1px solid #e2e8f0',paddingTop:10,marginBottom:10}}>
             <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Send the report now</div>
             <p style={{fontSize:11.5,color:'#94a3b8',margin:'3px 0 6px'}}>
               PDF and email to the assigned addresses, in the language above, covering the last 24 hours or 7 days. Preview first; not sent.
@@ -16778,7 +16778,7 @@ function AnalysisEmailsTab() {
       )}
 
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:8}}>
-        <span style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Emails sent</span>
+        <span style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Emails sent</span>
         <select className="senda-input" value={fOrg} onChange={e => setFOrg(e.target.value)} style={{...sel,minWidth:200}} aria-label="Organization">
           <option value="">All organizations</option>{orgs.map(o => <option key={o.tenant_id} value={o.tenant_id}>{o.tenant}</option>)}
         </select>
@@ -16786,7 +16786,7 @@ function AnalysisEmailsTab() {
         <select className="senda-input" value={fStatus} onChange={e => setFStatus(e.target.value)} style={sel} aria-label="Result"><option value="">Sent and failed</option><option value="sent">Sent</option><option value="failed">Failed</option></select>
         <select className="senda-input" value={fDays} onChange={e => setFDays(e.target.value)} style={sel} aria-label="Period"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="">All time</option></select>
       </div>
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
         <div style={{overflowX:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
             <thead><tr style={{background:'#f8fafc'}}><th style={th}>Time</th><th style={th}>Organization</th><th style={th}>Sent to</th><th style={th}>Type</th><th style={th}>Language</th><th style={th}>Calls</th><th style={th}>Result</th></tr></thead>
@@ -16860,7 +16860,7 @@ function VoiceAlertsTab() {
   const waSet = (cfg?.notify_wa_template || '').trim();
   return (
     <div style={{padding:'20px 24px',maxWidth:1100,margin:'0 auto'}}>
-      <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:'0 0 2px'}}>Call Failure Alerts</h2>
+      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:'0 0 2px'}}>Call Failure Alerts</h2>
       <div style={{fontSize:13,color:'#64748b',marginBottom:16}}>When an organization's calls stop connecting, the number its calls are forwarded to has usually run out of airtime. Warn the organization by SMS + WhatsApp so the partner sees it clearly and tops it up.</div>
       {(!senderSet || !waSet) && (
         <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,padding:'8px 12px',fontSize:12,color:'#92400e',marginBottom:14}}>
@@ -17176,7 +17176,7 @@ function VoiceUsageTab() {
     <div style={{padding:24}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Voice Usage &amp; Billing</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Voice Usage &amp; Billing</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
             {data?.timezone || '…'}{data ? ` · ${data.period.from} → ${data.period.to}` : ''}
           </p>
@@ -17231,15 +17231,15 @@ function VoiceUsageTab() {
             const max = Math.max(...data.by_day.map(x => x.inbound + x.outbound), 1);
             const H = 120, plot = H - 22;
             return (
-              <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'16px 18px',marginBottom:14}}>
+              <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'16px 18px',marginBottom:14}}>
                 <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:10,flexWrap:'wrap',marginBottom:16}}>
-                  <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Calls by day</div>
+                  <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Calls by day</div>
                   <div style={{display:'flex',gap:14,fontSize:11,color:'#64748b'}}>
                     <span style={{display:'inline-flex',alignItems:'center',gap:5}}><i style={{width:9,height:9,borderRadius:2,background:BRAND}}/>Incoming</span>
                     <span style={{display:'inline-flex',alignItems:'center',gap:5}}><i style={{width:9,height:9,borderRadius:2,background:'#bfdbfe'}}/>Outgoing</span>
                   </div>
                 </div>
-                <div style={{display:'flex',alignItems:'flex-end',gap:12,height:H,borderBottom:'1px solid #eef2f7'}}>
+                <div style={{display:'flex',alignItems:'flex-end',gap:12,height:H,borderBottom:'1px solid #e2e8f0'}}>
                   {data.by_day.map(d => {
                     const total = d.inbound + d.outbound;
                     const inH = Math.round((d.inbound / max) * plot);
@@ -17265,8 +17265,8 @@ function VoiceUsageTab() {
             );
           })()}
 
-          <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',marginBottom:14}}>
-            <div style={{padding:'10px 14px',fontSize:13,fontWeight:800,color:'#0f172a'}}>By organization</div>
+          <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:14}}>
+            <div style={{padding:'10px 14px',fontSize:13,fontWeight:700,color:'#0f172a'}}>By organization</div>
             <div style={{overflowX:'auto'}}>
               <table style={{width:'100%',borderCollapse:'collapse'}}>
                 <thead><tr style={{background:'#f8fafc'}}><th style={th}>Organization</th><th style={th}>In / out</th><th style={th}>Connected min</th><th style={th}>Customer-billable</th><th style={th}>Provider-billable</th><th style={th}>Variance</th><th style={th}>Provider cost</th><th style={th}>Issues</th></tr></thead>
@@ -17286,8 +17286,8 @@ function VoiceUsageTab() {
           </div>
 
           {data.by_number && data.by_number.length > 0 && (
-            <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',marginBottom:14}}>
-              <div style={{padding:'10px 14px',fontSize:13,fontWeight:800,color:'#0f172a'}}>By phone number</div>
+            <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:14}}>
+              <div style={{padding:'10px 14px',fontSize:13,fontWeight:700,color:'#0f172a'}}>By phone number</div>
               <div style={{overflowX:'auto'}}>
                 <table style={{width:'100%',borderCollapse:'collapse'}}>
                   <thead><tr style={{background:'#f8fafc'}}><th style={th}>Number</th><th style={th}>Calls</th><th style={th}>In / out</th><th style={th}>Connected min</th><th style={th}>Customer-billable</th><th style={th}>Provider cost</th></tr></thead>
@@ -17307,9 +17307,9 @@ function VoiceUsageTab() {
         </>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',marginBottom:14}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:14}}>
         <div style={{padding:'10px 14px',display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:8}}>
-          <span style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Calls{filterLabel ? ` · ${filterLabel}` : ''}</span>
+          <span style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Calls{filterLabel ? ` · ${filterLabel}` : ''}</span>
           {filterLabel && <button onClick={() => setFilter({})} style={{border:'none',background:'none',color:BRAND,fontWeight:700,fontSize:12,cursor:'pointer'}}>Clear filter</button>}
         </div>
         <div style={{overflowX:'auto'}}>
@@ -17334,7 +17334,7 @@ function VoiceUsageTab() {
 
       {orgId && (
         <div onClick={() => setOrgId(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,0.55)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'5vh 16px',zIndex:1000,overflowY:'auto'}}>
-          <div onClick={e => e.stopPropagation()} style={{background:'#fff',borderRadius:14,boxShadow:'0 24px 60px rgba(15,23,42,0.35)',width:'100%',maxWidth:880,padding:'18px 22px',marginBottom:'5vh'}}>
+          <div onClick={e => e.stopPropagation()} style={{background:'#fff',borderRadius:12,boxShadow:'0 24px 60px rgba(15,23,42,0.35)',width:'100%',maxWidth:880,padding:'18px 22px',marginBottom:'5vh'}}>
           {!org ? (
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,fontSize:13}}>
               <span style={{color:orgErr ? '#b91c1c' : '#64748b'}}>{orgErr || 'Loading organization…'}</span>
@@ -17342,7 +17342,7 @@ function VoiceUsageTab() {
             </div>
           ) : (<>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
-            <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>{org.tenant} <span style={{fontWeight:500,color:'#64748b'}}>· {org.plan?.name || 'no plan'} ({org.plan_source}) · cycle {fmtT(org.period.start)} → {fmtT(org.period.end)}</span></div>
+            <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>{org.tenant} <span style={{fontWeight:500,color:'#64748b'}}>· {org.plan?.name || 'no plan'} ({org.plan_source}) · cycle {fmtT(org.period.start)} → {fmtT(org.period.end)}</span></div>
             <button onClick={() => setOrgId(null)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Close</button>
           </div>
           <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}>
@@ -17402,9 +17402,9 @@ function VoiceUsageTab() {
       )}
 
       {cfg && (
-        <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:10}}>
-            <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Usage alerts</div>
+            <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Usage alerts</div>
             <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12.5,color:'#334155',cursor:'pointer'}}>
               <span style={{color:cfg.usage_emails_enabled ? '#15803d' : '#94a3b8',fontWeight:700}}>{cfg.usage_emails_enabled ? 'On' : 'Off'}</span>
               <input type="checkbox" checked={!!cfg.usage_emails_enabled} onChange={e => saveAlertCfg({ usage_emails_enabled: e.target.checked })}/>
@@ -17420,9 +17420,9 @@ function VoiceUsageTab() {
       )}
 
       {cfg && (
-        <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:8}}>
-            <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Daily usage report</div>
+            <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Daily usage report</div>
             <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12.5,color:'#334155',cursor:'pointer'}}>
               <span style={{color:cfg.daily_report_enabled ? '#15803d' : '#94a3b8',fontWeight:700}}>{cfg.daily_report_enabled ? 'Auto: On' : 'Auto: Off'}</span>
               <input type="checkbox" checked={!!cfg.daily_report_enabled} onChange={e => saveAlertCfg({ daily_report_enabled: e.target.checked })}/>
@@ -17438,8 +17438,8 @@ function VoiceUsageTab() {
         </div>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
-        <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Monthly voice billing</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
+        <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Monthly voice billing</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>PDF email + SMS — monthly or on demand.</p>
         {billCfg && (
           <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end',marginBottom:10}}>
@@ -17513,12 +17513,12 @@ function VoiceUsageTab() {
           )}
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Requests for more minutes</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Requests for more minutes</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Approving adds the minutes. Confirm payment first.</p>
         {requests.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No requests.</div>}
         {requests.map(r => (
-          <div key={r.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap',border:'1px solid #eef2f7',borderRadius:8,padding:'6px 10px',marginBottom:4,fontSize:12.5}}>
+          <div key={r.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap',border:'1px solid #e2e8f0',borderRadius:8,padding:'6px 10px',marginBottom:4,fontSize:12.5}}>
             <span><b>{r.tenant}</b> asks for <b>{r.minutes}</b> {r.meter} minutes · {fmtT(r.created_at)} · {r.requested_by}{r.note ? ` · “${r.note}”` : ''}
               <b style={{marginLeft:8,color:r.status === 'approved' ? '#15803d' : (r.status === 'declined' ? '#b91c1c' : '#b45309')}}>{r.status}{r.status === 'approved' ? ` (+${r.granted_minutes})` : ''}</b></span>
             {r.status === 'pending' && (
@@ -17532,15 +17532,15 @@ function VoiceUsageTab() {
         ))}
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'12px 16px'}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-          <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Billing policies</div>
+          <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Billing policies</div>
           <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setPol({ plan_key: '', increment_seconds: 60, minimum_seconds: 0, rounding_basis: 'aggregate', seconds_basis: 'call_duration', thresholds: [80, 90, 100] })}>New policy</button>
         </div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>One policy per plan. Default: minutes are measured, not cut off.</p>
         {policies.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No policy saved — all plans use the default.</div>}
         {policies.map(p => (
-          <div key={p.id} style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',border:'1px solid #eef2f7',borderRadius:8,padding:'6px 10px',marginBottom:4,fontSize:12.5}}>
+          <div key={p.id} style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',border:'1px solid #e2e8f0',borderRadius:8,padding:'6px 10px',marginBottom:4,fontSize:12.5}}>
             <span><b>{p.plan_key || 'default'}</b> v{p.version} · step {p.increment_seconds}s · min {p.minimum_seconds}s · {p.rounding_basis === 'per_call' ? 'each call rounded' : 'period total rounded'} · {p.seconds_basis === 'connected' ? 'talk time' : 'whole call'}{p.shared_allowance ? ' · shared pool' : ''}{p.enforce_outbound ? ' · blocks outbound' : ''}{p.enforce_inbound ? ` · inbound: ${p.inbound_exhausted}` : ''}{p.overage_enabled ? ' · overage allowed' : ''}</span>
             <button onClick={() => setPol({ ...p })} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Edit</button>
           </div>
@@ -17593,11 +17593,11 @@ const IMPACT_VERDICT = {
 };
 const IMPACT_QUALITY = { ok: ['OK', '#dcfce7', '#15803d'], review: ['Needs review', '#fef3c7', '#b45309'], failed: ['Not usable', '#fee2e2', '#b91c1c'] };
 function TranscriptImpactPanel({ cmp, metrics, onRun }) {
-  const box = { marginTop: 10, padding: '12px 14px', background: '#f8fafc', border: '1px solid #eef2f7', borderRadius: 10 };
+  const box = { marginTop: 10, padding: '12px 14px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10 };
   const running = cmp?.status === 'running';
   const ready = cmp?.status === 'ready' && cmp.original && cmp.enhanced;
   const v = ready ? (IMPACT_VERDICT[cmp.verdict] || IMPACT_VERDICT.same) : null;
-  const pill = (q) => { const [label, bg, fg] = IMPACT_QUALITY[q] || IMPACT_QUALITY.ok; return <span style={{ padding: '2px 9px', borderRadius: 999, fontSize: 11, fontWeight: 800, background: bg, color: fg }}>{label}</span>; };
+  const pill = (q) => { const [label, bg, fg] = IMPACT_QUALITY[q] || IMPACT_QUALITY.ok; return <span style={{ padding: '2px 9px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: bg, color: fg }}>{label}</span>; };
   const cell = { padding: '6px 10px 6px 0', fontSize: 12.5, color: '#0f172a', verticalAlign: 'top' };
   return (
     <div style={box}>
@@ -17610,7 +17610,7 @@ function TranscriptImpactPanel({ cmp, metrics, onRun }) {
       )}
       {ready && (
         <>
-          <div style={{ fontSize: 14, fontWeight: 800, color: v[2] }}>{v[0]}</div>
+          <div style={{ fontSize: 14, fontWeight: 700, color: v[2] }}>{v[0]}</div>
           <div style={{ fontSize: 12.5, color: '#475569', margin: '3px 0 10px' }}>{v[1]}</div>
           <table style={{ borderCollapse: 'collapse' }}>
             <thead><tr><th style={{ ...cell, color: '#64748b' }}></th><th style={{ ...cell, color: '#64748b' }}>Original audio</th><th style={{ ...cell, color: '#15803d' }}>Enhanced audio</th></tr></thead>
@@ -17628,7 +17628,7 @@ function TranscriptImpactPanel({ cmp, metrics, onRun }) {
             {[['Original', cmp.original.text, '#64748b'], ['Enhanced', cmp.enhanced.text, '#15803d']].map(([label, text, color]) => (
               <div key={label} style={{ flex: '1 1 280px', minWidth: 240 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color, textTransform: 'uppercase', marginBottom: 3 }}>{label}</div>
-                <div style={{ fontSize: 12, lineHeight: 1.55, background: '#fff', border: '1px solid #eef2f7', borderRadius: 8, padding: '8px 10px', maxHeight: 150, overflowY: 'auto', whiteSpace: 'pre-wrap' }}>{text || '—'}</div>
+                <div style={{ fontSize: 12, lineHeight: 1.55, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '8px 10px', maxHeight: 150, overflowY: 'auto', whiteSpace: 'pre-wrap' }}>{text || '—'}</div>
               </div>
             ))}
           </div>
@@ -17713,7 +17713,7 @@ function VoiceRecordingsTab() {
   return (
     <div style={{padding:24}}>
       <div style={{marginBottom:14}}>
-        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Recordings: original and enhanced</h2>
+        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Recordings: original and enhanced</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
           Every organization's recordings. Compare original and noise-reduced copy, or make a copy where there's none. Originals stay untouched.
         </p>
@@ -17731,7 +17731,7 @@ function VoiceRecordingsTab() {
       {error && <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px',marginBottom:14}}>{error}</div>}
       {!data && !error && <div style={{color:'#94a3b8',fontSize:13}}>Loading...</div>}
       {data && data.results.length === 0 && (
-        <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'28px 16px',textAlign:'center',color:'#94a3b8',fontSize:13}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'28px 16px',textAlign:'center',color:'#94a3b8',fontSize:13}}>
           {status === 'enhanced' ? 'No enhanced recordings yet. Switch to "Not enhanced" and press "Make enhanced copy" on one.' : 'No recordings match.'}
         </div>
       )}
@@ -17740,12 +17740,12 @@ function VoiceRecordingsTab() {
         const ready = !!row.enhanced_url;
         const inProgress = row.status === 'pending' || row.status === 'processing';
         return (
-          <div key={row.recording_id} style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:10}}>
+          <div key={row.recording_id} style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'12px 16px',marginBottom:10}}>
             <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:10}}>
               <b style={{fontSize:13,color:'#0f172a'}}>{row.tenant}</b>
               <span style={{fontSize:12.5,color:'#475569'}}>{row.direction === 'outbound' ? 'to' : 'from'} {(row.direction === 'outbound' ? row.to_number : row.from_number) || '-'}</span>
               <span style={{fontSize:12,color:'#94a3b8'}}>{row.created_at ? new Date(row.created_at).toLocaleString() : ''}{row.duration_seconds ? ` · ${Math.floor(row.duration_seconds / 60)}m ${row.duration_seconds % 60}s` : ''}</span>
-              <span style={{marginLeft:'auto',padding:'2px 10px',borderRadius:999,fontSize:11,fontWeight:800,
+              <span style={{marginLeft:'auto',padding:'2px 10px',borderRadius:999,fontSize:11,fontWeight:700,
                 background:ready ? '#dcfce7' : row.status === 'failed' ? '#fee2e2' : '#f1f5f9',color:ready ? '#15803d' : row.status === 'failed' ? '#b91c1c' : '#64748b'}}>
                 {ready ? `Enhanced · ${row.engine}${row.intensity ? ' · ' + row.intensity : ''}` : (statusText[row.status] || 'Not enhanced yet')}
               </span>
@@ -17882,8 +17882,8 @@ function VoiceCallLogsTab() {
   const renderDetail = (d) => {
     if (d === 'loading') return <div style={{color:'#94a3b8'}}>Loading…</div>;
     if (d?.error) return <div style={{color:'#b91c1c'}}>{d.error}</div>;
-    const box = {border:'1px solid #eef2f7',borderRadius:8,padding:'8px 10px',background:'#fff'};
-    const h = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.05em',margin:'0 0 4px'};
+    const box = {border:'1px solid #e2e8f0',borderRadius:8,padding:'8px 10px',background:'#fff'};
+    const h = {fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.05em',margin:'0 0 4px'};
     return (
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:10}}>
         <div style={box}>
@@ -17929,7 +17929,7 @@ function VoiceCallLogsTab() {
     <div style={{padding:24}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Call logs</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Call logs</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
             Every organization's calls, read-only. Click a call for its IVR path, queue events, agents, notes and AI summary.
           </p>
@@ -17961,11 +17961,11 @@ function VoiceCallLogsTab() {
 
       {summary && (
         <>
-          <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Summary</div>
+          <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Summary</div>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10,marginBottom:12}}>
           {[['Calls', summary.total, '#0f172a'], ['Answered', summary.answered, '#15803d'], ['Missed (all kinds)', summary.missed, '#b91c1c'], ['Abandoned in queue', summary.abandoned, '#b91c1c'], ['Voicemail', summary.voicemail, '#b45309'], ['Deleted by the organization', summary.deleted, '#64748b']].map(([label, n, color]) => (
-            <div key={label} style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:10,padding:'8px 14px',minWidth:110}}>
-              <div style={{fontSize:20,fontWeight:800,color}}>{Number(n).toLocaleString()}</div>
+            <div key={label} style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:'8px 14px',minWidth:110}}>
+              <div style={{fontSize:20,fontWeight:700,color}}>{Number(n).toLocaleString()}</div>
               <div style={{fontSize:11,color:'#94a3b8',fontWeight:600}}>{label}</div>
             </div>
           ))}
@@ -17976,7 +17976,7 @@ function VoiceCallLogsTab() {
         These numbers use the same rules as the organization's own Call history (same days in its time zone, same definition of missed). Counts above include deleted calls unless you hide them below; the organization itself no longer sees the deleted ones.
       </p>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
         {error && <div style={{padding:16,color:'#b91c1c',fontSize:13}}>{error}</div>}
         <div style={{overflowX:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
@@ -17990,7 +17990,7 @@ function VoiceCallLogsTab() {
                 <React.Fragment key={r.id}>
                   <tr onClick={() => toggle(r)} style={{cursor:'pointer',borderTop:'1px solid #f1f5f9',background:openId === r.id ? '#f8fafc' : 'transparent'}}>
                     <td style={td}>{fmt(r.started_at)}</td>
-                    <td style={td}><b>{r.tenant}</b>{r.deleted && <span style={{marginLeft:6,fontSize:11,fontWeight:800,color:'#b91c1c',border:'1px solid #fecaca',borderRadius:6,padding:'1px 6px'}}>Deleted</span>}</td>
+                    <td style={td}><b>{r.tenant}</b>{r.deleted && <span style={{marginLeft:6,fontSize:11,fontWeight:700,color:'#b91c1c',border:'1px solid #fecaca',borderRadius:6,padding:'1px 6px'}}>Deleted</span>}</td>
                     <td style={td}>{r.direction === 'inbound' ? 'Incoming' : 'Outgoing'}</td>
                     <td style={td}>{r.from_number || '—'} → {r.to_number || '—'}</td>
                     <td style={{...td,fontWeight:700,color:OUTCOME[r.outcome] || '#64748b'}}>{outcomeText(r)}{r.outcome_detail && DETAIL_TEXT[r.outcome_detail] ? <div style={{fontWeight:500,fontSize:11.5,color:'#94a3b8'}}>{DETAIL_TEXT[r.outcome_detail]}</div> : null}{r.followup_status ? <div style={{fontWeight:500,fontSize:11.5,color:'#94a3b8'}}>Follow-up: {FOLLOWUP_TEXT[r.followup_status] || r.followup_status}</div> : null}</td>
@@ -18058,19 +18058,19 @@ function RecordingEnhancementCard() {
       else showToast?.(res.error || 'Could not retry.', 'error');
     });
   };
-  const card = { background: '#fff', border: '1px solid #eef2f7', borderRadius: 12, padding: '14px 16px', marginBottom: 14 };
+  const card = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '14px 16px', marginBottom: 14 };
   const pill = (ok) => ({ display: 'inline-block', padding: '2px 9px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: ok ? '#dcfce7' : '#f1f5f9', color: ok ? '#15803d' : '#64748b', marginRight: 6 });
   const cell = { padding: '5px 10px 5px 0', fontSize: 12, color: '#0f172a', verticalAlign: 'top' };
   const head = { ...cell, fontWeight: 700, color: '#475569' };
   const stat = (label, value, tone) => (
     <div style={{ flex: '1 1 90px', minWidth: 90 }}>
-      <div style={{ fontSize: 20, fontWeight: 800, color: tone || '#0f172a' }}>{value}</div>
+      <div style={{ fontSize: 20, fontWeight: 700, color: tone || '#0f172a' }}>{value}</div>
       <div style={{ fontSize: 11, color: '#64748b' }}>{label}</div>
     </div>
   );
   return (
     <div style={card}>
-      <div style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>Recording enhancement (noise-reduced copies)</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>Recording enhancement (noise-reduced copies)</div>
       {error && <p style={{ fontSize: 12, color: '#b91c1c', margin: '8px 0 0' }}>{error}</p>}
       <label style={{display:'flex',alignItems:'flex-start',gap:10,margin:'10px 0 4px',fontSize:13,color:'#0f172a',cursor:'pointer'}}>
         <input type="checkbox" checked={everyone === true} disabled={everyone === null} onChange={e => toggleEveryone(e.target.checked)} style={{marginTop:3}}/>
@@ -18094,7 +18094,7 @@ function RecordingEnhancementCard() {
           : ['#eff6ff', '#1d4ed8', 'Almost ready'];
         return (
           <div style={{background:bg,borderRadius:10,padding:'10px 12px',margin:'10px 0'}}>
-            <div style={{fontSize:13,fontWeight:800,color:fg,marginBottom:steps.every(x => x.ok) ? 0 : 6}}>{label}</div>
+            <div style={{fontSize:13,fontWeight:700,color:fg,marginBottom:steps.every(x => x.ok) ? 0 : 6}}>{label}</div>
             {!steps.every(x => x.ok) && steps.map(x => (
               <div key={x.text} style={{fontSize:12,color:x.ok ? '#15803d' : '#475569',lineHeight:1.7}}>{x.ok ? '\u2713' : '\u25CB'} {x.text}</div>
             ))}
@@ -18218,9 +18218,9 @@ function LiveVoiceCard() {
 
   if (!saved) return null;
   return (
-    <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Live voice assistant (LiveKit)</div>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Live voice assistant (LiveKit)</div>
         <span style={{padding:'3px 10px',borderRadius:99,fontSize:11,fontWeight:700,background:saved.available ? '#d1fae5' : '#f1f5f9',color:saved.available ? '#065f46' : '#64748b'}}>
           {saved.available ? 'Set up' : 'Not set up'}
         </span>
@@ -18307,9 +18307,9 @@ function StatTiles({ items }) {
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:12,marginBottom:16}}>
       {items.map(t => (
         <button key={t.label} onClick={t.onClick} disabled={!t.onClick}
-          style={{textAlign:'left',background:'#fff',border:t.selected ? `1.5px solid ${BRAND}` : '1px solid #eef2f7',borderRadius:12,padding:'12px 14px',cursor:t.onClick ? 'pointer' : 'default',
+          style={{textAlign:'left',background:'#fff',border:t.selected ? `1.5px solid ${BRAND}` : '1px solid #e2e8f0',borderRadius:12,padding:'12px 14px',cursor:t.onClick ? 'pointer' : 'default',
             boxShadow:t.selected ? `0 0 0 3px ${BRAND}14` : 'none'}}>
-          <div style={{fontSize:22,fontWeight:800,lineHeight:1.1,color:t.tone || '#0f172a'}}>{t.value}</div>
+          <div style={{fontSize:22,fontWeight:700,lineHeight:1.1,color:t.tone || '#0f172a'}}>{t.value}</div>
           <div style={{fontSize:12,color:'#64748b',marginTop:3,fontWeight:600}}>{t.label}</div>
           {t.hint && <div style={{fontSize:11,color:'#94a3b8',marginTop:2}}>{t.hint}</div>}
         </button>
@@ -18334,7 +18334,7 @@ function VoiceSettingsGroup({ id, title, hint, children }) {
   return (
     <section id={id} style={{marginBottom:26,scrollMarginTop:12}}>
       <div style={{marginBottom:10}}>
-        <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>{title}</h3>
+        <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{title}</h3>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'3px 0 0'}}>{hint}</p>
       </div>
       {children}
@@ -18697,7 +18697,7 @@ function VoiceNumbersTab() {
     <div style={{padding:24}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>{view === 'numbers' ? 'Voice Numbers' : 'Voice settings'}</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>{view === 'numbers' ? 'Voice Numbers' : 'Voice settings'}</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
             {view === 'numbers'
               ? "Number assignments across every tenant. Release one to free it up."
@@ -18736,8 +18736,8 @@ function VoiceNumbersTab() {
         <VoiceSettingsGroup id="vset-recordings" title="Recordings and AI analysis" hint="Clearer recordings, transcripts and call summaries.">
       <RecordingEnhancementCard/>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>AI call analysis</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>AI call analysis</div>
         <label style={{display:'flex',alignItems:'flex-start',gap:10,margin:'8px 0 4px',fontSize:13,color:'#0f172a',cursor:'pointer'}}>
           <input type="checkbox" checked={aiAll} onChange={e => saveFlag('ai_analysis_all', e.target.checked, setAiAll, aiAll,
             ['AI call analysis is on for every organization (calls that end from now on).', 'AI call analysis is back to each organization’s own switch.'])} style={{marginTop:3}}/>
@@ -18749,8 +18749,8 @@ function VoiceNumbersTab() {
         </p>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Call transcription</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Call transcription</div>
         <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap',margin:'8px 0 4px',fontSize:13,color:'#0f172a'}}>
           <b>Reduce background noise</b> before transcribing:
           <select value={noiseClean} onChange={e => saveFlag('noise_cleanup', e.target.value, setNoiseClean, noiseClean,
@@ -18777,8 +18777,8 @@ function VoiceNumbersTab() {
       </div>
         </VoiceSettingsGroup>
         <VoiceSettingsGroup id="vset-callers" title="What callers hear" hint="Messages and music callers hear before they reach an agent.">
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Message for switched-off numbers</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Message for switched-off numbers</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>
           Callers hear this when a number is switched off and has no message of its own. You can set a different message for each number below.
         </p>
@@ -18790,7 +18790,7 @@ function VoiceNumbersTab() {
             {voices.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
           </select>
           <button onClick={() => hear(voiceDraft, defaultDraft)} title="Hear this voice" aria-label="Hear this voice"
-            style={{height:36,width:36,borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:BRAND,fontWeight:800,cursor:'pointer'}}>
+            style={{height:36,width:36,borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:BRAND,fontWeight:700,cursor:'pointer'}}>
             {hearing ? '■' : '▶'}
           </button>
           <button disabled={!defaultDraft.trim() || (defaultDraft === defaultMsg && voiceDraft === defaultVoice)} onClick={saveDefault}
@@ -18801,8 +18801,8 @@ function VoiceNumbersTab() {
         </div>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Waiting music</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Waiting music</div>
         <label style={{display:'flex',alignItems:'flex-start',gap:10,margin:'8px 0 4px',fontSize:13,color:'#0f172a',cursor:'pointer'}}>
           <input type="checkbox" checked={builtInMusic} onChange={e => saveBuiltInMusic(e.target.checked)} style={{marginTop:3}}/>
           <span><b>Play SENDA's built-in waiting music</b> to callers while an agent's phone rings and while they wait in line.</span>
@@ -18815,8 +18815,8 @@ function VoiceNumbersTab() {
       </div>
         </VoiceSettingsGroup>
         <VoiceSettingsGroup id="vset-reports" title="Reports and emails" hint="Daily and weekly reports and call summary emails.">
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Report and summary emails</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Report and summary emails</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 10px'}}>
           Organizations with the daily report switched on get the <b>24-hour report</b> (a PDF) at the times you set below, and the <b>7-day report</b> (a PDF) on Monday morning.
           These are the only emails unless you also switch on the call summaries here. This applies to all organizations.
@@ -18884,8 +18884,8 @@ function VoiceNumbersTab() {
         </div>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Line-health alerts</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Line-health alerts</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 10px'}}>
           When a business line gets a burst of ultra-short inbound calls (reaching the provider but not connecting — a few seconds each, no recording),
           alert platform ops by email and WhatsApp, naming the exact number.
@@ -18934,8 +18934,8 @@ function VoiceNumbersTab() {
       </div>
         </VoiceSettingsGroup>
         <VoiceSettingsGroup id="vset-access" title="Plans and access" hint="Who may use voice, and what organizations may delete.">
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Plans</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Plans</div>
         <label style={{display:'flex',alignItems:'flex-start',gap:10,margin:'8px 0 4px',fontSize:13,color:'#0f172a',cursor:'pointer'}}>
           <input type="checkbox" checked={enforcePlan} onChange={e => saveEnforcePlan(e.target.checked)} style={{marginTop:3}}/>
           <span><b>Require an active plan</b>: a caller to an organization with no active plan hears two beeps instead of its call flow.</span>
@@ -18946,8 +18946,8 @@ function VoiceNumbersTab() {
         </p>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Call log deletion</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Call log deletion</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 10px'}}>
           An organization can delete its own call logs (for example test calls) only while you allow it here, and only its owners and admins can. Deleting hides the calls
           from the organization for good: nobody in it will see them or bring them back. You still see them here in full (recording, transcript, summary, who deleted
@@ -18988,7 +18988,7 @@ function VoiceNumbersTab() {
         {grants.length > 0 && (
           <div style={{marginTop:12,display:'flex',flexDirection:'column',gap:6}}>
             {grants.slice(0, 8).map(g => (
-              <div key={g.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap',fontSize:12,border:'1px solid #eef2f7',borderRadius:8,padding:'6px 10px'}}>
+              <div key={g.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap',fontSize:12,border:'1px solid #e2e8f0',borderRadius:8,padding:'6px 10px'}}>
                 <span>
                   <b>{g.tenant}</b>
                   <span style={{color:g.active ? '#15803d' : '#94a3b8',marginLeft:8,fontWeight:700}}>{g.active ? 'Allowed' : (g.revoked_at ? 'Switched off' : 'Expired')}</span>
@@ -19006,7 +19006,7 @@ function VoiceNumbersTab() {
             {delLog ? 'Hide the deleted calls' : 'Show the deleted calls'}
           </button>
           {delLog && (
-            <div style={{marginTop:8,maxHeight:220,overflowY:'auto',fontSize:12,border:'1px solid #eef2f7',borderRadius:8}}>
+            <div style={{marginTop:8,maxHeight:220,overflowY:'auto',fontSize:12,border:'1px solid #e2e8f0',borderRadius:8}}>
               {delLog.length === 0 && <div style={{padding:'8px 10px',color:'#94a3b8'}}>No organization has deleted a call yet.</div>}
               {delLog.map(r => (
                 <div key={r.id} style={{display:'flex',gap:10,flexWrap:'wrap',padding:'5px 10px',borderBottom:'1px solid #f1f5f9'}}>
@@ -19028,8 +19028,8 @@ function VoiceNumbersTab() {
       </div>
         </VoiceSettingsGroup>
         <VoiceSettingsGroup id="vset-live" title="Website and live voice assistant" hint="The website call button and the live AI voice.">
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Website help button</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Website help button</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'4px 0 8px',lineHeight:1.5}}>
           The "Need help? Call us" button on the public website shows this number. If web calling is switched on for it (Voice, Phone Numbers), visitors can also call it from their browser. Leave empty to hide the button.
         </p>
@@ -19046,8 +19046,8 @@ function VoiceNumbersTab() {
 
       {assign && createPortal(
         <div onClick={() => setAssign(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,padding:16}}>
-          <div onClick={e=>e.stopPropagation()} style={{width:'min(520px,100%)',maxHeight:'90vh',overflowY:'auto',background:'#fff',borderRadius:14,padding:'18px 20px',display:'flex',flexDirection:'column',gap:12}}>
-            <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>Assign a number to an organization</h3>
+          <div onClick={e=>e.stopPropagation()} style={{width:'min(520px,100%)',maxHeight:'90vh',overflowY:'auto',background:'#fff',borderRadius:12,padding:'18px 20px',display:'flex',flexDirection:'column',gap:12}}>
+            <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>Assign a number to an organization</h3>
 
             <div style={{display:'flex',flexDirection:'column',gap:4}}>
               <label style={{fontSize:11,fontWeight:700,color:'#475569'}}>Organization</label>
@@ -19119,8 +19119,8 @@ function VoiceNumbersTab() {
 
       {msgEdit && createPortal(
         <div onClick={() => setMsgEdit(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,padding:16}}>
-          <div onClick={e=>e.stopPropagation()} style={{width:'min(480px,100%)',background:'#fff',borderRadius:14,padding:'18px 20px',display:'flex',flexDirection:'column',gap:10}}>
-            <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>Message for {msgEdit.row.phone_number || 'this number'}</h3>
+          <div onClick={e=>e.stopPropagation()} style={{width:'min(480px,100%)',background:'#fff',borderRadius:12,padding:'18px 20px',display:'flex',flexDirection:'column',gap:10}}>
+            <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>Message for {msgEdit.row.phone_number || 'this number'}</h3>
             <p style={{fontSize:12,color:'#94a3b8',margin:0}}>Spoken to callers while this number is switched off. Leave it empty to use the default message.</p>
             <textarea rows={3} maxLength={300} value={msgEdit.text} onChange={e=>setMsgEdit(m => ({ ...m, text: e.target.value }))}
               placeholder={defaultMsg} className="senda-input" style={{fontSize:13,resize:'vertical',padding:'8px 10px'}}/>
@@ -19131,7 +19131,7 @@ function VoiceNumbersTab() {
                 {voices.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
               </select>
               <button onClick={() => hear(msgEdit.voice, msgEdit.text || defaultMsg)} title="Hear this voice" aria-label="Hear this voice"
-                style={{height:38,width:38,borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:BRAND,fontWeight:800,cursor:'pointer'}}>
+                style={{height:38,width:38,borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:BRAND,fontWeight:700,cursor:'pointer'}}>
                 {hearing ? '■' : '▶'}
               </button>
             </div>
@@ -19150,7 +19150,7 @@ function VoiceNumbersTab() {
           { label: 'Switched off', value: counts.off, tone: counts.off ? '#b91c1c' : undefined, hint: 'Callers hear the off message', onClick: () => setLineFilter('off'), selected: lineFilter === 'off' },
           { label: 'Not connected', value: counts.unconnected, tone: counts.unconnected ? '#b45309' : undefined, hint: 'No provider login: calls will not ring', onClick: () => setLineFilter('unconnected'), selected: lineFilter === 'unconnected' },
         ]}/>
-        <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
             <thead>
               <tr style={{background:'#f8fafc',textAlign:'left'}}>
@@ -19175,7 +19175,7 @@ function VoiceNumbersTab() {
                 return (
                   <tr key={row.id} style={{borderTop:'1px solid #f1f5f9'}}>
                     <td style={td}>
-                      <div style={{fontWeight:800,color:'#0f172a',fontSize:14,letterSpacing:'.01em'}}>{row.phone_number || '—'}</div>
+                      <div style={{fontWeight:700,color:'#0f172a',fontSize:14,letterSpacing:'.01em'}}>{row.phone_number || '—'}</div>
                       <div style={{fontSize:12,color:'#94a3b8',marginTop:1}}>{row.display_name || 'No label'}</div>
                     </td>
                     <td style={{...td,fontWeight:600,color:'#334155'}}>{row.tenant_name || '—'}</td>
@@ -19319,7 +19319,7 @@ function UserFeatureAccessTab() {
     <div style={{padding:24}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Feature Access</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Feature Access</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
             Grant each user SMS, IVR, or both. SMS starts on for everyone; IVR starts off until switched on here.
           </p>
@@ -19333,7 +19333,7 @@ function UserFeatureAccessTab() {
           {error}
         </div>
       ) : (
-        <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden'}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
           <div style={{overflowX:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:720}}>
               <thead>
@@ -19437,7 +19437,7 @@ function OrganizationDetail({ orgId, onBack }) {
   if (!data) return <div style={{padding:24,color:'#94a3b8'}}>Loading…</div>;
 
   const { overview, subscription: sub, features, branding, usage, audit, call_center: cc, available_plans: plans } = data;
-  const card = {background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:16,marginBottom:14};
+  const card = {background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:16,marginBottom:14};
   const lbl = {fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:4};
   const f = (k, v) => setForm(p => ({ ...p, [k]: v }));
   const val = (k, d) => form[k] !== undefined ? form[k] : d;
@@ -19459,7 +19459,7 @@ function OrganizationDetail({ orgId, onBack }) {
   return (
     <div style={{padding:24}}>
       <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={onBack}>← All organizations</button>
-      <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:'10px 0 12px'}}>{overview.name}</h2>
+      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:'10px 0 12px'}}>{overview.name}</h2>
       <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:16}}>
         {ORG_SECTIONS.map(s => (
           <button key={s} onClick={()=>setSection(s)} className="senda-btn senda-btn-sm"
@@ -19685,7 +19685,7 @@ function OrganizationsPanel() {
           onChange={e=>{setQ(e.target.value);setOffset(0);}} style={{width:280,height:38,fontSize:13}}/>
       </div>
       {error ? <div style={{color:'#b91c1c',fontSize:13}}>{error}</div> : (
-        <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'auto'}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:760}}>
             <thead><tr style={{background:'#f8fafc',textAlign:'left'}}>
               <th style={th}>Organization</th><th style={th}>Plan</th>
@@ -19787,14 +19787,14 @@ function WaOtpTab() {
   const blocked = saving || (form.enabled && !inList);
   const status = info.active && info.has_credential ? ['Live', '#d1fae5', '#065f46']
     : info.active ? ['On, but no WhatsApp number found', '#fef3c7', '#92400e'] : ['Off', '#f1f5f9', '#475569'];
-  const card = { background:'#fff', border:'1px solid #e8edf4', borderRadius:14, padding:'20px 22px' };
-  const step = (n) => <span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:22,height:22,borderRadius:99,background:'#eff6ff',color:'#1d4ed8',fontSize:12,fontWeight:800,marginRight:8}}>{n}</span>;
+  const card = { background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, padding:'20px 22px' };
+  const step = (n) => <span style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:22,height:22,borderRadius:99,background:'#eff6ff',color:'#1d4ed8',fontSize:12,fontWeight:700,marginRight:8}}>{n}</span>;
   const picked = templates.find(t=>`${t.name}|${t.language}`===chosen);
 
   return (
     <div style={{padding:'28px 32px',maxWidth:900,margin:'0 auto'}}>
       <div style={{marginBottom:22}}>
-        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>WhatsApp Verification Codes</h2>
+        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>WhatsApp Verification Codes</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0',lineHeight:1.55,maxWidth:680}}>
           Send sign-up, confirmation and reset codes over WhatsApp, falling back to SMS. Number and templates come from WhatsApp Credentials.
         </p>
@@ -19913,7 +19913,7 @@ function ComingSoonTab() {
   return (
     <div style={{padding:24,maxWidth:640}}>
       <div style={{marginBottom:18}}>
-        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Coming Soon</h2>
+        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Coming Soon</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
           Flag a feature as "Coming Soon" for everyone. It stays in the nav with a "Soon" badge but opens a locked notice. Separate from per-user Feature Access.
         </p>
@@ -19926,7 +19926,7 @@ function ComingSoonTab() {
       ) : loading ? (
         <div style={{padding:24,textAlign:'center',color:'#94a3b8',fontSize:13}}>Loading…</div>
       ) : (
-        <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden'}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
           {items.map((item, i) => (
             <div key={item.key} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 16px',borderTop:i===0?'none':'1px solid #f1f5f9'}}>
               <div>
@@ -20002,7 +20002,7 @@ function VoiceProviderNumbers({ row }) {
   };
 
   return (
-    <div style={{display:'flex',flexDirection:'column',gap:8,border:'1px solid #eef2f7',borderRadius:10,padding:'12px 14px',background:'#f8fafc'}}>
+    <div style={{display:'flex',flexDirection:'column',gap:8,border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',background:'#f8fafc'}}>
       <label style={{fontSize:11,fontWeight:700,color:'#475569'}}>Phone numbers on this login ({numbers.length})</label>
       {numbers.length === 0 && <span style={{fontSize:12,color:'#94a3b8'}}>None yet — customers can still type their own number and you connect it from Voice Numbers.</span>}
       {numbers.map(n => (
@@ -20087,8 +20087,8 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
   return createPortal(
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
       <div onClick={e=>e.stopPropagation()} style={{width:'min(480px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #eef2f7'}}>
-          <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>{isNew ? 'Add voice provider' : `Edit ${row.name}`}</h3>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
+          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{isNew ? 'Add voice provider' : `Edit ${row.name}`}</h3>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
         </div>
         <div style={{flex:1,overflowY:'auto',padding:'18px 20px',display:'flex',flexDirection:'column',gap:14}}>
@@ -20117,7 +20117,7 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
           )}
 
           {isNew && providerType === 'africas_talking' && (
-            <label style={{display:'flex',alignItems:'flex-start',gap:8,fontSize:12,color:'#475569',cursor:'pointer',background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:10,padding:'10px 12px'}}>
+            <label style={{display:'flex',alignItems:'flex-start',gap:8,fontSize:12,color:'#475569',cursor:'pointer',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'10px 12px'}}>
               <input type="checkbox" checked={useServerLogin} onChange={e=>setUseServerLogin(e.target.checked)} style={{marginTop:2}}/>
               <span>Use the login already set on the server (AT_USERNAME / AT_API_KEY) — no need to type the key here.</span>
             </label>
@@ -20171,7 +20171,7 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
           </label>
         </div>
 
-        <div style={{borderTop:'1px solid #eef2f7',padding:'14px 20px',display:'flex',gap:8}}>
+        <div style={{borderTop:'1px solid #e2e8f0',padding:'14px 20px',display:'flex',gap:8}}>
           <button disabled={!canSubmit} onClick={save}
             style={{height:38,padding:'0 18px',borderRadius:9,border:'none',cursor:canSubmit?'pointer':'default',
               fontSize:13,fontWeight:700,background:BRAND,color:'#fff',opacity:canSubmit?1:.5}}>
@@ -20213,7 +20213,7 @@ function VoiceProvidersTab() {
     <div style={{padding:24}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Voice Providers</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Voice Providers</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
             Global telephony credentials (Africa's Talking, Twilio, …) — assignable to any tenant's IVR flow.
           </p>
@@ -20232,7 +20232,7 @@ function VoiceProvidersTab() {
         </div>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
           <thead>
             <tr style={{background:'#f8fafc',textAlign:'left'}}>
@@ -20438,7 +20438,7 @@ function HfModelFields({ creds, setCred, isNew, row, catalog }) {
         {advanced ? '▾ Hide advanced settings' : '▸ Advanced settings (rarely needed)'}
       </button>
       {advanced && (
-        <div style={{display:'flex',flexDirection:'column',gap:10,paddingLeft:10,borderLeft:'2px solid #eef2f7'}}>
+        <div style={{display:'flex',flexDirection:'column',gap:10,paddingLeft:10,borderLeft:'2px solid #e2e8f0'}}>
           {[
             ['llm_base_url', 'Analysis service URL (default: Hugging Face)', 'text'],
             ['asr_cost_per_audio_minute', 'Speech cost per audio minute', 'number'],
@@ -20517,8 +20517,8 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
   return createPortal(
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
       <div onClick={e=>e.stopPropagation()} style={{width:'min(480px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #eef2f7'}}>
-          <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>{isNew ? 'Add AI provider' : `Edit ${row.name}`}</h3>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
+          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{isNew ? 'Add AI provider' : `Edit ${row.name}`}</h3>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
         </div>
         <div style={{flex:1,overflowY:'auto',padding:'18px 20px',display:'flex',flexDirection:'column',gap:14}}>
@@ -20581,7 +20581,7 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
           </label>
         </div>
 
-        <div style={{borderTop:'1px solid #eef2f7',padding:'14px 20px',display:'flex',gap:8}}>
+        <div style={{borderTop:'1px solid #e2e8f0',padding:'14px 20px',display:'flex',gap:8}}>
           <button disabled={!canSubmit} onClick={save}
             style={{height:38,padding:'0 18px',borderRadius:9,border:'none',cursor:canSubmit?'pointer':'default',
               fontSize:13,fontWeight:700,background:BRAND,color:'#fff',opacity:canSubmit?1:.5}}>
@@ -20638,7 +20638,7 @@ function AnalysisModelsCard() {
   const Result = ({ r }) => !r ? null : (
     <div style={{margin:'8px 0 2px',padding:'10px 12px',borderRadius:10,fontSize:12,
       background:r.passed ? '#ecfdf5' : '#fffbeb',border:`1px solid ${r.passed ? '#a7f3d0' : '#fde68a'}`,color:'#0f172a'}}>
-      <div style={{fontWeight:800,color:r.passed ? '#047857' : '#b45309'}}>
+      <div style={{fontWeight:700,color:r.passed ? '#047857' : '#b45309'}}>
         {r.passed ? 'Handled the built-in calls well' : 'Needs attention'}
       </div>
       {!r.passed && <ul style={{margin:'4px 0 0 16px',padding:0}}>{r.problems.map((x,i) => <li key={i}>{x}</li>)}</ul>}
@@ -20655,8 +20655,8 @@ function AnalysisModelsCard() {
   const btn = {height:30,padding:'0 12px',borderRadius:7,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,cursor:'pointer'};
 
   return (
-    <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'16px 18px',marginBottom:20}}>
-      <div style={{fontSize:15,fontWeight:800,color:'#0f172a'}}>Analysis model</div>
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'16px 18px',marginBottom:20}}>
+      <div style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>Analysis model</div>
       <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 10px'}}>
         Used for call analysis and for "Create with AI" in the IVR builder. The OpenAI-compatible entry below (for example Groq) is only used by the live AI receptionist.
       </p>
@@ -20675,7 +20675,7 @@ function AnalysisModelsCard() {
                   <tr key={m.id}>
                     <td style={td}>
                       <div style={{fontWeight:700,color:'#0f172a'}}>{m.label}
-                        {m.current && <span style={{marginLeft:6,fontSize:10,fontWeight:800,color:'#fff',background:GREEN,borderRadius:99,padding:'2px 7px'}}>IN USE</span>}
+                        {m.current && <span style={{marginLeft:6,fontSize:10,fontWeight:700,color:'#fff',background:GREEN,borderRadius:99,padding:'2px 7px'}}>IN USE</span>}
                         {m.default && !m.current && <span style={{marginLeft:6,fontSize:10,fontWeight:700,color:BRAND}}>default</span>}
                       </div>
                       <div style={{fontFamily:'monospace',fontSize:11,color:'#94a3b8'}}>{m.id}</div>
@@ -20785,7 +20785,7 @@ function AIProvidersTab() {
     <div style={{padding:24}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>AI Provider</h2>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>AI Provider</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
             One global AI credential, used for every tenant's post-call analysis and AI-assisted flow steps.
             Tenants only switch analysis on or off for themselves — they never see or manage this key.
@@ -20803,7 +20803,7 @@ function AIProvidersTab() {
         </div>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
           <thead>
             <tr style={{background:'#f8fafc',textAlign:'left'}}>
@@ -20839,7 +20839,7 @@ function AIProvidersTab() {
                 <td style={td}>{row.is_active ? <CheckCircle2 size={15} color={GREEN}/> : <XCircle size={15} color={'#cbd5e1'}/>}</td>
                 <td style={td}>
                   {row.is_default
-                    ? <span style={{fontSize:11,fontWeight:800,color:'#047857',background:'#d1fae5',borderRadius:999,padding:'3px 10px'}}>Default</span>
+                    ? <span style={{fontSize:11,fontWeight:700,color:'#047857',background:'#d1fae5',borderRadius:999,padding:'3px 10px'}}>Default</span>
                     : <button onClick={()=>makeDefault(row)} disabled={!row.is_active}
                         style={{height:28,padding:'0 10px',borderRadius:7,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:11.5,fontWeight:600,cursor:row.is_active?'pointer':'default',opacity:row.is_active?1:.5}}>
                         Make default
@@ -20911,7 +20911,7 @@ function OperationsTab() {
   return (
     <div className="senda-fade-in">
       <div style={{marginBottom:18}}>
-        <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Operations</h2>
+        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Operations</h2>
         <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>External admin and config links</p>
       </div>
       <DefaultWhatsAppCredentials />
@@ -21010,11 +21010,11 @@ const WA_STATUS = {
 // A numbered section of the WhatsApp broadcast page: a title, a one-line explanation, and the content.
 function WaStep({ n, title, sub, action, children }) {
   return (
-    <section style={{background:'#fff',border:'1px solid #e8edf3',borderRadius:14,boxShadow:'0 1px 2px rgba(15,23,42,.04)',overflow:'hidden'}}>
-      <header style={{display:'flex',alignItems:'center',gap:12,padding:'14px 20px',borderBottom:'1px solid #eef2f7',background:'#fbfcfe'}}>
-        {n && <span aria-hidden="true" style={{width:26,height:26,borderRadius:'50%',background:'#2563EB',color:'#fff',fontSize:13,fontWeight:800,display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{n}</span>}
+    <section style={{background:'#fff',border:'1px solid #e8edf3',borderRadius:12,boxShadow:'0 1px 2px rgba(15,23,42,.04)',overflow:'hidden'}}>
+      <header style={{display:'flex',alignItems:'center',gap:12,padding:'14px 20px',borderBottom:'1px solid #e2e8f0',background:'#fbfcfe'}}>
+        {n && <span aria-hidden="true" style={{width:26,height:26,borderRadius:'50%',background:'#2563EB',color:'#fff',fontSize:13,fontWeight:700,display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{n}</span>}
         <div style={{minWidth:0,flex:1}}>
-          <h3 style={{fontSize:15,fontWeight:800,color:'#0f172a',margin:0}}>{title}</h3>
+          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{title}</h3>
           {sub && <div style={{fontSize:12.5,color:'#64748b',marginTop:2}}>{sub}</div>}
         </div>
         {action}
@@ -21029,7 +21029,7 @@ function WaStat({ value, label, tone }) {
   const t = { green:['#f0fdf4','#bbf7d0','#166534'], amber:['#fffbeb','#fde68a','#92400e'], slate:['#f8fafc','#e2e8f0','#0f172a'] }[tone] || ['#f8fafc','#e2e8f0','#0f172a'];
   return (
     <div style={{background:t[0],border:`1px solid ${t[1]}`,borderRadius:12,padding:'12px 16px'}}>
-      <div style={{fontSize:28,fontWeight:800,lineHeight:1.1,color:t[2]}}>{Number(value || 0).toLocaleString()}</div>
+      <div style={{fontSize:28,fontWeight:700,lineHeight:1.1,color:t[2]}}>{Number(value || 0).toLocaleString()}</div>
       <div style={{fontSize:12.5,color:'#64748b',marginTop:2}}>{label}</div>
     </div>
   );
@@ -21213,7 +21213,7 @@ function WaBroadcastPanel() {
   return (
     <div style={{padding:'0 0 48px',maxWidth:1440,display:'grid',gap:18}}>
       <div>
-        <h2 style={{fontSize:20,fontWeight:800,color:'#0f172a',margin:0}}>WhatsApp Broadcast</h2>
+        <h2 style={{fontSize:20,fontWeight:700,color:'#0f172a',margin:0}}>WhatsApp Broadcast</h2>
         <p style={{fontSize:13,color:'#64748b',margin:'4px 0 0',maxWidth:760,lineHeight:1.55}}>
           Send an approved WhatsApp template to your users. People who opted out, are suppressed or have an invalid number are left out automatically,
           and you see exactly who will receive it before anything is sent.
@@ -21257,7 +21257,7 @@ function WaBroadcastPanel() {
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:18,alignItems:'start'}}>
               <div>
                 <div style={{fontSize:11,fontWeight:700,letterSpacing:'.06em',color:'#94a3b8',textTransform:'uppercase',marginBottom:6}}>How it looks</div>
-                <div style={{background:'#e7f5ec',borderRadius:14,padding:14}}>
+                <div style={{background:'#e7f5ec',borderRadius:12,padding:14}}>
                   <div style={{background:'#fff',borderRadius:'4px 12px 12px 12px',padding:'10px 12px',fontSize:13.5,color:'#0f172a',whiteSpace:'pre-wrap',lineHeight:1.5,boxShadow:'0 1px 1px rgba(0,0,0,.08)',maxWidth:420}}>
                     {template.header && <div style={{fontWeight:700,marginBottom:4}}>{template.header}</div>}
                     {template.body}
@@ -21269,7 +21269,7 @@ function WaBroadcastPanel() {
                 <div style={{display:'grid',gap:10}}>
                   <div style={{fontSize:11,fontWeight:700,letterSpacing:'.06em',color:'#94a3b8',textTransform:'uppercase'}}>Fill in the template values</div>
                   {template.tokens.map(tok => (
-                    <div key={tok} style={{display:'grid',gap:6,background:'#f8fafc',border:'1px solid #eef2f7',borderRadius:10,padding:10}}>
+                    <div key={tok} style={{display:'grid',gap:6,background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:10}}>
                       <div style={{fontSize:12.5,fontWeight:700,color:'#334155'}}>{`{{${tok}}}`} <span style={{fontWeight:500,color:'#94a3b8'}}>becomes</span></div>
                       <select style={field} aria-label={`Value for ${tok}`} value={map[tok]?.source || 'name'} onChange={e=>setMap(m=>({...m,[tok]:{...m[tok],source:e.target.value}}))}>
                         {Object.entries(sourceLabel).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -21341,7 +21341,7 @@ function WaBroadcastPanel() {
             </div>
           )}
 
-          <div style={{borderTop:'1px solid #eef2f7',paddingTop:14,display:'grid',gap:12}}>
+          <div style={{borderTop:'1px solid #e2e8f0',paddingTop:14,display:'grid',gap:12}}>
             <div>
               <label style={lbl} htmlFor="wab-name">Broadcast name <span style={{fontWeight:500,color:'#94a3b8'}}>(optional, for your records)</span></label>
               <input id="wab-name" style={{...field,maxWidth:420}} value={name} maxLength={160} onChange={e=>setName(e.target.value)} placeholder="e.g. Reactivation, November"/>
@@ -21567,10 +21567,10 @@ function WaReport({ id, onClose }) {
     <button className="senda-btn senda-btn-sm" disabled={disabled} onClick={go} style={{background:'#f1f5f9',color:'#475569',border:'none',opacity:disabled?.5:1}}>{label}</button>);
   return (
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:1000,display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'4vh 16px',overflowY:'auto'}}>
-      <div onClick={e=>e.stopPropagation()} style={{background:'#fff',borderRadius:16,width:'100%',maxWidth:980,boxShadow:'0 20px 50px rgba(15,23,42,.25)',overflow:'hidden'}}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,padding:'16px 20px',borderBottom:'1px solid #eef2f7'}}>
+      <div onClick={e=>e.stopPropagation()} style={{background:'#fff',borderRadius:12,width:'100%',maxWidth:980,boxShadow:'0 20px 50px rgba(15,23,42,.25)',overflow:'hidden'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
           <div style={{minWidth:0}}>
-            <div style={{fontSize:16,fontWeight:800,color:'#0f172a'}}>{c ? c.name : 'Report'}</div>
+            <div style={{fontSize:16,fontWeight:700,color:'#0f172a'}}>{c ? c.name : 'Report'}</div>
             {c && <div style={{fontSize:12.5,color:'#64748b',marginTop:2}}>{c.template_name} · {c.audience_label || ''} · {when(c.started_at || c.scheduled_at || c.created_at)} · <span style={{padding:'2px 9px',borderRadius:99,fontSize:11.5,fontWeight:700,background:st[0],color:st[1]}}>{c.status}</span></div>}
           </div>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{background:'#f1f5f9',color:'#475569',border:'none'}}>Close</button>
@@ -21592,7 +21592,7 @@ function WaReport({ id, onClose }) {
             </select>
             <span style={{fontSize:12.5,color:'#94a3b8',alignSelf:'center'}}>{count} people</span>
           </div>
-          <div style={{overflowX:'auto',border:'1px solid #eef2f7',borderRadius:10}}>
+          <div style={{overflowX:'auto',border:'1px solid #e2e8f0',borderRadius:10}}>
             <table style={{width:'100%',borderCollapse:'collapse'}}>
               <thead><tr style={{background:'#fbfcfe'}}><th style={th}>Name</th><th style={th}>Phone</th><th style={th}>Status</th><th style={th}>Sent</th><th style={th}>Delivered</th><th style={th}>Read</th><th style={th}>Detail</th></tr></thead>
               <tbody>
@@ -22185,7 +22185,7 @@ function SmsBroadcastTab() {
           <div className="senda-card" style={{ padding:22 }}>
             <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:16 }}>
               <Megaphone size={20} color={BRAND} strokeWidth={2.2}/>
-              <h3 style={{ fontSize:16, fontWeight:800, color:'#0f172a' }}>New Broadcast</h3>
+              <h3 style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>New Broadcast</h3>
             </div>
 
             <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:8 }}>Target audience</label>
@@ -22376,13 +22376,13 @@ function SmsBroadcastTab() {
                 <div style={{ width:44, height:44, borderRadius:12, background:`${BRAND}12`, display:'flex', alignItems:'center', justifyContent:'center', marginBottom:14 }}>
                   <Users size={22} color={BRAND} strokeWidth={2}/>
                 </div>
-                <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a', margin:0 }}>Who will receive this?</h3>
+                <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a', margin:0 }}>Who will receive this?</h3>
                 <p style={{ fontSize:13, color:'#64748b', margin:'6px 0 16px', lineHeight:1.55 }}>
                   Choose your audience and write the message, then click <b>Preview recipients</b>. You will see here:
                 </p>
                 {['How many people are eligible, and why anyone is left out', 'A sample of the message as each person will get it', 'The live progress once you send'].map((t, i) => (
                   <div key={i} style={{ display:'flex', gap:10, alignItems:'flex-start', fontSize:13, color:'#334155', marginBottom:10 }}>
-                    <span style={{ width:20, height:20, borderRadius:'50%', background:`${BRAND}14`, color:BRAND, fontSize:11, fontWeight:800, display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{i + 1}</span>
+                    <span style={{ width:20, height:20, borderRadius:'50%', background:`${BRAND}14`, color:BRAND, fontSize:11, fontWeight:700, display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{i + 1}</span>
                     <span>{t}</span>
                   </div>
                 ))}
@@ -22391,10 +22391,10 @@ function SmsBroadcastTab() {
             {progress && (
               <div className="senda-card" style={{ padding:20 }}>
                 <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12 }}>
-                  <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a' }}>{live ? 'Sending…' : 'Last broadcast'}</h3>
+                  <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>{live ? 'Sending…' : 'Last broadcast'}</h3>
                   <Pill color={statusColor(progress.status)}>{progress.status}</Pill>
                 </div>
-                <div style={{ height:10, borderRadius:99, background:'#eef2f7', overflow:'hidden' }}>
+                <div style={{ height:10, borderRadius:99, background:'#e2e8f0', overflow:'hidden' }}>
                   <div style={{ width:`${progress.progress_pct||0}%`, height:'100%', borderRadius:99,
                     background:`linear-gradient(90deg,${BRAND},${BRAND2})`, transition:'width .4s' }}/>
                 </div>
@@ -22408,8 +22408,8 @@ function SmsBroadcastTab() {
                     { label:'Skipped',  value:progress.skipped_count, color:'#d97706' },
                     { label:'SMS used', value:progress.sms_used,      color:BRAND },
                   ].map(s => (
-                    <div key={s.label} style={{ textAlign:'center', padding:'12px 6px', borderRadius:11, background:'#f8fafc', border:'1px solid #eef2f7' }}>
-                      <div style={{ fontSize:22, fontWeight:800, color:s.color }}>{(s.value||0).toLocaleString()}</div>
+                    <div key={s.label} style={{ textAlign:'center', padding:'12px 6px', borderRadius:11, background:'#f8fafc', border:'1px solid #e2e8f0' }}>
+                      <div style={{ fontSize:22, fontWeight:700, color:s.color }}>{(s.value||0).toLocaleString()}</div>
                       <div style={{ fontSize:11, color:'#94a3b8', fontWeight:600 }}>{s.label}</div>
                     </div>
                   ))}
@@ -22422,9 +22422,9 @@ function SmsBroadcastTab() {
 
             {stats && !live && (
               <div className="senda-card" style={{ padding:20 }}>
-                <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a', marginBottom:4 }}>Eligible recipients</h3>
+                <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:4 }}>Eligible recipients</h3>
                 <div style={{ display:'flex', alignItems:'baseline', gap:10, marginBottom:4 }}>
-                  <span style={{ fontSize:40, fontWeight:800, color:BRAND, lineHeight:1 }}>{eligibleCount.toLocaleString()}</span>
+                  <span style={{ fontSize:40, fontWeight:700, color:BRAND, lineHeight:1 }}>{eligibleCount.toLocaleString()}</span>
                   <span style={{ fontSize:13, color:'#64748b' }}>of {stats.total_in_audience.toLocaleString()} in audience</span>
                 </div>
                 <div style={{ fontSize:12, color:'#64748b', marginBottom:14 }}>
@@ -22452,7 +22452,7 @@ function SmsBroadcastTab() {
                     style={{ width:'100%', boxSizing:'border-box', marginBottom:8, padding:'8px 12px', fontSize:12.5, border:'1px solid #e2e8f0', borderRadius:10, outline:'none' }}/>
                 )}
                 {visibleRecipients.length > 0 ? (
-                  <div style={{ maxHeight:280, overflowY:'auto', border:'1px solid #eef2f7', borderRadius:10 }}>
+                  <div style={{ maxHeight:280, overflowY:'auto', border:'1px solid #e2e8f0', borderRadius:10 }}>
                     <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12 }}>
                       <thead>
                         <tr style={{ position:'sticky', top:0, background:'#f8fafc' }}>
@@ -22505,7 +22505,7 @@ function SmsBroadcastTab() {
           <div className="senda-card" style={{ padding:22 }}>
             <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:6 }}>
               <Send size={18} color={BRAND} strokeWidth={2.2}/>
-              <h3 style={{ fontSize:16, fontWeight:800, color:'#0f172a' }}>Send a direct message</h3>
+              <h3 style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>Send a direct message</h3>
             </div>
             <div style={{ fontSize:12, color:'#64748b', marginBottom:16 }}>Search a sender name to message its owner, or type any phone number.</div>
 
@@ -22545,7 +22545,7 @@ function SmsBroadcastTab() {
                     {!selectedSender.has_phone && <div style={{ fontSize:11, color:'#dc2626', marginTop:8 }}>This user has no phone on record — switch to “Type a number”.</div>}
                   </div>
                 ) : (senderQuery.trim().length >= 2) && (
-                  <div style={{ marginTop:10, border:'1px solid #eef2f7', borderRadius:11, maxHeight:260, overflowY:'auto' }}>
+                  <div style={{ marginTop:10, border:'1px solid #e2e8f0', borderRadius:11, maxHeight:260, overflowY:'auto' }}>
                     {searchingSenders ? <div style={{ padding:14, fontSize:12, color:'#94a3b8' }}>Searching…</div>
                      : senderResults.length === 0 ? <div style={{ padding:14, fontSize:12, color:'#94a3b8' }}>No approved senders match “{senderQuery.trim()}”.</div>
                      : senderResults.map(r => (
@@ -22586,7 +22586,7 @@ function SmsBroadcastTab() {
           </div>
 
           <div className="senda-card" style={{ padding:20 }}>
-            <h3 style={{ fontSize:14, fontWeight:800, color:'#0f172a', marginBottom:10 }}>How it works</h3>
+            <h3 style={{ fontSize:14, fontWeight:700, color:'#0f172a', marginBottom:10 }}>How it works</h3>
             <ul style={{ margin:0, paddingLeft:18, fontSize:12.5, color:'#475569', lineHeight:1.7 }}>
               <li><b>Search sender / user</b> — find an approved sender name (or its owner by business, phone or email) and the message goes to that user’s phone, sent under their own approved sender ID.</li>
               <li><b>Type a number</b> — send to any phone in any format (<code style={{ background:'#f1f5f9', padding:'1px 5px', borderRadius:4 }}>+255…</code>, <code style={{ background:'#f1f5f9', padding:'1px 5px', borderRadius:4 }}>07…</code>, <code style={{ background:'#f1f5f9', padding:'1px 5px', borderRadius:4 }}>06…</code>, or bare). The number is normalised automatically.</li>
@@ -22597,9 +22597,9 @@ function SmsBroadcastTab() {
 
         {/* Direct message history */}
         <div className="senda-card" style={{ padding:0, marginTop:18, overflow:'hidden' }}>
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
             <div>
-              <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a' }}>Direct message history</h3>
+              <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>Direct message history</h3>
               <div style={{ fontSize:12, color:'#64748b', marginTop:2 }}>Your most recent direct (single) sends.</div>
             </div>
             <button onClick={loadSingleHistory} disabled={loadingSingleHistory}
@@ -22652,9 +22652,9 @@ function SmsBroadcastTab() {
         const audienceOf = (s) => `${AUDIENCES.find(a=>a.id===s.audience)?.label || s.audience}${s.partner_name ? ` · ${s.partner_name}` : ''}`;
         return (<>
         <div className="senda-card" style={{ padding:0, overflow:'hidden' }}>
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, padding:'16px 20px', borderBottom:'1px solid #eef2f7', flexWrap:'wrap' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, padding:'16px 20px', borderBottom:'1px solid #e2e8f0', flexWrap:'wrap' }}>
             <div style={{ minWidth:0 }}>
-              <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a' }}>Scheduled broadcasts</h3>
+              <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>Scheduled broadcasts</h3>
               <div style={{ fontSize:12, color:'#94a3b8', marginTop:2 }}>Automatic recurring campaigns. Create one from the Compose tab.</div>
             </div>
             <button className="senda-btn senda-btn-sm" onClick={loadSchedules} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569', flexShrink:0 }}>
@@ -22667,7 +22667,7 @@ function SmsBroadcastTab() {
             /* Mobile: stacked cards */
             <div style={{ display:'flex', flexDirection:'column', gap:12, padding:16 }}>
               {schedules.map(s => (
-                <div key={s.id} style={{ border:'1px solid #eef2f7', borderRadius:12, padding:14, opacity:s.is_active?1:.7 }}>
+                <div key={s.id} style={{ border:'1px solid #e2e8f0', borderRadius:12, padding:14, opacity:s.is_active?1:.7 }}>
                   <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:10, marginBottom:8 }}>
                     <div style={{ fontWeight:700, color:'#0f172a', fontSize:14, minWidth:0, wordBreak:'break-word' }}>{s.name || 'Untitled schedule'}</div>
                     <Pill color={s.is_active ? '#16a34a' : '#94a3b8'}>{s.is_active ? 'Active' : 'Paused'}</Pill>
@@ -22744,10 +22744,10 @@ function SmsBroadcastTab() {
           const freqs = [['once','Once'],['daily','Every day'],['weekly','Every week']];
           return (
           <div onClick={()=>!savingEdit && setEditing(null)} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.5)', zIndex:9999, display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
-            <div onClick={e=>e.stopPropagation()} style={{ background:'#fff', borderRadius:18, width:'100%', maxWidth:600, maxHeight:'calc(100vh - 32px)', display:'flex', flexDirection:'column', overflow:'hidden', boxShadow:'0 24px 60px rgba(15,23,42,.35)' }}>
-              <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:12, padding:'20px 24px 14px', borderBottom:'1px solid #eef2f7' }}>
+            <div onClick={e=>e.stopPropagation()} style={{ background:'#fff', borderRadius:12, width:'100%', maxWidth:600, maxHeight:'calc(100vh - 32px)', display:'flex', flexDirection:'column', overflow:'hidden', boxShadow:'0 24px 60px rgba(15,23,42,.35)' }}>
+              <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:12, padding:'20px 24px 14px', borderBottom:'1px solid #e2e8f0' }}>
                 <div style={{ minWidth:0 }}>
-                  <h3 style={{ fontSize:18, fontWeight:800, color:'#0f172a', margin:0 }}>Edit scheduled broadcast</h3>
+                  <h3 style={{ fontSize:18, fontWeight:700, color:'#0f172a', margin:0 }}>Edit scheduled broadcast</h3>
                   <div style={{ fontSize:12.5, color:'#64748b', marginTop:6, display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
                     <span>Sends to</span>
                     <span style={{ background:'#eff6ff', color:'#1d4ed8', borderRadius:99, padding:'3px 11px', fontWeight:700 }}>{audienceOf(editing)}</span>
@@ -22774,9 +22774,9 @@ function SmsBroadcastTab() {
                   </div>
                 </div>
 
-                <div style={{ background:'#f8fafc', border:'1px solid #eef2f7', borderRadius:14, padding:16, display:'grid', gap:14 }}>
-                  <div style={{ fontSize:13, fontWeight:800, color:'#0f172a' }}>When to send</div>
-                  <div style={{ display:'flex', gap:6, background:'#e8edf4', padding:4, borderRadius:12 }}>
+                <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:12, padding:16, display:'grid', gap:14 }}>
+                  <div style={{ fontSize:13, fontWeight:700, color:'#0f172a' }}>When to send</div>
+                  <div style={{ display:'flex', gap:6, background:'#e2e8f0', padding:4, borderRadius:12 }}>
                     {freqs.map(([v, lbl]) => (
                       <button key={v} type="button" onClick={()=>setEditForm(f=>({ ...f, frequency:v }))}
                         style={{ flex:1, height:36, border:'none', borderRadius:9, cursor:'pointer', fontSize:13, fontWeight:700, background:editForm.frequency===v ? '#fff' : 'transparent', color:editForm.frequency===v ? '#1d4ed8' : '#64748b', boxShadow:editForm.frequency===v ? '0 1px 3px rgba(15,23,42,.15)' : 'none' }}>{lbl}</button>
@@ -22805,7 +22805,7 @@ function SmsBroadcastTab() {
                 </label>
               </div>
 
-              <div style={{ display:'flex', gap:10, justifyContent:'flex-end', padding:'14px 24px', borderTop:'1px solid #eef2f7', background:'#fff' }}>
+              <div style={{ display:'flex', gap:10, justifyContent:'flex-end', padding:'14px 24px', borderTop:'1px solid #e2e8f0', background:'#fff' }}>
                 <button className="senda-btn senda-btn-sm" disabled={savingEdit} onClick={()=>setEditing(null)} style={{ height:40, padding:'0 20px', border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569', fontWeight:700 }}>Cancel</button>
                 <button className="senda-btn senda-btn-primary senda-btn-sm" disabled={savingEdit} onClick={saveEdit} style={{ height:40, padding:'0 24px', fontWeight:700 }}>{savingEdit ? 'Saving…' : 'Save changes'}</button>
               </div>
@@ -22817,8 +22817,8 @@ function SmsBroadcastTab() {
 
       {view === 'history' && (
         <div className="senda-card" style={{ padding:0, overflow:'hidden' }}>
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
-            <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a' }}>Broadcast history</h3>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
+            <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>Broadcast history</h3>
             <button className="senda-btn senda-btn-sm" onClick={loadHistory} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569' }}>
               <RefreshCw size={13} strokeWidth={2.2} style={{ marginRight:6 }}/>Refresh
             </button>
@@ -22862,7 +22862,7 @@ function SmsBroadcastTab() {
       {confirmOpen && stats && createPortal(
         <div onClick={()=>setConfirmOpen(false)} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:16 }}>
           <div onClick={e=>e.stopPropagation()} className="senda-card" style={{ padding:24, maxWidth:420, width:'100%' }}>
-            <h3 style={{ fontSize:17, fontWeight:800, color:'#0f172a', marginBottom:10 }}>Send broadcast?</h3>
+            <h3 style={{ fontSize:17, fontWeight:700, color:'#0f172a', marginBottom:10 }}>Send broadcast?</h3>
             <p style={{ fontSize:13, color:'#475569', lineHeight:1.6 }}>
               This will message <b>{eligibleCount.toLocaleString()}</b> recipient{eligibleCount!==1?'s':''}
               {audience === 'partners' && preview?.partner_name ? <> from partner <b>{preview.partner_name}</b></> : ' (direct users)'}
@@ -22883,9 +22883,9 @@ function SmsBroadcastTab() {
       {logs && createPortal(
         <div onClick={()=>setLogs(null)} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', justifyContent:'flex-end', zIndex:1000 }}>
           <div onClick={e=>e.stopPropagation()} style={{ width:'min(720px,100%)', height:'100%', background:'#fff', display:'flex', flexDirection:'column' }}>
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
               <div>
-                <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a' }}>Audit log</h3>
+                <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>Audit log</h3>
                 <div style={{ fontSize:11, color:'#94a3b8', fontFamily:'monospace' }}>{logs.broadcast.broadcast_id}</div>
               </div>
               <button className="senda-btn senda-btn-sm" onClick={()=>setLogs(null)} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff' }}><X size={16}/></button>
@@ -22893,7 +22893,7 @@ function SmsBroadcastTab() {
 
             {/* Summary + filter + bulk resend toolbar */}
             {logs.summary && (
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap:'wrap', padding:'12px 20px', borderBottom:'1px solid #eef2f7', background:'#f8fafc' }}>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap:'wrap', padding:'12px 20px', borderBottom:'1px solid #e2e8f0', background:'#f8fafc' }}>
                 <div style={{ display:'flex', gap:8 }}>
                   {[
                     { id:'all',    label:`All ${logs.summary.total}`,        color:'#475569' },
@@ -23253,12 +23253,12 @@ function PartnerSendersTab() {
       </div>
 
       <div className="senda-card" style={{ padding:0, overflow:'hidden' }}>
-        <div style={{ padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
+        <div style={{ padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
           <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:4 }}>
             {isSenders ? <Tag size={18} color={BRAND} strokeWidth={2.2}/>
              : isMessages ? <MessageSquare size={18} color={BRAND} strokeWidth={2.2}/>
              : <AlertTriangle size={18} color="#d97706" strokeWidth={2.2}/>}
-            <h2 style={{ fontSize:18, fontWeight:800, color:'#0f172a', margin:0 }}>
+            <h2 style={{ fontSize:18, fontWeight:700, color:'#0f172a', margin:0 }}>
               {isSenders ? 'Partner clients · Approved Sender IDs'
                : isMessages ? 'Partner clients · Messages sent'
                : 'Partner clients · Missing phone number'}
@@ -23376,7 +23376,7 @@ function PartnerSendersTab() {
         )}
 
         {meta.total_pages > 1 && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 20px', borderTop:'1px solid #eef2f7' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 20px', borderTop:'1px solid #e2e8f0' }}>
             <div style={{ fontSize:12, color:'#94a3b8' }}>Page {meta.page} of {meta.total_pages}</div>
             <div style={{ display:'flex', gap:8 }}>
               <button className="senda-btn senda-btn-sm" disabled={!meta.has_prev} onClick={()=>setPage(p=>Math.max(1,p-1))}
@@ -23391,8 +23391,8 @@ function PartnerSendersTab() {
       {msgDetail && createPortal(
         <div onClick={()=>setMsgDetail(null)} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', justifyContent:'flex-end', zIndex:1000 }}>
           <div onClick={e=>e.stopPropagation()} style={{ width:'min(640px,100%)', height:'100%', background:'#fff', display:'flex', flexDirection:'column' }}>
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
-              <h3 style={{ fontSize:15, fontWeight:800, color:'#0f172a' }}>Message detail</h3>
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
+              <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>Message detail</h3>
               <button className="senda-btn senda-btn-sm" onClick={()=>setMsgDetail(null)} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff' }}><X size={16}/></button>
             </div>
             {msgDetail.loading ? <div style={{ padding:24, color:'#94a3b8', fontSize:13 }}>Loading…</div>
@@ -23408,7 +23408,7 @@ function PartnerSendersTab() {
                   <span style={{ color:'#94a3b8' }}>Date</span><span style={{ color:'#0f172a' }}>{d.created_at ? new Date(d.created_at).toLocaleString() : '—'}</span>
                 </div>
                 <div style={{ fontSize:11, fontWeight:700, color:'#64748b', textTransform:'uppercase', letterSpacing:'.05em', marginBottom:6 }}>Message</div>
-                <div style={{ fontSize:13, color:'#0f172a', lineHeight:1.6, whiteSpace:'pre-wrap', background:'#f8fafc', border:'1px solid #eef2f7', borderRadius:10, padding:'12px 14px', marginBottom:18 }}>{d.full_message || '—'}</div>
+                <div style={{ fontSize:13, color:'#0f172a', lineHeight:1.6, whiteSpace:'pre-wrap', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, padding:'12px 14px', marginBottom:18 }}>{d.full_message || '—'}</div>
                 {d.error_message && <div style={{ fontSize:12, color:'#dc2626', marginBottom:18 }}>Error: {d.error_message}</div>}
 
                 <div style={{ fontSize:11, fontWeight:700, color:'#64748b', textTransform:'uppercase', letterSpacing:'.05em', marginBottom:6 }}>
@@ -23416,7 +23416,7 @@ function PartnerSendersTab() {
                 </div>
                 {(d.recipients_list||[]).length === 0 ? <div style={{ fontSize:12, color:'#94a3b8' }}>No per-recipient breakdown recorded.</div>
                  : (
-                  <div style={{ border:'1px solid #eef2f7', borderRadius:10, overflow:'hidden' }}>
+                  <div style={{ border:'1px solid #e2e8f0', borderRadius:10, overflow:'hidden' }}>
                     <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12 }}>
                       <thead><tr style={{ background:'#f8fafc' }}>
                         <th style={{ textAlign:'left', padding:'8px 12px', color:'#64748b', fontWeight:700 }}>Phone</th>
@@ -23619,7 +23619,7 @@ function ApprovedSendersTab() {
   const Chip = ({ label, value, active, onClick, color }) => (
     <button onClick={onClick} style={{ cursor:onClick?'pointer':'default', textAlign:'left', padding:'8px 14px', borderRadius:10,
       border:`1.5px solid ${active ? (color||BRAND) : '#e2e8f0'}`, background: active ? `${color||BRAND}0d` : '#fff' }}>
-      <div style={{ fontSize:18, fontWeight:800, color: color||'#0f172a' }}>{(value||0).toLocaleString()}</div>
+      <div style={{ fontSize:18, fontWeight:700, color: color||'#0f172a' }}>{(value||0).toLocaleString()}</div>
       <div style={{ fontSize:11, color:'#64748b', fontWeight:600 }}>{label}</div>
     </button>
   );
@@ -23637,10 +23637,10 @@ function ApprovedSendersTab() {
       </div>
 
       <div className="senda-card" style={{ padding:0, overflow:'hidden' }}>
-        <div style={{ padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
+        <div style={{ padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
           <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:4 }}>
             <Tag size={18} color={BRAND} strokeWidth={2.2}/>
-            <h2 style={{ fontSize:18, fontWeight:800, color:'#0f172a', margin:0 }}>
+            <h2 style={{ fontSize:18, fontWeight:700, color:'#0f172a', margin:0 }}>
               Approved Sender IDs · {isPartners ? 'Partner clients' : 'Direct users'}
             </h2>
           </div>
@@ -23677,7 +23677,7 @@ function ApprovedSendersTab() {
                   <div key={p.provider} onClick={()=>{ setListScope('all'); setListSearch(''); setListProvider(p.provider); }}
                     title="Click to list this provider's sender names"
                     style={{ padding:'8px 14px', borderRadius:10, border:`1.5px solid ${listProvider===p.provider ? BRAND : '#e2e8f0'}`, background:'#fff', minWidth:130, cursor:'pointer' }}>
-                    <div style={{ fontSize:18, fontWeight:800, color:'#0f172a' }}>{(p.unique_approved||0).toLocaleString()}</div>
+                    <div style={{ fontSize:18, fontWeight:700, color:'#0f172a' }}>{(p.unique_approved||0).toLocaleString()}</div>
                     <div style={{ fontSize:11, color:'#64748b', fontWeight:600 }}>{p.provider}</div>
                     <div style={{ fontSize:10, color: p.error ? '#dc2626' : '#94a3b8', marginTop:2 }} title={p.error || ''}>
                       {p.error ? 'Live fetch failed — showing Senda records'
@@ -23694,13 +23694,13 @@ function ApprovedSendersTab() {
                 ))}
                 {stats.no_provider > 0 && (
                   <div style={{ padding:'8px 14px', borderRadius:10, border:'1.5px solid #d9770655', background:'#fff', minWidth:130 }}>
-                    <div style={{ fontSize:18, fontWeight:800, color:'#d97706' }}>{stats.no_provider.toLocaleString()}</div>
+                    <div style={{ fontSize:18, fontWeight:700, color:'#d97706' }}>{stats.no_provider.toLocaleString()}</div>
                     <div style={{ fontSize:11, color:'#64748b', fontWeight:600 }}>No provider</div>
                     <div style={{ fontSize:10, color:'#94a3b8', marginTop:2 }}>Senda records</div>
                   </div>
                 )}
                 <div style={{ padding:'8px 14px', borderRadius:10, border:`1.5px solid ${BRAND}`, background:`${BRAND}0d`, minWidth:130 }}>
-                  <div style={{ fontSize:18, fontWeight:800, color:BRAND }}>{(stats.unique_total_in_senda||0).toLocaleString()}</div>
+                  <div style={{ fontSize:18, fontWeight:700, color:BRAND }}>{(stats.unique_total_in_senda||0).toLocaleString()}</div>
                   <div style={{ fontSize:11, color:'#64748b', fontWeight:600 }}>Unique in total</div>
                   <div style={{ fontSize:10, color:'#94a3b8', marginTop:2 }}>Senda records</div>
                 </div>
@@ -23709,9 +23709,9 @@ function ApprovedSendersTab() {
           </div>
 
           {listProvider && (
-            <div style={{ marginTop:12, border:'1px solid #eef2f7', borderRadius:10, padding:12 }}>
+            <div style={{ marginTop:12, border:'1px solid #e2e8f0', borderRadius:10, padding:12 }}>
               <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', marginBottom:10 }}>
-                <div style={{ fontWeight:800, fontSize:13, color:'#0f172a' }}>{listProvider} · sender names</div>
+                <div style={{ fontWeight:700, fontSize:13, color:'#0f172a' }}>{listProvider} · sender names</div>
                 {[['all','All'],['both','On provider & in Senda'],['provider_only','On provider, not in Senda'],['senda_only','In Senda, not on provider']].map(([id,label]) => (
                   <button key={id} onClick={()=>setListScope(id)} className="senda-btn senda-btn-sm"
                     style={{ height:28, background: listScope===id ? BRAND : '#fff', color: listScope===id ? '#fff' : '#475569',
@@ -23763,7 +23763,7 @@ function ApprovedSendersTab() {
               {sharedOpen ? '▾' : '▸'} Sender IDs shared by multiple users{shared ? ` (${shared.total_shared_names})` : ''}
             </button>
             {sharedOpen && (
-              <div style={{ marginTop:10, border:'1px solid #eef2f7', borderRadius:10, padding:12 }}>
+              <div style={{ marginTop:10, border:'1px solid #e2e8f0', borderRadius:10, padding:12 }}>
                 {sharedLoading ? <div style={{ fontSize:12, color:'#94a3b8' }}>Analyzing…</div>
                  : sharedError ? <div style={{ fontSize:12, color:'#dc2626' }}>{sharedError}</div>
                  : !shared ? null
@@ -23894,7 +23894,7 @@ function ApprovedSendersTab() {
         )}
 
         {meta.total_pages > 1 && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 20px', borderTop:'1px solid #eef2f7' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 20px', borderTop:'1px solid #e2e8f0' }}>
             <div style={{ fontSize:12, color:'#94a3b8' }}>Page {meta.page} of {meta.total_pages}</div>
             <div style={{ display:'flex', gap:8 }}>
               <button className="senda-btn senda-btn-sm" disabled={!meta.has_prev} onClick={()=>setPage(p=>Math.max(1,p-1))}
@@ -23962,10 +23962,10 @@ function RegisteredIdleTab() {
   return (
     <div className="senda-fade-in">
       <div className="senda-card" style={{ padding:0, overflow:'hidden' }}>
-        <div style={{ padding:'16px 20px', borderBottom:'1px solid #eef2f7' }}>
+        <div style={{ padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
           <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:4 }}>
             <Clock size={18} color={BRAND} strokeWidth={2.2}/>
-            <h3 style={{ fontSize:16, fontWeight:800, color:'#0f172a' }}>Registered · Never requested a Sender ID</h3>
+            <h3 style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>Registered · Never requested a Sender ID</h3>
           </div>
           <div style={{ fontSize:12, color:'#64748b' }}>
             Active users who signed up but never requested a sender ID, with how long they've been idle. {(summary.total||0).toLocaleString()} total.
@@ -24020,7 +24020,7 @@ function RegisteredIdleTab() {
         )}
 
         {meta.total_pages > 1 && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 20px', borderTop:'1px solid #eef2f7' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 20px', borderTop:'1px solid #e2e8f0' }}>
             <div style={{ fontSize:12, color:'#94a3b8' }}>Page {meta.page} of {meta.total_pages}</div>
             <div style={{ display:'flex', gap:8 }}>
               <button className="senda-btn senda-btn-sm" disabled={!meta.has_prev} onClick={()=>setPage(p=>Math.max(1,p-1))}
@@ -24152,7 +24152,7 @@ function NavGroupHeader({ title, open, onClick, badge }) {
         fontSize:10, fontWeight:700, color:'#94a3b8', letterSpacing:'.1em', textTransform:'uppercase', padding:'8px 8px 6px'}}>
       <span style={{display:'flex', alignItems:'center', gap:6}}>
         {title}
-        {!open && badge > 0 && <span style={{background:'#dc2626', color:'#fff', fontSize:9, fontWeight:800, borderRadius:999, padding:'0 5px', lineHeight:'14px'}}>{badge}</span>}
+        {!open && badge > 0 && <span style={{background:'#dc2626', color:'#fff', fontSize:9, fontWeight:700, borderRadius:999, padding:'0 5px', lineHeight:'14px'}}>{badge}</span>}
       </span>
       <ChevronDown size={13} strokeWidth={2.2} style={{transition:'transform .15s', transform: open ? 'none' : 'rotate(-90deg)'}}/>
     </button>
@@ -24176,7 +24176,7 @@ function Sidebar({ active, setActive, onLogout, mode }) {
       <n.Icon className="senda-nav-icon" strokeWidth={2.2} />
       {!collapsed && <span>{n.label}</span>}
       {n.id === 'analysisalerts' && alertCount > 0 && (
-        <span title={`${alertCount} open alert(s)`} style={{marginLeft:collapsed?0:'auto',background:'#dc2626',color:'#fff',fontSize:10,fontWeight:800,borderRadius:999,padding:'1px 6px',minWidth:16,textAlign:'center'}}>{alertCount}</span>
+        <span title={`${alertCount} open alert(s)`} style={{marginLeft:collapsed?0:'auto',background:'#dc2626',color:'#fff',fontSize:10,fontWeight:700,borderRadius:999,padding:'1px 6px',minWidth:16,textAlign:'center'}}>{alertCount}</span>
       )}
     </button>
   );
@@ -24208,7 +24208,7 @@ function Sidebar({ active, setActive, onLogout, mode }) {
         </div>
         {!collapsed && (
           <div style={{marginLeft:10}}>
-            <div style={{fontSize:16,fontWeight:800,color:'#0f172a',letterSpacing:'-.3px'}}>SENDA</div>
+            <div style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.3px'}}>SENDA</div>
             <div style={{fontSize:9,color:'#94a3b8',fontWeight:600,textTransform:'uppercase',letterSpacing:'.1em'}}>Admin Panel</div>
           </div>
         )}
@@ -24331,7 +24331,7 @@ function LeftDrawerNav({ open, onClose, active, setActive, onLogout, adminInfo }
               <Mail size={17} strokeWidth={2.4} color="#fff"/>
             </div>
             <div style={{minWidth:0}}>
-              <div style={{fontSize:13, fontWeight:800, color:'#0f172a', letterSpacing:'.02em', lineHeight:1}}>SENDA</div>
+              <div style={{fontSize:13, fontWeight:700, color:'#0f172a', letterSpacing:'.02em', lineHeight:1}}>SENDA</div>
               <div style={{fontSize:10, color:'#94a3b8', marginTop:3}}>Admin Portal</div>
             </div>
           </div>
@@ -24345,7 +24345,7 @@ function LeftDrawerNav({ open, onClose, active, setActive, onLogout, adminInfo }
         {/* admin info */}
         {adminInfo && (
           <div style={{padding:'12px 16px', borderBottom:'1px solid #e2e8f0', display:'flex', alignItems:'center', gap:10, flexShrink:0}}>
-            <div style={{width:34, height:34, borderRadius:'50%', background:`linear-gradient(135deg,${BRAND},${BRAND2})`, display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:800, fontSize:13, flexShrink:0}}>
+            <div style={{width:34, height:34, borderRadius:'50%', background:`linear-gradient(135deg,${BRAND},${BRAND2})`, display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:700, fontSize:13, flexShrink:0}}>
               {(adminInfo.name || 'A').charAt(0).toUpperCase()}
             </div>
             <div style={{minWidth:0}}>
@@ -25865,7 +25865,7 @@ function InsightsTab() {
         </div>
         <div style={{minWidth:0,flex:1}}>
           <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.06em',lineHeight:1.2,marginBottom:4}}>{label}</div>
-          <div style={{fontSize:20,fontWeight:800,color:'#0f172a',lineHeight:1,letterSpacing:'-.5px'}}>{value}</div>
+          <div style={{fontSize:20,fontWeight:700,color:'#0f172a',lineHeight:1,letterSpacing:'-.5px'}}>{value}</div>
           {sub && <div style={{fontSize:11,color:'#64748b',marginTop:4,lineHeight:1.3}}>{sub}</div>}
         </div>
       </div>
@@ -25933,19 +25933,19 @@ function InsightsTab() {
       </div>
 
       {/* ── At-a-glance KPI strip — sourced from stats.<key>.value/.label ── */}
-      <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>User Metrics</div>
+      <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>User Metrics</div>
       <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:16}}>
         <KPI Icon={UserCheck}     color={BRAND}     label="Registrations · Today"  value={statLabel('registrations_today') || regToday.toLocaleString()} sub={`${regWeek} this week · ${regMonth} this month`}/>
         <KPI Icon={DollarSign}    color={GREEN}     label="Paying vs Non-Paying"   value={`${paidCount} / ${unpaidCount}`} sub={`${conversionPct}% have paid`}/>
         <KPI Icon={MoonStar}      color={AMBER}     label="Buyers inactive > 7d"   value={(statLabel('purchasers_inactive_7d') || idleBuyersCount).toLocaleString()} sub="Paying users, no recent login"/>
         <KPI Icon={UserX}         color={RED}       label="Inactive Users"         value={statLabel('inactive_users') || inactiveUsersCount.toLocaleString()} sub={`${inactivePct}% · last seen > 30d`}/>
       </div>
-      <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Message Metrics</div>
+      <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Message Metrics</div>
       <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:16}}>
         <KPI Icon={MessageSquare} color={VIOLET}    label="Total Messages Sent"    value={statLabel('sms_sent') || compactNumber(smsSent)} sub={`${compactNumber(smsAllTime)} all time`}/>
         <KPI Icon={AlertTriangle} color={ORANGE}    label="Failed Messages"        value={statLabel('failed_messages') || failed.toLocaleString()} sub={`${failPct}% fail rate · ${failedAll} all time`}/>
       </div>
-      <div style={{fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Revenue & Senders</div>
+      <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Revenue & Senders</div>
       <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:18}}>
         <KPI Icon={Wallet}        color={CYAN}      label="Revenue · All Time"     value={statLabel('total_revenue_all_time') || `${compactNumber(totalRevenue)} TZS`} sub={`${compactNumber(periodRevenue)} TZS this period`}/>
         <KPI Icon={Tag}           color={'#6366f1'} label="Approved · No Credits"  value={(statLabel('approved_unpaid_sender_ids') || approvedNoPayment.length).toLocaleString()} sub="Approved sender, owner never bought credits"/>
@@ -27172,7 +27172,7 @@ function ApprovedSendersView() {
   };
 
   const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(168px,1fr))',gap:8,marginBottom:8};
-  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
 
   return (
     <div>
@@ -27207,7 +27207,7 @@ function ApprovedSendersView() {
           { label:'Paid · All time',   d: paySummary?.all_time },
         ].map(c => (
           <div key={c.label} className="senda-card" style={{padding:'14px 16px',borderLeft:`3px solid ${GREEN}`}}>
-            <div style={{fontSize:19,fontWeight:800,color: (c.d?.amount||0) > 0 ? '#0f172a' : '#94a3b8'}}>
+            <div style={{fontSize:19,fontWeight:700,color: (c.d?.amount||0) > 0 ? '#0f172a' : '#94a3b8'}}>
               {Number(c.d?.amount || 0).toLocaleString()}
               <span style={{fontSize:11,fontWeight:600,color:'#94a3b8',marginLeft:4}}>TZS</span>
             </div>
@@ -27229,7 +27229,7 @@ function ApprovedSendersView() {
           { label:'Pending / Attempted', value: summaryCards.pending_or_attempted, color: AMBER },
         ].map(k => (
           <div key={k.label} className="senda-card" style={{padding:'14px 16px',borderLeft:`3px solid ${k.color}`}}>
-            <div style={{fontSize:20,fontWeight:800,color:'#0f172a'}}>{Number(k.value || 0).toLocaleString()}</div>
+            <div style={{fontSize:20,fontWeight:700,color:'#0f172a'}}>{Number(k.value || 0).toLocaleString()}</div>
             <div style={{fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'.06em',marginTop:3}}>{k.label}</div>
           </div>
         ))}
@@ -27415,7 +27415,7 @@ function MessageComposerModal({ recipients, onClose, onSent }) {
     }}>
       <div style={{width:18,height:18,borderRadius:5,flexShrink:0,marginTop:1,
         border: on ? 'none' : '1.5px solid #cbd5e1', background: on ? BRAND : '#fff',
-        display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:12,fontWeight:800}}>
+        display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:12,fontWeight:700}}>
         {on ? '✓' : ''}
       </div>
       <div style={{minWidth:0}}>
@@ -27431,16 +27431,16 @@ function MessageComposerModal({ recipients, onClose, onSent }) {
     <div onClick={onClose} style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(15,23,42,0.55)',
       backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'24px 16px',overflowY:'auto'}}>
       <div onClick={e=>e.stopPropagation()} className="senda-fade-up"
-        style={{width:'100%',maxWidth:480,margin:'auto',background:'#fff',borderRadius:18,
+        style={{width:'100%',maxWidth:480,margin:'auto',background:'#fff',borderRadius:12,
           boxShadow:'0 24px 70px rgba(15,23,42,.28)',display:'flex',flexDirection:'column',maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
         {/* Header */}
-        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #eef2f7',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{width:42,height:42,borderRadius:12,flexShrink:0,background:`linear-gradient(135deg,${BRAND},${BRAND2})`,
             boxShadow:`0 6px 16px ${BRAND}40`,display:'flex',alignItems:'center',justifyContent:'center'}}>
             <Send size={18} strokeWidth={2.3} color="#fff"/>
           </div>
           <div style={{flex:1,minWidth:0}}>
-            <h3 style={{fontSize:16,fontWeight:800,color:'#0f172a',letterSpacing:'-.2px'}}>Message {recipients.length} user{recipients.length>1?'s':''}</h3>
+            <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>Message {recipients.length} user{recipients.length>1?'s':''}</h3>
             <p style={{fontSize:12,color:'#94a3b8',marginTop:1}}>{withPhone} with phone · {withEmail} with email</p>
           </div>
           <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:9,width:32,height:32,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#64748b',flexShrink:0}}>
@@ -27485,7 +27485,7 @@ function MessageComposerModal({ recipients, onClose, onSent }) {
         </div>
 
         {/* Footer */}
-        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #eef2f7',flexShrink:0}}>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #e2e8f0',flexShrink:0}}>
           <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={onClose} disabled={sending}>Cancel</button>
           <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={submit} disabled={sending || overCap}>
             {sending ? <><Spinner size={14} color="#fff"/> Sending…</> : <><Send size={14} strokeWidth={2.2}/> Send to {recipients.length.toLocaleString()}</>}
@@ -28130,7 +28130,7 @@ function WhatsAppChatbotSwitch() {
           No platform WhatsApp number is saved yet. Add one under <b>Credentials</b> first.
         </div>)}
       {data.numbers.map(n => (
-        <div key={n.phone_number_id} style={{background:'#fff',border:'1px solid #e8edf3',borderRadius:14,boxShadow:'0 1px 2px rgba(15,23,42,.04)',padding:'16px 18px',display:'flex',alignItems:'center',justifyContent:'space-between',gap:14,flexWrap:'wrap'}}>
+        <div key={n.phone_number_id} style={{background:'#fff',border:'1px solid #e8edf3',borderRadius:12,boxShadow:'0 1px 2px rgba(15,23,42,.04)',padding:'16px 18px',display:'flex',alignItems:'center',justifyContent:'space-between',gap:14,flexWrap:'wrap'}}>
           <div style={{minWidth:0}}>
             <div style={{fontSize:14.5,fontWeight:700,color:'#0f172a'}}>{n.label}</div>
             <div style={{fontSize:12,color:'#94a3b8',margin:'2px 0 8px'}}>{n.display_phone_number || n.phone_number_id}</div>
@@ -28322,7 +28322,7 @@ function WhatsAppTab() {
   return (
     <div className="senda-fade-in">
       <div style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', margin: 0 }}>WhatsApp</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, color: '#0f172a', margin: 0 }}>WhatsApp</h2>
         <p style={{ fontSize: 12.5, color: '#94a3b8', margin: '4px 0 0' }}>
           Save the Meta WhatsApp credentials used to send messages — the platform default for normal customers,
           and each partner's own number for that partner and all of their clients — and send approved templates.
@@ -28354,7 +28354,7 @@ function WhatsAppTab() {
 
           {/* Partners */}
           <div className="senda-card" style={{ padding: 0, overflow: 'hidden' }}>
-            <div style={{ padding: '14px 18px', borderBottom: '1px solid #f1f5f9', fontSize: 14, fontWeight: 800, color: '#0f172a' }}>
+            <div style={{ padding: '14px 18px', borderBottom: '1px solid #f1f5f9', fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
               Partner Credentials <span style={{ color: '#94a3b8', fontWeight: 600 }}>· {partners.length}</span>
             </div>
             {partners.length === 0 && (
@@ -28632,7 +28632,7 @@ function AdminOtpStep({ challenge, onBack, onLogin, isMobile }) {
       background:`linear-gradient(135deg, #3b82f6 0%, ${BRAND} 55%, ${BRAND2} 100%)`,padding:'24px 16px',fontFamily:'inherit'}}>
       <form onSubmit={verify} className="senda-fade-up"
         style={{width:'100%',maxWidth:420,background:'#fff',borderRadius:8,padding:isMobile?'32px 24px':'40px 38px',boxShadow:'0 20px 50px rgba(0,0,0,.18)'}}>
-        <h2 style={{fontSize:22,fontWeight:800,color:BRAND,letterSpacing:'.04em',margin:0,marginBottom:10,textTransform:'uppercase'}}>Verify it's you</h2>
+        <h2 style={{fontSize:22,fontWeight:700,color:BRAND,letterSpacing:'.04em',margin:0,marginBottom:10,textTransform:'uppercase'}}>Verify it's you</h2>
         <p style={{fontSize:13.5,color:'#475569',marginBottom:20}}>We sent a 6-digit code to <b>{challenge.masked_email}</b>. Enter it to finish signing in.</p>
         {error && <div role="alert" style={{background:'#fee2e2',border:'1px solid #fecaca',borderRadius:6,padding:'10px 13px',marginBottom:14,fontSize:13,color:'#b91c1c'}}>{error}</div>}
         {notice && <div role="status" style={{background:'#d1fae5',borderRadius:6,padding:'10px 13px',marginBottom:14,fontSize:13,color:'#065f46'}}>{notice}</div>}
@@ -28734,7 +28734,7 @@ function LoginPage({ onLogin }) {
           padding: isMobile ? '32px 24px' : '40px 38px',
           boxShadow:'0 20px 50px rgba(0,0,0,.18)',
         }}>
-          <h2 style={{fontSize:22, fontWeight:800, color:BRAND, letterSpacing:'.04em', margin:0, marginBottom:28, textTransform:'uppercase'}}>
+          <h2 style={{fontSize:22, fontWeight:700, color:BRAND, letterSpacing:'.04em', margin:0, marginBottom:28, textTransform:'uppercase'}}>
             Account Login
           </h2>
 
