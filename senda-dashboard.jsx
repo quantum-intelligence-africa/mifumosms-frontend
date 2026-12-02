@@ -17219,17 +17219,12 @@ function VoiceUsageTab() {
               <input type="checkbox" checked={!!cfg.usage_emails_enabled} onChange={e => saveAlertCfg({ usage_emails_enabled: e.target.checked })}/>
             </label>
           </div>
-          <p style={{fontSize:12.5,color:'#475569',margin:'0 0 10px',maxWidth:720,lineHeight:1.5}}>
-            When an organization reaches a level below, it gets an alert by <b>email, SMS and WhatsApp</b> (and in its app). Set the percent levels you want. SMS/WhatsApp use the sender &amp; template from <b>Monthly billing</b>; recipients are each org's owners/admins plus your extra recipients.
-          </p>
-          <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end'}}>
-            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Alert at these percents (of the allowance)
-              <input className="senda-input" style={{height:34,fontSize:13,minWidth:200}} defaultValue={(cfg.usage_alert_thresholds || [80,90,100]).join(', ')}
-                onBlur={e => { const v = e.target.value; if (v.replace(/[\s,]/g,'') !== (cfg.usage_alert_thresholds||[80,90,100]).join('')) saveAlertCfg({ usage_alert_thresholds: v }); }}
-                placeholder="80, 90, 100"/>
-            </label>
-            <span style={{fontSize:12,color:'#94a3b8',paddingBottom:8}}>e.g. <b>80, 90, 100</b> — comma-separated. Applies to every organization.</span>
-          </div>
+          <p style={{fontSize:12.5,color:'#64748b',margin:'0 0 10px'}}>Email + SMS + WhatsApp to owners/admins when an org reaches a level. Uses the Monthly-billing sender &amp; template.</p>
+          <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3,maxWidth:260}}>Alert levels (%)
+            <input className="senda-input" style={{height:34,fontSize:13}} defaultValue={(cfg.usage_alert_thresholds || [80,90,100]).join(', ')}
+              onBlur={e => { const v = e.target.value; if (v.replace(/[\s,]/g,'') !== (cfg.usage_alert_thresholds||[80,90,100]).join('')) saveAlertCfg({ usage_alert_thresholds: v }); }}
+              placeholder="80, 90, 100"/>
+          </label>
         </div>
       )}
 
@@ -17242,10 +17237,8 @@ function VoiceUsageTab() {
               <input type="checkbox" checked={!!cfg.daily_report_enabled} onChange={e => saveAlertCfg({ daily_report_enabled: e.target.checked })}/>
             </label>
           </div>
-          <p style={{fontSize:12.5,color:'#475569',margin:'0 0 8px',maxWidth:720,lineHeight:1.5}}>
-            A short “minutes used today” summary (live from the provider) by email, SMS and WhatsApp. When <b>Auto</b> is on it goes to every active organization each evening; either way you can send one now from an organization’s panel (open it above → <b>Send today’s usage</b>).
-          </p>
-          <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Message (optional — blank uses the default Swahili wording)
+          <p style={{fontSize:12.5,color:'#64748b',margin:'0 0 8px'}}>A “minutes used today” summary by email + SMS + WhatsApp. Auto = every evening; or send now from an org’s panel.</p>
+          <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Message (optional — blank = default)
             <textarea className="senda-input" style={{fontSize:13,minHeight:56,padding:'6px 8px',resize:'vertical'}} defaultValue={cfg.daily_report_message || ''}
               onBlur={e => { if ((e.target.value || '') !== (cfg.daily_report_message || '')) saveAlertCfg({ daily_report_message: e.target.value }); }}
               placeholder="SENDA: Leo {date} umetumia dakika {total} za simu ({inbound} kupokea, {outbound} kupiga). Asante."/>
@@ -17256,7 +17249,7 @@ function VoiceUsageTab() {
 
       <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
         <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Monthly voice billing</div>
-        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Usage-based: organizations are billed for the voice minutes they used, at the per-minute rates below. Invoices go out as a PDF email + SMS summary — automatically each month and/or with each organization's "Send bill" button.</p>
+        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Bill orgs for the minutes they use, at the rates below. PDF email + SMS — monthly or on demand.</p>
         {billCfg && (Number(billCfg.customer_rate_inbound) === 0 && Number(billCfg.customer_rate_outbound) === 0) && (
           <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,padding:'6px 10px',marginBottom:8,fontSize:12,color:'#92400e'}}>Both rates are <b>0</b> — bills will total {billCfg.billing_currency || 'TZS'} 0. Set a price per minute below to charge for usage.</div>
         )}
@@ -17284,8 +17277,7 @@ function VoiceUsageTab() {
             <button className="senda-btn senda-btn-sm" onClick={saveBilling}>Save recipients</button>
           </div>
         )}
-        <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}><b>Who gets bills &amp; alerts:</b> each org's own owners/admins (their account email + phone) automatically, plus any extra recipients above. The <b>SMS sender ID</b> field above is the sender used for all of it. Open an organization in the usage table above to see its exact recipients.</p>
-        <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}>WhatsApp template is an approved template with one body variable {'{{1}}'} = the message; it's used for usage alerts, minutes-added and bills. Blank = no WhatsApp. SMS + WhatsApp sends show in System SMS Log / WhatsApp with delivery status.</p>
+        <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}>Recipients: each org's owners/admins + the extras above. Open an org to see or edit its exact recipients. WhatsApp needs an approved template (body = {'{{1}}'}).</p>
         {bills.length === 0
           ? <div style={{fontSize:12.5,color:'#94a3b8'}}>No bills yet. Use an organization's "Send bill" button, or turn on automatic monthly billing above.</div>
           : (
