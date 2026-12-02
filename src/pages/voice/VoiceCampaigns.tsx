@@ -173,8 +173,20 @@ export default function VoiceCampaigns() {
               )}
             </div>
             {form.mode === "announcement" ? (
-              <Textarea placeholder="Message to play (text-to-speech). You can use {{customer_name}}." value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })} rows={3} />
+              <div className="space-y-1.5">
+                <Textarea placeholder="Message to play (text-to-speech). E.g. Habari {name}, karibu kwenye tukio letu…" value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })} rows={3} />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs text-muted-foreground">Insert (optional):</span>
+                  {["name", "company", "reference"].map((v) => (
+                    <button key={v} type="button" onClick={() => setForm((f) => ({ ...f, message: `${f.message}{${v}}` }))}
+                      className="rounded border px-1.5 py-0.5 font-mono text-[11px] text-foreground hover:bg-muted">{`{${v}}`}</button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Variables are filled per person from your imported file ({`{name}`} = their name column). Each is optional — if a person has no value, it is simply left out. Any extra column in your file works too, e.g. {`{balance}`}.
+                </p>
+              </div>
             ) : (
               <p className="text-xs text-muted-foreground">
                 This mode runs your chosen flow on each answered call ({form.mode === "ai" ? "the flow's AI agent node" : form.mode === "live_agent" ? "its transfer/queue to an agent" : "its keypad menu"}).
