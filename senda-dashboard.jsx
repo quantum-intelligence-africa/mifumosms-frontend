@@ -17219,6 +17219,18 @@ function VoiceUsageTab() {
             <button className="senda-btn senda-btn-sm" onClick={saveBilling}>Save</button>
           </div>
         )}
+        {billCfg && (
+          <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end',marginBottom:10}}>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2,flex:1,minWidth:260}}>Also email these (extra recipients, comma-separated)
+              <input className="senda-input" style={{height:32,fontSize:13}} placeholder="ops@yourco.com, finance@yourco.com" value={billCfg.minute_grant_extra_emails || ''} onChange={e => setBillCfg({ ...billCfg, minute_grant_extra_emails: e.target.value })}/>
+            </label>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2,flex:1,minWidth:260}}>Also SMS / WhatsApp these numbers (comma-separated)
+              <input className="senda-input" style={{height:32,fontSize:13}} placeholder="+255712345678, +255765432109" value={billCfg.minute_grant_sms_extra_numbers || ''} onChange={e => setBillCfg({ ...billCfg, minute_grant_sms_extra_numbers: e.target.value })}/>
+            </label>
+            <button className="senda-btn senda-btn-sm" onClick={saveBilling}>Save recipients</button>
+          </div>
+        )}
+        <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}><b>Who gets bills &amp; alerts:</b> each org's own owners/admins (their account email + phone) automatically, plus any extra recipients above. The <b>SMS sender ID</b> field above is the sender used for all of it. Open an organization in the usage table above to see its exact recipients.</p>
         <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}>WhatsApp template is an approved template with one body variable {'{{1}}'} = the message; it's used for usage alerts, minutes-added and bills. Blank = no WhatsApp. SMS + WhatsApp sends show in System SMS Log / WhatsApp with delivery status.</p>
         {bills.length === 0
           ? <div style={{fontSize:12.5,color:'#94a3b8'}}>No bills yet. Use an organization's "Send bill" button, or turn on automatic monthly billing above.</div>
