@@ -17168,6 +17168,14 @@ function VoiceUsageTab() {
           </label>
           {org.adjustments.length > 0 && <div style={{fontSize:12,color:'#64748b'}}>{org.adjustments.map((a, i) => <div key={i}>{fmtT(a.at)} · {a.meter} {a.minutes > 0 ? '+' : ''}{a.minutes} min · {a.reason} · {a.by}</div>)}</div>}
           {org.notices.length > 0 && <div style={{fontSize:12,color:'#64748b',marginTop:6}}><b>Notices sent:</b>{org.notices.map((n, i) => <div key={i}>{fmtT(n.at)} · {n.meter} {n.threshold}% · {n.emailed ? 'emailed' : 'dashboard only'}</div>)}</div>}
+          {org.notifications && (
+            <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',fontSize:12}}>
+              <b style={{color:'#0f172a'}}>Bills & alerts for this org are sent to:</b>
+              <div style={{color:'#475569',marginTop:3}}>Email: {[...org.notifications.emails, ...org.notifications.extra_emails].join(', ') || <i style={{color:'#b45309'}}>no owner/admin email on file</i>}</div>
+              <div style={{color:'#475569'}}>SMS / WhatsApp: {[...org.notifications.phones, ...org.notifications.extra_phones].join(', ') || <i style={{color:'#b45309'}}>no owner/admin phone on file</i>}</div>
+              <div style={{color:'#475569'}}>SMS sender ID: <b>{org.notifications.bill_sms_sender_id || org.notifications.notice_sms_sender_id || <i style={{color:'#b45309'}}>not set — SMS will not send</i>}</b>{org.notifications.whatsapp_template ? <> · WhatsApp template: <b>{org.notifications.whatsapp_template}</b></> : null}</div>
+            </div>
+          )}
           <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
             <button className="senda-btn senda-btn-sm" onClick={() => sendBill(org.tenant_id)}>Send bill (last month)</button>
             <span style={{fontSize:11.5,color:'#94a3b8'}}>Usage-based invoice (PDF email + SMS) for the previous month.</span>
@@ -17180,7 +17188,7 @@ function VoiceUsageTab() {
           <div>
             <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Usage alerts (email + SMS)</div>
             <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 0',maxWidth:660}}>
-              Alerts at 80%, 90% and 100% always show in the org's app. <b>Allowed</b> also emails <i>and SMSes</i> owners/admins (SMS uses the sender ID set under Monthly billing, and shows in System SMS Log); <b>Paused</b> is app-only.
+              Alerts at 80%, 90% and 100% always show in the org's app. <b>Allowed</b> also emails <i>and SMSes</i> owners/admins (SMS uses the sender ID set under Monthly billing, and shows in System SMS Log); <b>Paused</b> is app-only. <i>Open an organization above to see its exact recipient emails/numbers and the sender ID.</i>
             </p>
           </div>
           {cfg && (
