@@ -16823,6 +16823,7 @@ function VoiceUsageTab() {
   const [orgId, setOrgId]     = useState(null);
   const [orgErr, setOrgErr]   = useState(null);
   const [org, setOrg]         = useState(null);
+  const [recipEdit, setRecipEdit] = useState({ emails: '', phones: '' });
   const [adj, setAdj]         = useState({ meter: 'outbound', minutes: '', reason: '', notify: true });
   const [policies, setPolicies] = useState([]);
   const [pol, setPol]         = useState(null);          // policy being edited
@@ -16892,6 +16893,11 @@ function VoiceUsageTab() {
     if (!res.success) { showToast?.(errText(res, "Could not send today's usage."), 'error'); return; }
     showToast?.(`Today's usage sent: ${fmtN(res.data.total_minutes, 1)} min (${res.data.emailed ? 'email ✓' : 'no email'}${res.data.sms_sent ? ', SMS ✓' : ''}).`, 'success');
   });
+  const saveOrgRecipients = (tenantId) => voiceAdminFetch(`/voice/admin/voice-usage/organization/${tenantId}/recipients/`, { method: 'PUT', body: JSON.stringify(recipEdit) }, onLogout).then(res => {
+    if (!res.success) { showToast?.(errText(res, 'Could not save recipients.'), 'error'); return; }
+    showToast?.('Recipients saved.', 'success');
+    voiceAdminFetch(`/voice/admin/voice-usage/organization/${tenantId}/`, {}, onLogout).then(r => { if (r.success) setOrg(r.data); });
+  });
   const addRate = () => {
     voiceAdminFetch('/voice/admin/voice-usage/rates/', { method: 'POST', body: JSON.stringify(rate) }, onLogout).then(res => {
       if (!res.success) { showToast?.(errText(res, 'Could not save the rate.'), 'error'); return; }
@@ -16909,9 +16915,9 @@ function VoiceUsageTab() {
     if (!orgId) { setOrg(null); setOrgErr(null); return; }
     setOrg(null); setOrgErr(null);
     voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/`, {}, onLogout).then(res => {
-      if (res.success) setOrg(res.data); else setOrgErr(errText(res, 'Could not load this organization.'));
+      if (res.success) { setOrg(res.data); setRecipEdit({ emails: res.data.notifications?.override_emails || '', phones: res.data.notifications?.override_phones || '' }); }
+      else setOrgErr(errText(res, 'Could not load this organization.'));
     });
-    setTimeout(() => document.getElementById('org-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }, [orgId, onLogout]);
 
   const exportCsv = async () => {
@@ -17179,10 +17185,18 @@ function VoiceUsageTab() {
           {org.notices.length > 0 && <div style={{fontSize:12,color:'#64748b',marginTop:6}}><b>Notices sent:</b>{org.notices.map((n, i) => <div key={i}>{fmtT(n.at)} · {n.meter} {n.threshold}% · {n.emailed ? 'emailed' : 'dashboard only'}</div>)}</div>}
           {org.notifications && (
             <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',fontSize:12}}>
-              <b style={{color:'#0f172a'}}>Bills & alerts for this org are sent to:</b>
-              <div style={{color:'#475569',marginTop:3}}>Email: {[...org.notifications.emails, ...org.notifications.extra_emails].join(', ') || <i style={{color:'#b45309'}}>no owner/admin email on file</i>}</div>
-              <div style={{color:'#475569'}}>SMS / WhatsApp: {[...org.notifications.phones, ...org.notifications.extra_phones].join(', ') || <i style={{color:'#b45309'}}>no owner/admin phone on file</i>}</div>
-              <div style={{color:'#475569'}}>SMS sender ID: <b>{org.notifications.bill_sms_sender_id || org.notifications.notice_sms_sender_id || <i style={{color:'#b45309'}}>not set — SMS will not send</i>}</b>{org.notifications.whatsapp_template ? <> · WhatsApp template: <b>{org.notifications.whatsapp_template}</b></> : null}</div>
+              <b style={{color:'#0f172a'}}>Who receives this org's bills &amp; alerts</b>
+              <div style={{color:'#64748b',margin:'3px 0 8px'}}>Currently going to — Email: <b>{org.notifications.emails.join(', ') || '—'}</b> · SMS/WhatsApp: <b>{org.notifications.phones.join(', ') || '—'}</b></div>
+              <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end'}}>
+                <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2,flex:1,minWidth:240}}>Email(s) for this org
+                  <input className="senda-input" style={{height:32,fontSize:13}} placeholder={org.notifications.account_emails.join(', ') || 'no account email — type one'} value={recipEdit.emails} onChange={e => setRecipEdit({ ...recipEdit, emails: e.target.value })}/>
+                </label>
+                <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2,flex:1,minWidth:240}}>Phone(s) for this org (SMS + WhatsApp)
+                  <input className="senda-input" style={{height:32,fontSize:13}} placeholder={org.notifications.account_phones.join(', ') || 'no account phone — type one'} value={recipEdit.phones} onChange={e => setRecipEdit({ ...recipEdit, phones: e.target.value })}/>
+                </label>
+                <button className="senda-btn senda-btn-sm" onClick={() => saveOrgRecipients(org.tenant_id)}>Save recipients</button>
+              </div>
+              <div style={{color:'#94a3b8',fontSize:11,marginTop:4}}>Leave a box blank to use the org's owners/admins. Your global extra recipients are always added. SMS sender: <b>{org.notifications.bill_sms_sender_id || <i style={{color:'#b45309'}}>not set — set it in Monthly billing or SMS won't send</i>}</b>{org.notifications.whatsapp_template ? <> · WhatsApp template: <b>{org.notifications.whatsapp_template}</b></> : <> · <i style={{color:'#b45309'}}>no WhatsApp template set</i></>}</div>
             </div>
           )}
           <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
@@ -17228,9 +17242,15 @@ function VoiceUsageTab() {
               <input type="checkbox" checked={!!cfg.daily_report_enabled} onChange={e => saveAlertCfg({ daily_report_enabled: e.target.checked })}/>
             </label>
           </div>
-          <p style={{fontSize:12.5,color:'#475569',margin:'0 0 4px',maxWidth:720,lineHeight:1.5}}>
+          <p style={{fontSize:12.5,color:'#475569',margin:'0 0 8px',maxWidth:720,lineHeight:1.5}}>
             A short “minutes used today” summary (live from the provider) by email, SMS and WhatsApp. When <b>Auto</b> is on it goes to every active organization each evening; either way you can send one now from an organization’s panel (open it above → <b>Send today’s usage</b>).
           </p>
+          <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Message (optional — blank uses the default Swahili wording)
+            <textarea className="senda-input" style={{fontSize:13,minHeight:56,padding:'6px 8px',resize:'vertical'}} defaultValue={cfg.daily_report_message || ''}
+              onBlur={e => { if ((e.target.value || '') !== (cfg.daily_report_message || '')) saveAlertCfg({ daily_report_message: e.target.value }); }}
+              placeholder="SENDA: Leo {date} umetumia dakika {total} za simu ({inbound} kupokea, {outbound} kupiga). Asante."/>
+          </label>
+          <div style={{fontSize:11,color:'#94a3b8',marginTop:3}}>Variables: <b>{'{org}'}</b> <b>{'{date}'}</b> <b>{'{total}'}</b> <b>{'{inbound}'}</b> <b>{'{outbound}'}</b> — replaced per org when sent.</div>
         </div>
       )}
 
