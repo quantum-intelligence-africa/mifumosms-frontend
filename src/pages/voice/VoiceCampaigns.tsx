@@ -2,7 +2,7 @@
 // Backend: senda-voice voice/views_campaigns.py. Config-heavy work (IVR/AI flows) reuses the IVR builder; this page covers
 // the announcement end-to-end plus live monitoring for every mode.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Megaphone, Plus, Play, Pause, Square, Upload, RefreshCw, Download } from "lucide-react";
+import { Megaphone, Plus, Play, Pause, Square, Upload, RefreshCw, Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -123,6 +123,18 @@ export default function VoiceCampaigns() {
     if (res.data) setSel(res.data); await load();
   };
 
+  const del = async (c: Campaign, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (ACTIVE.has(c.status) || c.status === "paused") {
+      toast({ title: "Cancel the campaign before deleting it.", variant: "destructive" }); return;
+    }
+    if (!window.confirm(`Delete "${c.name}"? This removes the campaign and its recipients. This cannot be undone.`)) return;
+    const res = await voiceApi.delete(`/voice/campaigns/${c.id}/`);
+    if (!res.success) { toast({ title: res.error || "Could not delete the campaign.", variant: "destructive" }); return; }
+    if (sel?.id === c.id) { setSel(null); setRecips([]); }
+    toast({ title: "Campaign deleted." }); await load();
+  };
+
   const st = sel?.stats || {};
   return (
     <div className="flex h-screen overflow-hidden bg-background">
@@ -188,11 +200,16 @@ export default function VoiceCampaigns() {
           <CardContent className="space-y-1">
             {list.length === 0 && <p className="text-sm text-muted-foreground">No campaigns yet.</p>}
             {list.map((c) => (
-              <button key={c.id} onClick={() => void openCampaign(c.id)}
-                className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm ${sel?.id === c.id ? "border-primary bg-primary/5" : "border-border"}`}>
+              <div key={c.id} role="button" tabIndex={0} onClick={() => void openCampaign(c.id)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") void openCampaign(c.id); }}
+                className={`group flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm ${sel?.id === c.id ? "border-primary bg-primary/5" : "border-border"}`}>
                 <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
                 <Badge className={STATUS_TONE[c.status] || ""}>{c.status}</Badge>
-              </button>
+                <button type="button" title="Delete campaign" onClick={(e) => void del(c, e)}
+                  className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             ))}
           </CardContent>
         </Card>
