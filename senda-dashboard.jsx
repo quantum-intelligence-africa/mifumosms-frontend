@@ -16992,7 +16992,7 @@ function VoiceUsageTab() {
         <div>
           <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:0}}>Voice Usage &amp; Billing</h2>
           <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            Call usage per plan. Time zone: <b>{data?.timezone || '…'}</b>{data ? ` · ${data.period.from} to ${data.period.to}` : ''}. Click any number for the calls behind it.
+            {data?.timezone || '…'}{data ? ` · ${data.period.from} → ${data.period.to}` : ''}
           </p>
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
@@ -17032,7 +17032,7 @@ function VoiceUsageTab() {
             {card('Near their limit', fmtN(T.orgs_approaching_limit), null, '#b45309', '80% or more used')}
             {card('Allowance used up', fmtN(T.orgs_exhausted), null, '#b91c1c')}
           </div>
-          <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 12px'}}>Plans are subscriptions, so there's no per-minute customer charge to total.</p>
+          <div style={{height:6}}/>
 
           {(data.exhausted.length > 0 || data.approaching.length > 0) && (
             <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'8px 12px',marginBottom:12,fontSize:12.5}}>
@@ -17101,9 +17101,7 @@ function VoiceUsageTab() {
 
           {data.by_number && data.by_number.length > 0 && (
             <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,overflow:'hidden',marginBottom:14}}>
-              <div style={{padding:'10px 14px',fontSize:13,fontWeight:800,color:'#0f172a'}}>By phone number
-                <span style={{fontSize:11,fontWeight:600,color:'#94a3b8',marginLeft:8}}>the SENDA line each call used · provider cost is what Africa's Talking reported per call</span>
-              </div>
+              <div style={{padding:'10px 14px',fontSize:13,fontWeight:800,color:'#0f172a'}}>By phone number</div>
               <div style={{overflowX:'auto'}}>
                 <table style={{width:'100%',borderCollapse:'collapse'}}>
                   <thead><tr style={{background:'#f8fafc'}}><th style={th}>Number</th><th style={th}>Calls</th><th style={th}>In / out</th><th style={th}>Connected min</th><th style={th}>Customer-billable</th><th style={th}>Provider cost</th></tr></thead>
@@ -17140,7 +17138,7 @@ function VoiceUsageTab() {
                   <td style={td}>{r.provider_duration_seconds ?? '—'}</td><td style={td}>{r.provider_billable_minutes ?? '—'}</td>
                   <td style={td}>{r.provider_amount ? `${r.provider_currency} ${r.provider_amount}` : '—'}</td>
                   <td style={td}>{r.expected_cost ?? '—'}</td>
-                  <td style={{...td,color,fontWeight:700}}>{label}{r.recon_note ? <div style={{fontWeight:500,fontSize:11,color:'#94a3b8'}}>{r.recon_note}</div> : null}</td>
+                  <td style={{...td,color,fontWeight:700,whiteSpace:'nowrap'}} title={r.recon_note || ''}>{label}{r.recon_note ? <span style={{color:'#94a3b8',marginLeft:4,fontWeight:400,cursor:'help'}}>ⓘ</span> : null}</td>
                 </tr>); })}
             </tbody>
           </table>
@@ -17308,7 +17306,7 @@ function VoiceUsageTab() {
 
       <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
         <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Requests for more minutes</div>
-        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Approving adds the minutes to the org's allowance. Confirm payment first — there's no online payment here.</p>
+        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Approving adds the minutes. Confirm payment first.</p>
         {requests.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No requests.</div>}
         {requests.map(r => (
           <div key={r.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap',border:'1px solid #eef2f7',borderRadius:8,padding:'6px 10px',marginBottom:4,fontSize:12.5}}>
@@ -17330,8 +17328,8 @@ function VoiceUsageTab() {
           <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Billing policies</div>
           <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setPol({ plan_key: '', increment_seconds: 60, minimum_seconds: 0, rounding_basis: 'aggregate', seconds_basis: 'call_duration', thresholds: [80, 90, 100] })}>New policy</button>
         </div>
-        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>One per plan (blank plan key = default). Out of the box minutes are measured, not cut off; turn enforcement on per plan. Every change raises the version, and each call keeps the version it was billed under.</p>
-        {policies.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No policy saved: every plan uses the built-in default (whole minutes, period total rounded up, nothing enforced).</div>}
+        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>One policy per plan. Default: minutes are measured, not cut off.</p>
+        {policies.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No policy saved — all plans use the default.</div>}
         {policies.map(p => (
           <div key={p.id} style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',border:'1px solid #eef2f7',borderRadius:8,padding:'6px 10px',marginBottom:4,fontSize:12.5}}>
             <span><b>{p.plan_key || 'default'}</b> v{p.version} · step {p.increment_seconds}s · min {p.minimum_seconds}s · {p.rounding_basis === 'per_call' ? 'each call rounded' : 'period total rounded'} · {p.seconds_basis === 'connected' ? 'talk time' : 'whole call'}{p.shared_allowance ? ' · shared pool' : ''}{p.enforce_outbound ? ' · blocks outbound' : ''}{p.enforce_inbound ? ` · inbound: ${p.inbound_exhausted}` : ''}{p.overage_enabled ? ' · overage allowed' : ''}</span>
