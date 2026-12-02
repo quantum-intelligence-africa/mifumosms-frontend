@@ -17249,14 +17249,30 @@ function VoiceUsageTab() {
 
       <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
         <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Monthly voice billing</div>
-        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Bill orgs for the minutes they use, at the rates below. PDF email + SMS — monthly or on demand.</p>
-        {billCfg && (Number(billCfg.customer_rate_inbound) === 0 && Number(billCfg.customer_rate_outbound) === 0) && (
-          <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,padding:'6px 10px',marginBottom:8,fontSize:12,color:'#92400e'}}>Both rates are <b>0</b> — bills will total {billCfg.billing_currency || 'TZS'} 0. Set a price per minute below to charge for usage.</div>
+        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>PDF email + SMS — monthly or on demand.</p>
+        {billCfg && (
+          <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end',marginBottom:10}}>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Charge by
+              <select className="senda-input" style={{height:34,fontSize:13,minWidth:220}} value={billCfg.billing_basis || 'provider'} onChange={e => setBillCfg({ ...billCfg, billing_basis: e.target.value })}>
+                <option value="provider">Provider's actual cost (+ markup)</option>
+                <option value="rate">My per-minute price</option>
+              </select>
+            </label>
+            {(billCfg.billing_basis || 'provider') === 'provider'
+              ? numInput(billCfg, setBillCfg, 'billing_markup_percent', 'Markup % on provider cost')
+              : null}
+          </div>
+        )}
+        {billCfg && (billCfg.billing_basis || 'provider') === 'provider' && (
+          <div style={{background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:8,padding:'6px 10px',marginBottom:8,fontSize:12,color:'#1e40af'}}>Bills use what <b>Africa's Talking</b> actually charged for each org's calls{Number(billCfg.billing_markup_percent) > 0 ? <>, plus <b>{billCfg.billing_markup_percent}%</b></> : ' (no markup)'}. No per-minute price needed.</div>
+        )}
+        {billCfg && (billCfg.billing_basis || 'provider') === 'rate' && (Number(billCfg.customer_rate_inbound) === 0 && Number(billCfg.customer_rate_outbound) === 0) && (
+          <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,padding:'6px 10px',marginBottom:8,fontSize:12,color:'#92400e'}}>Both rates are <b>0</b> — bills will total {billCfg.billing_currency || 'TZS'} 0. Set a price, or switch to <b>Provider's actual cost</b> above.</div>
         )}
         {billCfg && (
           <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end',marginBottom:10}}>
-            {numInput(billCfg, setBillCfg, 'customer_rate_inbound', `Incoming price (${billCfg.billing_currency || 'TZS'} / min)`)}
-            {numInput(billCfg, setBillCfg, 'customer_rate_outbound', `Outgoing price (${billCfg.billing_currency || 'TZS'} / min)`)}
+            {(billCfg.billing_basis || 'provider') === 'rate' ? numInput(billCfg, setBillCfg, 'customer_rate_inbound', `Incoming price (${billCfg.billing_currency || 'TZS'} / min)`) : null}
+            {(billCfg.billing_basis || 'provider') === 'rate' ? numInput(billCfg, setBillCfg, 'customer_rate_outbound', `Outgoing price (${billCfg.billing_currency || 'TZS'} / min)`) : null}
             {numInput(billCfg, setBillCfg, 'billing_currency', 'Currency', 'TZS')}
             {numInput(billCfg, setBillCfg, 'billing_sms_sender_id', 'SMS sender ID (for all alerts)')}
             {numInput(billCfg, setBillCfg, 'billing_day', 'Auto bill day (1–28)')}
