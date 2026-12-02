@@ -34,8 +34,10 @@ export default function VoiceCampaigns() {
   const [sel, setSel] = useState<Campaign | null>(null);
   const [recips, setRecips] = useState<Recipient[]>([]);
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({ name: "", message: "", consent: false, mode: "announcement", flowId: "" });
+  const [form, setForm] = useState({ name: "", message: "", consent: false, mode: "announcement", flowId: "", voiceId: "" });
   const [flows, setFlows] = useState<{ id: string; name: string; status: string }[]>([]);
+  const [voices, setVoices] = useState<{ id: string; label: string; gender: string; language: string }[]>([]);
+  const [previewing, setPreviewing] = useState(false);
   const [paste, setPaste] = useState("");
   const [busy, setBusy] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -49,7 +51,19 @@ export default function VoiceCampaigns() {
     voiceApi.get<{ id: string; name: string; status: string }[]>("/voice/ivr/").then((r) => {
       if (r.success && r.data) setFlows(r.data.filter((f) => f.status === "published"));
     });
+    voiceApi.get<{ id: string; label: string; gender: string; language: string }[]>("/voice/ivr/voices/").then((r) => {
+      if (r.success && r.data) setVoices(r.data);
+    });
   }, []);
+
+  const previewVoice = async () => {
+    const text = form.message.trim() || "Habari, karibu kwenye huduma yetu.";
+    setPreviewing(true);
+    const res = await voiceApi.postAudio("/voice/ivr/voices/preview/", { voice: form.voiceId, text: text.slice(0, 300) });
+    setPreviewing(false);
+    if (res.error || !res.blob) { toast({ title: res.error || "Could not play the preview.", variant: "destructive" }); return; }
+    new Audio(URL.createObjectURL(res.blob)).play().catch(() => {});
+  };
 
   const openCampaign = useCallback(async (id: string) => {
     const res = await voiceApi.get<Campaign>(`/voice/campaigns/${id}/`);
@@ -75,7 +89,7 @@ export default function VoiceCampaigns() {
     setBusy(true);
     let templateId: string | undefined;
     if (form.mode === "announcement") {
-      const tpl = await voiceApi.post<{ id: string }>("/voice/campaigns/templates/", { name: form.name, kind: "tts", text: form.message });
+      const tpl = await voiceApi.post<{ id: string }>("/voice/campaigns/templates/", { name: form.name, kind: "tts", text: form.message, voice: form.voiceId });
       templateId = tpl.success ? tpl.data?.id : undefined;
     }
     const res = await voiceApi.post<Campaign>("/voice/campaigns/", {
@@ -85,7 +99,7 @@ export default function VoiceCampaigns() {
     });
     setBusy(false);
     if (!res.success) { toast({ title: res.error || "Could not create the campaign.", variant: "destructive" }); return; }
-    setCreating(false); setForm({ name: "", message: "", consent: false, mode: "announcement", flowId: "" }); await load();
+    setCreating(false); setForm({ name: "", message: "", consent: false, mode: "announcement", flowId: "", voiceId: "" }); await load();
     if (res.data) void openCampaign(res.data.id);
   };
 
@@ -186,6 +200,17 @@ export default function VoiceCampaigns() {
                 <p className="text-xs text-muted-foreground">
                   Variables are filled per person from your imported file ({`{name}`} = their name column). Each is optional — if a person has no value, it is simply left out. Any extra column in your file works too, e.g. {`{balance}`}.
                 </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-xs text-muted-foreground">Voice:</span>
+                  <select value={form.voiceId} onChange={(e) => setForm({ ...form, voiceId: e.target.value })}
+                    className="h-8 flex-1 rounded-md border border-input bg-background px-2 text-sm">
+                    <option value="">Default (Swahili)</option>
+                    {voices.map((v) => <option key={v.id} value={v.id}>{v.label} · {v.language}{v.gender ? ` · ${v.gender}` : ""}</option>)}
+                  </select>
+                  <Button size="sm" variant="outline" type="button" onClick={previewVoice} disabled={previewing}>
+                    {previewing ? "Playing…" : "Preview"}
+                  </Button>
+                </div>
               </div>
             ) : (
               <p className="text-xs text-muted-foreground">
