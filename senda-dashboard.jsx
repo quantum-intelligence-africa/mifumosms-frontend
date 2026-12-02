@@ -16884,6 +16884,14 @@ function VoiceUsageTab() {
     });
   };
   const markBillPaid = (id, paid) => voiceAdminFetch(`/voice/admin/voice-usage/bills/${id}/paid/`, { method: 'POST', body: JSON.stringify({ paid }) }, onLogout).then(res => { if (res.success) loadBills(); });
+  const saveAlertCfg = (patch) => voiceAdminFetch('/voice/admin/voice-usage/settings/', { method: 'PUT', body: JSON.stringify({ ...cfg, ...patch }) }, onLogout).then(res => {
+    if (!res.success) { showToast?.(errText(res, 'Could not save.'), 'error'); return; }
+    setCfg(res.data); showToast?.('Saved.', 'success');
+  });
+  const sendDailyReport = (tenantId) => voiceAdminFetch(`/voice/admin/voice-usage/organization/${tenantId}/daily-report/`, { method: 'POST', body: '{}' }, onLogout).then(res => {
+    if (!res.success) { showToast?.(errText(res, "Could not send today's usage."), 'error'); return; }
+    showToast?.(`Today's usage sent: ${fmtN(res.data.total_minutes, 1)} min (${res.data.emailed ? 'email ✓' : 'no email'}${res.data.sms_sent ? ', SMS ✓' : ''}).`, 'success');
+  });
   const addRate = () => {
     voiceAdminFetch('/voice/admin/voice-usage/rates/', { method: 'POST', body: JSON.stringify(rate) }, onLogout).then(res => {
       if (!res.success) { showToast?.(errText(res, 'Could not save the rate.'), 'error'); return; }
@@ -17177,42 +17185,65 @@ function VoiceUsageTab() {
             </div>
           )}
           <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
-            <button className="senda-btn senda-btn-sm" onClick={() => sendBill(org.tenant_id)}>Send bill (last month)</button>
-            <span style={{fontSize:11.5,color:'#94a3b8'}}>Usage-based invoice (PDF email + SMS) for the previous month.</span>
+            <button className="senda-btn senda-btn-sm" onClick={() => sendDailyReport(org.tenant_id)}>Send today’s usage</button>
+            <span style={{fontSize:11.5,color:'#94a3b8'}}>Minutes used today (email + SMS + WhatsApp), live from the provider.</span>
+            <span style={{flex:1}}/>
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => sendBill(org.tenant_id)}>Send bill (last month)</button>
           </div>
         </div>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}>
-          <div>
-            <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Usage alerts (email + SMS)</div>
-            <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 0',maxWidth:660}}>
-              Alerts at 80%, 90% and 100% always show in the org's app. <b>Allowed</b> also emails <i>and SMSes</i> owners/admins (SMS uses the sender ID set under Monthly billing, and shows in System SMS Log); <b>Paused</b> is app-only. <i>Open an organization above to see its exact recipient emails/numbers and the sender ID.</i>
-            </p>
+      {cfg && (
+        <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:10}}>
+            <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Usage alerts</div>
+            <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12.5,color:'#334155',cursor:'pointer'}}>
+              <span style={{color:cfg.usage_emails_enabled ? '#15803d' : '#94a3b8',fontWeight:700}}>{cfg.usage_emails_enabled ? 'On' : 'Off'}</span>
+              <input type="checkbox" checked={!!cfg.usage_emails_enabled} onChange={e => saveAlertCfg({ usage_emails_enabled: e.target.checked })}/>
+            </label>
           </div>
-          {cfg && (
-            <div style={{display:'flex',alignItems:'center',gap:10}}>
-              <b style={{color:cfg.usage_emails_enabled ? '#15803d' : '#b45309'}}>{cfg.usage_emails_enabled ? 'Allowed' : 'Paused'}</b>
-              <button className="senda-btn senda-btn-sm" onClick={() => voiceAdminFetch('/voice/admin/voice-usage/settings/', { method: 'PUT', body: JSON.stringify({ usage_emails_enabled: !cfg.usage_emails_enabled }) }, onLogout).then(res => {
-                if (!res.success) { showToast?.(errText(res, 'Could not change it.'), 'error'); return; }
-                setCfg(res.data); showToast?.(res.data.usage_emails_enabled ? 'Usage alerts are allowed.' : 'Usage alerts are paused.', 'success');
-              })}>{cfg.usage_emails_enabled ? 'Pause alerts' : 'Allow alerts'}</button>
-            </div>
-          )}
+          <p style={{fontSize:12.5,color:'#475569',margin:'0 0 10px',maxWidth:720,lineHeight:1.5}}>
+            When an organization reaches a level below, it gets an alert by <b>email, SMS and WhatsApp</b> (and in its app). Set the percent levels you want. SMS/WhatsApp use the sender &amp; template from <b>Monthly billing</b>; recipients are each org's owners/admins plus your extra recipients.
+          </p>
+          <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end'}}>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Alert at these percents (of the allowance)
+              <input className="senda-input" style={{height:34,fontSize:13,minWidth:200}} defaultValue={(cfg.usage_alert_thresholds || [80,90,100]).join(', ')}
+                onBlur={e => { const v = e.target.value; if (v.replace(/[\s,]/g,'') !== (cfg.usage_alert_thresholds||[80,90,100]).join('')) saveAlertCfg({ usage_alert_thresholds: v }); }}
+                placeholder="80, 90, 100"/>
+            </label>
+            <span style={{fontSize:12,color:'#94a3b8',paddingBottom:8}}>e.g. <b>80, 90, 100</b> — comma-separated. Applies to every organization.</span>
+          </div>
         </div>
-      </div>
+      )}
+
+      {cfg && (
+        <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:8}}>
+            <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Daily usage report</div>
+            <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12.5,color:'#334155',cursor:'pointer'}}>
+              <span style={{color:cfg.daily_report_enabled ? '#15803d' : '#94a3b8',fontWeight:700}}>{cfg.daily_report_enabled ? 'Auto: On' : 'Auto: Off'}</span>
+              <input type="checkbox" checked={!!cfg.daily_report_enabled} onChange={e => saveAlertCfg({ daily_report_enabled: e.target.checked })}/>
+            </label>
+          </div>
+          <p style={{fontSize:12.5,color:'#475569',margin:'0 0 4px',maxWidth:720,lineHeight:1.5}}>
+            A short “minutes used today” summary (live from the provider) by email, SMS and WhatsApp. When <b>Auto</b> is on it goes to every active organization each evening; either way you can send one now from an organization’s panel (open it above → <b>Send today’s usage</b>).
+          </p>
+        </div>
+      )}
 
       <div style={{background:'#fff',border:'1px solid #eef2f7',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:800,color:'#0f172a'}}>Monthly voice billing</div>
+        <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>Monthly voice billing</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Usage-based: organizations are billed for the voice minutes they used, at the per-minute rates below. Invoices go out as a PDF email + SMS summary — automatically each month and/or with each organization's "Send bill" button.</p>
+        {billCfg && (Number(billCfg.customer_rate_inbound) === 0 && Number(billCfg.customer_rate_outbound) === 0) && (
+          <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,padding:'6px 10px',marginBottom:8,fontSize:12,color:'#92400e'}}>Both rates are <b>0</b> — bills will total {billCfg.billing_currency || 'TZS'} 0. Set a price per minute below to charge for usage.</div>
+        )}
         {billCfg && (
           <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end',marginBottom:10}}>
-            {numInput(billCfg, setBillCfg, 'customer_rate_inbound', 'Incoming / min')}
-            {numInput(billCfg, setBillCfg, 'customer_rate_outbound', 'Outgoing / min')}
+            {numInput(billCfg, setBillCfg, 'customer_rate_inbound', `Incoming price (${billCfg.billing_currency || 'TZS'} / min)`)}
+            {numInput(billCfg, setBillCfg, 'customer_rate_outbound', `Outgoing price (${billCfg.billing_currency || 'TZS'} / min)`)}
             {numInput(billCfg, setBillCfg, 'billing_currency', 'Currency', 'TZS')}
-            {numInput(billCfg, setBillCfg, 'billing_sms_sender_id', 'SMS sender ID')}
-            {numInput(billCfg, setBillCfg, 'billing_day', 'Auto day (1–28)')}
+            {numInput(billCfg, setBillCfg, 'billing_sms_sender_id', 'SMS sender ID (for all alerts)')}
+            {numInput(billCfg, setBillCfg, 'billing_day', 'Auto bill day (1–28)')}
             {numInput(billCfg, setBillCfg, 'notify_wa_template', 'WhatsApp template')}
             {numInput(billCfg, setBillCfg, 'notify_wa_language', 'WA language', 'en')}
             <label style={{fontSize:12,color:'#334155',display:'flex',alignItems:'center',gap:6}}><input type="checkbox" checked={!!billCfg.billing_auto_enabled} onChange={e => setBillCfg({ ...billCfg, billing_auto_enabled: e.target.checked })}/>Send automatically each month</label>
