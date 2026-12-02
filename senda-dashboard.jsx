@@ -16816,13 +16816,23 @@ function VoiceAlertsTab() {
   const [loading, setLoading] = useState(true);
   const [cfg, setCfg]     = useState(null);
   const [busy, setBusy]   = useState({});   // { tenantId: true } while sending
+  const [tpls, setTpls]   = useState(null); // { configured, templates:[{name,language,status,category}], detail }
+  const [tplBusy, setTplBusy] = useState(false);
   const errText = (res, fb) => typeof res.error === 'string' ? res.error : (res.error?.message || res.error?.detail || fb);
   const fmtT = (t) => t ? new Date(t).toLocaleString() : '—';
   const load = () => voiceAdminFetch('/voice/admin/voice-usage/service-alerts/', {}, onLogout).then(res => {
     setLoading(false);
     if (res.success) { setData(res.data); setCfg(res.data.settings); }
   });
-  useEffect(() => { load(); const t = setInterval(load, 60000); return () => clearInterval(t); }, []);  // eslint-disable-line
+  const loadTemplates = () => {
+    setTplBusy(true);
+    return voiceAdminFetch('/voice/admin/voice-usage/whatsapp-templates/', {}, onLogout).then(res => {
+      setTplBusy(false);
+      if (res.success) setTpls(res.data);
+      else showToast?.(errText(res, 'Could not fetch templates.'), 'error');
+    }).catch(() => setTplBusy(false));
+  };
+  useEffect(() => { load(); loadTemplates(); const t = setInterval(load, 60000); return () => clearInterval(t); }, []);  // eslint-disable-line
   const saveCfg = () => voiceAdminFetch('/voice/admin/voice-usage/service-alerts/', { method: 'PUT', body: JSON.stringify(cfg) }, onLogout).then(res => {
     if (!res.success) { showToast?.(errText(res, 'Could not save.'), 'error'); return; }
     setData(res.data); setCfg(res.data.settings); showToast?.('Saved.', 'success');
@@ -16881,6 +16891,49 @@ function VoiceAlertsTab() {
           <textarea className="senda-input" style={{width:'100%',minHeight:70,fontSize:13,resize:'vertical'}} value={cfg.failed_call_alert_message || ''} placeholder={data?.default_message || ''} onChange={e => setCfg({ ...cfg, failed_call_alert_message: e.target.value })}/>
           <div style={{fontSize:11,color:'#94a3b8',marginTop:3}}>Leave blank to use the default Swahili message. This same text is sent by SMS and WhatsApp.</div>
           <button className="senda-btn senda-btn-sm" style={{marginTop:10}} onClick={saveCfg}>Save settings</button>
+        </div>
+      )}
+
+      {/* Channels: WhatsApp template (from Meta) + SMS sender */}
+      {cfg && (
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:16,marginBottom:16}}>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:2}}>
+            <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Message channels</div>
+            <span style={{flex:1}}/>
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={tplBusy} onClick={loadTemplates}>{tplBusy ? 'Loading…' : '↻ Refresh templates from Meta'}</button>
+          </div>
+          <div style={{fontSize:12,color:'#64748b',marginBottom:12}}>These are used by every voice alert and bill. The WhatsApp template list is pulled live from your Meta WhatsApp account.</div>
+          <div style={{display:'flex',gap:16,flexWrap:'wrap'}}>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3,flex:1,minWidth:280}}>WhatsApp template (from Meta)
+              {tpls && tpls.configured && (tpls.templates || []).length > 0 ? (
+                <select className="senda-input" style={{height:34,fontSize:13}} value={cfg.notify_wa_template || ''}
+                  onChange={e => {
+                    const t = (tpls.templates || []).find(x => x.name === e.target.value);
+                    setCfg({ ...cfg, notify_wa_template: e.target.value, notify_wa_language: (t && t.language) || cfg.notify_wa_language || 'en' });
+                  }}>
+                  <option value="">— choose an approved template —</option>
+                  {(tpls.templates || []).map(t => (
+                    <option key={t.name + t.language} value={t.name} disabled={(t.status || '').toUpperCase() !== 'APPROVED'}>
+                      {t.name} · {t.language} {(t.status || '').toUpperCase() === 'APPROVED' ? '✓' : `(${t.status})`}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <>
+                  <input className="senda-input" style={{height:34,fontSize:13}} placeholder="template name" value={cfg.notify_wa_template || ''} onChange={e => setCfg({ ...cfg, notify_wa_template: e.target.value })}/>
+                  <span style={{fontSize:11,color:'#b45309'}}>{tpls ? (tpls.detail || 'No templates returned — type the name, or check WhatsApp is configured on the platform.') : 'Loading templates…'}</span>
+                </>
+              )}
+            </label>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3,width:120}}>Language
+              <input className="senda-input" style={{height:34,fontSize:13}} value={cfg.notify_wa_language || ''} onChange={e => setCfg({ ...cfg, notify_wa_language: e.target.value })}/>
+            </label>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3,width:160}}>SMS sender ID
+              <input className="senda-input" style={{height:34,fontSize:13}} value={cfg.billing_sms_sender_id || ''} onChange={e => setCfg({ ...cfg, billing_sms_sender_id: e.target.value })}/>
+            </label>
+          </div>
+          <div style={{fontSize:11,color:'#94a3b8',marginTop:6}}>The template must have exactly one body variable ({'{{1}}'}) — the alert text fills it. Only <b>APPROVED</b> templates can send.</div>
+          <button className="senda-btn senda-btn-sm" style={{marginTop:10}} onClick={saveCfg}>Save channels</button>
         </div>
       )}
 
