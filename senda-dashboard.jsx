@@ -764,19 +764,16 @@ function StatCard({ title, value, desc, icon: Icon, accent, sparkline, sparkKey 
     && sparkline.some(d => Number(d?.[sparkKey] || 0) > 0);
   const sparkId = `spark-${(title || 'k').replace(/[^a-z0-9]/gi, '')}`;
   return (
-    <div className="senda-card" style={{padding:'16px 18px',transition:'transform .2s,box-shadow .2s',cursor:'default'}}
-      onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';}}
-      onMouseLeave={e=>{e.currentTarget.style.transform='translateY(0)';}}
-    >
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
-        <span style={{fontSize:11,fontWeight:700,letterSpacing:'.07em',textTransform:'uppercase',color:'#94a3b8'}}>{title}</span>
-        <div style={{width:32,height:32,borderRadius:9,background:`${accent}18`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          {Icon ? <Icon size={16} className="senda-nav-icon" style={{width:16,height:16,color:accent}} strokeWidth={2.2}/> : null}
+    <div className="senda-card" style={{padding:'13px 15px',transition:'border-color .15s,box-shadow .15s',cursor:'default'}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+        <span style={{fontSize:11,fontWeight:600,letterSpacing:'.04em',textTransform:'uppercase',color:'#94a3b8'}}>{title}</span>
+        <div style={{width:28,height:28,borderRadius:7,background:`${accent}14`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+          {Icon ? <Icon size={15} className="senda-nav-icon" style={{width:15,height:15,color:accent}} strokeWidth={2.2}/> : null}
         </div>
       </div>
-      <div style={{fontSize:26,fontWeight:800,color:'#0f172a',letterSpacing:'-.5px',lineHeight:1}}>{value}</div>
+      <div style={{fontSize:22,fontWeight:700,color:'#172033',letterSpacing:'-.3px',lineHeight:1.05}}>{value}</div>
       {desc && (
-        <div style={{marginTop:6,fontSize:11,color:'#94a3b8',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{desc}</div>
+        <div style={{marginTop:5,fontSize:11,color:'#94a3b8',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{desc}</div>
       )}
       {hasSpark && (
         <div style={{height:32,marginTop:8,marginLeft:-6,marginRight:-6}}>
@@ -17148,17 +17145,19 @@ function VoiceUsageTab() {
   const fmtT = (t) => t ? new Date(t).toLocaleString() : '—';
   const cost = (obj) => { const e = Object.entries(obj || {}); return e.length ? e.map(([c, v]) => `${c} ${Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 })}`).join(' · ') : '—'; };
   const RECON = { matched:['Matched','#15803d'], duration_mismatch:['Duration mismatch','#b91c1c'], pending_provider_data:['Pending provider data','#b45309'], missing_provider_record:['Missing provider record','#b91c1c'], needs_review:['Needs review','#b91c1c'], cost_mismatch:['Cost mismatch','#b91c1c'] };
-  const card = (label, value, onClick, tone = '#0f172a', sub) => (
+  const card = (label, value, onClick, tone = '#172033', sub) => (
     <button key={label} onClick={onClick} disabled={!onClick}
-      style={{textAlign:'left',width:'100%',background:'#fff',border:'1px solid #eef2f7',borderRadius:10,padding:'12px 14px',minWidth:0,cursor:onClick ? 'pointer' : 'default'}}>
-      <div style={{fontSize:20,fontWeight:800,color:tone,lineHeight:1.15}}>{value}</div>
-      <div style={{fontSize:11,color:'#64748b',fontWeight:600,marginTop:2}}>{label}</div>
+      style={{textAlign:'left',width:'100%',background:'#fff',border:'1px solid #e2e8f0',borderRadius:8,padding:'11px 13px',minWidth:0,cursor:onClick ? 'pointer' : 'default',transition:'border-color .12s,box-shadow .12s'}}
+      onMouseEnter={onClick ? e => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.boxShadow = '0 1px 4px rgba(16,24,40,.06)'; } : undefined}
+      onMouseLeave={onClick ? e => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; } : undefined}>
+      <div style={{fontSize:19,fontWeight:700,color:tone,lineHeight:1.15}}>{value}</div>
+      <div style={{fontSize:11,color:'#64748b',fontWeight:500,marginTop:2}}>{label}</div>
       {sub && <div style={{fontSize:10.5,color:'#94a3b8',marginTop:1}}>{sub}</div>}
     </button>
   );
   // Even, responsive stat grid + a faint section label, so the many numbers read as grouped blocks, not one loose wall.
   const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(168px,1fr))',gap:8,marginBottom:8};
-  const groupLabel = {fontSize:11,fontWeight:800,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.04em',margin:'14px 0 6px'};
   const th = {padding:'8px 10px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em',textAlign:'left'};
   const td = {padding:'8px 10px',fontSize:13,verticalAlign:'top'};
   const sel = {height:36,fontSize:13,width:'auto',minWidth:120};
@@ -17203,21 +17202,21 @@ function VoiceUsageTab() {
             {card('Incoming calls', fmtN(T.inbound_calls), () => setFilter({ direction: 'inbound' }))}
             {card('Outgoing calls', fmtN(T.outbound_calls), () => setFilter({ direction: 'outbound' }))}
             {card('Answered', fmtN(T.answered), () => setFilter({ metric: 'answered' }), '#15803d')}
-            {card('Missed (all kinds)', fmtN(T.missed), () => setFilter({ metric: 'missed' }), '#b91c1c')}
-            {card('Failed', fmtN(T.failed), () => setFilter({ metric: 'failed' }), '#b91c1c')}
+            {card('Missed (all kinds)', fmtN(T.missed), () => setFilter({ metric: 'missed' }), '#dc2626')}
+            {card('Failed', fmtN(T.failed), () => setFilter({ metric: 'failed' }), '#dc2626')}
             {card('AI / person / transferred', `${fmtN(T.ai_handled)} / ${fmtN(T.human_handled)} / ${fmtN(T.transferred)}`)}
           </div>
           <div style={groupLabel}>Minutes &amp; cost</div>
           <div style={statGrid}>
-            {card('Connected minutes', fmtN(T.connected_minutes, 1), null, '#0f172a', 'agent or AI on the line')}
-            {card('Customer-billable minutes', fmtN(T.customer_billable_minutes, 1), null, '#0f172a', "by each plan's policy")}
-            {card('Provider-reported cost', cost(T.provider_cost), null, '#0f172a', `${T.calls_with_provider_cost} of ${T.calls_total} calls`)}
+            {card('Connected minutes', fmtN(T.connected_minutes, 1), null, '#172033', 'agent or AI on the line')}
+            {card('Customer-billable minutes', fmtN(T.customer_billable_minutes, 1), null, '#172033', "by each plan's policy")}
+            {card('Provider-reported cost', cost(T.provider_cost), null, '#172033', `${T.calls_with_provider_cost} of ${T.calls_total} calls`)}
           </div>
           <div style={groupLabel}>Limits &amp; requests</div>
           <div style={statGrid}>
-            {card('Minute requests waiting', fmtN(T.pending_minute_requests), null, T.pending_minute_requests ? '#b45309' : '#0f172a')}
-            {card('Near their limit', fmtN(T.orgs_approaching_limit), null, '#b45309', '80% or more used')}
-            {card('Allowance used up', fmtN(T.orgs_exhausted), null, '#b91c1c')}
+            {card('Minute requests waiting', fmtN(T.pending_minute_requests), null, T.pending_minute_requests ? '#d97706' : '#172033')}
+            {card('Near their limit', fmtN(T.orgs_approaching_limit), null, '#d97706', '80% or more used')}
+            {card('Allowance used up', fmtN(T.orgs_exhausted), null, '#dc2626')}
           </div>
           <div style={{height:6}}/>
 
