@@ -16991,7 +16991,7 @@ function VoiceAlertsTab() {
 // Voice Usage & Billing Analytics (SENDA staff). Every number comes from the usage ledger and the provider's own end-of-call reports;
 // where something is unknown (the provider's billing step, a plan with no allowance) the page says so instead of guessing.
 function VoiceUsageTab() {
-  const { showToast, onLogout } = React.useContext(AppContext);
+  const { showToast, onLogout, setActive } = React.useContext(AppContext);
   const [range, setRange]     = useState('last_7');
   const [from, setFrom]       = useState('');
   const [to, setTo]           = useState('');
@@ -17005,8 +17005,6 @@ function VoiceUsageTab() {
   const [orgErr, setOrgErr]   = useState(null);
   const [org, setOrg]         = useState(null);
   const [recipEdit, setRecipEdit] = useState({ emails: '', phones: '' });
-  const [svcMsg, setSvcMsg]   = useState('');   // editable "top up your forwarded line" notice
-  const [svcBusy, setSvcBusy] = useState(false);
   const [adj, setAdj]         = useState({ meter: 'outbound', minutes: '', reason: '', notify: true });
   const [policies, setPolicies] = useState([]);
   const [pol, setPol]         = useState(null);          // policy being edited
@@ -17078,17 +17076,6 @@ function VoiceUsageTab() {
     const parts = [d.emailed ? 'email ✓' : 'no email', d.sms_sent ? 'SMS ✓' : `SMS ✗${d.sms_reason ? ' — ' + d.sms_reason : ''}`];
     showToast?.(`Today's usage (${fmtN(d.total_minutes, 1)} min): ${parts.join(' · ')}`, d.sms_sent ? 'success' : 'info');
   });
-  const sendServiceNotice = (tenantId) => {
-    if (svcBusy) return;
-    setSvcBusy(true);
-    voiceAdminFetch(`/voice/admin/voice-usage/organization/${tenantId}/notify-service/`, { method: 'POST', body: JSON.stringify({ message: svcMsg }) }, onLogout).then(res => {
-      setSvcBusy(false);
-      if (!res.success) { showToast?.(errText(res, 'Could not send the alert.'), 'error'); return; }
-      const d = res.data;
-      const parts = [d.sms_sent ? 'SMS ✓' : `SMS ✗${d.sms_reason ? ' — ' + d.sms_reason : ''}`, d.whatsapp_sent ? 'WhatsApp ✓' : `WhatsApp ✗${d.whatsapp_reason ? ' — ' + d.whatsapp_reason : ''}`, d.emailed ? 'email ✓' : 'no email'];
-      showToast?.(`Service alert: ${parts.join(' · ')}`, (d.sms_sent || d.whatsapp_sent) ? 'success' : 'info');
-    }).catch(() => setSvcBusy(false));
-  };
   const saveOrgRecipients = (tenantId) => voiceAdminFetch(`/voice/admin/voice-usage/organization/${tenantId}/recipients/`, { method: 'PUT', body: JSON.stringify(recipEdit) }, onLogout).then(res => {
     if (!res.success) { showToast?.(errText(res, 'Could not save recipients.'), 'error'); return; }
     showToast?.('Recipients saved.', 'success');
@@ -17114,8 +17101,6 @@ function VoiceUsageTab() {
       if (res.success) { setOrg(res.data); setRecipEdit({ emails: res.data.notifications?.override_emails || '', phones: res.data.notifications?.override_phones || '' }); }
       else setOrgErr(errText(res, 'Could not load this organization.'));
     });
-    setSvcMsg('');
-    voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/notify-service/`, {}, onLogout).then(r => { if (r.success && r.data?.message) setSvcMsg(r.data.message); });
   }, [orgId, onLogout]);
 
   const exportCsv = async () => {
@@ -17395,17 +17380,15 @@ function VoiceUsageTab() {
               <div style={{color:'#94a3b8',fontSize:11,marginTop:4}}>Leave a box blank to use the org's owners/admins. Your global extra recipients are always added. SMS sender: <b>{org.notifications.bill_sms_sender_id || <i style={{color:'#b45309'}}>not set — set it in Monthly billing or SMS won't send</i>}</b>{org.notifications.whatsapp_template ? <> · WhatsApp template: <b>{org.notifications.whatsapp_template}</b></> : <> · <i style={{color:'#b45309'}}>no WhatsApp template set</i></>}</div>
             </div>
           )}
-          <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9'}}>
-            <b style={{color:'#b45309',fontSize:12}}>⚠ Alert: forwarded line needs airtime</b>
-            <div style={{color:'#64748b',fontSize:11.5,margin:'3px 0 6px'}}>When calls stop connecting (connected = 0), the number calls are forwarded to has run out of airtime. Send this to the org by SMS + WhatsApp + email so they top it up.</div>
-            <textarea className="senda-input" style={{width:'100%',minHeight:64,fontSize:13,resize:'vertical'}} value={svcMsg} onChange={e => setSvcMsg(e.target.value)} placeholder="Message to the organization…"/>
-            <div style={{display:'flex',gap:8,alignItems:'center',marginTop:6}}>
-              <button className="senda-btn senda-btn-sm" disabled={svcBusy || !svcMsg.trim()} onClick={() => sendServiceNotice(org.tenant_id)}>{svcBusy ? 'Sending…' : 'Send alert now (SMS + WhatsApp)'}</button>
-              <span style={{fontSize:11,color:'#94a3b8'}}>Goes to the recipients above, using the sender ID below.</span>
-            </div>
+          <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
+            <b style={{color:'#b45309',fontSize:12}}>⚠ Forwarded line / call-failure alerts</b>
+            <span style={{fontSize:11.5,color:'#94a3b8'}}>Edit the message, choose the WhatsApp template and send alerts on their own page.</span>
+            <span style={{flex:1}}/>
+            <button className="senda-btn senda-btn-sm" onClick={() => setActive('voicealerts')}>Open Call Failure Alerts →</button>
           </div>
           <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
             <button className="senda-btn senda-btn-sm" onClick={() => sendDailyReport(org.tenant_id)}>Send today’s usage</button>
+            <span style={{fontSize:11.5,color:'#94a3b8'}}>Minutes used today (email + SMS + WhatsApp), live from the provider.</span>
             <span style={{fontSize:11.5,color:'#94a3b8'}}>Minutes used today (email + SMS + WhatsApp), live from the provider.</span>
             <span style={{flex:1}}/>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => sendBill(org.tenant_id)}>Send bill (last month)</button>
