@@ -17142,14 +17142,15 @@ function VoiceUsageTab() {
         <PagerFooter pageSize={PAGE} setPageSize={setPageSize} page={page} setPage={setPage} hasNext={page * PAGE < calls.count} count={calls.count} label="calls" />
       </div>
 
-      {orgId && !org && (
-        <div id="org-detail" style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'14px 16px',marginBottom:14,fontSize:13,display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
-          <span style={{color:orgErr ? '#b91c1c' : '#64748b'}}>{orgErr || 'Loading organization…'}</span>
-          <button onClick={() => setOrgId(null)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Close</button>
-        </div>
-      )}
-      {org && (
-        <div id="org-detail" style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
+      {orgId && (
+        <div onClick={() => setOrgId(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,0.55)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'5vh 16px',zIndex:1000,overflowY:'auto'}}>
+          <div onClick={e => e.stopPropagation()} style={{background:'#fff',borderRadius:14,boxShadow:'0 24px 60px rgba(15,23,42,0.35)',width:'100%',maxWidth:880,padding:'18px 22px',marginBottom:'5vh'}}>
+          {!org ? (
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,fontSize:13}}>
+              <span style={{color:orgErr ? '#b91c1c' : '#64748b'}}>{orgErr || 'Loading organization…'}</span>
+              <button onClick={() => setOrgId(null)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Close</button>
+            </div>
+          ) : (<>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
             <div style={{fontSize:14,fontWeight:800,color:'#0f172a'}}>{org.tenant} <span style={{fontWeight:500,color:'#64748b'}}>· {org.plan?.name || 'no plan'} ({org.plan_source}) · cycle {fmtT(org.period.start)} → {fmtT(org.period.end)}</span></div>
             <button onClick={() => setOrgId(null)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Close</button>
@@ -17189,6 +17190,8 @@ function VoiceUsageTab() {
             <span style={{fontSize:11.5,color:'#94a3b8'}}>Minutes used today (email + SMS + WhatsApp), live from the provider.</span>
             <span style={{flex:1}}/>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => sendBill(org.tenant_id)}>Send bill (last month)</button>
+          </div>
+          </>)}
           </div>
         </div>
       )}
