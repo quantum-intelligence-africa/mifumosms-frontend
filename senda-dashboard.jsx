@@ -16807,6 +16807,134 @@ function AnalysisEmailsTab() {
   );
 }
 
+// Call Failure Alerts (SENDA staff). A dedicated page — not a popup — to see every "forwarded line out of airtime" alert
+// that went out (SMS / WhatsApp / email, and whether each actually sent), the organizations whose calls are failing right
+// now, and the automatic-alert settings (send after N minutes of continued failure, once per cooldown).
+function VoiceAlertsTab() {
+  const { showToast, onLogout } = React.useContext(AppContext);
+  const [data, setData]   = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [cfg, setCfg]     = useState(null);
+  const [busy, setBusy]   = useState({});   // { tenantId: true } while sending
+  const errText = (res, fb) => typeof res.error === 'string' ? res.error : (res.error?.message || res.error?.detail || fb);
+  const fmtT = (t) => t ? new Date(t).toLocaleString() : '—';
+  const load = () => voiceAdminFetch('/voice/admin/voice-usage/service-alerts/', {}, onLogout).then(res => {
+    setLoading(false);
+    if (res.success) { setData(res.data); setCfg(res.data.settings); }
+  });
+  useEffect(() => { load(); const t = setInterval(load, 60000); return () => clearInterval(t); }, []);  // eslint-disable-line
+  const saveCfg = () => voiceAdminFetch('/voice/admin/voice-usage/service-alerts/', { method: 'PUT', body: JSON.stringify(cfg) }, onLogout).then(res => {
+    if (!res.success) { showToast?.(errText(res, 'Could not save.'), 'error'); return; }
+    setData(res.data); setCfg(res.data.settings); showToast?.('Saved.', 'success');
+  });
+  const sendNow = (tenantId, name) => {
+    if (busy[tenantId]) return;
+    setBusy(b => ({ ...b, [tenantId]: true }));
+    voiceAdminFetch(`/voice/admin/voice-usage/organization/${tenantId}/notify-service/`, { method: 'POST', body: '{}' }, onLogout).then(res => {
+      setBusy(b => ({ ...b, [tenantId]: false }));
+      if (!res.success) { showToast?.(errText(res, 'Could not send.'), 'error'); return; }
+      const d = res.data;
+      const parts = [d.sms_sent ? 'SMS ✓' : `SMS ✗${d.sms_reason ? ' — ' + d.sms_reason : ''}`, d.whatsapp_sent ? 'WhatsApp ✓' : `WhatsApp ✗${d.whatsapp_reason ? ' — ' + d.whatsapp_reason : ''}`, d.emailed ? 'email ✓' : 'no email'];
+      showToast?.(`${name}: ${parts.join(' · ')}`, (d.sms_sent || d.whatsapp_sent) ? 'success' : 'info');
+      load();
+    }).catch(() => setBusy(b => ({ ...b, [tenantId]: false })));
+  };
+  const Chip = ({ ok, label, reason }) => (
+    <span title={reason || ''} style={{display:'inline-block',padding:'1px 7px',borderRadius:999,fontSize:11,fontWeight:700,
+      background: ok ? '#dcfce7' : '#fee2e2', color: ok ? '#166534' : '#b91c1c', marginRight:4}}>{label} {ok ? '✓' : '✗'}</span>
+  );
+  const failing = data?.failing_now || [];
+  const alerts = data?.alerts || [];
+  const senderSet = (cfg?.billing_sms_sender_id || '').trim();
+  const waSet = (cfg?.notify_wa_template || '').trim();
+  return (
+    <div style={{padding:'20px 24px',maxWidth:1100,margin:'0 auto'}}>
+      <h2 style={{fontSize:18,fontWeight:800,color:'#0f172a',margin:'0 0 2px'}}>Call Failure Alerts</h2>
+      <div style={{fontSize:13,color:'#64748b',marginBottom:16}}>When an organization's calls stop connecting, the number its calls are forwarded to has usually run out of airtime. Warn the organization by SMS + WhatsApp so the partner sees it clearly and tops it up.</div>
+      {(!senderSet || !waSet) && (
+        <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,padding:'8px 12px',fontSize:12,color:'#92400e',marginBottom:14}}>
+          {!senderSet && <div>⚠ No SMS sender ID set — SMS alerts won't send. Set it in Voice Usage → Monthly billing.</div>}
+          {!waSet && <div>⚠ No approved WhatsApp template set — WhatsApp alerts won't send. Set it in Voice Usage → Monthly billing.</div>}
+        </div>
+      )}
+
+      {/* Automatic alerts */}
+      {cfg && (
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:16,marginBottom:16}}>
+          <label style={{display:'flex',alignItems:'center',gap:8,fontSize:14,fontWeight:700,color:'#0f172a'}}>
+            <input type="checkbox" checked={!!cfg.failed_call_alert_enabled} onChange={e => setCfg({ ...cfg, failed_call_alert_enabled: e.target.checked })}/>
+            Send the alert automatically when calls keep failing
+          </label>
+          <div style={{fontSize:12,color:'#64748b',margin:'4px 0 12px'}}>A watcher checks every few minutes. An organization is alerted once its calls have been failing to connect for the delay below (with no connected call in between), then not again until the cooldown passes.</div>
+          <div style={{display:'flex',gap:14,flexWrap:'wrap'}}>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Send after (minutes of continued failure)
+              <input className="senda-input" type="number" min="1" style={{height:32,width:120}} value={cfg.failed_call_alert_delay_minutes} onChange={e => setCfg({ ...cfg, failed_call_alert_delay_minutes: e.target.value })}/>
+            </label>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Don't repeat for (minutes)
+              <input className="senda-input" type="number" min="1" style={{height:32,width:120}} value={cfg.failed_call_alert_cooldown_minutes} onChange={e => setCfg({ ...cfg, failed_call_alert_cooldown_minutes: e.target.value })}/>
+            </label>
+            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Min. failed calls first
+              <input className="senda-input" type="number" min="1" style={{height:32,width:120}} value={cfg.failed_call_alert_min} onChange={e => setCfg({ ...cfg, failed_call_alert_min: e.target.value })}/>
+            </label>
+          </div>
+          <label style={{fontSize:12,color:'#64748b',display:'block',margin:'12px 0 3px'}}>Message sent to the organization (placeholder: {'{org}'})</label>
+          <textarea className="senda-input" style={{width:'100%',minHeight:70,fontSize:13,resize:'vertical'}} value={cfg.failed_call_alert_message || ''} placeholder={data?.default_message || ''} onChange={e => setCfg({ ...cfg, failed_call_alert_message: e.target.value })}/>
+          <div style={{fontSize:11,color:'#94a3b8',marginTop:3}}>Leave blank to use the default Swahili message. This same text is sent by SMS and WhatsApp.</div>
+          <button className="senda-btn senda-btn-sm" style={{marginTop:10}} onClick={saveCfg}>Save settings</button>
+        </div>
+      )}
+
+      {/* Failing right now */}
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:16,marginBottom:16}}>
+        <div style={{fontSize:14,fontWeight:700,color:'#0f172a',marginBottom:2}}>Failing right now {failing.length > 0 && <span style={{color:'#b91c1c'}}>({failing.length})</span>}</div>
+        <div style={{fontSize:12,color:'#64748b',marginBottom:10}}>Organizations with calls that are not connecting, and no connected call since. Send the alert now, or let the automatic watcher do it.</div>
+        {loading ? <div style={{color:'#94a3b8',fontSize:13}}>Loading…</div> : failing.length === 0 ? (
+          <div style={{color:'#16a34a',fontSize:13}}>✓ No organizations are currently failing to connect.</div>
+        ) : failing.map(f => (
+          <div key={f.tenant_id} style={{display:'flex',alignItems:'center',gap:12,padding:'8px 0',borderTop:'1px solid #f1f5f9'}}>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:600,color:'#0f172a',fontSize:13}}>{f.name}</div>
+              <div style={{fontSize:12,color:'#b91c1c'}}>{f.failed_calls} failed call{f.failed_calls === 1 ? '' : 's'} · failing for {f.minutes_failing} min · since {fmtT(f.since)}</div>
+            </div>
+            <button className="senda-btn senda-btn-sm" disabled={!!busy[f.tenant_id]} onClick={() => sendNow(f.tenant_id, f.name)}>{busy[f.tenant_id] ? 'Sending…' : 'Send alert now'}</button>
+          </div>
+        ))}
+      </div>
+
+      {/* Alert log */}
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:16}}>
+        <div style={{fontSize:14,fontWeight:700,color:'#0f172a',marginBottom:10}}>Alerts sent</div>
+        {alerts.length === 0 ? <div style={{color:'#94a3b8',fontSize:13}}>No alerts have been sent yet.</div> : (
+          <div style={{overflowX:'auto'}}>
+            <table style={{width:'100%',borderCollapse:'collapse',fontSize:12.5}}>
+              <thead><tr style={{textAlign:'left',color:'#64748b',borderBottom:'2px solid #e2e8f0'}}>
+                <th style={{padding:'6px 8px'}}>Time</th><th style={{padding:'6px 8px'}}>Organization</th><th style={{padding:'6px 8px'}}>How</th>
+                <th style={{padding:'6px 8px'}}>Channels</th><th style={{padding:'6px 8px'}}>Sent to</th><th style={{padding:'6px 8px'}}>Message</th>
+              </tr></thead>
+              <tbody>
+                {alerts.map(a => (
+                  <tr key={a.id} style={{borderBottom:'1px solid #f1f5f9',verticalAlign:'top'}}>
+                    <td style={{padding:'6px 8px',whiteSpace:'nowrap',color:'#475569'}}>{fmtT(a.created_at)}</td>
+                    <td style={{padding:'6px 8px',color:'#0f172a'}}>{a.tenant}{a.failed_calls ? <div style={{color:'#94a3b8'}}>{a.failed_calls} failed</div> : null}</td>
+                    <td style={{padding:'6px 8px'}}><span style={{padding:'1px 7px',borderRadius:999,fontSize:11,background: a.trigger === 'auto' ? '#e0e7ff' : '#f1f5f9',color:'#475569'}}>{a.trigger === 'auto' ? 'automatic' : 'manual'}</span></td>
+                    <td style={{padding:'6px 8px',whiteSpace:'nowrap'}}>
+                      <Chip ok={a.sms_sent} label="SMS" reason={a.sms_reason}/>
+                      <Chip ok={a.whatsapp_sent} label="WhatsApp" reason={a.whatsapp_reason}/>
+                      <Chip ok={a.emailed} label="Email"/>
+                    </td>
+                    <td style={{padding:'6px 8px',color:'#64748b',maxWidth:180,wordBreak:'break-word'}}>{a.recipients_phones || '—'}</td>
+                    <td style={{padding:'6px 8px',color:'#475569',maxWidth:300}}>{a.message}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Voice Usage & Billing Analytics (SENDA staff). Every number comes from the usage ledger and the provider's own end-of-call reports;
 // where something is unknown (the provider's billing step, a plan with no allowance) the page says so instead of guessing.
 function VoiceUsageTab() {
@@ -16904,8 +17032,8 @@ function VoiceUsageTab() {
       setSvcBusy(false);
       if (!res.success) { showToast?.(errText(res, 'Could not send the alert.'), 'error'); return; }
       const d = res.data;
-      const parts = [d.emailed ? 'email ✓' : 'no email', d.sms_sent ? 'SMS ✓' : `SMS ✗${d.sms_reason ? ' — ' + d.sms_reason : ''}`, 'WhatsApp sent'];
-      showToast?.(`Service alert: ${parts.join(' · ')}`, d.sms_sent ? 'success' : 'info');
+      const parts = [d.sms_sent ? 'SMS ✓' : `SMS ✗${d.sms_reason ? ' — ' + d.sms_reason : ''}`, d.whatsapp_sent ? 'WhatsApp ✓' : `WhatsApp ✗${d.whatsapp_reason ? ' — ' + d.whatsapp_reason : ''}`, d.emailed ? 'email ✓' : 'no email'];
+      showToast?.(`Service alert: ${parts.join(' · ')}`, (d.sms_sent || d.whatsapp_sent) ? 'success' : 'info');
     }).catch(() => setSvcBusy(false));
   };
   const saveOrgRecipients = (tenantId) => voiceAdminFetch(`/voice/admin/voice-usage/organization/${tenantId}/recipients/`, { method: 'PUT', body: JSON.stringify(recipEdit) }, onLogout).then(res => {
@@ -23916,6 +24044,7 @@ const NAV_GROUPS = [
       { id:'voiceusage',     Icon:BarChart3,   label:'Voice Usage'      },
     ]},
     { label: 'Reports & alerts', items: [
+      { id:'voicealerts',    Icon:AlertTriangle, label:'Call Failure Alerts' },
       { id:'analysisemails', Icon:Mail,        label:'Analysis Emails'  },
       { id:'analysiswhatsapp', Icon:Send,      label:'WhatsApp Reports' },
       { id:'analysisalerts', Icon:AlertTriangle, label:'Analysis Alerts' },
@@ -28319,6 +28448,7 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
     calllogs:       <VoiceCallLogsTab/>,
     voicerecordings: <VoiceRecordingsTab/>,
     voiceusage:     <VoiceUsageTab/>,
+    voicealerts:    <VoiceAlertsTab/>,
     analysisemails: <AnalysisEmailsTab/>,
     analysiswhatsapp: <AnalysisWhatsAppTab/>,
     analysisalerts: <AnalysisAlertsTab/>,
