@@ -16891,7 +16891,9 @@ function VoiceUsageTab() {
   });
   const sendDailyReport = (tenantId) => voiceAdminFetch(`/voice/admin/voice-usage/organization/${tenantId}/daily-report/`, { method: 'POST', body: '{}' }, onLogout).then(res => {
     if (!res.success) { showToast?.(errText(res, "Could not send today's usage."), 'error'); return; }
-    showToast?.(`Today's usage sent: ${fmtN(res.data.total_minutes, 1)} min (${res.data.emailed ? 'email ✓' : 'no email'}${res.data.sms_sent ? ', SMS ✓' : ''}).`, 'success');
+    const d = res.data;
+    const parts = [d.emailed ? 'email ✓' : 'no email', d.sms_sent ? 'SMS ✓' : `SMS ✗${d.sms_reason ? ' — ' + d.sms_reason : ''}`];
+    showToast?.(`Today's usage (${fmtN(d.total_minutes, 1)} min): ${parts.join(' · ')}`, d.sms_sent ? 'success' : 'info');
   });
   const saveOrgRecipients = (tenantId) => voiceAdminFetch(`/voice/admin/voice-usage/organization/${tenantId}/recipients/`, { method: 'PUT', body: JSON.stringify(recipEdit) }, onLogout).then(res => {
     if (!res.success) { showToast?.(errText(res, 'Could not save recipients.'), 'error'); return; }
