@@ -91,6 +91,8 @@ interface NavItem {
   id?: string;
   /** Extra paths that also mark this entry active (e.g. every tab of its section). */
   matchPaths?: string[];
+  /** Which product(s) this item belongs to; absent = shown in both. */
+  modes?: ProductMode[];
 }
 
 interface AppSidebarProps {
@@ -99,11 +101,18 @@ interface AppSidebarProps {
 }
 
 const COLLAPSE_KEY = "senda_sidebar_collapsed";
+const MODE_KEY = "senda_product_mode";
+
+// Two products share one app: Messaging (SMS + WhatsApp + their dashboards) and Call Center (voice).
+// Accounts with both can switch; single-product accounts are locked to the one they have.
+type ProductMode = "messaging" | "callcenter";
 
 interface NavSection {
   id: string;
   label: string;
   items: NavItem[];
+  /** Which product(s) this section belongs to; absent = shown in both. */
+  modes?: ProductMode[];
 }
 
 export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
@@ -115,6 +124,10 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
     try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; }
   });
   const [query, setQuery] = useState("");
+  const [mode, setModeState] = useState<ProductMode>(() => {
+    try { const m = localStorage.getItem(MODE_KEY); if (m === "messaging" || m === "callcenter") return m; } catch { /* default below */ }
+    return "messaging";
+  });
   const toggleCollapsed = () => {
     setCollapsed((v) => {
       try { localStorage.setItem(COLLAPSE_KEY, v ? "0" : "1"); } catch { /* not remembered */ }
@@ -176,6 +189,16 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
     : [];
   const callingItems: NavItem[] = [...callCenterItems, ...sectionItems];
 
+  // Product switch: an account with both SMS and Voice can flip the whole menu between the two.
+  // Single-product accounts (and the small agent/inbox menus) are locked to the one they have.
+  const canSwitchProduct = services.sms && hasIvrAccess(user) && !agentOnly && !inboxOnly;
+  const mode_: ProductMode = !services.sms ? "callcenter" : !hasIvrAccess(user) ? "messaging" : mode;
+  const switchMode = (m: ProductMode) => {
+    setModeState(m);
+    try { localStorage.setItem(MODE_KEY, m); } catch { /* not remembered */ }
+    handleNavigation(m === "messaging" ? "/dashboard" : callingItems[0]?.href || "/call-center");
+  };
+
   const isChildActive = (child: NavItem) =>
     child.matchPaths ? child.matchPaths.some((p) => pathMatches(location.pathname, p)) : location.pathname === child.href;
 
@@ -185,6 +208,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
     {
       id: "communication",
       label: t("nav.group.communication"),
+      modes: ["messaging"] as ProductMode[],
       items: [
         // Team Inbox exists only for organizations SENDA has switched it on for.
         ...(services.inbox ? [{ name: "Team Inbox", href: "/conversations", icon: MessageSquareText }] : []),
@@ -210,7 +234,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
           : []),
       ],
     },
-    { id: "calling", label: t("nav.group.calling"), items: callingItems },
+    { id: "calling", label: t("nav.group.calling"), modes: ["callcenter"] as ProductMode[], items: callingItems },
     // Contacts are shared by SMS and the call center alike.
     { id: "customers", label: t("nav.group.customers"), items: showAll ? [{ name: t("nav.contacts"), href: services.sms ? "/messaging/contacts" : "/contacts", icon: Users }] : [] },
     {
@@ -218,15 +242,15 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
       label: t("nav.group.automation"),
       items: [
         // A call-center-only account never sees the AI / voice copilot entries; they are not part of what it signed up for.
-        ...(agentOnly || callCenterOnly || inboxOnly ? [] : [{ name: t("nav.ai_copilots"), href: "/ai-copilots", icon: Bot, comingSoon: isComingSoon("ai_copilots") }]),
-        ...(hasIvrAccess(user) && !callCenterOnly && !inboxOnly ? [{ name: t("nav.voice_copilots"), href: "/voice-copilots", icon: Mic }] : []),
+        ...(agentOnly || callCenterOnly || inboxOnly ? [] : [{ name: t("nav.ai_copilots"), href: "/ai-copilots", icon: Bot, comingSoon: isComingSoon("ai_copilots"), modes: ["messaging"] as ProductMode[] }]),
+        ...(hasIvrAccess(user) && !callCenterOnly && !inboxOnly ? [{ name: t("nav.voice_copilots"), href: "/voice-copilots", icon: Mic, modes: ["callcenter"] as ProductMode[] }] : []),
       ],
     },
     {
       id: "analytics",
       label: t("nav.group.analytics"),
       items: [
-        ...(services.sms && showAll ? [{ name: t("nav.analytics"), href: "/analytics", icon: BarChart3 }] : []),
+        ...(services.sms && showAll ? [{ name: t("nav.analytics"), href: "/analytics", icon: BarChart3, modes: ["messaging"] as ProductMode[] }] : []),
         ...(isPartina()
           ? [
               { name: t("nav.partner_insights"), href: "/partner-insights", icon: BarChart3 },
@@ -241,9 +265,9 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
       items: [
         ...(services.sms && showAll
           ? [
-              { name: t("nav.sender_names"), href: "/messaging/sender-names", icon: Tag },
-              { name: t("nav.purchase_sms"), href: "/messaging/purchase", icon: CreditCard },
-              { name: t("nav.purchase_history"), href: "/messaging/history", icon: History },
+              { name: t("nav.sender_names"), href: "/messaging/sender-names", icon: Tag, modes: ["messaging"] as ProductMode[] },
+              { name: t("nav.purchase_sms"), href: "/messaging/purchase", icon: CreditCard, modes: ["messaging"] as ProductMode[] },
+              { name: t("nav.purchase_history"), href: "/messaging/history", icon: History, modes: ["messaging"] as ProductMode[] },
             ]
           : []),
         ...(showAll ? [{ name: t("nav.integration_guide"), href: "/integration-guide", icon: BookOpen }] : []),
@@ -251,8 +275,17 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
       ],
     },
   ]
-    // Features marked "coming soon" are shown only to SENDA staff (to see what is being built); customers never see them.
-    .map((sec) => ({ ...sec, items: sec.items.filter((it) => !(it as NavItem).comingSoon || !!(user?.is_staff || user?.is_superuser)) }))
+    // Keep only the current product's sections/items (when the account can switch), then drop coming-soon entries
+    // from customers (staff still see them to preview what's being built), and finally any section left empty.
+    .filter((sec) => !canSwitchProduct || !sec.modes || sec.modes.includes(mode_))
+    .map((sec) => ({
+      ...sec,
+      items: sec.items.filter(
+        (it) =>
+          (!(it as NavItem).comingSoon || !!(user?.is_staff || user?.is_superuser)) &&
+          (!canSwitchProduct || !(it as NavItem).modes || (it as NavItem).modes!.includes(mode_)),
+      ),
+    }))
     .filter((sec) => sec.items.length > 0);
 
   // The quick filter: every leaf entry whose name matches.
@@ -404,13 +437,50 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
           )}
         </div>
 
+        {/* ── Product switch: Messaging ⇄ Call center (only when the account has both) ── */}
+        {canSwitchProduct && !collapsed && (
+          <div className="px-3 pb-3">
+            <div className="flex rounded-lg border border-border bg-background p-0.5">
+              {([
+                { key: "messaging" as ProductMode, label: "Messaging", icon: MessageSquare },
+                { key: "callcenter" as ProductMode, label: "Call center", icon: Headphones },
+              ]).map((o) => (
+                <button
+                  key={o.key}
+                  onClick={() => switchMode(o.key)}
+                  aria-pressed={mode_ === o.key}
+                  className={[
+                    "flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md text-[12px] font-medium transition-colors",
+                    mode_ === o.key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  ].join(" ")}
+                >
+                  <o.icon className="h-3.5 w-3.5" strokeWidth={2} />
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {canSwitchProduct && collapsed && (
+          <div className="px-2 pb-3">
+            <button
+              onClick={() => switchMode(mode_ === "messaging" ? "callcenter" : "messaging")}
+              title={mode_ === "messaging" ? "Switch to Call center" : "Switch to Messaging"}
+              className="flex h-9 w-full items-center justify-center rounded-md border border-border bg-background text-foreground/70 hover:bg-accent/60 hover:text-foreground transition-colors"
+            >
+              {mode_ === "messaging" ? <Headphones className="h-4 w-4" strokeWidth={1.8} /> : <MessageSquare className="h-4 w-4" strokeWidth={1.8} />}
+            </button>
+          </div>
+        )}
+
         {/* ── Which organization this is, and a switch when there are several ── */}
         {!collapsed && <div className="px-3 pb-3"><OrganizationSwitcher /></div>}
 
         {/* ── Global CTA: place a call ─────── */}
         <div className={["pb-3 space-y-2", collapsed ? "px-2" : "px-3"].join(" ")}>
-          {/* The dialer lives at the app root (DialerProvider), so this opens it over whatever page is showing. */}
-          {hasIvrAccess(user) && (
+          {/* The dialer lives at the app root (DialerProvider), so this opens it over whatever page is showing.
+              Hidden in Messaging mode — placing a call belongs to the Call center. */}
+          {hasIvrAccess(user) && mode_ === "callcenter" && (
             <button
               onClick={() => openDialer()}
               aria-label={t("pg.AppSidebar.0963")}
