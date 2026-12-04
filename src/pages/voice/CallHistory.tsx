@@ -5,7 +5,7 @@
 import { PageSizeSelect, usePageSize } from "@/components/ui/ListPager";
 import { appLocale } from "@/utils/appLocale";
 import { useCallback, useEffect, useState, Fragment } from "react";
-import { Trash2, ChevronDown, ChevronUp, PhoneCall, PhoneIncoming, PhoneOutgoing, PhoneMissed, AlertCircle, RefreshCw, Search, Sparkles } from "lucide-react";
+import { Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, PhoneCall, PhoneIncoming, PhoneOutgoing, PhoneMissed, AlertCircle, RefreshCw, Search, Sparkles } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { Button } from "@/components/ui/button";
@@ -580,10 +580,10 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                         <TableHead className="w-10 pr-0" aria-label={t("voice.calls.col_play")} />
                         <TableHead>{t("voice.calls.col_caller")}</TableHead>
                         <TableHead>{t("voice.calls.col_agent")}</TableHead>
-                        <TableHead>{t("voice.calls.col_time")}</TableHead>
-                        <TableHead>{t("voice.calls.col_length")}</TableHead>
                         <TableHead className="min-w-[160px] max-w-[460px]">{t("voice.calls.col_ai_summary")}</TableHead>
                         <TableHead>{t("voice.calls.col_sentiment")}</TableHead>
+                        <TableHead>{t("voice.calls.col_length")}</TableHead>
+                        <TableHead>{t("voice.calls.col_time")}</TableHead>
                         <TableHead className="w-28 text-right">{t("voice.calls.actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -685,11 +685,6 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                   <AgentChip name={call.agent?.name || call.answered_by?.name || call.agent_name} department={call.agent?.department} />
                                 )}
                               </TableCell>
-                              <TableCell className="whitespace-nowrap">
-                                <p className="font-mono text-sm text-foreground">{started.toLocaleDateString(appLocale(), { month: "short", day: "2-digit" })}</p>
-                                <p className="font-mono text-xs text-muted-foreground">{started.toLocaleTimeString(appLocale(), { hour: "2-digit", minute: "2-digit" })}</p>
-                              </TableCell>
-                              <TableCell className="whitespace-nowrap font-mono text-sm tabular-nums text-foreground">{formatLength(call.duration_seconds)}</TableCell>
                               <TableCell>
                                 {call.analysis?.summary ? (
                                   <div className="max-w-[440px]">
@@ -745,6 +740,11 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                 ) : (
                                   <span className="text-sm text-muted-foreground">—</span>
                                 )}
+                              </TableCell>
+                              <TableCell className="whitespace-nowrap font-mono text-sm tabular-nums text-foreground">{formatLength(call.duration_seconds)}</TableCell>
+                              <TableCell className="whitespace-nowrap">
+                                <p className="font-mono text-sm text-foreground">{started.toLocaleDateString(appLocale(), { month: "short", day: "2-digit" })}</p>
+                                <p className="font-mono text-xs text-muted-foreground">{started.toLocaleTimeString(appLocale(), { hour: "2-digit", minute: "2-digit" })}</p>
                               </TableCell>
                               <TableCell className="text-right" onClick={(event) => event.stopPropagation()}>
                                 <div className="flex items-center justify-end gap-1">
@@ -920,13 +920,21 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
             )}
 
             {!error && !isLoading && calls.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <PageSizeSelect value={pageSize} onChange={setPageSize} disabled={isLoadingMore} />
-                {hasNext && (
-                  <Button variant="outline" size="sm" onClick={() => fetchCalls(page + 1, true)} disabled={isLoadingMore}>
-                    {isLoadingMore ? t("voice.calls.loading") : t("voice.calls.load_more")}
-                  </Button>
-                )}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <PageSizeSelect value={pageSize} onChange={setPageSize} disabled={isLoading || isLoadingMore} />
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <span className="tabular-nums">
+                    {(page - 1) * pageSize + 1}–{(page - 1) * pageSize + calls.length} of {count.toLocaleString()}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Previous page" disabled={page <= 1 || isLoading || isLoadingMore} onClick={() => fetchCalls(page - 1, false)}>
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Next page" disabled={!hasNext || isLoading || isLoadingMore} onClick={() => fetchCalls(page + 1, false)}>
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
               </div>
             )}
           </div>
