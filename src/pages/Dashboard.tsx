@@ -28,7 +28,6 @@ const PerformanceOverview = lazy(() =>
 );
 import { SenderIds } from "@/components/dashboard/SenderIds";
 // Loaded only for voice users: it pulls in the chart library, which SMS-only accounts never need.
-const LiveCallCenter = lazy(() => import("@/components/dashboard/LiveCallCenter"));
 const CallAnalyticsPreview = lazy(() => import("@/components/dashboard/CallAnalyticsPreview"));
 import { useBranding } from "@/contexts/BrandingContext";
 import { MobileHomeHero } from "@/components/layout/MobileHomeHero";
@@ -37,7 +36,7 @@ import { useDashboard } from "@/hooks/useDashboard";
 import { useVoiceDashboardStats } from "@/hooks/useVoiceDashboardStats";
 import { usePlanMinutes } from "@/hooks/usePlanMinutes";
 import { useAccess } from "@/hooks/useCallAnalytics";
-import { hasSmsAccess, hasIvrAccess, canUseCallCenter, isCallCenterSupervisor, isCallCenterAdmin } from "@/utils/roleUtils";
+import { hasSmsAccess, hasIvrAccess, isCallCenterAdmin } from "@/utils/roleUtils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -338,13 +337,8 @@ const Dashboard = () => {
   const numbersInStrip = showIvr && !callLayout;
   const metricCards: MetricProps[] = allMetricCards.filter((c) => !callSectionCards.includes(c) && !(numbersInStrip && c === activeNumbersCard));
 
-  // Live call center: for the people who run the call center. It sits under the activity chart when call analytics is shown,
-  // and where it always was (above the Quick Actions row) otherwise.
-  const liveNode = showIvr && canUseCallCenter(user) && isCallCenterSupervisor(user) ? (
-    <Suspense fallback={<Skeleton className="h-16 rounded-xl" />}>
-      <LiveCallCenter />
-    </Suspense>
-  ) : null;
+  // Live call center board removed from the dashboard per request (reachable from the call-center workspace).
+  const liveNode = null;
   const quickActionsNode = widgetOn("quick_actions") ? <QuickActions /> : null;
 
   try {
