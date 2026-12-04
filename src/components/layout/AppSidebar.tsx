@@ -485,7 +485,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
             <button
               onClick={() => openDialer()}
               aria-label={t("pg.AppSidebar.0963")}
-              className="w-full flex items-center justify-center gap-2 h-9 rounded-md border border-border bg-background text-foreground text-[13px] font-semibold tracking-tight hover:bg-accent/60 transition-colors"
+              className="w-full flex items-center justify-center gap-2 h-9 rounded-md bg-primary text-primary-foreground text-[13px] font-semibold tracking-tight hover:bg-primary/90 transition-colors"
             >
               <PhoneOutgoing className="w-3.5 h-3.5" strokeWidth={2.2} />
               {!collapsed && t("pg.AppSidebar.0963")}
