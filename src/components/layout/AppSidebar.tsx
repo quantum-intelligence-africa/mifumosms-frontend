@@ -187,7 +187,8 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
         ...(cc.isAgent || !isCallCenterSupervisor(user) ? [{ name: t("cc.nav.workspace"), href: "/call-center", icon: Phone }] : []),
       ]
     : [];
-  const callingItems: NavItem[] = [...callCenterItems, ...sectionItems];
+  const voicemailItem: NavItem[] = hasIvrAccess(user) ? [{ name: t("nav.voicemail"), href: "/voice/voicemail", icon: Voicemail }] : [];
+  const callingItems: NavItem[] = [...callCenterItems, ...sectionItems, ...voicemailItem];
 
   // Product switch: an account with both SMS and Voice can flip the whole menu between the two.
   // Single-product accounts (and the small agent/inbox menus) are locked to the one they have.

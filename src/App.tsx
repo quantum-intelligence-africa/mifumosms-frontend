@@ -89,6 +89,7 @@ const IvrFlowList = lazy(() => import("./pages/voice/IvrFlowList"));
 const VoiceNumbers = lazy(() => import("./pages/voice/VoiceNumbers"));
 const WebCall = lazy(() => import("./pages/WebCall"));
 const CallHistory = lazy(() => import("./pages/voice/CallHistory"));
+const Voicemail = lazy(() => import("./pages/voice/Voicemail"));
 const Recordings = lazy(() => import("./pages/voice/Recordings"));
 const VoiceAgentDirectory = lazy(() => import("./pages/voice/Agents"));
 const AudioPrompts = lazy(() => import("./pages/voice/AudioPrompts"));
@@ -561,6 +562,11 @@ const AppContent = () => {
               <Route path="/voice/prompts" element={
                 <ProtectedRoute requireIvrAccess comingSoonKey="voice_ivr">
                   <AudioPrompts />
+                </ProtectedRoute>
+              } />
+              <Route path="/voice/voicemail" element={
+                <ProtectedRoute requireIvrAccess comingSoonKey="voice_ivr">
+                  <Voicemail />
                 </ProtectedRoute>
               } />
               <Route path="/voice/recordings" element={

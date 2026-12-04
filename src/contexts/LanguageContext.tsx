@@ -60,6 +60,7 @@ const translations = {
     "nav.voice_campaigns": "Voice Campaigns",
     "nav.calls": "Calls",
     "nav.recordings": "Recordings",
+    "nav.voicemail": "Voicemail",
     "nav.audio_prompts": "Audio Prompts",
     "nav.voice_agents": "Agents",
     "nav.ai_call_intelligence": "AI & Call Intelligence",

@@ -59,6 +59,7 @@ const sw: Record<string, string> = {
   "nav.voice_campaigns": "Kampeni za Simu",
   "nav.calls": "Simu",
   "nav.recordings": "Rekodi za Simu",
+  "nav.voicemail": "Barua ya Sauti",
   "nav.audio_prompts": "Sauti za Mfumo",
   "nav.voice_agents": "Wakala",
   "nav.ai_call_intelligence": "Uchambuzi wa AI wa Simu",
