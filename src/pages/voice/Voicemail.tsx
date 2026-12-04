@@ -3,7 +3,7 @@
 // and when. Distinct from Recordings (which is every call's audio). Data comes from the
 // missed-calls endpoint; this page only reads and lets you listen.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, ChevronLeft, ChevronRight, PhoneIncoming, RefreshCw, Search } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, Columns3, PhoneIncoming, PhoneCall, RefreshCw, Search } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { Button } from "@/components/ui/button";
@@ -11,13 +11,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageSizeSelect, usePageSize } from "@/components/ui/ListPager";
 import { PlayButton, RecordingPlayerBar, useRecordingPlayer } from "@/components/voice/RecordingPlayerBar";
+import { useDialer } from "@/contexts/DialerContext";
 import { appLocale } from "@/utils/appLocale";
 import { cn } from "@/lib/utils";
 import { callCenterApi, type MissedCall, type Voicemail as VoicemailMsg } from "@/services/callCenterApi";
+
+type ColKey = "message" | "followup" | "length" | "time";
+const COLS_KEY = "voice-voicemail-cols";
+const COL_LABELS: Record<ColKey, string> = { message: "Message", followup: "Follow-up", length: "Length", time: "Time" };
 
 const OPEN_STATUSES = new Set(["new", "assigned", "scheduled", "contacted", "unreachable"]);
 const DONE_STATUSES = new Set(["called_back", "resolved"]);
@@ -63,7 +69,19 @@ export default function Voicemail() {
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("all"); // all | with
   const [follow, setFollow] = useState("all");   // all | waiting | done
+  const [callingId, setCallingId] = useState<string | null>(null);
+  const [cols, setCols] = useState<Record<ColKey, boolean>>(() => {
+    try { const raw = localStorage.getItem(COLS_KEY); if (raw) return { message: true, followup: true, length: true, time: true, ...JSON.parse(raw) }; } catch { /* defaults */ }
+    return { message: true, followup: true, length: true, time: true };
+  });
   const player = useRecordingPlayer();
+  const { openDialer } = useDialer();
+
+  const toggleCol = (k: ColKey) => setCols((prev) => {
+    const next = { ...prev, [k]: !prev[k] };
+    try { localStorage.setItem(COLS_KEY, JSON.stringify(next)); } catch { /* not remembered */ }
+    return next;
+  });
 
   useEffect(() => {
     const id = setTimeout(() => setSearch(query.trim()), 300);
@@ -101,6 +119,16 @@ export default function Voicemail() {
       subtitle: new Date(vm.created_at).toLocaleString(appLocale(), { dateStyle: "medium", timeStyle: "short" }),
       direction: "inbound", durationSeconds: vm.duration_seconds,
     });
+
+  // Call the person back via the global dialer; if this was still waiting, record that it was called back.
+  const callBack = async (r: MissedCall) => {
+    openDialer(r.caller_number);
+    if (!OPEN_STATUSES.has(r.status)) return;
+    setCallingId(r.id);
+    await callCenterApi.missed.update(r.id, { status: "called_back" });
+    setCallingId(null);
+    void load();
+  };
 
   const pages = Math.max(1, Math.ceil(count / pageSize));
   const start = (page - 1) * pageSize;
@@ -147,6 +175,17 @@ export default function Voicemail() {
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by number or name" className="h-9 pl-9" aria-label="Search voicemails" />
               </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-9"><Columns3 className="mr-1.5 h-3.5 w-3.5" />Columns</Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Show columns</DropdownMenuLabel>
+                  {(Object.keys(COL_LABELS) as ColKey[]).map((k) => (
+                    <DropdownMenuCheckboxItem key={k} checked={cols[k]} onCheckedChange={() => toggleCol(k)}>{COL_LABELS[k]}</DropdownMenuCheckboxItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button variant="outline" size="icon" className="h-9 w-9" onClick={load} aria-label="Refresh"><RefreshCw className="h-4 w-4" /></Button>
             </div>
 
@@ -175,11 +214,11 @@ export default function Voicemail() {
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
                         <TableHead>Caller</TableHead>
-                        <TableHead>Message</TableHead>
-                        <TableHead>Follow-up</TableHead>
-                        <TableHead>Length</TableHead>
-                        <TableHead>Time</TableHead>
-                        <TableHead className="w-10" />
+                        {cols.message && <TableHead>Message</TableHead>}
+                        {cols.followup && <TableHead>Follow-up</TableHead>}
+                        {cols.length && <TableHead>Length</TableHead>}
+                        {cols.time && <TableHead>Time</TableHead>}
+                        <TableHead className="w-24 text-right" />
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -194,22 +233,33 @@ export default function Voicemail() {
                                 <PhoneIncoming className="h-3.5 w-3.5 shrink-0 text-emerald-600" />{r.caller_number}
                               </span>
                             </TableCell>
-                            <TableCell className="max-w-[520px] align-top">
-                              <p className={cn("line-clamp-2 text-sm", msg.muted ? "text-muted-foreground" : "text-foreground/90")} title={msg.text}>{msg.text}</p>
-                            </TableCell>
-                            <TableCell className="whitespace-nowrap align-top">
-                              {followBadge(r)}
-                              {followSub(r) && <p className="mt-0.5 text-[11px] text-muted-foreground">{followSub(r)}</p>}
-                            </TableCell>
-                            <TableCell className="whitespace-nowrap align-top font-mono text-sm tabular-nums text-foreground">{fmtLen(len)}</TableCell>
-                            <TableCell className="whitespace-nowrap align-top">
-                              <p className="text-sm text-foreground">{ago(r.call_started_at)}</p>
-                              <p className="text-xs text-muted-foreground">{started.toLocaleTimeString(appLocale(), { hour: "2-digit", minute: "2-digit" })}</p>
-                            </TableCell>
-                            <TableCell className="align-top">
-                              {r.voicemail && (
-                                <PlayButton active={player.isCurrent(r.voicemail.id)} playing={player.isPlaying(r.voicemail.id)} onClick={() => listen(r, r.voicemail!)} />
-                              )}
+                            {cols.message && (
+                              <TableCell className="max-w-[520px] align-top">
+                                <p className={cn("line-clamp-2 text-sm", msg.muted ? "text-muted-foreground" : "text-foreground/90")} title={msg.text}>{msg.text}</p>
+                              </TableCell>
+                            )}
+                            {cols.followup && (
+                              <TableCell className="whitespace-nowrap align-top">
+                                {followBadge(r)}
+                                {followSub(r) && <p className="mt-0.5 text-[11px] text-muted-foreground">{followSub(r)}</p>}
+                              </TableCell>
+                            )}
+                            {cols.length && <TableCell className="whitespace-nowrap align-top font-mono text-sm tabular-nums text-foreground">{fmtLen(len)}</TableCell>}
+                            {cols.time && (
+                              <TableCell className="whitespace-nowrap align-top">
+                                <p className="text-sm text-foreground">{ago(r.call_started_at)}</p>
+                                <p className="text-xs text-muted-foreground">{started.toLocaleTimeString(appLocale(), { hour: "2-digit", minute: "2-digit" })}</p>
+                              </TableCell>
+                            )}
+                            <TableCell className="align-top text-right">
+                              <div className="flex items-center justify-end gap-1">
+                                <Button size="icon" variant="ghost" className="h-8 w-8" title="Call back" aria-label="Call back" disabled={callingId === r.id} onClick={() => callBack(r)}>
+                                  <PhoneCall className="h-4 w-4" />
+                                </Button>
+                                {r.voicemail && (
+                                  <PlayButton active={player.isCurrent(r.voicemail.id)} playing={player.isPlaying(r.voicemail.id)} onClick={() => listen(r, r.voicemail!)} />
+                                )}
+                              </div>
                             </TableCell>
                           </TableRow>
                         );
