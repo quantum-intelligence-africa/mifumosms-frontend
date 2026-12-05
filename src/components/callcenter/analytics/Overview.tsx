@@ -93,7 +93,6 @@ function KpiCard({ label, value, definition, change, points, goodWhenUp = true, 
         <p className={`text-2xl font-bold leading-none ${tone ?? ""}`}>{value}</p>
         {change !== undefined && <Change value={change} points={points} goodWhenUp={goodWhenUp} />}
         {extra && <p className="text-[11px] text-muted-foreground">{extra}</p>}
-        <p className="text-[10px] leading-snug text-muted-foreground/80">{definition}</p>
       </CardContent>
     </Card>
   );
@@ -155,7 +154,7 @@ export function ActivityChart({ filters, drillDown }: { filters: AnalyticsFilter
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const points = q.data?.points ?? [];
   return (
-    <Panel title={t("an.activity_title")} hint={q.data ? t("an.activity_hint", { granularity: t(`an.gran.${q.data.granularity}` as "an.gran.day"), tz: q.data.timezone }) : undefined}
+    <Panel title={t("an.activity_title")}
       loading={q.isLoading} error={q.error as Error} onRetry={() => q.refetch()} empty={!!q.data && points.every((p) => !p.incoming && !p.outgoing)}>
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
@@ -191,7 +190,7 @@ export function OutcomeDonut({ filters, drillDown }: { filters: AnalyticsFilters
   const q = useOutcomes(filters);
   const data = q.data?.segments ?? [];
   return (
-    <Panel title={t("an.outcomes_title")} hint={t("an.outcomes_hint")} loading={q.isLoading} error={q.error as Error} onRetry={() => q.refetch()} empty={!!q.data && data.length === 0}>
+    <Panel title={t("an.outcomes_title")} loading={q.isLoading} error={q.error as Error} onRetry={() => q.refetch()} empty={!!q.data && data.length === 0}>
       <div className="grid items-center gap-3 sm:grid-cols-2">
         <div className="relative h-52">
           <ResponsiveContainer width="100%" height="100%">
@@ -236,7 +235,7 @@ export function DirectionCompare({ filters, drillDown }: { filters: AnalyticsFil
       ]
     : [];
   return (
-    <Panel title={t("an.directions_title")} hint={q.data?.definitions.outbound_answer_rate} loading={q.isLoading} error={q.error as Error} onRetry={() => q.refetch()}>
+    <Panel title={t("an.directions_title")} loading={q.isLoading} error={q.error as Error} onRetry={() => q.refetch()}>
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs text-muted-foreground">
@@ -266,7 +265,7 @@ export function PeakHours({ filters, drillDown }: { filters: AnalyticsFilters; d
   const max = h ? Math.max(1, ...h.total.flat()) : 1;
   const risky = new Set((h?.high_missed ?? []).map((c) => `${c.day}-${c.hour}`));
   return (
-    <Panel title={t("an.peak_title")} hint={h ? t("an.peak_hint", { tz: h.timezone }) : undefined} loading={q.isLoading} error={q.error as Error} onRetry={() => q.refetch()} empty={!!h && h.inbound_calls === 0}>
+    <Panel title={t("an.peak_title")} loading={q.isLoading} error={q.error as Error} onRetry={() => q.refetch()} empty={!!h && h.inbound_calls === 0}>
       {h && (
         <div className="space-y-2">
           <div className="overflow-x-auto">

@@ -141,7 +141,7 @@ export function InsightsPanel({ filters, drillDown }: { filters: AnalyticsFilter
   if (q.error || !q.data) return null; // insights are a bonus: never let them break the dashboard
   const items = q.data.insights;
   return (
-    <Panel title={t("an.insights_title")} hint={q.data.note} empty={items.length === 0} emptyText={t("an.insights_empty", { min: q.data.minimum_calls })}>
+    <Panel title={t("an.insights_title")} empty={items.length === 0} emptyText={t("an.insights_empty", { min: q.data.minimum_calls })}>
       <ul className="space-y-2">
         {items.map((i) => {
           const S = SEVERITY[i.severity];
@@ -151,8 +151,6 @@ export function InsightsPanel({ filters, drillDown }: { filters: AnalyticsFilter
                 <S.icon className="mt-0.5 h-4 w-4 shrink-0" />
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="font-medium">{i.fact}</p>
-                  <p className="text-xs"><b>{t("an.insight_why")}</b> {i.why_it_matters}</p>
-                  <p className="text-xs"><b>{t("an.insight_next")}</b> {i.suggestion}</p>
                 </div>
                 {Object.keys(i.drilldown).length > 0 && <Button size="sm" variant="outline" className="h-7 shrink-0 bg-background/60 text-xs" onClick={() => drillDown(i.drilldown)}>{t("an.insight_open")}</Button>}
               </div>
