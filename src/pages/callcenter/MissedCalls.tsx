@@ -280,7 +280,7 @@ export default function MissedCalls() {
     if (await update(assigning, { status: "assigned" }, ["new"])) setAssigning(null);
   };
 
-  const card = (key: string, label: string, value: number | undefined, active: boolean, onClick: () => void, tone?: string, sub?: string) => (
+  const card = (key: string, label: string, value: number | undefined, active: boolean, onClick: () => void, tone?: string) => (
     <button
       key={key}
       type="button"
@@ -290,7 +290,6 @@ export default function MissedCalls() {
     >
       <span className={`block text-xl font-bold leading-tight tabular-nums ${tone ?? ""}`}>{value ?? "—"}</span>
       <span className="block text-[11px] text-muted-foreground">{label}</span>
-      {sub && <span className="block text-[10px] text-muted-foreground/80">{sub}</span>}
     </button>
   );
 
@@ -301,7 +300,6 @@ export default function MissedCalls() {
   return (
     <PageFrame
       title={t("cc.missed.title")}
-      subtitle={t("cc.missed.subtitle")}
       actions={
         <>
           <Button variant="outline" size="sm" onClick={load}><RefreshCw className="mr-1.5 h-3.5 w-3.5" />{t("common.refresh")}</Button>
@@ -319,21 +317,15 @@ export default function MissedCalls() {
       }
     >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {card("attention", t("cc.missed.sum_attention"), summary?.needs_attention, status === "attention" && !onlyOverdue && !onlyRepeated && result === "any", () => { setStatus("attention"); setOnlyOverdue(false); setOnlyRepeated(false); setResult("any"); },
-          undefined, summary?.needs_attention_numbers != null ? t("cc.missed.sum_numbers", { count: summary.needs_attention_numbers }) : undefined)}
-        {card("overdue", t("cc.missed.sum_overdue"), summary?.overdue, onlyOverdue, () => { setStatus("open"); setOnlyOverdue(true); }, summary && summary.overdue > 0 ? "text-destructive" : undefined, t("cc.missed.sum_overdue_sub"))}
-        {card("voicemail", t("cc.missed.sum_voicemail"), summary?.by_result?.voicemail, status === "voicemail", () => { setStatus("voicemail"); setOnlyOverdue(false); },
-          undefined, summary?.voicemail_with_message != null ? t("cc.missed.r_voicemail_msg", { count: summary.voicemail_with_message }) : undefined)}
+        {card("attention", t("cc.missed.sum_attention"), summary?.needs_attention, status === "attention" && !onlyOverdue && !onlyRepeated && result === "any", () => { setStatus("attention"); setOnlyOverdue(false); setOnlyRepeated(false); setResult("any"); })}
+        {card("overdue", t("cc.missed.sum_overdue"), summary?.overdue, onlyOverdue, () => { setStatus("open"); setOnlyOverdue(true); }, summary && summary.overdue > 0 ? "text-destructive" : undefined)}
+        {card("voicemail", t("cc.missed.sum_voicemail"), summary?.by_result?.voicemail, status === "voicemail", () => { setStatus("voicemail"); setOnlyOverdue(false); })}
         {card("scheduled", t("cc.missed.sum_scheduled"), summary?.scheduled, status === "scheduled", () => { setStatus("scheduled"); setOnlyOverdue(false); })}
       </div>
 
       {summary?.by_result && summary.by_age && summary.needs_attention > 0 && (
         <Card className="p-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-semibold">{t("cc.missed.where_title")}</h3>
-            <p className="text-[11px] text-muted-foreground">{t("cc.missed.where_note")}</p>
-          </div>
-          <div className="mt-2 grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2">
             <div>
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.missed.by_result")}</p>
               <div className="flex flex-wrap gap-1.5">
@@ -364,7 +356,6 @@ export default function MissedCalls() {
               </div>
             </div>
           </div>
-          {summary.by_age.older > 0 && <p className="mt-2 text-xs text-muted-foreground">{t("cc.missed.where_old_hint", { count: summary.by_age.older })}</p>}
         </Card>
       )}
 

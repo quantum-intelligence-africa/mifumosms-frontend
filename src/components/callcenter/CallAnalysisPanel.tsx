@@ -230,7 +230,6 @@ export function CallAnalysisPanel({ job, canReview, onChanged, onSeek, onRerun }
             return (
               <>
                 <p className="flex items-center gap-1.5 text-sm font-medium"><AlertTriangle className="h-4 w-4 shrink-0" />{t(`cc.analysis.${kind}_title`)}</p>
-                <p className="mt-1">{t(`cc.analysis.${kind}_hint`)}</p>
               </>
             );
           })()}
