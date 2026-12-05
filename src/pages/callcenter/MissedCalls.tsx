@@ -742,7 +742,6 @@ function VoicemailPanel({ row, vm, playing, current, onListen, canReview, onChan
           </div>
         ) : (
           <div className="space-y-2">
-            <p className="text-muted-foreground">{ai?.status === "failed" ? t("cc.missed.ai_failed") : t("cc.history.analysis_none")}</p>
             <div className="flex flex-wrap items-center gap-3">
               <Button size="sm" onClick={() => void analyseNow()} disabled={analysing}>
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" />{t("cc.history.analyze_now")}
