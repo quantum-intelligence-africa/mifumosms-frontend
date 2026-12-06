@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Check, Headphones, MessageCircle, MessageSquare, PhoneCall, Rocket, Users } from "lucide-react";
+import { API_CONFIG } from "@/config/api";
 import { cn } from "@/lib/utils";
 import { ButtonLink, H2, Section, SitePage, Tag, focusRing } from "../Layout";
-import { SUPPORT, fmtTZS, useContent } from "../content";
+import { SUPPORT, fmtTZS, useContent, type Plan } from "../content";
 import { useSiteLang } from "../i18n";
 import { Reveal } from "../Reveal";
 import { SmsCalculator, TierCards } from "./BulkSms";
@@ -11,13 +12,83 @@ import { Faqs } from "./Home";
 
 type TabKey = "sms" | "whatsapp" | "calls";
 
+type Tr = (en: string, sw: string) => string;
+
+/** One call-center plan as the admin dashboard publishes it (billing.plan_dict). */
+type ApiPlan = {
+  key: string;
+  name: string;
+  tagline: string;
+  price: string | null;
+  is_custom: boolean;
+  is_popular: boolean;
+  max_agents: number | null;
+  features: string[];
+};
+
+function agentsText(max: number | null, tr: Tr): string {
+  if (max === null || max === undefined) return tr("Unlimited agents", "Wahudumu bila kikomo");
+  if (max === 1) return tr("Up to 1 agent", "Hadi mhudumu 1");
+  return tr(`Up to ${max} agents`, `Hadi wahudumu ${max}`);
+}
+
+/** Map a dashboard plan to the card shape. Price, visibility and "recommended" are always
+ * live from the admin; descriptive text is taken live too, except on Kiswahili where the
+ * reviewed static translation (matched by key) is kept until a Swahili field exists. */
+function mapApiPlan(ap: ApiPlan, staticMatch: Plan | undefined, lang: string, tr: Tr): Plan {
+  const price = ap.price !== null && ap.price !== "" ? Number(ap.price) : null;
+  const keepTranslated = lang === "sw" && staticMatch !== undefined;
+  return {
+    key: ap.key,
+    name: ap.name,
+    summary: keepTranslated ? staticMatch!.summary : ap.tagline,
+    price,
+    pending: price === null && !ap.is_custom,
+    agents: keepTranslated ? staticMatch!.agents : agentsText(ap.max_agents, tr),
+    features: keepTranslated ? staticMatch!.features : ap.features,
+    // Support tier isn't an editable plan field, so keep the written copy by key.
+    support: staticMatch?.support ?? tr("Email and WhatsApp support", "Msaada kwa barua pepe na WhatsApp"),
+    recommended: !!ap.is_popular,
+  };
+}
+
 function CallCenterPlans() {
-  const { tr } = useSiteLang();
+  const { tr, lang } = useSiteLang();
   const { PLANS, ONBOARDING_FEE } = useContent();
+
+  // Live packages from the admin dashboard; fall back to the built-in list if the API is unreachable.
+  const [livePlans, setLivePlans] = useState<ApiPlan[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(`${API_CONFIG.BASE_URL}/billing/call-center/plans/public/`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data) => {
+        if (alive && Array.isArray(data) && data.length > 0) setLivePlans(data as ApiPlan[]);
+      })
+      .catch(() => {
+        /* keep the static fallback */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const plans = useMemo<Plan[]>(() => {
+    if (!livePlans) return PLANS;
+    const byKey = new Map(PLANS.map((p) => [p.key, p]));
+    return livePlans.map((ap) => mapApiPlan(ap, byKey.get(ap.key), lang, tr));
+  }, [livePlans, PLANS, lang, tr]);
+
+  // Match the column count to however many plans the admin publishes (Tailwind needs literal classes).
+  const lgCols =
+    ({ 1: "lg:grid-cols-2", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" } as Record<number, string>)[
+      plans.length
+    ] ?? "lg:grid-cols-5";
+
   return (
     <>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {PLANS.map((p, i) => (
+      <ul className={cn("grid gap-4 sm:grid-cols-2", lgCols)}>
+        {plans.map((p, i) => (
           <li key={p.key} className="flex">
             <Reveal delay={i * 80} className="flex w-full">
               <div
