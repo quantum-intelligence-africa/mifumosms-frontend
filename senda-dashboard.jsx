@@ -17024,7 +17024,7 @@ function VoiceUsageTab() {
   const [orgErr, setOrgErr]   = useState(null);
   const [org, setOrg]         = useState(null);
   const [recipEdit, setRecipEdit] = useState({ emails: '', phones: '' });
-  const [adj, setAdj]         = useState({ meter: 'outbound', minutes: '', reason: '', notify: true });
+  const [adj, setAdj]         = useState({ meter: 'outbound', mode: 'add', minutes: '', reason: '', notify: true });
   const [policies, setPolicies] = useState([]);
   const [pol, setPol]         = useState(null);          // policy being edited
   const [cfg, setCfg]         = useState(null);
@@ -17046,6 +17046,8 @@ function VoiceUsageTab() {
   const [notices, setNotices]     = useState({ count: 0, results: [] });   // usage-threshold notification history
   const [noticeFilter, setNoticeFilter] = useState({});  // { tenant?, meter?, threshold?, status? }
   const [noticeBusy, setNoticeBusy] = useState({});
+  const [recipAdd, setRecipAdd]   = useState({ email: '', phone: '' });   // chip-editor add fields in the org drawer
+  const [orgActionBusy, setOrgActionBusy] = useState('');                 // '' | 'daily' | 'bill' — debounce the org action buttons
   const [colsOpen, setColsOpen]   = useState(false);
   const [hiddenCols, setHiddenCols] = useState(() => { try { return JSON.parse(localStorage.getItem('voice-usage-call-cols') || '{}'); } catch { return {}; } });
   const toggleCol = (key) => setHiddenCols(h => { const n = { ...h, [key]: !h[key] }; try { localStorage.setItem('voice-usage-call-cols', JSON.stringify(n)); } catch {} return n; });
@@ -17152,7 +17154,12 @@ function VoiceUsageTab() {
     if (!orgId) { setOrg(null); setOrgErr(null); return; }
     setOrg(null); setOrgErr(null);
     voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/`, {}, onLogout).then(res => {
-      if (res.success) { setOrg(res.data); setRecipEdit({ emails: res.data.notifications?.override_emails || '', phones: res.data.notifications?.override_phones || '' }); }
+      if (res.success) {
+        setOrg(res.data);
+        setRecipEdit({ emails: res.data.notifications?.override_emails || '', phones: res.data.notifications?.override_phones || '' });
+        setAdj(a => ({ ...a, meter: res.data.meters?.[0]?.meter || a.meter, mode: 'add', minutes: '', reason: '' }));
+        setRecipAdd({ email: '', phone: '' });
+      }
       else setOrgErr(errText(res, 'Could not load this organization.'));
     });
   }, [orgId, onLogout]);
@@ -17174,13 +17181,15 @@ function VoiceUsageTab() {
     });
   };
   const saveAdjust = () => {
-    const mins = Number(adj.minutes);
-    const verb = mins >= 0 ? `Add ${mins}` : `Deduct ${Math.abs(mins)}`;
-    if (!window.confirm(`${verb} ${adj.meter} minute(s) for ${org?.tenant || 'this organization'}?\n\nReason: ${adj.reason}${adj.notify && mins > 0 ? '\n\nThe organization will be emailed.' : ''}`)) return;
-    voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/adjust/`, { method: 'POST', body: JSON.stringify({ ...adj, minutes: Number(adj.minutes) }) }, onLogout).then(res => {
+    const magnitude = Math.abs(Number(adj.minutes)) || 0;
+    const signed = adj.mode === 'deduct' ? -magnitude : magnitude;
+    const verb = adj.mode === 'deduct' ? `Deduct ${magnitude}` : `Add ${magnitude}`;
+    if (!magnitude || !adj.reason.trim()) return;
+    if (!window.confirm(`${verb} ${adj.meter} minute(s) for ${org?.tenant || 'this organization'}?\n\nReason: ${adj.reason}${adj.notify && signed > 0 ? '\n\nThe organization will be emailed.' : ''}`)) return;
+    voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/adjust/`, { method: 'POST', body: JSON.stringify({ meter: adj.meter, reason: adj.reason, notify: adj.notify, minutes: signed }) }, onLogout).then(res => {
       if (!res.success) { showToast?.(errText(res, 'Could not save the adjustment.'), 'error'); return; }
       showToast?.(res.data?.notified ? 'Saved. The organization was emailed.' : 'Adjustment saved and recorded.', 'success');
-      setAdj({ meter: adj.meter, minutes: '', reason: '', notify: adj.notify });
+      setAdj({ meter: adj.meter, mode: adj.mode, minutes: '', reason: '', notify: adj.notify });
       voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/`, {}, onLogout).then(r => { if (r.success) setOrg(r.data); });
     });
   };
@@ -17583,73 +17592,194 @@ function VoiceUsageTab() {
         );
       })()}
 
-      {orgId && (
-        <div onClick={() => setOrgId(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,0.55)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'5vh 16px',zIndex:1000,overflowY:'auto'}}>
-          <div onClick={e => e.stopPropagation()} style={{background:'#fff',borderRadius:12,boxShadow:'0 24px 60px rgba(15,23,42,0.35)',width:'100%',maxWidth:880,padding:'18px 22px',marginBottom:'5vh'}}>
-          {!org ? (
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,fontSize:13}}>
-              <span style={{color:orgErr ? '#b91c1c' : '#64748b'}}>{orgErr || 'Loading organization…'}</span>
-              <button onClick={() => setOrgId(null)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Close</button>
-            </div>
-          ) : (<>
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
-            <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>{org.tenant} <span style={{fontWeight:500,color:'#64748b'}}>· {org.plan?.name || 'no plan'} ({org.plan_source}) · cycle {fmtT(org.period.start)} → {fmtT(org.period.end)}</span></div>
-            <button onClick={() => setOrgId(null)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Close</button>
-          </div>
-          <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}>
-            {org.meters.map(m => card(`${m.meter} minutes`, m.configured ? `${fmtN(m.used, 1)} / ${fmtN(m.limit)}` : 'no allowance set', null, m.exhausted ? '#b91c1c' : (m.percent >= 80 ? '#b45309' : '#0f172a'), m.configured ? `${fmtN(m.remaining, 1)} left · ${m.reserved} held for calls in progress` : 'not configured on the plan'))}
-            {card('Calls in progress', org.active_calls, null, '#0f172a', org.concurrent_limit ? `limit ${org.concurrent_limit}` : 'no concurrency limit')}
-            {card('Provider cost', cost(org.provider.cost), null)}
-            {card('Reconciliation issues', org.recon_issues, () => setFilter({ tenant: org.tenant_id, recon: 'issues' }), org.recon_issues ? '#b91c1c' : '#0f172a')}
-          </div>
-          <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'flex-end',marginBottom:8}}>
-            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Adjust allowance
-              <select className="senda-input" style={{...sel,height:32}} value={adj.meter} onChange={e => setAdj({ ...adj, meter: e.target.value })}>{org.meters.map(m => <option key={m.meter} value={m.meter}>{m.meter}</option>)}</select>
-            </label>
-            {numInput(adj, setAdj, 'minutes', 'Minutes (+/−)', '50')}
-            <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2,flex:1,minWidth:200}}>Reason (required)
-              <input className="senda-input" style={{height:32,fontSize:13}} value={adj.reason} maxLength={300} onChange={e => setAdj({ ...adj, reason: e.target.value })}/>
-            </label>
-            <button className="senda-btn senda-btn-sm" disabled={!adj.minutes || !adj.reason.trim()} onClick={saveAdjust}>Save adjustment</button>
-          </div>
-          <label style={{fontSize:12,color:'#334155',display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
-            <input type="checkbox" checked={adj.notify} onChange={e => setAdj({ ...adj, notify: e.target.checked })}/>
-            Notify the organization when adding minutes (email + dashboard notice)
-          </label>
-          {org.adjustments.length > 0 && <div style={{fontSize:12,color:'#64748b'}}>{org.adjustments.map((a, i) => <div key={i}>{fmtT(a.at)} · {a.meter} {a.minutes > 0 ? '+' : ''}{a.minutes} min · {a.reason} · {a.by}</div>)}</div>}
-          {org.notices.length > 0 && <div style={{fontSize:12,color:'#64748b',marginTop:6}}><b>Notices sent:</b>{org.notices.map((n, i) => <div key={i}>{fmtT(n.at)} · {n.meter} {n.threshold}% · {n.emailed ? 'emailed' : 'dashboard only'}</div>)}</div>}
-          {org.notifications && (
-            <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',fontSize:12}}>
-              <b style={{color:'#0f172a'}}>Who receives this org's bills &amp; alerts</b>
-              <div style={{color:'#64748b',margin:'3px 0 8px'}}>Currently going to — Email: <b>{org.notifications.emails.join(', ') || '—'}</b> · SMS/WhatsApp: <b>{org.notifications.phones.join(', ') || '—'}</b></div>
-              <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end'}}>
-                <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2,flex:1,minWidth:240}}>Email(s) for this org
-                  <input className="senda-input" style={{height:32,fontSize:13}} placeholder={org.notifications.account_emails.join(', ') || 'no account email — type one'} value={recipEdit.emails} onChange={e => setRecipEdit({ ...recipEdit, emails: e.target.value })}/>
-                </label>
-                <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2,flex:1,minWidth:240}}>Phone(s) for this org (SMS + WhatsApp)
-                  <input className="senda-input" style={{height:32,fontSize:13}} placeholder={org.notifications.account_phones.join(', ') || 'no account phone — type one'} value={recipEdit.phones} onChange={e => setRecipEdit({ ...recipEdit, phones: e.target.value })}/>
-                </label>
-                <button className="senda-btn senda-btn-sm" onClick={() => saveOrgRecipients(org.tenant_id)}>Save recipients</button>
+      {orgId && (() => {
+        const L = { fontSize:10.5, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.05em', marginBottom:8 };
+        const X = { border:'none', background:'none', color:'#94a3b8', fontWeight:700, cursor:'pointer', fontSize:16, lineHeight:1 };
+        const fmtDate = (t) => t ? new Date(t).toLocaleDateString() : '—';
+        const emails = recipEdit.emails.split(',').map(s => s.trim()).filter(Boolean);
+        const phones = recipEdit.phones.split(',').map(s => s.trim()).filter(Boolean);
+        const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        const phoneOk = (v) => /^\+?\d[\d\s-]{6,}$/.test(v);
+        const addEmail = () => { const v = recipAdd.email.trim(); if (!emailOk(v) || emails.includes(v)) return; setRecipEdit({ ...recipEdit, emails: [...emails, v].join(', ') }); setRecipAdd({ ...recipAdd, email: '' }); };
+        const addPhone = () => { const v = recipAdd.phone.trim(); if (!phoneOk(v) || phones.includes(v)) return; setRecipEdit({ ...recipEdit, phones: [...phones, v].join(', ') }); setRecipAdd({ ...recipAdd, phone: '' }); };
+        const chip = (val, onRemove) => <span key={val} style={{display:'inline-flex',alignItems:'center',gap:5,background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:6,padding:'3px 4px 3px 8px',fontSize:12,color:'#334155'}}>{val}<button onClick={onRemove} style={{border:'none',background:'none',cursor:'pointer',color:'#94a3b8',fontWeight:700,fontSize:12,lineHeight:1,padding:'0 2px'}}>✕</button></span>;
+        const statLine = (k, v) => <div style={{display:'flex',justifyContent:'space-between'}}><span style={{color:'#94a3b8'}}>{k}</span><span style={{color:'#334155',fontWeight:600}}>{v}</span></div>;
+        const statCell = (label, value, onClick, color) => (
+          <button key={label} disabled={!onClick} onClick={onClick} style={{textAlign:'left',background:'#fff',border:'none',padding:'10px 12px',cursor:onClick ? 'pointer' : 'default'}}>
+            <div style={{fontSize:16,fontWeight:700,color:color || '#0f172a'}}>{value}</div>
+            <div style={{fontSize:11,color:'#94a3b8',marginTop:1}}>{label}{onClick ? ' →' : ''}</div>
+          </button>
+        );
+        const sendDaily = () => { if (orgActionBusy) return; if (!window.confirm(`Send today's usage report to ${org.tenant}?\n(email + SMS + WhatsApp, live from the provider)`)) return; setOrgActionBusy('daily'); sendDailyReport(org.tenant_id); setTimeout(() => setOrgActionBusy(''), 3500); };
+        const sendBillNow = () => { if (orgActionBusy) return; if (!window.confirm(`Send last month's voice bill to ${org.tenant}?`)) return; setOrgActionBusy('bill'); sendBill(org.tenant_id); setTimeout(() => setOrgActionBusy(''), 3500); };
+        const twoCol = bp !== 'mobile' && (org?.meters?.length || 0) > 1;
+        return (
+          <div onClick={() => setOrgId(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,0.5)',zIndex:1000,display:'flex',justifyContent:'flex-end'}}>
+            <div onClick={e => e.stopPropagation()} style={{width:'100%',maxWidth: bp === 'mobile' ? '100%' : 560,background:'#fff',height:'100%',overflowY:'auto',boxShadow:'-12px 0 40px rgba(15,23,42,.22)'}}>
+            {!org ? (
+              <div style={{padding:'18px 20px',display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,fontSize:13}}>
+                <span style={{color:orgErr ? '#b91c1c' : '#64748b'}}>{orgErr || 'Loading organization…'}</span>
+                <button onClick={() => setOrgId(null)} style={X}>✕</button>
               </div>
-              <div style={{color:'#94a3b8',fontSize:11,marginTop:4}}>Leave a box blank to use the org's owners/admins. Your global extra recipients are always added. SMS sender: <b>{org.notifications.bill_sms_sender_id || <i style={{color:'#b45309'}}>not set — set it in Monthly billing or SMS won't send</i>}</b>{org.notifications.whatsapp_template ? <> · WhatsApp template: <b>{org.notifications.whatsapp_template}</b></> : <> · <i style={{color:'#b45309'}}>no WhatsApp template set</i></>}</div>
+            ) : (<>
+              <div style={{position:'sticky',top:0,background:'#fff',borderBottom:'1px solid #eef1f5',padding:'14px 20px',zIndex:2,display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:10}}>
+                <div style={{minWidth:0}}>
+                  <div style={{fontSize:15,fontWeight:700,color:'#0f172a',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{org.tenant}</div>
+                  <div style={{fontSize:11.5,color:'#94a3b8',marginTop:2}}>{org.plan?.name || 'No plan'} · {fmtDate(org.period.start)} – {fmtDate(org.period.end)}</div>
+                </div>
+                <button onClick={() => setOrgId(null)} style={X} aria-label="Close">✕</button>
+              </div>
+
+              <div style={{padding:'16px 20px',display:'flex',flexDirection:'column',gap:18}}>
+                {/* Voice allowance */}
+                <div>
+                  <div style={L}>Voice allowance</div>
+                  <div style={{display:'grid',gridTemplateColumns: twoCol ? '1fr 1fr' : '1fr',gap:12}}>
+                    {org.meters.map(m => {
+                      const pct = m.configured ? Math.min(100, Math.round(m.percent || 0)) : 0;
+                      const barColor = m.exhausted ? '#dc2626' : (m.percent >= 80 ? '#d97706' : BRAND);
+                      return (
+                        <div key={m.meter} style={{border:'1px solid #e9edf3',borderRadius:8,padding:'12px 13px'}}>
+                          <div style={{fontSize:10.5,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.05em'}}>{m.meter}</div>
+                          {m.configured ? (<>
+                            <div style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:'3px 0 8px'}}>{fmtN(m.used, 0)} <span style={{fontSize:12,fontWeight:500,color:'#94a3b8'}}>/ {fmtN(m.limit, 0)} min</span></div>
+                            <div style={{height:5,borderRadius:3,background:'#eef2f7',overflow:'hidden',marginBottom:9}}><div style={{height:'100%',width:`${pct}%`,background:barColor,borderRadius:3}}/></div>
+                            <div style={{display:'flex',flexDirection:'column',gap:3,fontSize:12}}>
+                              {statLine('Used', `${fmtN(m.used, 0)} min`)}
+                              {statLine('Reserved', `${fmtN(m.reserved, 0)} min`)}
+                              {statLine('Available', `${fmtN(m.remaining, 0)} min`)}
+                              {statLine('Usage', `${fmtN(m.percent, 0)}%`)}
+                            </div>
+                          </>) : (
+                            <div style={{marginTop:6,fontSize:12.5,color:'#64748b'}}>Not configured<div style={{fontSize:11,color:'#94a3b8',marginTop:2}}>No {m.meter} allowance on the {org.plan?.name || 'current'} plan.</div></div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Operational & financial */}
+                <div>
+                  <div style={L}>Operational &amp; financial</div>
+                  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:1,background:'#e9edf3',border:'1px solid #e9edf3',borderRadius:8,overflow:'hidden'}}>
+                    {statCell('Calls in progress', org.active_calls)}
+                    {statCell('Concurrency limit', org.concurrent_limit || 'No limit')}
+                    {statCell('Provider cost', cost(org.provider.cost))}
+                    {statCell('Reconciliation issues', org.recon_issues || 0, org.recon_issues ? () => { setFilter({ tenant: org.tenant_id, recon: 'issues' }); setOrgId(null); } : null, org.recon_issues ? '#b91c1c' : undefined)}
+                  </div>
+                </div>
+
+                {/* Manage voice allowance */}
+                <div>
+                  <div style={L}>Manage voice allowance</div>
+                  <div style={{border:'1px solid #e9edf3',borderRadius:8,padding:'12px 13px',display:'flex',flexDirection:'column',gap:10}}>
+                    <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end'}}>
+                      <label style={{fontSize:11.5,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Direction
+                        <select className="senda-input" style={{height:32,fontSize:13,minWidth:120}} value={adj.meter} onChange={e => setAdj({ ...adj, meter: e.target.value })}>{org.meters.map(m => <option key={m.meter} value={m.meter}>{m.meter}</option>)}</select>
+                      </label>
+                      <label style={{fontSize:11.5,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Type
+                        <div style={{display:'inline-flex',background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:7,padding:2}}>
+                          {['add','deduct'].map(mode => (
+                            <button key={mode} onClick={() => setAdj({ ...adj, mode })} style={{border:'none',borderRadius:5,padding:'5px 12px',fontSize:12,fontWeight:600,cursor:'pointer',textTransform:'capitalize',background: adj.mode === mode ? '#fff' : 'transparent',color: adj.mode === mode ? '#0f172a' : '#64748b',boxShadow: adj.mode === mode ? '0 1px 2px rgba(16,24,40,.08)' : 'none'}}>{mode}</button>
+                          ))}
+                        </div>
+                      </label>
+                      <label style={{fontSize:11.5,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Minutes
+                        <input className="senda-input" type="number" min="0" style={{height:32,width:90,fontSize:13}} value={adj.minutes} onChange={e => setAdj({ ...adj, minutes: e.target.value })} placeholder="50"/>
+                      </label>
+                    </div>
+                    <label style={{fontSize:11.5,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Reason (required)
+                      <input className="senda-input" style={{height:32,fontSize:13}} value={adj.reason} maxLength={300} onChange={e => setAdj({ ...adj, reason: e.target.value })} placeholder="e.g. paid top-up, correction"/>
+                    </label>
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}>
+                      <label style={{fontSize:12,color:'#334155',display:'flex',alignItems:'center',gap:6,cursor:'pointer'}}>
+                        <input type="checkbox" checked={adj.notify} onChange={e => setAdj({ ...adj, notify: e.target.checked })}/>Notify the organization (when adding)
+                      </label>
+                      <button className="senda-btn senda-btn-sm" disabled={!adj.minutes || Number(adj.minutes) <= 0 || !adj.reason.trim()} onClick={saveAdjust}>Save adjustment</button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Recent notifications */}
+                <div>
+                  <div style={{...L,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                    <span>Recent notifications</span>
+                    {org.notices.length > 0 && <button onClick={() => { setNoticeFilter({ tenant: org.tenant_id }); setOrgId(null); }} style={{border:'none',background:'none',color:BRAND,fontWeight:600,fontSize:11,cursor:'pointer',textTransform:'none',letterSpacing:0}}>View all →</button>}
+                  </div>
+                  {org.notices.length === 0 ? <div style={{fontSize:12.5,color:'#94a3b8'}}>No usage notifications yet.</div> : (
+                    <table style={{width:'100%',borderCollapse:'collapse',fontSize:12}}>
+                      <tbody>
+                        {org.notices.slice(0, 4).map((n, i) => {
+                          const sentCh = [n.emailed && 'Email', n.sms_sent && 'SMS', n.whatsapp_sent && 'WhatsApp'].filter(Boolean);
+                          return (
+                            <tr key={i} style={{borderTop: i ? '1px solid #f1f5f9' : 'none'}}>
+                              <td style={{padding:'6px 8px 6px 0',color:'#64748b',whiteSpace:'nowrap'}}>{fmtT(n.at)}</td>
+                              <td style={{padding:'6px 8px',color:'#334155'}}>{n.meter}</td>
+                              <td style={{padding:'6px 8px',fontWeight:700,color: n.threshold >= 100 ? '#b91c1c' : n.threshold >= 90 ? '#b45309' : '#334155'}}>{n.threshold}%</td>
+                              <td style={{padding:'6px 8px',color:'#64748b'}}>{sentCh.length ? sentCh.join(', ') : 'Dashboard'}</td>
+                              <td style={{padding:'6px 0 6px 8px',textAlign:'right',fontWeight:600,color: sentCh.length ? '#15803d' : '#64748b'}}>{sentCh.length ? 'Sent' : 'Delivered'}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+
+                {/* Billing & notification recipients */}
+                {org.notifications && (
+                  <div>
+                    <div style={L}>Billing &amp; notification recipients</div>
+                    <div style={{fontSize:11.5,color:'#64748b',marginBottom:4}}>Email recipients</div>
+                    <div style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:6}}>
+                      {emails.length ? emails.map((e, i) => chip(e, () => setRecipEdit({ ...recipEdit, emails: emails.filter((_, j) => j !== i).join(', ') })))
+                        : <span style={{fontSize:11.5,color:'#94a3b8'}}>Using owners/admins{org.notifications.account_emails?.length ? `: ${org.notifications.account_emails.join(', ')}` : ''}</span>}
+                    </div>
+                    <div style={{display:'flex',gap:6,marginBottom:12}}>
+                      <input className="senda-input" style={{height:30,fontSize:12.5,flex:1}} placeholder="add email…" value={recipAdd.email} onChange={e => setRecipAdd({ ...recipAdd, email: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addEmail(); } }}/>
+                      <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!emailOk(recipAdd.email.trim())} onClick={addEmail}>Add</button>
+                    </div>
+                    <div style={{fontSize:11.5,color:'#64748b',marginBottom:4}}>SMS / WhatsApp recipients</div>
+                    <div style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:6}}>
+                      {phones.length ? phones.map((p, i) => chip(p, () => setRecipEdit({ ...recipEdit, phones: phones.filter((_, j) => j !== i).join(', ') })))
+                        : <span style={{fontSize:11.5,color:'#94a3b8'}}>Using owners/admins{org.notifications.account_phones?.length ? `: ${org.notifications.account_phones.join(', ')}` : ''}</span>}
+                    </div>
+                    <div style={{display:'flex',gap:6,marginBottom:10}}>
+                      <input className="senda-input" style={{height:30,fontSize:12.5,flex:1}} placeholder="add phone (+255…)" value={recipAdd.phone} onChange={e => setRecipAdd({ ...recipAdd, phone: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addPhone(); } }}/>
+                      <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!phoneOk(recipAdd.phone.trim())} onClick={addPhone}>Add</button>
+                    </div>
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}>
+                      <span style={{fontSize:10.5,color:'#94a3b8'}}>SMS sender: {org.notifications.bill_sms_sender_id || <i style={{color:'#b45309'}}>not set</i>} · WA template: {org.notifications.whatsapp_template || <i style={{color:'#b45309'}}>not set</i>}</span>
+                      <button className="senda-btn senda-btn-sm" onClick={() => saveOrgRecipients(org.tenant_id)}>Save recipients</button>
+                    </div>
+                    {(org.notifications.extra_emails?.length > 0 || org.notifications.extra_phones?.length > 0) && (
+                      <div style={{fontSize:10.5,color:'#94a3b8',marginTop:4}}>Global extras always added: {[...(org.notifications.extra_emails || []), ...(org.notifications.extra_phones || [])].join(', ')}</div>
+                    )}
+                    <div style={{fontSize:10.5,color:'#94a3b8',marginTop:2}}>Blank = the organization's owners/admins.</div>
+                  </div>
+                )}
+
+                {/* Call failure alerts link */}
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,paddingTop:2}}>
+                  <span style={{fontSize:12.5,color:'#64748b'}}>Forwarded-line / call-failure alerts</span>
+                  <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setActive('voicealerts')}>Call Failure Alert Settings →</button>
+                </div>
+
+                {/* Organization actions */}
+                <div>
+                  <div style={L}>Organization actions</div>
+                  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+                    <button className="senda-btn senda-btn-sm" disabled={!!orgActionBusy} onClick={sendDaily}>{orgActionBusy === 'daily' ? 'Sending…' : "Send today's usage"}</button>
+                    <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!!orgActionBusy} onClick={sendBillNow}>{orgActionBusy === 'bill' ? 'Sending…' : "Send last month's bill"}</button>
+                  </div>
+                </div>
+              </div>
+            </>)}
             </div>
-          )}
-          <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
-            <b style={{color:'#b45309',fontSize:12}}>⚠ Forwarded line / call-failure alerts</b>
-            <span style={{fontSize:11.5,color:'#94a3b8'}}>Edit the message, choose the WhatsApp template and send alerts on their own page.</span>
-            <span style={{flex:1}}/>
-            <button className="senda-btn senda-btn-sm" onClick={() => setActive('voicealerts')}>Open Call Failure Alerts →</button>
           </div>
-          <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
-            <button className="senda-btn senda-btn-sm" onClick={() => sendDailyReport(org.tenant_id)}>Send today’s usage</button>
-            <span style={{fontSize:11.5,color:'#94a3b8'}}>Minutes used today (email + SMS + WhatsApp), live from the provider.</span>
-            <span style={{flex:1}}/>
-            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => sendBill(org.tenant_id)}>Send bill (last month)</button>
-          </div>
-          </>)}
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       <div style={{borderTop:'1px solid #e2e8f0',margin:'4px 0 16px',paddingTop:16,fontSize:12.5,fontWeight:700,color:'#0f172a',letterSpacing:'.01em',display:'flex',alignItems:'center',gap:8}}>
         Settings &amp; configuration
