@@ -20910,6 +20910,25 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
   const fields = AI_CREDENTIAL_FIELDS[providerType] || [];
   const setCred = (key, value) => setCreds(prev => ({ ...prev, [key]: value }));
   const canSubmit = name.trim() && !saving;
+  // Scope: null = global (every organization). An id = this key is used only for that organization's analysis.
+  const [tenantId, setTenantId]         = useState(row?.tenant || null);
+  const [tenantName, setTenantName]     = useState(row?.tenant_name || '');
+  const [orgQuery, setOrgQuery]         = useState('');
+  const [orgResults, setOrgResults]     = useState([]);
+  const [orgSearching, setOrgSearching] = useState(false);
+  useEffect(() => {
+    const q = orgQuery.trim();
+    if (q.length < 2) { setOrgResults([]); return; }
+    let alive = true; setOrgSearching(true);
+    const timer = setTimeout(() => {
+      voiceAdminFetch(`/voice/admin/tenants/?q=${encodeURIComponent(q)}`, {}, onLogout).then(res => {
+        if (!alive) return;
+        setOrgResults(res.success ? (res.data || []) : []);
+        setOrgSearching(false);
+      });
+    }, 300);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [orgQuery, onLogout]);
   // The recommended models, listed for picking. A new credential starts with the best of each already chosen.
   const [catalog, setCatalog] = useState(null);
   useEffect(() => {
@@ -20932,7 +20951,7 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
         if (credentials[key] !== undefined) credentials[key] = Number(credentials[key]);
       }
     }
-    const payload = { name: name.trim(), provider_type: providerType, is_active: isActive, is_default: isDefault };
+    const payload = { name: name.trim(), provider_type: providerType, is_active: isActive, is_default: isDefault, tenant: tenantId };
     // Editing: only send credentials the admin actually typed (the backend
     // merges rather than replaces on update, so a blank field keeps its saved value).
     if (isNew || Object.keys(credentials).length > 0) payload.credentials = credentials;
@@ -21011,6 +21030,35 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
             <input type="checkbox" checked={isDefault} onChange={e=>setIsDefault(e.target.checked)}/>
             Default provider for its type
           </label>
+
+          <div style={{display:'flex',flexDirection:'column',gap:6,borderTop:'1px solid #f1f5f9',paddingTop:14}}>
+            <label style={{fontSize:11,fontWeight:700,color:'#475569'}}>Used by</label>
+            {tenantId ? (
+              <div style={{display:'flex',alignItems:'center',gap:8,justifyContent:'space-between',background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:8,padding:'8px 12px'}}>
+                <span style={{fontSize:12.5,color:'#1e40af',fontWeight:600}}>Only this organization: {tenantName || tenantId}</span>
+                <button type="button" onClick={()=>{ setTenantId(null); setTenantName(''); setOrgQuery(''); }}
+                  style={{fontSize:11,fontWeight:700,color:BRAND,background:'none',border:'none',cursor:'pointer',whiteSpace:'nowrap'}}>Make global</button>
+              </div>
+            ) : (
+              <>
+                <div style={{fontSize:11,color:'#94a3b8'}}>Global — every organization. To use this key for only one organization's analysis, search and pick it below.</div>
+                <input value={orgQuery} onChange={e=>setOrgQuery(e.target.value)} placeholder="Search an organization by name…"
+                  className="senda-input" style={{height:38,fontSize:13}}/>
+                {orgQuery.trim().length >= 2 && (
+                  <div style={{border:'1px solid #e2e8f0',borderRadius:8,maxHeight:170,overflowY:'auto'}}>
+                    {orgSearching ? <div style={{padding:'8px 12px',fontSize:12,color:'#94a3b8'}}>Searching…</div>
+                      : orgResults.length === 0 ? <div style={{padding:'8px 12px',fontSize:12,color:'#94a3b8'}}>No organizations found.</div>
+                      : orgResults.map(o => (
+                        <button type="button" key={o.id} onClick={()=>{ setTenantId(o.id); setTenantName(o.name); setOrgResults([]); setOrgQuery(''); }}
+                          style={{display:'block',width:'100%',textAlign:'left',padding:'8px 12px',border:'none',borderTop:'1px solid #f1f5f9',background:'#fff',fontSize:12.5,color:'#334155',cursor:'pointer'}}>
+                          {o.name}{o.subdomain ? <span style={{color:'#94a3b8'}}> · {o.subdomain}</span> : null}
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
         <div style={{borderTop:'1px solid #e2e8f0',padding:'14px 20px',display:'flex',gap:8}}>
@@ -21219,7 +21267,7 @@ function AIProvidersTab() {
         <div>
           <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>AI Provider</h2>
           <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0',maxWidth:640,lineHeight:1.45}}>
-            One global AI credential for every organization's post-call analysis and AI-assisted flow steps. Organizations only switch analysis on or off — they never see this key.
+            AI credentials for post-call analysis and AI-assisted flow steps. A credential is global (every organization) by default; you can also assign a key to a single organization using the “Used by” field. Organizations only switch analysis on or off — they never see these keys.
           </p>
         </div>
         <button onClick={()=>setEditing({})}
@@ -21240,6 +21288,7 @@ function AIProvidersTab() {
             <tr style={{background:'#f8fafc',textAlign:'left'}}>
               <th style={th}>Name</th>
               <th style={th}>Type</th>
+              <th style={th}>Used by</th>
               <th style={th}>Configured fields</th>
               <th style={th}>Active</th>
               <th style={th}>Default</th>
@@ -21248,9 +21297,9 @@ function AIProvidersTab() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={6} style={{padding:24,textAlign:'center',color:'#94a3b8'}}>Loading…</td></tr>
+              <tr><td colSpan={7} style={{padding:24,textAlign:'center',color:'#94a3b8'}}>Loading…</td></tr>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={6} style={{padding:24,textAlign:'center',color:'#94a3b8'}}>
+              <tr><td colSpan={7} style={{padding:24,textAlign:'center',color:'#94a3b8'}}>
                 No AI provider configured yet — post-call analysis will do nothing until one is added.
               </td></tr>
             ) : rows.map(row => (
@@ -21258,6 +21307,11 @@ function AIProvidersTab() {
               <tr style={{borderTop:'1px solid #f1f5f9'}}>
                 <td style={{...td,fontWeight:600,color:'#0f172a'}}>{row.name}</td>
                 <td style={td}>{AI_PROVIDER_TYPES.find(p=>p.value===row.provider_type)?.label || row.provider_type}</td>
+                <td style={td}>
+                  {row.tenant_name
+                    ? <span style={{fontSize:11,fontWeight:700,color:'#1e40af',background:'#dbeafe',borderRadius:999,padding:'3px 9px'}}>{row.tenant_name}</span>
+                    : <span style={{color:'#94a3b8'}}>Global</span>}
+                </td>
                 <td style={td}>
                   {(row.configured_fields||[]).length === 0
                     ? <span style={{color:'#94a3b8'}}>—</span>
@@ -21295,7 +21349,7 @@ function AIProvidersTab() {
               </tr>
               {tests[row.id] && !tests[row.id].running && (
                 <tr>
-                  <td colSpan={6} style={{padding:'0 16px 12px'}}>
+                  <td colSpan={7} style={{padding:'0 16px 12px'}}>
                     <div style={{border:'1px solid ' + (tests[row.id].ok ? '#a7f3d0' : '#fecaca'), background: tests[row.id].ok ? '#ecfdf5' : '#fef2f2', borderRadius:10, padding:'10px 14px', fontSize:12.5}}>
                       <b style={{color: tests[row.id].ok ? '#047857' : '#b91c1c'}}>{tests[row.id].ok ? 'Working' : 'Not working'}</b>
                       {(tests[row.id].checks || []).map((c, i) => (
