@@ -103,7 +103,6 @@ function CallCenterPlans() {
                   </span>
                 )}
                 <h3 className="text-xl font-bold text-[#0B1B3F]">{p.name}</h3>
-                <p className="mt-1 min-h-[40px] text-sm text-[#4B5565]">{p.summary}</p>
                 <div className="mt-4 min-h-[56px]">
                   {p.price !== null ? (
                     <>
@@ -116,10 +115,7 @@ function CallCenterPlans() {
                       <Tag tone="amber">{tr("To be confirmed", "Itathibitishwa")}</Tag>
                     </>
                   ) : (
-                    <>
-                      <p className="text-lg font-bold text-[#0B1B3F]">{tr("Quoted for you", "Bei maalum kwako")}</p>
-                      <p className="text-xs text-[#5B6575]">{tr("Based on call volume and integrations", "Kulingana na idadi ya simu na miunganisho")}</p>
-                    </>
+                    <p className="text-lg font-bold text-[#0B1B3F]">{tr("Quoted for you", "Bei maalum kwako")}</p>
                   )}
                 </div>
                 <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-[#0B1B3F]">
@@ -158,7 +154,6 @@ function CallCenterPlans() {
             <p className="mt-1 text-2xl font-extrabold text-[#0B1B3F]">
               {ONBOARDING_FEE.amount !== null ? fmtTZS(ONBOARDING_FEE.amount) : tr("Amount to be confirmed", "Kiasi kitathibitishwa")}
             </p>
-            <p className="text-sm text-[#5B6575]">{tr("Charged once, separate from the monthly plan.", "Hulipwa mara moja, tofauti na mpango wa kila mwezi.")}</p>
           </div>
           <ul className="grid gap-2 text-sm text-[#3F4A5A] sm:grid-cols-3">
             {ONBOARDING_FEE.covers.map((c) => (
@@ -282,17 +277,7 @@ export default function Pricing() {
               <TierCards tiers={WA_TIERS} unit={tr("message", "ujumbe")} ctaTo="/signup" ctaLabel={getStarted} />
             </>
           )}
-          {tab === "calls" && (
-            <>
-              <p className="mb-8 text-[#4B5565]">
-                {tr(
-                  "Monthly plans by team size, plus a one-time onboarding fee. Choose a plan to book a demo with it selected.",
-                  "Mipango ya kila mwezi kulingana na ukubwa wa timu, pamoja na ada ya kuanza ya mara moja. Chagua mpango ili uombe onyesho ukiwa umeuchagua.",
-                )}
-              </p>
-              <CallCenterPlans />
-            </>
-          )}
+          {tab === "calls" && <CallCenterPlans />}
         </div>
       </Section>
 
