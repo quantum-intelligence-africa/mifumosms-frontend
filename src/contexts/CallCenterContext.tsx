@@ -127,19 +127,27 @@ function startRingtone(): () => void {
     const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return () => undefined;
     const ctx = new AudioCtx();
+    // A tab that was backgrounded (or an autoplay policy) can leave the context suspended — resume so it actually sounds.
+    void ctx.resume?.();
     const gain = ctx.createGain();
     gain.gain.value = 0;
     gain.connect(ctx.destination);
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.value = 440;
-    osc.connect(gain);
-    osc.start();
-    // 0.4 s on / 0.2 s off / 0.4 s on / 2 s off, repeating.
+    // Two tones together (440 + 480 Hz, the classic telephone pair) give the recognisable "phone ringing" timbre,
+    // clearly louder than a single quiet sine so the agent can't miss it.
+    const oscs = [440, 480].map((f) => {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f;
+      o.connect(gain);
+      o.start();
+      return o;
+    });
+    const VOL = 0.3; // noticeably louder than before (was 0.15)
+    // Double-ring cadence: ring 0.4 s / gap 0.2 s / ring 0.4 s / ~2 s silence, repeating.
     const pattern = () => {
       const t = ctx.currentTime;
       [0, 0.6].forEach((offset) => {
-        gain.gain.setValueAtTime(0.15, t + offset);
+        gain.gain.setValueAtTime(VOL, t + offset);
         gain.gain.setValueAtTime(0, t + offset + 0.4);
       });
     };
@@ -148,7 +156,7 @@ function startRingtone(): () => void {
     return () => {
       clearInterval(timer);
       try {
-        osc.stop();
+        oscs.forEach((o) => o.stop());
         void ctx.close();
       } catch {
         /* already closed */
@@ -376,9 +384,18 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
     if (!incoming) return;
     const stopTone = incoming.ringing || incoming.audioMode === "handset" ? startRingtone() : () => undefined;
     const safety = setTimeout(() => setIncoming(null), INCOMING_SAFETY_MS);
+    // Flash the browser tab title so a call is obvious even when the agent is on another tab.
+    const originalTitle = document.title;
+    let flipped = false;
+    const titleTimer = setInterval(() => {
+      flipped = !flipped;
+      document.title = flipped ? "📞 Incoming call — SENDA" : originalTitle;
+    }, 1000);
     return () => {
       stopTone();
       clearTimeout(safety);
+      clearInterval(titleTimer);
+      document.title = originalTitle;
     };
   }, [incoming?.callId, incoming?.ringing, incoming?.audioMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
