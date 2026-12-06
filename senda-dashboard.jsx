@@ -16895,6 +16895,24 @@ function VoiceAlertsTab() {
         </div>
       )}
 
+      {/* Plan expiry reminders */}
+      {cfg && (
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:16,marginBottom:16}}>
+          <label style={{display:'flex',alignItems:'center',gap:8,fontSize:14,fontWeight:700,color:'#0f172a'}}>
+            <input type="checkbox" checked={!!cfg.plan_expiry_alert_enabled} onChange={e => setCfg({ ...cfg, plan_expiry_alert_enabled: e.target.checked })}/>
+            Remind organizations before their plan ends
+          </label>
+          <div style={{fontSize:12,color:'#64748b',margin:'4px 0 12px'}}>Each organization is reminded by SMS + WhatsApp + email before its call-center plan expires, so it renews before customer calls stop connecting. SENDA ops are emailed a summary too. One reminder per threshold, per subscription.</div>
+          <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3,maxWidth:260}}>Remind this many days before (comma-separated)
+            <input className="senda-input" style={{height:32}} value={cfg.plan_expiry_alert_days || ''} placeholder="7,3,1" onChange={e => setCfg({ ...cfg, plan_expiry_alert_days: e.target.value })}/>
+          </label>
+          <label style={{fontSize:12,color:'#64748b',display:'block',margin:'12px 0 3px'}}>Message sent to the organization (placeholders: {'{org}'} and {'{days}'})</label>
+          <textarea className="senda-input" style={{width:'100%',minHeight:70,fontSize:13,resize:'vertical'}} value={cfg.plan_expiry_alert_message || ''} placeholder={data?.default_expiry_message || ''} onChange={e => setCfg({ ...cfg, plan_expiry_alert_message: e.target.value })}/>
+          <div style={{fontSize:11,color:'#94a3b8',marginTop:3}}>Leave blank to use the default Swahili message. This same text is sent by SMS and WhatsApp.</div>
+          <button className="senda-btn senda-btn-sm" style={{marginTop:10}} onClick={saveCfg}>Save settings</button>
+        </div>
+      )}
+
       {/* Channels: WhatsApp template (from Meta) + SMS sender */}
       {cfg && (
         <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:16,marginBottom:16}}>
@@ -17018,6 +17036,16 @@ function VoiceUsageTab() {
   const [billCfg, setBillCfg] = useState(null);         // usage-based billing rates + schedule
   const [bills, setBills]     = useState([]);
   const [PAGE, setPageSize] = useAdminPageSize('voice-usage-calls');
+  const bp = useBreakpoint();
+  const [orgQuery, setOrgQuery]   = useState('');
+  const [orgSort, setOrgSort]     = useState({ key: 'customer_billable_minutes', dir: 'desc' });
+  const [numQuery, setNumQuery]   = useState('');
+  const [numSort, setNumSort]     = useState({ key: 'calls', dir: 'desc' });
+  const [callDetail, setCallDetail] = useState(null);   // a CallUsage row shown in the side drawer
+  const [allOrgs, setAllOrgs]     = useState([]);       // {id,name} captured on an unfiltered load, for the call-records org picker
+  const [colsOpen, setColsOpen]   = useState(false);
+  const [hiddenCols, setHiddenCols] = useState(() => { try { return JSON.parse(localStorage.getItem('voice-usage-call-cols') || '{}'); } catch { return {}; } });
+  const toggleCol = (key) => setHiddenCols(h => { const n = { ...h, [key]: !h[key] }; try { localStorage.setItem('voice-usage-call-cols', JSON.stringify(n)); } catch {} return n; });
 
   const q = (extra = {}) => {
     const params = new URLSearchParams({ range, ...extra });
@@ -17034,6 +17062,9 @@ function VoiceUsageTab() {
       setLoading(false);
       if (!res.success) { setError(errText(res, 'Could not load voice usage.')); return; }
       setError(null); setData(res.data);
+      if (Object.keys(filter).length === 0 && Array.isArray(res.data.by_organization)) {
+        setAllOrgs(res.data.by_organization.map(o => ({ id: o.tenant_id, name: o.tenant })));
+      }
     });
   };
   useEffect(load, [range, from, to, filter]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -17090,6 +17121,7 @@ function VoiceUsageTab() {
   };
   const removeRate = (id) => voiceAdminFetch(`/voice/admin/voice-usage/rates/${id}/`, { method: 'DELETE' }, onLogout).then(() => { loadRatesAndRequests(); load(); });
   const answerRequest = (r, action) => {
+    if (action === 'approve' && !window.confirm(`Approve and ADD ${Number(grant[r.id] || r.minutes)} ${r.meter} minute(s) to ${r.tenant}?\n\nConfirm payment has been received first — approving adds the minutes immediately.`)) return;
     voiceAdminFetch(`/voice/admin/voice-usage/requests/${r.id}/resolve/`, { method: 'POST', body: JSON.stringify({ action, minutes: Number(grant[r.id] || r.minutes) }) }, onLogout).then(res => {
       if (!res.success) { showToast?.(errText(res, 'Could not answer the request.'), 'error'); return; }
       showToast?.(action === 'approve' ? 'Approved: the minutes were added.' : 'Declined.', 'success'); loadRatesAndRequests(); load();
@@ -17121,6 +17153,9 @@ function VoiceUsageTab() {
     });
   };
   const saveAdjust = () => {
+    const mins = Number(adj.minutes);
+    const verb = mins >= 0 ? `Add ${mins}` : `Deduct ${Math.abs(mins)}`;
+    if (!window.confirm(`${verb} ${adj.meter} minute(s) for ${org?.tenant || 'this organization'}?\n\nReason: ${adj.reason}${adj.notify && mins > 0 ? '\n\nThe organization will be emailed.' : ''}`)) return;
     voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/adjust/`, { method: 'POST', body: JSON.stringify({ ...adj, minutes: Number(adj.minutes) }) }, onLogout).then(res => {
       if (!res.success) { showToast?.(errText(res, 'Could not save the adjustment.'), 'error'); return; }
       showToast?.(res.data?.notified ? 'Saved. The organization was emailed.' : 'Adjustment saved and recorded.', 'success');
@@ -17155,14 +17190,75 @@ function VoiceUsageTab() {
       {sub && <div style={{fontSize:10.5,color:'#94a3b8',marginTop:1}}>{sub}</div>}
     </button>
   );
+  // A more prominent primary KPI (label on top, larger value, thin accent rule) — for the headline metrics only.
+  const kpiTile = (label, value, { accent = '#0f172a', sub, onClick } = {}) => (
+    <button key={label} onClick={onClick} disabled={!onClick}
+      style={{textAlign:'left',width:'100%',background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',minWidth:0,cursor:onClick ? 'pointer' : 'default',transition:'border-color .12s,box-shadow .12s'}}
+      onMouseEnter={onClick ? e => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.boxShadow = '0 1px 5px rgba(16,24,40,.07)'; } : undefined}
+      onMouseLeave={onClick ? e => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = 'none'; } : undefined}>
+      <div style={{fontSize:10.5,color:'#64748b',fontWeight:600,textTransform:'uppercase',letterSpacing:'.03em'}}>{label}</div>
+      <div style={{fontSize:22,fontWeight:700,color:accent,lineHeight:1.1,marginTop:4,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{value}</div>
+      {sub && <div style={{fontSize:10.5,color:'#94a3b8',marginTop:3}}>{sub}</div>}
+    </button>
+  );
   // Even, responsive stat grid + a faint section label, so the many numbers read as grouped blocks, not one loose wall.
-  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(168px,1fr))',gap:8,marginBottom:8};
-  const groupLabel = {fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.04em',margin:'14px 0 6px'};
-  const th = {padding:'8px 10px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em',textAlign:'left'};
-  const td = {padding:'8px 10px',fontSize:13,verticalAlign:'top'};
-  const sel = {height:36,fontSize:13,width:'auto',minWidth:120};
+  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))',gap:8,marginBottom:4};
+  const kpiGrid  = {display:'grid',gridTemplateColumns: bp === 'mobile' ? 'repeat(2,1fr)' : 'repeat(auto-fit,minmax(176px,1fr))',gap:9,marginBottom:4};
+  const groupLabel = {fontSize:10.5,fontWeight:600,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em',margin:'13px 0 6px'};
+  const th = {padding:'9px 12px',fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.03em',textAlign:'left',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const thR = {...th, textAlign:'right'};
+  const td = {padding:'9px 12px',fontSize:12.5,verticalAlign:'middle',color:'#334155'};
+  const tdR = {...td, textAlign:'right', fontVariantNumeric:'tabular-nums', whiteSpace:'nowrap'};
+  const sel = {height:34,fontSize:12.5,width:'auto',minWidth:120};
+  const sectionCard = {background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,marginBottom:16,overflow:'hidden'};
+  const sectionHead = {padding:'11px 15px',borderBottom:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'};
+  const sectionTitle = {fontSize:13,fontWeight:700,color:'#0f172a'};
+  const searchInput = {height:32,fontSize:12.5,width:200,maxWidth:'46vw'};
   const T = data?.totals;
-  const filterLabel = Object.entries(filter).map(([k, v]) => `${k}: ${v}`).join(', ');
+  const activeFilters = Object.values(filter).filter(Boolean).length;
+  const setF = (key, val) => setFilter(f => { const n = { ...f }; if (val) n[key] = val; else delete n[key]; return n; });
+
+  // Sorting / searching for the loaded (client-side) org & number tables.
+  const costSum = (obj) => Object.values(obj || {}).reduce((s, v) => s + Number(v || 0), 0);
+  const arrow = (st, key) => st.key === key ? (st.dir === 'asc' ? ' ↑' : ' ↓') : '';
+  const sortTh = (label, key, st, setSt, align = 'left') => (
+    <th style={{...(align === 'right' ? thR : th), cursor:'pointer', userSelect:'none'}} onClick={() => setSt(s => ({ key, dir: s.key === key && s.dir === 'desc' ? 'asc' : 'desc' }))} title="Sort">{label}<span style={{color:BRAND}}>{arrow(st, key)}</span></th>
+  );
+  const cmpBy = (st, special) => (a, b) => {
+    const d = st.dir === 'asc' ? 1 : -1; const k = st.key;
+    if (special && special[k]) return d * (special[k](a) - special[k](b));
+    const av = a[k], bv = b[k];
+    if (typeof av === 'string' || typeof bv === 'string') return d * String(av || '').localeCompare(String(bv || ''));
+    return d * ((av ?? 0) - (bv ?? 0));
+  };
+  const orgRows = (data?.by_organization || [])
+    .filter(r => !orgQuery || (r.tenant || '').toLowerCase().includes(orgQuery.toLowerCase()))
+    .slice().sort(cmpBy(orgSort, { provider_cost: r => costSum(r.provider_cost) }));
+  const numRows = (data?.by_number || [])
+    .filter(r => !numQuery || String(r.number || '').toLowerCase().includes(numQuery.toLowerCase()))
+    .slice().sort(cmpBy(numSort, { provider_cost: r => costSum(r.provider_cost) }));
+
+  // Call-records columns (for the visibility menu + the table body). Time always shown.
+  const dirPill = (dir) => <span style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:11,fontWeight:600,color: dir === 'inbound' ? '#1d4ed8' : '#7c3aed'}}><i style={{width:6,height:6,borderRadius:'50%',background: dir === 'inbound' ? '#1d4ed8' : '#7c3aed'}}/>{dir === 'inbound' ? 'In' : 'Out'}</span>;
+  const HANDLER = { ai:['AI','#ecfeff','#0e7490'], human:['Human','#f0fdf4','#15803d'], ivr:['IVR','#eff6ff','#1d4ed8'] };
+  const handlerPill = (h) => { const m = HANDLER[h]; return m ? <span style={{fontSize:10.5,fontWeight:700,padding:'1px 7px',borderRadius:999,background:m[1],color:m[2]}}>{m[0]}</span> : <span style={{color:'#94a3b8'}}>{h || '—'}</span>; };
+  const CALL_COLS = [
+    { key:'started_at', label:'Time', always:true, render:r => <span style={{whiteSpace:'nowrap'}}>{fmtT(r.started_at)}</span> },
+    { key:'tenant', label:'Organization', render:r => <span style={{fontWeight:600,color:'#0f172a'}}>{r.tenant}</span> },
+    { key:'direction', label:'Dir', render:r => dirPill(r.direction) },
+    { key:'handled_by', label:'Handled', render:r => handlerPill(r.handled_by) },
+    { key:'call_seconds', label:'Call s', align:'right', render:r => r.call_seconds },
+    { key:'connected_seconds', label:'Conn. s', align:'right', render:r => r.connected_seconds },
+    { key:'customer_billable_minutes', label:'Cust. min', align:'right', render:r => fmtN(r.customer_billable_minutes, 2) },
+    { key:'provider_duration_seconds', label:'Prov. s', align:'right', render:r => r.provider_duration_seconds ?? '—' },
+    { key:'provider_billable_minutes', label:'Prov. min', align:'right', render:r => r.provider_billable_minutes ?? '—' },
+    { key:'provider_amount', label:'Cost', align:'right', render:r => r.provider_amount ? `${r.provider_currency} ${r.provider_amount}` : '—' },
+    { key:'expected_cost', label:'Expected', align:'right', render:r => r.expected_cost ?? '—' },
+    { key:'recon_status', label:'Reconciliation', render:r => { const [label, color] = RECON[r.recon_status] || [r.recon_status, '#64748b']; return <span style={{color,fontWeight:600,whiteSpace:'nowrap'}} title={r.recon_note || ''}>{label}{r.recon_note ? <span style={{color:'#94a3b8',marginLeft:4,fontWeight:400,cursor:'help'}}>ⓘ</span> : null}</span>; } },
+  ];
+  const visibleCols = CALL_COLS.filter(c => !hiddenCols[c.key]);
+  const RECON_PICK = [['issues','Any issue'],['matched','Matched'],['duration_mismatch','Duration mismatch'],['cost_mismatch','Cost mismatch'],['pending_provider_data','Pending provider data'],['missing_provider_record','Missing provider record'],['needs_review','Needs review']];
+  const orgPickList = allOrgs.length ? allOrgs : (data?.by_organization || []).map(o => ({ id: o.tenant_id, name: o.tenant }));
   const numInput = (obj, setObj, key, label, ph = '') => (
     <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>{label}
       <input className="senda-input" style={{height:32,fontSize:13,width:130}} value={obj[key] ?? ''} placeholder={ph} onChange={e => setObj({ ...obj, [key]: e.target.value })}/>
@@ -17173,55 +17269,70 @@ function VoiceUsageTab() {
   );
 
   return (
-    <div style={{padding:24}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12,flexWrap:'wrap',gap:10}}>
-        <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Voice Usage &amp; Billing</h2>
-          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            {data?.timezone || '…'}{data ? ` · ${data.period.from} → ${data.period.to}` : ''}
-          </p>
+    <div style={{padding: bp === 'mobile' ? '16px 14px' : '22px 24px', maxWidth:1500, margin:'0 auto'}}>
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:12,flexWrap:'wrap',gap:12}}>
+        <div style={{minWidth:0}}>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>Voice Usage &amp; Billing</h2>
+          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0',maxWidth:720,lineHeight:1.4}}>Monitor voice activity, manage organization allowances, reconcile provider costs and manage monthly billing.</p>
         </div>
-        <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
-          <select className="senda-input" value={range} onChange={e => setRange(e.target.value)} style={sel} aria-label="Period">
-            <option value="today">Today</option><option value="last_7">Last 7 days</option><option value="this_month">This month</option><option value="last_month">Last month</option><option value="custom">Custom range</option>
-          </select>
-          {range === 'custom' && <><input type="date" className="senda-input" style={{...sel,minWidth:140}} value={from} onChange={e => setFrom(e.target.value)}/><input type="date" className="senda-input" style={{...sel,minWidth:140}} value={to} onChange={e => setTo(e.target.value)}/></>}
+        <div style={{display:'flex',gap:7,flexWrap:'wrap',alignItems:'center'}}>
+          <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={busy} onClick={reconcileNow} title="Re-check this period's calls against the provider's reported costs">{busy ? 'Reconciling…' : '↻ Reconcile'}</button>
           <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={exportCsv}>Export CSV</button>
         </div>
       </div>
 
-      {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10}}>{error}</div>}
-      {loading && !data && <div style={{color:'#94a3b8'}}>Loading…</div>}
+      {/* Reporting period toolbar */}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap',marginBottom:16}}>
+        <div style={{display:'inline-flex',background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:8,padding:3,gap:2}}>
+          {[['today','Today'],['last_7','Last 7 days'],['this_month','This month'],['last_month','Last month'],['custom','Custom']].map(([val, lbl]) => (
+            <button key={val} onClick={() => setRange(val)}
+              style={{border:'none',borderRadius:6,padding:'5px 11px',fontSize:12,fontWeight:600,cursor:'pointer',
+                background: range === val ? '#fff' : 'transparent', color: range === val ? '#0f172a' : '#64748b',
+                boxShadow: range === val ? '0 1px 2px rgba(16,24,40,.08)' : 'none'}}>{lbl}</button>
+          ))}
+        </div>
+        {range === 'custom' && <div style={{display:'flex',gap:6,alignItems:'center'}}><input type="date" className="senda-input" style={{...sel,minWidth:138}} value={from} onChange={e => setFrom(e.target.value)}/><span style={{color:'#94a3b8',fontSize:12}}>→</span><input type="date" className="senda-input" style={{...sel,minWidth:138}} value={to} onChange={e => setTo(e.target.value)}/></div>}
+        <div style={{fontSize:11.5,color:'#94a3b8',marginLeft:'auto',whiteSpace:'nowrap'}}>
+          {data ? <>{data.period.from} → {data.period.to} · {data.timezone}</> : 'Loading…'}
+        </div>
+      </div>
+
+      {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10,background:'#fef2f2',border:'1px solid #fecaca',borderRadius:8,padding:'8px 12px'}}>{error}</div>}
+      {loading && !data && <div style={{color:'#94a3b8',fontSize:13}}>Loading…</div>}
 
       {T && (
         <>
-          <div style={groupLabel}>Call volume</div>
+          {/* A. OVERVIEW */}
+          <div style={{...groupLabel, marginTop:0}}>Overview</div>
+          <div style={kpiGrid}>
+            {kpiTile('Incoming calls', fmtN(T.inbound_calls), { accent: BRAND, sub: `${fmtN(T.outbound_calls)} outgoing · ${fmtN(T.unique_callers)} callers`, onClick: () => setFilter({ direction: 'inbound' }) })}
+            {kpiTile('Answered', fmtN(T.answered), { accent: '#15803d', sub: `${fmtN(T.missed)} missed · ${fmtN(T.failed)} failed`, onClick: () => setFilter({ metric: 'answered' }) })}
+            {kpiTile('Connected minutes', fmtN(T.connected_minutes, 1), { sub: 'agent or AI on the line' })}
+            {kpiTile('Customer-billable min', fmtN(T.customer_billable_minutes, 1), { sub: "by each plan's policy" })}
+            {kpiTile('Provider cost', cost(T.provider_cost), { sub: `${fmtN(T.calls_with_provider_cost)} of ${fmtN(T.calls_total)} calls` })}
+            {kpiTile('Reconciliation', `${fmtN(T.calls_with_provider_report)} / ${fmtN(T.calls_total)}`, { sub: 'calls matched to provider', onClick: () => setFilter({ recon: 'issues' }) })}
+          </div>
+
+          <div style={groupLabel}>Call handling</div>
           <div style={statGrid}>
             {card('Organizations using voice', fmtN(T.organizations), () => setFilter({}))}
-            {card('Unique callers', fmtN(T.unique_callers))}
-            {card('Incoming calls', fmtN(T.inbound_calls), () => setFilter({ direction: 'inbound' }))}
-            {card('Outgoing calls', fmtN(T.outbound_calls), () => setFilter({ direction: 'outbound' }))}
-            {card('Answered', fmtN(T.answered), () => setFilter({ metric: 'answered' }), '#15803d')}
             {card('Missed (all kinds)', fmtN(T.missed), () => setFilter({ metric: 'missed' }), '#dc2626')}
             {card('Failed', fmtN(T.failed), () => setFilter({ metric: 'failed' }), '#dc2626')}
-            {card('AI / person / transferred', `${fmtN(T.ai_handled)} / ${fmtN(T.human_handled)} / ${fmtN(T.transferred)}`)}
+            {card('AI handled', fmtN(T.ai_handled), () => setFilter({ handled_by: 'ai' }))}
+            {card('Person handled', fmtN(T.human_handled), () => setFilter({ handled_by: 'human' }))}
+            {card('Transferred', fmtN(T.transferred))}
           </div>
-          <div style={groupLabel}>Minutes &amp; cost</div>
-          <div style={statGrid}>
-            {card('Connected minutes', fmtN(T.connected_minutes, 1), null, '#172033', 'agent or AI on the line')}
-            {card('Customer-billable minutes', fmtN(T.customer_billable_minutes, 1), null, '#172033', "by each plan's policy")}
-            {card('Provider-reported cost', cost(T.provider_cost), null, '#172033', `${T.calls_with_provider_cost} of ${T.calls_total} calls`)}
-          </div>
+
           <div style={groupLabel}>Limits &amp; requests</div>
           <div style={statGrid}>
             {card('Minute requests waiting', fmtN(T.pending_minute_requests), null, T.pending_minute_requests ? '#d97706' : '#172033')}
             {card('Near their limit', fmtN(T.orgs_approaching_limit), null, '#d97706', '80% or more used')}
-            {card('Allowance used up', fmtN(T.orgs_exhausted), null, '#dc2626')}
+            {card('Allowance used up', fmtN(T.orgs_exhausted), null, T.orgs_exhausted ? '#dc2626' : '#172033')}
           </div>
-          <div style={{height:6}}/>
+          <div style={{height:10}}/>
 
           {(data.exhausted.length > 0 || data.approaching.length > 0) && (
-            <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'8px 12px',marginBottom:12,fontSize:12.5}}>
+            <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'9px 13px',marginBottom:16,fontSize:12.5,display:'flex',flexDirection:'column',gap:3}}>
               {data.exhausted.map((e, i) => <div key={'x' + i}><b style={{color:'#b91c1c'}}>Used up</b> · <a href="#!" onClick={ev => { ev.preventDefault(); setOrgId(e.tenant_id); }}>{e.tenant}</a> · {e.meter} {fmtN(e.used)} / {fmtN(e.limit)} min</div>)}
               {data.approaching.map((e, i) => <div key={'a' + i}><b style={{color:'#b45309'}}>{fmtN(e.percent)}%</b> · <a href="#!" onClick={ev => { ev.preventDefault(); setOrgId(e.tenant_id); }}>{e.tenant}</a> · {e.meter} {fmtN(e.used)} / {fmtN(e.limit)} min</div>)}
             </div>
@@ -17229,17 +17340,18 @@ function VoiceUsageTab() {
 
           {data.by_day.length > 0 && (() => {
             const max = Math.max(...data.by_day.map(x => x.inbound + x.outbound), 1);
-            const H = 120, plot = H - 22;
+            const H = 130, plot = H - 22;
             return (
-              <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'16px 18px',marginBottom:14}}>
-                <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:10,flexWrap:'wrap',marginBottom:16}}>
-                  <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Calls by day</div>
+              <div style={sectionCard}>
+                <div style={sectionHead}>
+                  <div style={sectionTitle}>Calls by day</div>
                   <div style={{display:'flex',gap:14,fontSize:11,color:'#64748b'}}>
                     <span style={{display:'inline-flex',alignItems:'center',gap:5}}><i style={{width:9,height:9,borderRadius:2,background:BRAND}}/>Incoming</span>
                     <span style={{display:'inline-flex',alignItems:'center',gap:5}}><i style={{width:9,height:9,borderRadius:2,background:'#bfdbfe'}}/>Outgoing</span>
                   </div>
                 </div>
-                <div style={{display:'flex',alignItems:'flex-end',gap:12,height:H,borderBottom:'1px solid #e2e8f0'}}>
+                <div style={{padding:'16px 18px'}}>
+                <div style={{display:'flex',alignItems:'flex-end',gap: bp === 'mobile' ? 6 : 12,height:H,borderBottom:'1px solid #e2e8f0'}}>
                   {data.by_day.map(d => {
                     const total = d.inbound + d.outbound;
                     const inH = Math.round((d.inbound / max) * plot);
@@ -17256,28 +17368,50 @@ function VoiceUsageTab() {
                     );
                   })}
                 </div>
-                <div style={{display:'flex',gap:12,marginTop:8}}>
+                <div style={{display:'flex',gap: bp === 'mobile' ? 6 : 12,marginTop:8}}>
                   {data.by_day.map(d => (
                     <div key={d.day} style={{flex:1,minWidth:0,textAlign:'center',fontSize:10.5,color:'#94a3b8',whiteSpace:'nowrap'}}>{d.day.slice(5)}</div>
                   ))}
+                </div>
                 </div>
               </div>
             );
           })()}
 
-          <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:14}}>
-            <div style={{padding:'10px 14px',fontSize:13,fontWeight:700,color:'#0f172a'}}>By organization</div>
+          {/* C. ORGANIZATION USAGE */}
+          <div style={sectionCard}>
+            <div style={sectionHead}>
+              <div style={sectionTitle}>Organization usage</div>
+              <input className="senda-input" style={searchInput} placeholder="Search organization…" value={orgQuery} onChange={e => setOrgQuery(e.target.value)} />
+            </div>
             <div style={{overflowX:'auto'}}>
               <table style={{width:'100%',borderCollapse:'collapse'}}>
-                <thead><tr style={{background:'#f8fafc'}}><th style={th}>Organization</th><th style={th}>In / out</th><th style={th}>Connected min</th><th style={th}>Customer-billable</th><th style={th}>Provider-billable</th><th style={th}>Variance</th><th style={th}>Provider cost</th><th style={th}>Issues</th></tr></thead>
+                <thead><tr>
+                  {sortTh('Organization', 'tenant', orgSort, setOrgSort)}
+                  {sortTh('In', 'inbound', orgSort, setOrgSort, 'right')}
+                  {sortTh('Out', 'outbound', orgSort, setOrgSort, 'right')}
+                  {sortTh('Connected min', 'connected_minutes', orgSort, setOrgSort, 'right')}
+                  {sortTh('Customer min', 'customer_billable_minutes', orgSort, setOrgSort, 'right')}
+                  {sortTh('Provider min', 'provider_billable_minutes', orgSort, setOrgSort, 'right')}
+                  {sortTh('Variance', 'variance_minutes', orgSort, setOrgSort, 'right')}
+                  {sortTh('Provider cost', 'provider_cost', orgSort, setOrgSort, 'right')}
+                  {sortTh('Issues', 'recon_issues', orgSort, setOrgSort, 'right')}
+                  <th style={thR}></th>
+                </tr></thead>
                 <tbody>
-                  {data.by_organization.length === 0 && <tr><td colSpan={8} style={{...td,color:'#94a3b8'}}>No calls in this period.</td></tr>}
-                  {data.by_organization.map(r => (
-                    <tr key={r.tenant_id} style={{borderTop:'1px solid #f1f5f9',cursor:'pointer'}} onClick={() => setOrgId(r.tenant_id)}>
-                      <td style={td}><b>{r.tenant}</b></td><td style={td}>{r.inbound} / {r.outbound}</td><td style={td}>{fmtN(r.connected_minutes, 1)}</td>
-                      <td style={td}>{fmtN(r.customer_billable_minutes, 1)}</td><td style={td}>{r.provider_billable_minutes === null ? '—' : fmtN(r.provider_billable_minutes, 1)}</td>
-                      <td style={td}>{r.variance_minutes === null ? '—' : fmtN(r.variance_minutes, 2)}</td><td style={td}>{cost(r.provider_cost)}</td>
-                      <td style={{...td,color:r.recon_issues ? '#b91c1c' : '#94a3b8',fontWeight:700}}>{r.recon_issues || '—'}</td>
+                  {orgRows.length === 0 && <tr><td colSpan={10} style={{...td,color:'#94a3b8',textAlign:'center',padding:'20px'}}>{data.by_organization.length ? 'No organization matches your search.' : 'No calls in this period.'}</td></tr>}
+                  {orgRows.map(r => (
+                    <tr key={r.tenant_id} style={{borderTop:'1px solid #f1f5f9',cursor:'pointer'}} onClick={() => setOrgId(r.tenant_id)}
+                      onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'} onMouseLeave={e => e.currentTarget.style.background = ''}>
+                      <td style={{...td,fontWeight:600,color:'#0f172a'}}>{r.tenant}</td>
+                      <td style={tdR}>{fmtN(r.inbound)}</td><td style={tdR}>{fmtN(r.outbound)}</td>
+                      <td style={tdR}>{fmtN(r.connected_minutes, 1)}</td>
+                      <td style={tdR}>{fmtN(r.customer_billable_minutes, 1)}</td>
+                      <td style={tdR}>{r.provider_billable_minutes === null ? '—' : fmtN(r.provider_billable_minutes, 1)}</td>
+                      <td style={{...tdR,color: r.variance_minutes && Math.abs(r.variance_minutes) > 0.01 ? '#b45309' : '#334155'}}>{r.variance_minutes === null ? '—' : fmtN(r.variance_minutes, 2)}</td>
+                      <td style={tdR}>{cost(r.provider_cost)}</td>
+                      <td style={tdR}>{r.recon_issues ? <span style={{display:'inline-block',minWidth:20,padding:'1px 7px',borderRadius:999,background:'#fee2e2',color:'#b91c1c',fontWeight:700,fontSize:11}}>{r.recon_issues}</span> : <span style={{color:'#cbd5e1'}}>—</span>}</td>
+                      <td style={{...tdR}}><span style={{color:BRAND,fontWeight:600}}>View →</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -17285,17 +17419,31 @@ function VoiceUsageTab() {
             </div>
           </div>
 
+          {/* D. PHONE NUMBER USAGE */}
           {data.by_number && data.by_number.length > 0 && (
-            <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:14}}>
-              <div style={{padding:'10px 14px',fontSize:13,fontWeight:700,color:'#0f172a'}}>By phone number</div>
+            <div style={sectionCard}>
+              <div style={sectionHead}>
+                <div style={sectionTitle}>Phone number usage</div>
+                <input className="senda-input" style={searchInput} placeholder="Search number…" value={numQuery} onChange={e => setNumQuery(e.target.value)} />
+              </div>
               <div style={{overflowX:'auto'}}>
                 <table style={{width:'100%',borderCollapse:'collapse'}}>
-                  <thead><tr style={{background:'#f8fafc'}}><th style={th}>Number</th><th style={th}>Calls</th><th style={th}>In / out</th><th style={th}>Connected min</th><th style={th}>Customer-billable</th><th style={th}>Provider cost</th></tr></thead>
+                  <thead><tr>
+                    {sortTh('Number', 'number', numSort, setNumSort)}
+                    {sortTh('Calls', 'calls', numSort, setNumSort, 'right')}
+                    {sortTh('In', 'inbound', numSort, setNumSort, 'right')}
+                    {sortTh('Out', 'outbound', numSort, setNumSort, 'right')}
+                    {sortTh('Connected min', 'connected_minutes', numSort, setNumSort, 'right')}
+                    {sortTh('Customer min', 'customer_billable_minutes', numSort, setNumSort, 'right')}
+                    {sortTh('Provider cost', 'provider_cost', numSort, setNumSort, 'right')}
+                  </tr></thead>
                   <tbody>
-                    {data.by_number.map(r => (
+                    {numRows.length === 0 && <tr><td colSpan={7} style={{...td,color:'#94a3b8',textAlign:'center',padding:'20px'}}>No number matches your search.</td></tr>}
+                    {numRows.map(r => (
                       <tr key={r.number} style={{borderTop:'1px solid #f1f5f9'}}>
-                        <td style={td}><b>{r.number}</b></td><td style={td}>{fmtN(r.calls)}</td><td style={td}>{r.inbound} / {r.outbound}</td>
-                        <td style={td}>{fmtN(r.connected_minutes, 1)}</td><td style={td}>{fmtN(r.customer_billable_minutes, 1)}</td><td style={td}>{cost(r.provider_cost)}</td>
+                        <td style={{...td,fontWeight:600,color:'#0f172a'}}>{r.number}</td><td style={tdR}>{fmtN(r.calls)}</td>
+                        <td style={tdR}>{fmtN(r.inbound)}</td><td style={tdR}>{fmtN(r.outbound)}</td>
+                        <td style={tdR}>{fmtN(r.connected_minutes, 1)}</td><td style={tdR}>{fmtN(r.customer_billable_minutes, 1)}</td><td style={tdR}>{cost(r.provider_cost)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -17307,30 +17455,112 @@ function VoiceUsageTab() {
         </>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:14}}>
-        <div style={{padding:'10px 14px',display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:8}}>
-          <span style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Calls{filterLabel ? ` · ${filterLabel}` : ''}</span>
-          {filterLabel && <button onClick={() => setFilter({})} style={{border:'none',background:'none',color:BRAND,fontWeight:700,fontSize:12,cursor:'pointer'}}>Clear filter</button>}
+      {/* E. CALL RECORDS */}
+      <div style={sectionCard}>
+        <div style={sectionHead}>
+          <div style={sectionTitle}>Call records</div>
+          <div style={{display:'flex',gap:7,alignItems:'center',flexWrap:'wrap',position:'relative'}}>
+            {activeFilters > 0 && <button onClick={() => setFilter({})} style={{border:'none',background:'none',color:BRAND,fontWeight:600,fontSize:12,cursor:'pointer'}}>Clear filters ({activeFilters})</button>}
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setColsOpen(o => !o)}>Columns ▾</button>
+            {colsOpen && (
+              <>
+                <div onClick={() => setColsOpen(false)} style={{position:'fixed',inset:0,zIndex:40}}/>
+                <div style={{position:'absolute',top:34,right:0,zIndex:41,background:'#fff',border:'1px solid #e2e8f0',borderRadius:8,boxShadow:'0 10px 30px rgba(16,24,40,.14)',padding:'8px 10px',minWidth:190}}>
+                  <div style={{fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.04em',marginBottom:6}}>Show columns</div>
+                  {CALL_COLS.map(c => (
+                    <label key={c.key} style={{display:'flex',alignItems:'center',gap:7,fontSize:12.5,color:c.always ? '#94a3b8' : '#334155',padding:'3px 0',cursor:c.always ? 'default' : 'pointer'}}>
+                      <input type="checkbox" disabled={c.always} checked={c.always || !hiddenCols[c.key]} onChange={() => toggleCol(c.key)} />{c.label}
+                    </label>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
         </div>
-        <div style={{overflowX:'auto'}}>
+        {/* filters */}
+        <div style={{display:'flex',gap:7,flexWrap:'wrap',padding:'10px 15px',borderBottom:'1px solid #f1f5f9',background:'#fcfdfe'}}>
+          <select className="senda-input" style={{...sel,minWidth:160}} value={filter.tenant || ''} onChange={e => setF('tenant', e.target.value)} aria-label="Organization">
+            <option value="">All organizations</option>
+            {orgPickList.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+          </select>
+          <select className="senda-input" style={sel} value={filter.direction || ''} onChange={e => setF('direction', e.target.value)} aria-label="Direction">
+            <option value="">In &amp; out</option><option value="inbound">Incoming</option><option value="outbound">Outgoing</option>
+          </select>
+          <select className="senda-input" style={sel} value={filter.handled_by || ''} onChange={e => setF('handled_by', e.target.value)} aria-label="Handler">
+            <option value="">Any handler</option><option value="ivr">IVR</option><option value="human">Human</option><option value="ai">AI</option>
+          </select>
+          <select className="senda-input" style={sel} value={filter.metric || ''} onChange={e => setF('metric', e.target.value)} aria-label="Status">
+            <option value="">Any status</option><option value="answered">Answered</option><option value="missed">Missed</option><option value="failed">Failed</option>
+          </select>
+          <select className="senda-input" style={sel} value={filter.recon || ''} onChange={e => setF('recon', e.target.value)} aria-label="Reconciliation">
+            <option value="">Any reconciliation</option>
+            {RECON_PICK.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </div>
+        <div style={{overflowX:'auto',maxHeight:560,overflowY:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
-            <thead><tr style={{background:'#f8fafc'}}><th style={th}>Time</th><th style={th}>Organization</th><th style={th}>Dir</th><th style={th}>Handled</th><th style={th}>Call s</th><th style={th}>Connected s</th><th style={th}>Customer min</th><th style={th}>Provider s</th><th style={th}>Provider min</th><th style={th}>Cost</th><th style={th}>Expected</th><th style={th}>Reconciliation</th></tr></thead>
+            <thead><tr>{visibleCols.map(c => <th key={c.key} style={{...(c.align === 'right' ? thR : th),position:'sticky',top:0,zIndex:1}}>{c.label}</th>)}</tr></thead>
             <tbody>
-              {calls.results.length === 0 && <tr><td colSpan={12} style={{...td,color:'#94a3b8'}}>No calls match.</td></tr>}
-              {calls.results.map(r => { const [label, color] = RECON[r.recon_status] || [r.recon_status, '#64748b']; return (
-                <tr key={r.call_id} style={{borderTop:'1px solid #f1f5f9'}} title={r.provider_session_id}>
-                  <td style={td}>{fmtT(r.started_at)}</td><td style={td}>{r.tenant}</td><td style={td}>{r.direction === 'inbound' ? 'In' : 'Out'}</td><td style={td}>{r.handled_by}</td>
-                  <td style={td}>{r.call_seconds}</td><td style={td}>{r.connected_seconds}</td><td style={td}>{r.customer_billable_minutes}</td>
-                  <td style={td}>{r.provider_duration_seconds ?? '—'}</td><td style={td}>{r.provider_billable_minutes ?? '—'}</td>
-                  <td style={td}>{r.provider_amount ? `${r.provider_currency} ${r.provider_amount}` : '—'}</td>
-                  <td style={td}>{r.expected_cost ?? '—'}</td>
-                  <td style={{...td,color,fontWeight:700,whiteSpace:'nowrap'}} title={r.recon_note || ''}>{label}{r.recon_note ? <span style={{color:'#94a3b8',marginLeft:4,fontWeight:400,cursor:'help'}}>ⓘ</span> : null}</td>
-                </tr>); })}
+              {calls.results.length === 0 && <tr><td colSpan={visibleCols.length} style={{...td,color:'#94a3b8',textAlign:'center',padding:'22px'}}>No calls match these filters.</td></tr>}
+              {calls.results.map(r => (
+                <tr key={r.call_id} style={{borderTop:'1px solid #f1f5f9',cursor:'pointer'}} onClick={() => setCallDetail(r)}
+                  onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'} onMouseLeave={e => e.currentTarget.style.background = ''}>
+                  {visibleCols.map(c => <td key={c.key} style={c.align === 'right' ? tdR : td}>{c.render(r)}</td>)}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
         <PagerFooter pageSize={PAGE} setPageSize={setPageSize} page={page} setPage={setPage} hasNext={page * PAGE < calls.count} count={calls.count} label="calls" />
       </div>
+
+      {/* Call detail drawer */}
+      {callDetail && (() => {
+        const r = callDetail; const [rlabel, rcolor] = RECON[r.recon_status] || [r.recon_status, '#64748b'];
+        const Row = ({ k, v }) => <div style={{display:'flex',justifyContent:'space-between',gap:12,padding:'6px 0',borderBottom:'1px solid #f5f7fa',fontSize:12.5}}><span style={{color:'#64748b'}}>{k}</span><span style={{color:'#0f172a',fontWeight:600,textAlign:'right',wordBreak:'break-word'}}>{v}</span></div>;
+        const Group = ({ title, children }) => <div style={{marginBottom:14}}><div style={{fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.04em',marginBottom:4}}>{title}</div>{children}</div>;
+        return (
+          <div onClick={() => setCallDetail(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,0.5)',zIndex:1100,display:'flex',justifyContent:'flex-end'}}>
+            <div onClick={e => e.stopPropagation()} style={{width:'100%',maxWidth:440,background:'#fff',height:'100%',overflowY:'auto',boxShadow:'-12px 0 40px rgba(15,23,42,.25)',padding:'18px 20px'}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:14}}>
+                <div>
+                  <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Call detail</div>
+                  <div style={{fontSize:11.5,color:'#94a3b8',marginTop:2}}>{r.tenant}</div>
+                </div>
+                <button onClick={() => setCallDetail(null)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer',fontSize:13}}>Close ✕</button>
+              </div>
+              <Group title="Call">
+                <Row k="Time" v={fmtT(r.started_at)} />
+                <Row k="Direction" v={dirPill(r.direction)} />
+                <Row k="From → To" v={`${r.from_number || '—'} → ${r.to_number || '—'}`} />
+                <Row k="Outcome" v={r.outcome || '—'} />
+                <Row k="Handled by" v={handlerPill(r.handled_by)} />
+                <Row k="Meter" v={r.meter || '—'} />
+                <Row k="Policy version" v={r.policy_version ?? '—'} />
+                <Row k="Session ID" v={<span style={{fontFamily:'monospace',fontSize:11}}>{r.provider_session_id || '—'}</span>} />
+              </Group>
+              <Group title="Duration">
+                <Row k="Call seconds" v={r.call_seconds} />
+                <Row k="Connected seconds" v={r.connected_seconds} />
+              </Group>
+              <Group title="Customer billing">
+                <Row k="Customer-billable minutes" v={fmtN(r.customer_billable_minutes, 2)} />
+              </Group>
+              <Group title="Provider">
+                <Row k="Provider duration (s)" v={r.provider_duration_seconds ?? '—'} />
+                <Row k="Provider-billable minutes" v={r.provider_billable_minutes ?? '—'} />
+                <Row k="Provider cost" v={r.provider_amount ? `${r.provider_currency} ${r.provider_amount}` : '—'} />
+                <Row k="Expected cost" v={r.expected_cost ?? '—'} />
+              </Group>
+              <Group title="Reconciliation">
+                <Row k="Status" v={<span style={{color:rcolor,fontWeight:700}}>{rlabel}</span>} />
+                {r.recon_note && <div style={{fontSize:12,color:'#64748b',marginTop:6,background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:6,padding:'7px 9px'}}>{r.recon_note}</div>}
+              </Group>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => { setFilter({ tenant: r.tenant_id }); setCallDetail(null); }}>View all calls for {r.tenant}</button>
+            </div>
+          </div>
+        );
+      })()}
 
       {orgId && (
         <div onClick={() => setOrgId(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,0.55)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'5vh 16px',zIndex:1000,overflowY:'auto'}}>
@@ -17392,7 +17622,6 @@ function VoiceUsageTab() {
           <div style={{marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
             <button className="senda-btn senda-btn-sm" onClick={() => sendDailyReport(org.tenant_id)}>Send today’s usage</button>
             <span style={{fontSize:11.5,color:'#94a3b8'}}>Minutes used today (email + SMS + WhatsApp), live from the provider.</span>
-            <span style={{fontSize:11.5,color:'#94a3b8'}}>Minutes used today (email + SMS + WhatsApp), live from the provider.</span>
             <span style={{flex:1}}/>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => sendBill(org.tenant_id)}>Send bill (last month)</button>
           </div>
@@ -17401,8 +17630,13 @@ function VoiceUsageTab() {
         </div>
       )}
 
+      <div style={{borderTop:'1px solid #e2e8f0',margin:'4px 0 16px',paddingTop:16,fontSize:12.5,fontWeight:700,color:'#0f172a',letterSpacing:'.01em',display:'flex',alignItems:'center',gap:8}}>
+        Settings &amp; configuration
+        <span style={{fontSize:11,fontWeight:400,color:'#94a3b8'}}>Alerts, daily reports, billing, requests and policies</span>
+      </div>
+
       {cfg && (
-        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:'14px 16px',marginBottom:14}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:10}}>
             <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Usage alerts</div>
             <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12.5,color:'#334155',cursor:'pointer'}}>
@@ -17516,7 +17750,7 @@ function VoiceUsageTab() {
       <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'12px 16px',marginBottom:14}}>
         <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Requests for more minutes</div>
         <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>Approving adds the minutes. Confirm payment first.</p>
-        {requests.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No requests.</div>}
+        {requests.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No additional minute requests.</div>}
         {requests.map(r => (
           <div key={r.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap',border:'1px solid #e2e8f0',borderRadius:8,padding:'6px 10px',marginBottom:4,fontSize:12.5}}>
             <span><b>{r.tenant}</b> asks for <b>{r.minutes}</b> {r.meter} minutes · {fmtT(r.created_at)} · {r.requested_by}{r.note ? ` · “${r.note}”` : ''}
