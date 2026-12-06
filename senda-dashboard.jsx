@@ -17043,6 +17043,9 @@ function VoiceUsageTab() {
   const [numSort, setNumSort]     = useState({ key: 'calls', dir: 'desc' });
   const [callDetail, setCallDetail] = useState(null);   // a CallUsage row shown in the side drawer
   const [allOrgs, setAllOrgs]     = useState([]);       // {id,name} captured on an unfiltered load, for the call-records org picker
+  const [notices, setNotices]     = useState({ count: 0, results: [] });   // usage-threshold notification history
+  const [noticeFilter, setNoticeFilter] = useState({});  // { tenant?, meter?, threshold?, status? }
+  const [noticeBusy, setNoticeBusy] = useState({});
   const [colsOpen, setColsOpen]   = useState(false);
   const [hiddenCols, setHiddenCols] = useState(() => { try { return JSON.parse(localStorage.getItem('voice-usage-call-cols') || '{}'); } catch { return {}; } });
   const toggleCol = (key) => setHiddenCols(h => { const n = { ...h, [key]: !h[key] }; try { localStorage.setItem('voice-usage-call-cols', JSON.stringify(n)); } catch {} return n; });
@@ -17085,6 +17088,24 @@ function VoiceUsageTab() {
     voiceAdminFetch('/voice/admin/voice-usage/requests/', {}, onLogout).then(res => { if (res.success) setRequests(res.data || []); });
   };
   const loadBills = () => voiceAdminFetch('/voice/admin/voice-usage/bills/', {}, onLogout).then(res => { if (res.success) setBills(res.data || []); });
+  const loadNotices = () => {
+    const p = new URLSearchParams();
+    Object.entries(noticeFilter).forEach(([k, v]) => { if (v) p.set(k, v); });
+    voiceAdminFetch(`/voice/admin/voice-usage/notices/?${p}`, {}, onLogout).then(res => { if (res.success) setNotices(res.data || { count: 0, results: [] }); });
+  };
+  useEffect(() => { loadNotices(); }, [noticeFilter]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const retryNotice = (id) => {
+    if (noticeBusy[id]) return;
+    setNoticeBusy(b => ({ ...b, [id]: true }));
+    voiceAdminFetch(`/voice/admin/voice-usage/notices/${id}/retry/`, { method: 'POST', body: '{}' }, onLogout).then(res => {
+      setNoticeBusy(b => ({ ...b, [id]: false }));
+      if (!res.success) { showToast?.(errText(res, 'Could not retry.'), 'error'); return; }
+      const d = res.data;
+      if (d.detail) showToast?.(d.detail, 'info');
+      else showToast?.(`Retried: email ${d.emailed ? '✓' : '✗'} · SMS ${d.sms_sent ? '✓' : '✗'} · WhatsApp ${d.whatsapp_sent ? '✓' : '✗'}`, (d.emailed || d.sms_sent || d.whatsapp_sent) ? 'success' : 'info');
+      loadNotices();
+    }).catch(() => setNoticeBusy(b => ({ ...b, [id]: false })));
+  };
   const saveBilling = () => {
     voiceAdminFetch('/voice/admin/voice-usage/billing/', { method: 'PUT', body: JSON.stringify(billCfg) }, onLogout).then(res => {
       if (!res.success) { showToast?.(errText(res, 'Could not save billing settings.'), 'error'); return; }
@@ -17644,7 +17665,15 @@ function VoiceUsageTab() {
               <input type="checkbox" checked={!!cfg.usage_emails_enabled} onChange={e => saveAlertCfg({ usage_emails_enabled: e.target.checked })}/>
             </label>
           </div>
-          <p style={{fontSize:12.5,color:'#64748b',margin:'0 0 10px'}}>Email + SMS + WhatsApp to owners/admins when an org reaches a level. Uses the Monthly-billing sender &amp; template.</p>
+          <p style={{fontSize:12.5,color:'#64748b',margin:'0 0 10px'}}>Sent to owners/admins (plus any extra recipients) when an org reaches a level. Uses the Monthly-billing sender &amp; template. Failed channels are retried automatically.</p>
+          <div style={{display:'flex',gap:16,flexWrap:'wrap',marginBottom:12,opacity: cfg.usage_emails_enabled ? 1 : 0.5}}>
+            <span style={{fontSize:12,fontWeight:600,color:'#64748b',alignSelf:'center'}}>Channels:</span>
+            {[['usage_notify_email','Email'],['usage_notify_sms','SMS'],['usage_notify_whatsapp','WhatsApp']].map(([k, lbl]) => (
+              <label key={k} style={{fontSize:12.5,color:'#334155',display:'flex',alignItems:'center',gap:6,cursor:'pointer'}}>
+                <input type="checkbox" disabled={!cfg.usage_emails_enabled} checked={cfg[k] !== false} onChange={e => saveAlertCfg({ [k]: e.target.checked })}/>{lbl}
+              </label>
+            ))}
+          </div>
           <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3,maxWidth:260}}>Alert levels (%)
             <input className="senda-input" style={{height:34,fontSize:13}} defaultValue={(cfg.usage_alert_thresholds || [80,90,100]).join(', ')}
               onBlur={e => { const v = e.target.value; if (v.replace(/[\s,]/g,'') !== (cfg.usage_alert_thresholds||[80,90,100]).join('')) saveAlertCfg({ usage_alert_thresholds: v }); }}
@@ -17652,6 +17681,55 @@ function VoiceUsageTab() {
           </label>
         </div>
       )}
+
+      {/* Usage notification history */}
+      <div style={sectionCard}>
+        <div style={sectionHead}>
+          <div style={sectionTitle}>Usage notification history</div>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+            <select className="senda-input" style={{...sel,minWidth:150}} value={noticeFilter.tenant || ''} onChange={e => setNoticeFilter(f => ({ ...f, tenant: e.target.value || undefined }))} aria-label="Organization">
+              <option value="">All organizations</option>
+              {orgPickList.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+            </select>
+            <select className="senda-input" style={sel} value={noticeFilter.meter || ''} onChange={e => setNoticeFilter(f => ({ ...f, meter: e.target.value || undefined }))} aria-label="Direction">
+              <option value="">Any direction</option><option value="inbound">Inbound</option><option value="outbound">Outbound</option><option value="shared">Shared</option>
+            </select>
+            <select className="senda-input" style={sel} value={noticeFilter.threshold || ''} onChange={e => setNoticeFilter(f => ({ ...f, threshold: e.target.value || undefined }))} aria-label="Threshold">
+              <option value="">Any level</option><option value="80">80%</option><option value="90">90%</option><option value="100">100%</option>
+            </select>
+            <select className="senda-input" style={sel} value={noticeFilter.status || ''} onChange={e => setNoticeFilter(f => ({ ...f, status: e.target.value || undefined }))} aria-label="Delivery status">
+              <option value="">Any status</option><option value="failed">Has a failed channel</option><option value="delivered">All delivered</option>
+            </select>
+          </div>
+        </div>
+        <div style={{overflowX:'auto'}}>
+          <table style={{width:'100%',borderCollapse:'collapse'}}>
+            <thead><tr>
+              <th style={th}>Organization</th><th style={th}>Level</th><th style={th}>Direction</th><th style={th}>Channels</th><th style={th}>Recipients</th><th style={th}>Time</th><th style={thR}>Tries</th><th style={thR}></th>
+            </tr></thead>
+            <tbody>
+              {notices.results.length === 0 && <tr><td colSpan={8} style={{...td,color:'#94a3b8',textAlign:'center',padding:'20px'}}>No usage notifications yet.</td></tr>}
+              {notices.results.map(n => {
+                const chip = (ok, label, reason) => <span title={reason || (ok ? 'sent' : '')} style={{display:'inline-block',padding:'1px 6px',borderRadius:999,fontSize:10.5,fontWeight:700,marginRight:3,background: ok ? '#dcfce7' : '#fee2e2',color: ok ? '#166534' : '#b91c1c'}}>{label} {ok ? '✓' : '✗'}</span>;
+                const anyFailed = !n.emailed || !n.sms_sent || !n.whatsapp_sent;
+                return (
+                  <tr key={n.id} style={{borderTop:'1px solid #f1f5f9'}}>
+                    <td style={{...td,fontWeight:600,color:'#0f172a'}}>{n.tenant}</td>
+                    <td style={td}><span style={{fontWeight:700,color: n.threshold >= 100 ? '#b91c1c' : n.threshold >= 90 ? '#b45309' : '#0f172a'}}>{n.threshold}%</span></td>
+                    <td style={td}>{n.meter}</td>
+                    <td style={td}>{chip(n.emailed, 'Email', n.email_reason)}{chip(n.sms_sent, 'SMS', n.sms_reason)}{chip(n.whatsapp_sent, 'WA', n.whatsapp_reason)}</td>
+                    <td style={{...td,fontSize:11.5,color:'#64748b',maxWidth:220,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={`${n.recipients_emails}${n.recipients_phones ? ' · ' + n.recipients_phones : ''}`}>{n.recipients_emails || n.recipients_phones || '—'}</td>
+                    <td style={{...td,whiteSpace:'nowrap'}}>{fmtT(n.created_at)}</td>
+                    <td style={tdR}>{n.delivery_attempts}</td>
+                    <td style={tdR}>{anyFailed ? <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={noticeBusy[n.id]} onClick={() => retryNotice(n.id)}>{noticeBusy[n.id] ? '…' : 'Retry'}</button> : <span style={{color:'#cbd5e1'}}>—</span>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {notices.count > notices.results.length && <div style={{padding:'8px 15px',fontSize:11.5,color:'#94a3b8',borderTop:'1px solid #f1f5f9'}}>Showing {notices.results.length} of {notices.count} — narrow with the filters above.</div>}
+      </div>
 
       {cfg && (
         <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
