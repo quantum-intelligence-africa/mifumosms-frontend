@@ -73,7 +73,7 @@ export function AiFlowDialog({ open, onOpenChange, hasContent, onApply }: Props)
           <Textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            maxLength={600}
+            maxLength={6000}
             rows={5}
             disabled={busy}
             placeholder={t("cc.aiflow.placeholder")}
@@ -100,7 +100,7 @@ export function AiFlowDialog({ open, onOpenChange, hasContent, onApply }: Props)
                 <SelectItem value="en">{t("cc.aiflow.lang_en")}</SelectItem>
               </SelectContent>
             </Select>
-            <span className="text-[11px] text-muted-foreground">{prompt.length}/600</span>
+            <span className="text-[11px] text-muted-foreground">{prompt.length}/6000</span>
           </div>
 
           {error && (
