@@ -17048,6 +17048,8 @@ function VoiceUsageTab() {
   const [noticeBusy, setNoticeBusy] = useState({});
   const [recipAdd, setRecipAdd]   = useState({ email: '', phone: '' });   // chip-editor add fields in the org drawer
   const [orgActionBusy, setOrgActionBusy] = useState('');                 // '' | 'daily' | 'bill' — debounce the org action buttons
+  const [msgLevel, setMsgLevel]   = useState(80);                         // which threshold's message template is being edited
+  const [noticeView, setNoticeView] = useState(null);                     // a notice whose sent email/SMS text is shown
   const [colsOpen, setColsOpen]   = useState(false);
   const [hiddenCols, setHiddenCols] = useState(() => { try { return JSON.parse(localStorage.getItem('voice-usage-call-cols') || '{}'); } catch { return {}; } });
   const toggleCol = (key) => setHiddenCols(h => { const n = { ...h, [key]: !h[key] }; try { localStorage.setItem('voice-usage-call-cols', JSON.stringify(n)); } catch {} return n; });
@@ -17809,6 +17811,27 @@ function VoiceUsageTab() {
               onBlur={e => { const v = e.target.value; if (v.replace(/[\s,]/g,'') !== (cfg.usage_alert_thresholds||[80,90,100]).join('')) saveAlertCfg({ usage_alert_thresholds: v }); }}
               placeholder="80, 90, 100"/>
           </label>
+
+          <div style={{marginTop:14,paddingTop:12,borderTop:'1px solid #f1f5f9'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:8,marginBottom:8}}>
+              <div style={{fontSize:12.5,fontWeight:700,color:'#0f172a'}}>Message templates</div>
+              <div style={{display:'inline-flex',background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:7,padding:2}}>
+                {[80,90,100].map(lv => (
+                  <button key={lv} onClick={() => setMsgLevel(lv)} style={{border:'none',borderRadius:5,padding:'4px 12px',fontSize:12,fontWeight:600,cursor:'pointer',background: msgLevel === lv ? '#fff' : 'transparent',color: msgLevel === lv ? '#0f172a' : '#64748b',boxShadow: msgLevel === lv ? '0 1px 2px rgba(16,24,40,.08)' : 'none'}}>{lv}%</button>
+                ))}
+              </div>
+            </div>
+            <div style={{fontSize:11,color:'#94a3b8',marginBottom:8}}>Write a natural, human message for the <b>{msgLevel}%</b> alert. Placeholders: <b>{'{org}'}</b> <b>{'{meter}'}</b> <b>{'{allocated}'}</b> <b>{'{used}'}</b> <b>{'{remaining}'}</b> <b>{'{percentage}'}</b>. Leave blank to use the default.</div>
+            <label style={{fontSize:11.5,color:'#64748b',display:'block',marginBottom:3}}>Email message</label>
+            <textarea key={'em' + msgLevel} className="senda-input" style={{width:'100%',minHeight:72,fontSize:13,padding:'7px 9px',resize:'vertical',marginBottom:10}} defaultValue={cfg['usage_msg_email_' + msgLevel] || ''}
+              placeholder={"e.g. Hi {org}, you've used {percentage}% of your {meter} minutes ({used} of {allocated}). You have {remaining} minutes left."}
+              onBlur={e => { const k = 'usage_msg_email_' + msgLevel; if ((e.target.value || '') !== (cfg[k] || '')) saveAlertCfg({ [k]: e.target.value }); }}/>
+            <label style={{fontSize:11.5,color:'#64748b',display:'block',marginBottom:3}}>SMS / WhatsApp message</label>
+            <textarea key={'sm' + msgLevel} className="senda-input" style={{width:'100%',minHeight:58,fontSize:13,padding:'7px 9px',resize:'vertical'}} defaultValue={cfg['usage_msg_sms_' + msgLevel] || ''}
+              placeholder={"e.g. {org}: umetumia {percentage}% ya dakika zako za {meter}. Zimebaki {remaining}."}
+              onBlur={e => { const k = 'usage_msg_sms_' + msgLevel; if ((e.target.value || '') !== (cfg[k] || '')) saveAlertCfg({ [k]: e.target.value }); }}/>
+            <div style={{fontSize:10.5,color:'#94a3b8',marginTop:4}}>Saved per level. Already-sent messages keep the exact wording that went out (see “View” in the history).</div>
+          </div>
         </div>
       )}
 
@@ -17851,7 +17874,10 @@ function VoiceUsageTab() {
                     <td style={{...td,fontSize:11.5,color:'#64748b',maxWidth:220,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}} title={`${n.recipients_emails}${n.recipients_phones ? ' · ' + n.recipients_phones : ''}`}>{n.recipients_emails || n.recipients_phones || '—'}</td>
                     <td style={{...td,whiteSpace:'nowrap'}}>{fmtT(n.created_at)}</td>
                     <td style={tdR}>{n.delivery_attempts}</td>
-                    <td style={tdR}>{anyFailed ? <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={noticeBusy[n.id]} onClick={() => retryNotice(n.id)}>{noticeBusy[n.id] ? '…' : 'Retry'}</button> : <span style={{color:'#cbd5e1'}}>—</span>}</td>
+                    <td style={{...tdR,whiteSpace:'nowrap'}}>
+                      <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setNoticeView(n)}>View</button>
+                      {anyFailed && <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={noticeBusy[n.id]} onClick={() => retryNotice(n.id)} style={{marginLeft:4}}>{noticeBusy[n.id] ? '…' : 'Retry'}</button>}
+                    </td>
                   </tr>
                 );
               })}
@@ -17860,6 +17886,29 @@ function VoiceUsageTab() {
         </div>
         {notices.count > notices.results.length && <div style={{padding:'8px 15px',fontSize:11.5,color:'#94a3b8',borderTop:'1px solid #f1f5f9'}}>Showing {notices.results.length} of {notices.count} — narrow with the filters above.</div>}
       </div>
+
+      {/* Sent-message viewer */}
+      {noticeView && (
+        <div onClick={() => setNoticeView(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,0.5)',zIndex:1100,display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'6vh 16px',overflowY:'auto'}}>
+          <div onClick={e => e.stopPropagation()} style={{background:'#fff',borderRadius:10,width:'100%',maxWidth:560,boxShadow:'0 24px 60px rgba(15,23,42,0.3)',overflow:'hidden'}}>
+            <div style={{padding:'13px 16px',borderBottom:'1px solid #eef1f5',display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
+              <div style={{fontSize:13.5,fontWeight:700,color:'#0f172a'}}>Message sent · {noticeView.tenant} · {noticeView.meter} {noticeView.threshold}%</div>
+              <button onClick={() => setNoticeView(null)} style={{border:'none',background:'none',color:'#94a3b8',fontWeight:700,cursor:'pointer',fontSize:15}}>✕</button>
+            </div>
+            <div style={{padding:'14px 16px',display:'flex',flexDirection:'column',gap:14}}>
+              <div>
+                <div style={{fontSize:10.5,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.04em',marginBottom:5,display:'flex',gap:6,alignItems:'center'}}>Email <span style={{fontWeight:600,color: noticeView.emailed ? '#15803d' : '#b91c1c'}}>{noticeView.emailed ? 'sent ✓' : 'not sent'}</span></div>
+                <pre style={{whiteSpace:'pre-wrap',fontFamily:'inherit',fontSize:12.5,color:'#334155',background:'#f8fafc',border:'1px solid #eef1f5',borderRadius:8,padding:'10px 12px',margin:0}}>{noticeView.email_body || '—'}</pre>
+              </div>
+              <div>
+                <div style={{fontSize:10.5,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.04em',marginBottom:5,display:'flex',gap:6,alignItems:'center'}}>SMS / WhatsApp <span style={{fontWeight:600,color: (noticeView.sms_sent || noticeView.whatsapp_sent) ? '#15803d' : '#b91c1c'}}>{noticeView.sms_sent || noticeView.whatsapp_sent ? 'sent ✓' : 'not sent'}</span></div>
+                <pre style={{whiteSpace:'pre-wrap',fontFamily:'inherit',fontSize:12.5,color:'#334155',background:'#f8fafc',border:'1px solid #eef1f5',borderRadius:8,padding:'10px 12px',margin:0}}>{noticeView.sms_body || '—'}</pre>
+              </div>
+              <div style={{fontSize:11,color:'#94a3b8'}}>To change the wording for future alerts, edit the {noticeView.threshold}% template in Usage alerts above.</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {cfg && (
         <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
