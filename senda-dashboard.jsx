@@ -3689,7 +3689,7 @@ function CallCenterPlansTab() {
                     {!p.is_active && <span style={{ background:'#f1f5f9', color:'#94a3b8', fontSize:9, fontWeight:700, padding:'2px 8px', borderRadius:99 }}>HIDDEN</span>}
                   </div>
                 </div>
-                <div style={{ fontSize:24, fontWeight:700, margin:'10px 0 2px', color:'#0f172a' }}>
+                <div style={{ fontSize:20, fontWeight:700, margin:'10px 0 2px', color:'#0f172a' }}>
                   {p.price === null ? 'Custom' : `${p.currency} ${Number(p.price).toLocaleString()}`}
                   {p.price !== null && <span style={{ fontSize:12, fontWeight:500, color:'#94a3b8' }}> / {p.billing_cycle === 'yearly' ? 'year' : 'month'}</span>}
                 </div>
@@ -15463,16 +15463,16 @@ function AgentAccountsTab() {
     catch { const el = document.getElementById('agent-report-text'); if (el) { el.select(); document.execCommand('copy'); showToast?.('Report copied.', 'success'); } }
   };
 
-  const th = { padding:'8px 10px', fontSize:11, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'.05em', textAlign:'left' };
-  const td = { padding:'9px 10px', fontSize:13, verticalAlign:'top' };
-  const card = { background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, overflow:'hidden', marginBottom:16 };
+  const th = { padding:'9px 14px', fontSize:11, fontWeight:600, color:'#64748b', textTransform:'uppercase', letterSpacing:'.04em', textAlign:'left', whiteSpace:'nowrap', background:'#f8fafc', borderBottom:'1px solid #e5e9f0' };
+  const td = { padding:'10px 14px', fontSize:12.5, verticalAlign:'middle', color:'#334155' };
+  const card = { background:'#fff', border:'1px solid #e2e8f0', borderRadius:10, overflow:'hidden', marginBottom:16 };
   const fmt = (t) => t ? new Date(t).toLocaleString() : 'never';
   const shown = (tenants || []).filter(t => t.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
-    <div style={{padding:24}}>
-      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Agent Accounts</h2>
-      <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 14px',maxWidth:820,lineHeight:1.55}}>
+    <div style={{padding:'22px 24px',maxWidth:1400,margin:'0 auto'}}>
+      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>Agent Accounts</h2>
+      <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 14px',maxWidth:820,lineHeight:1.5}}>
         Pick an organization to see its agent logins. <b>Generate temporary passwords</b> gives a one-time report to send on; agents reset theirs at first sign-in.
       </p>
       {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10}}>{error}</div>}
@@ -15498,7 +15498,7 @@ function AgentAccountsTab() {
       </div>
 
       {open && (
-        <div style={{...card,border:'2px solid #dbeafe',padding:'14px 16px'}}>
+        <div style={{...card,border:'1px solid #dbeafe',padding:'14px 16px'}}>
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:10}}>
             <div style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>{open.name}: {accounts.length} account{accounts.length === 1 ? '' : 's'}</div>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => { setOpen(null); setReport(null); }}>Close</button>
@@ -15579,75 +15579,66 @@ function IvrFlowsTab() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const th = {padding:'10px 16px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em'};
-  const td = {padding:'12px 16px',verticalAlign:'middle'};
+  const th = {padding:'9px 14px',fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.04em',textAlign:'left',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'10px 14px',fontSize:12.5,verticalAlign:'middle',color:'#334155'};
+  const FILTERS = [['all','All'],['draft','Draft'],['published','Published'],['archived','Archived']];
 
   return (
-    <div style={{padding:24}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
+    <div style={{padding:'22px 24px',maxWidth:1400,margin:'0 auto'}}>
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:14,flexWrap:'wrap',gap:12}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>IVR Flows</h2>
-          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            Call-flow content across every tenant.
-          </p>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>IVR Flows</h2>
+          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0'}}>Call-flow content across every organization.</p>
         </div>
-        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-          <input className="senda-input" placeholder="Search by flow name..." value={search}
-            onChange={e=>setSearch(e.target.value)} style={{width:220,height:36,fontSize:13}}/>
-          <div style={{display:'flex',gap:4}}>
-            {['all','draft','published','archived'].map(f=>(
-              <button key={f} className="senda-btn senda-btn-sm" onClick={()=>setStatusFilter(f)}
-                style={{background:statusFilter===f?BRAND:'#f1f5f9',color:statusFilter===f?'#fff':'#64748b',border:'none'}}>
-                {f.charAt(0).toUpperCase()+f.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
+        <input className="senda-input" placeholder="Search by flow name…" value={search} onChange={e=>setSearch(e.target.value)} style={{width:240,maxWidth:'60vw',height:34,fontSize:13}}/>
       </div>
 
-      {error && (
-        <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px',marginBottom:14}}>
-          {error}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap',marginBottom:14}}>
+        <div style={{display:'inline-flex',background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:8,padding:3,gap:2}}>
+          {FILTERS.map(([val,lbl])=>(
+            <button key={val} onClick={()=>setStatusFilter(val)}
+              style={{border:'none',borderRadius:6,padding:'5px 12px',fontSize:12,fontWeight:600,cursor:'pointer',
+                background:statusFilter===val?'#fff':'transparent',color:statusFilter===val?'#0f172a':'#64748b',
+                boxShadow:statusFilter===val?'0 1px 2px rgba(16,24,40,.08)':'none'}}>{lbl}</button>
+          ))}
         </div>
-      )}
+        <span style={{fontSize:11.5,color:'#94a3b8'}}>{loading?'Loading…':`${rows.length} flow${rows.length===1?'':'s'}`}</span>
+      </div>
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
-        <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
-          <thead>
-            <tr style={{background:'#f8fafc',textAlign:'left'}}>
-              <th style={th}>Flow name</th>
-              <th style={th}>Tenant</th>
-              <th style={th}>Status</th>
-              <th style={th}>Language</th>
-              <th style={th}>Business name</th>
-              <th style={th}>Updated</th>
-            </tr>
-          </thead>
+      {error && (<div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:8,padding:'9px 13px',marginBottom:14}}>{error}</div>)}
+
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,overflow:'hidden'}}>
+        <div style={{overflowX:'auto'}}>
+        <table style={{width:'100%',borderCollapse:'collapse'}}>
+          <thead><tr>
+            <th style={th}>Flow name</th><th style={th}>Organization</th><th style={th}>Status</th><th style={th}>Language</th><th style={th}>Business name</th><th style={th}>Updated</th>
+          </tr></thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={6} style={{padding:24,textAlign:'center',color:'#94a3b8'}}>Loading…</td></tr>
+              <tr><td colSpan={6} style={{...td,padding:'22px',textAlign:'center',color:'#94a3b8'}}>Loading…</td></tr>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={6} style={{padding:24,textAlign:'center',color:'#94a3b8'}}>No IVR flows found.</td></tr>
+              <tr><td colSpan={6} style={{...td,padding:'22px',textAlign:'center',color:'#94a3b8'}}>No IVR flows{search||statusFilter!=='all'?' match your filters':' found'}.</td></tr>
             ) : rows.map(row => {
               const s = IVR_STATUS_STYLE[row.status] || { bg:'#f1f5f9', color:'#475569', label:row.status || '—' };
               return (
-                <tr key={row.id}>
+                <tr key={row.id} style={{borderTop:'1px solid #f1f5f9'}}
+                  onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background=''}>
                   <td style={{...td,fontWeight:600,color:'#0f172a'}}>{row.name}</td>
-                  <td style={{...td,fontSize:12,color:'#64748b'}}>{row.tenant_name || '—'}</td>
+                  <td style={td}>{row.tenant_name || '—'}</td>
                   <td style={td}>
-                    <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'3px 10px',borderRadius:99,
-                      fontSize:11,fontWeight:600,background:s.bg,color:s.color}}>
+                    <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'2px 9px',borderRadius:999,fontSize:11,fontWeight:600,background:s.bg,color:s.color}}>
                       <span style={{width:5,height:5,borderRadius:'50%',background:'currentColor'}}/>{s.label}
                     </span>
                   </td>
-                  <td style={{...td,fontSize:12,color:'#64748b'}}>{row.language || '—'}</td>
-                  <td style={{...td,fontSize:12,color:'#64748b'}}>{row.company_name || '—'}</td>
-                  <td style={{...td,fontSize:12,color:'#64748b'}}>{row.updated_at ? new Date(row.updated_at).toLocaleString() : '—'}</td>
+                  <td style={{...td,color:'#64748b'}}>{row.language || '—'}</td>
+                  <td style={{...td,color:'#64748b'}}>{row.company_name || '—'}</td>
+                  <td style={{...td,color:'#64748b',whiteSpace:'nowrap'}} title={row.updated_at ? new Date(row.updated_at).toLocaleString() : ''}>{row.updated_at ? new Date(row.updated_at).toLocaleDateString() : '—'}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );
@@ -16260,17 +16251,17 @@ function AnalysisWhatsAppTab() {
   };
 
   const fmt = (t) => t ? new Date(t).toLocaleString() : '—';
-  const th = {padding:'8px 10px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em',textAlign:'left'};
-  const td = {padding:'8px 10px',fontSize:13,verticalAlign:'top'};
-  const sel = {height:36,fontSize:13,width:'auto',minWidth:120};
+  const th = {padding:'9px 12px',fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.04em',textAlign:'left',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'9px 12px',fontSize:12.5,verticalAlign:'top',color:'#334155'};
+  const sel = {height:34,fontSize:12.5,width:'auto',minWidth:120};
   const KIND = { daily:'Daily report', weekly:'Weekly report', manual:'Sent on request', test:'Test' };
-  const card = {background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:16};
+  const card = {background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,overflow:'hidden',marginBottom:16};
   const pages = Math.max(1, Math.ceil((log.count || 0) / (log.page_size || 25)));
 
   return (
-    <div style={{padding:24}}>
-      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>WhatsApp Reports</h2>
-      <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 14px'}}>
+    <div style={{padding:'22px 24px',maxWidth:1500,margin:'0 auto'}}>
+      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>WhatsApp Reports</h2>
+      <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 14px'}}>
         The call-center report as a PDF on WhatsApp, on the same schedule as email. Pick who receives it per organization. Full send log below.
       </p>
       {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10}}>{error}</div>}
@@ -16606,15 +16597,15 @@ function AnalysisEmailsTab() {
     saveAssigned(o, (o.assigned_recipients || []).filter(x => x !== address), `Removed ${address}.`);
   };
   const fmt = (t) => t ? new Date(t).toLocaleString() : '—';
-  const th = {padding:'8px 10px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em',textAlign:'left'};
-  const td = {padding:'8px 10px',fontSize:13,verticalAlign:'top'};
-  const sel = {height:36,fontSize:13,width:'auto',minWidth:120};
+  const th = {padding:'9px 12px',fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.04em',textAlign:'left',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'9px 12px',fontSize:12.5,verticalAlign:'top',color:'#334155'};
+  const sel = {height:34,fontSize:12.5,width:'auto',minWidth:120};
   const KIND = { instant:'After the call', digest:'Digest', daily:'Daily report', weekly:'Weekly report', voicemail:'Voicemail alert', manual:'Sent on request', test:'Test' };
 
   return (
-    <div style={{padding:24}}>
-      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Analysis Emails</h2>
-      <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 14px'}}>
+    <div style={{padding:'22px 24px',maxWidth:1500,margin:'0 auto'}}>
+      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>Analysis Emails</h2>
+      <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 14px'}}>
         Set the language and recipients of each org's call-analysis emails. Full send log below. Timing lives under Voice Numbers → Report and summary emails.
       </p>
       {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10}}>{error}</div>}
@@ -18158,10 +18149,10 @@ function VoiceRecordingsTab() {
   const pages = data ? Math.max(1, Math.ceil(data.count / data.page_size)) : 1;
 
   return (
-    <div style={{padding:24}}>
+    <div style={{padding:'22px 24px',maxWidth:1400,margin:'0 auto'}}>
       <div style={{marginBottom:14}}>
-        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Recordings: original and enhanced</h2>
-        <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
+        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>Recordings: original and enhanced</h2>
+        <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0'}}>
           Every organization's recordings. Compare original and noise-reduced copy, or make a copy where there's none. Originals stay untouched.
         </p>
       </div>
@@ -18187,7 +18178,7 @@ function VoiceRecordingsTab() {
         const ready = !!row.enhanced_url;
         const inProgress = row.status === 'pending' || row.status === 'processing';
         return (
-          <div key={row.recording_id} style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'12px 16px',marginBottom:10}}>
+          <div key={row.recording_id} style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 16px',marginBottom:10}}>
             <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:10}}>
               <b style={{fontSize:13,color:'#0f172a'}}>{row.tenant}</b>
               <span style={{fontSize:12.5,color:'#475569'}}>{row.direction === 'outbound' ? 'to' : 'from'} {(row.direction === 'outbound' ? row.to_number : row.from_number) || '-'}</span>
@@ -18314,9 +18305,9 @@ function VoiceCallLogsTab() {
   const STATUS_TEXT = { ringing:'Ringing', in_progress:'In progress', completed:'Completed', failed:'Failed', simulated:'Test' };
   const outcomeText = (r) => OUTCOME_TEXT[r.outcome] || STATUS_TEXT[r.status] || r.status;
   const OUTCOME = { answered:'#15803d', missed:'#b91c1c', voicemail:'#b45309', abandoned:'#b91c1c', rejected:'#64748b', failed:'#b91c1c' };
-  const th = {padding:'10px 12px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em',textAlign:'left'};
-  const td = {padding:'10px 12px',verticalAlign:'top',fontSize:13};
-  const sel = {height:36,fontSize:13,minWidth:120,width:'auto'};
+  const th = {padding:'9px 12px',fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.04em',textAlign:'left',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'9px 12px',verticalAlign:'top',fontSize:12.5,color:'#334155'};
+  const sel = {height:34,fontSize:12.5,minWidth:120,width:'auto'};
   const csv = () => {
     const head = ['organization','direction','from','to','status','outcome','agent','team','started','seconds','deleted','deleted_by'];
     const lines = [head.join(',')].concat(data.results.map(r => [r.tenant, r.direction, r.from_number, r.to_number, r.status, outcomeText(r), r.agent_name, r.team, r.started_at, r.duration_seconds, r.deleted ? 'yes' : '', r.deleted_by]
@@ -18373,15 +18364,15 @@ function VoiceCallLogsTab() {
   };
 
   return (
-    <div style={{padding:24}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14,flexWrap:'wrap',gap:10}}>
+    <div style={{padding:'22px 24px',maxWidth:1500,margin:'0 auto'}}>
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:14,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Call logs</h2>
-          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            Every organization's calls, read-only. Click a call for its IVR path, queue events, agents, notes and AI summary.
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>Call logs</h2>
+          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0'}}>
+            Every organization's calls, read-only. Click a row to inspect the IVR path, queue events, agents, notes and AI summary.
           </p>
         </div>
-        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={csv} disabled={!data.results.length}>Download this page (CSV)</button>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={csv} disabled={!data.results.length}>Export CSV</button>
       </div>
 
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'flex-start',marginBottom:12}}>
@@ -18407,27 +18398,21 @@ function VoiceCallLogsTab() {
       </div>
 
       {summary && (
-        <>
-          <div style={{fontSize:11,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.06em',margin:'14px 0 6px'}}>Summary</div>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10,marginBottom:12}}>
-          {[['Calls', summary.total, '#0f172a'], ['Answered', summary.answered, '#15803d'], ['Missed (all kinds)', summary.missed, '#b91c1c'], ['Abandoned in queue', summary.abandoned, '#b91c1c'], ['Voicemail', summary.voicemail, '#b45309'], ['Deleted by the organization', summary.deleted, '#64748b']].map(([label, n, color]) => (
-            <div key={label} style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:'8px 14px',minWidth:110}}>
-              <div style={{fontSize:20,fontWeight:700,color}}>{Number(n).toLocaleString()}</div>
-              <div style={{fontSize:11,color:'#94a3b8',fontWeight:600}}>{label}</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:8,marginBottom:14}}>
+          {[['Calls', summary.total, '#0f172a'], ['Answered', summary.answered, '#15803d'], ['Missed', summary.missed, '#b91c1c'], ['Abandoned', summary.abandoned, '#b91c1c'], ['Voicemail', summary.voicemail, '#b45309'], ['Deleted', summary.deleted, '#64748b']].map(([label, n, color]) => (
+            <div key={label} style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:8,padding:'9px 13px'}}>
+              <div style={{fontSize:17,fontWeight:700,color}}>{Number(n).toLocaleString()}</div>
+              <div style={{fontSize:11,color:'#94a3b8',fontWeight:500,marginTop:1}}>{label}</div>
             </div>
           ))}
-          </div>
-        </>
+        </div>
       )}
-      <p style={{fontSize:11.5,color:'#94a3b8',margin:'0 0 8px'}}>
-        These numbers use the same rules as the organization's own Call history (same days in its time zone, same definition of missed). Counts above include deleted calls unless you hide them below; the organization itself no longer sees the deleted ones.
-      </p>
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,overflow:'hidden'}}>
         {error && <div style={{padding:16,color:'#b91c1c',fontSize:13}}>{error}</div>}
         <div style={{overflowX:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
-            <thead><tr style={{background:'#f8fafc'}}>
+            <thead><tr>
               <th style={th}>Time</th><th style={th}>Organization</th><th style={th}>Direction</th><th style={th}>From → To</th><th style={th}>Outcome</th><th style={th}>Agent / team</th><th style={th}>Length</th>
             </tr></thead>
             <tbody>
@@ -19137,17 +19122,17 @@ function VoiceNumbersTab() {
   });
   const counts = { all: rows.length, active: rows.filter(r => r.is_active).length, off: rows.filter(r => !r.is_active).length, unconnected: rows.filter(r => !r.provider_credential_detail).length };
 
-  const th = {padding:'10px 16px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em'};
-  const td = {padding:'12px 16px',verticalAlign:'middle'};
+  const th = {padding:'9px 14px',fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.04em',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'10px 14px',verticalAlign:'middle',fontSize:12.5,color:'#334155'};
 
   return (
-    <div style={{padding:24}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
+    <div style={{padding:'22px 24px',maxWidth:1500,margin:'0 auto'}}>
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>{view === 'numbers' ? 'Voice Numbers' : 'Voice settings'}</h2>
-          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>{view === 'numbers' ? 'Voice Numbers' : 'Voice settings'}</h2>
+          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0'}}>
             {view === 'numbers'
-              ? "Number assignments across every tenant. Release one to free it up."
+              ? "Number assignments across every organization. Release one to free it up."
               : 'Platform-wide voice settings. Apply to every organization.'}
           </p>
         </div>
@@ -20653,16 +20638,16 @@ function VoiceProvidersTab() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const th = {padding:'10px 16px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em'};
-  const td = {padding:'12px 16px',verticalAlign:'middle'};
+  const th = {padding:'9px 14px',fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.04em',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'10px 14px',verticalAlign:'middle',fontSize:12.5,color:'#334155'};
 
   return (
-    <div style={{padding:24}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
+    <div style={{padding:'22px 24px',maxWidth:1400,margin:'0 auto'}}>
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Voice Providers</h2>
-          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            Global telephony credentials (Africa's Talking, Twilio, …) — assignable to any tenant's IVR flow.
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>Voice Providers</h2>
+          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0'}}>
+            Global telephony credentials (Africa's Talking, Twilio, …) — assignable to any organization's IVR flow.
           </p>
         </div>
         <button onClick={()=>setEditing({})}
@@ -21204,8 +21189,8 @@ function AIProvidersTab() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const th = {padding:'10px 16px',fontSize:11,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.05em'};
-  const td = {padding:'12px 16px',verticalAlign:'middle'};
+  const th = {padding:'9px 14px',fontSize:11,fontWeight:600,color:'#64748b',textTransform:'uppercase',letterSpacing:'.04em',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'10px 14px',verticalAlign:'middle',fontSize:12.5,color:'#334155'};
 
   const makeDefault = async (row) => {
     const res = await voiceAdminFetch(`/audio/provider-credentials/${row.id}/`, { method: 'PATCH', body: JSON.stringify({ is_default: true }) }, onLogout);
@@ -21229,13 +21214,12 @@ function AIProvidersTab() {
   };
 
   return (
-    <div style={{padding:24}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
+    <div style={{padding:'22px 24px',maxWidth:1400,margin:'0 auto'}}>
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}}>
         <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>AI Provider</h2>
-          <p style={{fontSize:12.5,color:'#94a3b8',margin:'4px 0 0'}}>
-            One global AI credential, used for every tenant's post-call analysis and AI-assisted flow steps.
-            Tenants only switch analysis on or off for themselves — they never see or manage this key.
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>AI Provider</h2>
+          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0',maxWidth:640,lineHeight:1.45}}>
+            One global AI credential for every organization's post-call analysis and AI-assisted flow steps. Organizations only switch analysis on or off — they never see this key.
           </p>
         </div>
         <button onClick={()=>setEditing({})}
@@ -24527,15 +24511,15 @@ const NAV_GROUPS = [
       { id:'agentaccounts',  Icon:Users,       label:'Agent Accounts'   },
       { id:'calllogs',       Icon:ListChecks,  label:'Call Logs'        },
       { id:'voicerecordings', Icon:Sparkles,   label:'Recordings (A/B)' },
-      { id:'voiceusage',     Icon:BarChart3,   label:'Voice Usage'      },
     ]},
-    { label: 'Reports & alerts', items: [
+    { label: 'Analytics', items: [
+      { id:'voiceusage',     Icon:BarChart3,   label:'Voice Usage'      },
       { id:'voicealerts',    Icon:AlertTriangle, label:'Call Failure Alerts' },
       { id:'analysisemails', Icon:Mail,        label:'Analysis Emails'  },
       { id:'analysiswhatsapp', Icon:Send,      label:'WhatsApp Reports' },
       { id:'analysisalerts', Icon:AlertTriangle, label:'Analysis Alerts' },
     ]},
-    { label: 'Setup', items: [
+    { label: 'Configuration', items: [
       { id:'voiceproviders', Icon:Phone,       label:'Voice Providers'  },
       { id:'aiproviders',    Icon:Sparkles,    label:'AI Provider'      },
       { id:'callcenterplans', Icon:CreditCard, label:'Call Center Plans' },
