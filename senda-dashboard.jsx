@@ -18023,50 +18023,6 @@ function VoiceUsageTab() {
         ))}
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'12px 16px'}}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-          <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Billing policies</div>
-          <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setPol({ plan_key: '', increment_seconds: 60, minimum_seconds: 0, rounding_basis: 'aggregate', seconds_basis: 'call_duration', thresholds: [80, 90, 100] })}>New policy</button>
-        </div>
-        <p style={{fontSize:12,color:'#94a3b8',margin:'3px 0 8px'}}>One policy per plan. Default: minutes are measured, not cut off.</p>
-        {policies.length === 0 && <div style={{fontSize:12.5,color:'#94a3b8'}}>No policy saved — all plans use the default.</div>}
-        {policies.map(p => (
-          <div key={p.id} style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',border:'1px solid #e2e8f0',borderRadius:8,padding:'6px 10px',marginBottom:4,fontSize:12.5}}>
-            <span><b>{p.plan_key || 'default'}</b> v{p.version} · step {p.increment_seconds}s · min {p.minimum_seconds}s · {p.rounding_basis === 'per_call' ? 'each call rounded' : 'period total rounded'} · {p.seconds_basis === 'connected' ? 'talk time' : 'whole call'}{p.shared_allowance ? ' · shared pool' : ''}{p.enforce_outbound ? ' · blocks outbound' : ''}{p.enforce_inbound ? ` · inbound: ${p.inbound_exhausted}` : ''}{p.overage_enabled ? ' · overage allowed' : ''}</span>
-            <button onClick={() => setPol({ ...p })} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Edit</button>
-          </div>
-        ))}
-        {pol && (
-          <div style={{marginTop:10,border:'1px solid #dbeafe',borderRadius:10,padding:10}}>
-            <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end',marginBottom:8}}>
-              {numInput(pol, setPol, 'plan_key', 'Plan key (blank = default)', 'business')}
-              {numInput(pol, setPol, 'increment_seconds', 'Billing step (s)')}
-              {numInput(pol, setPol, 'minimum_seconds', 'Minimum (s)')}
-              {numInput(pol, setPol, 'grace_minutes', 'Grace (min)')}
-              {numInput(pol, setPol, 'max_concurrent_calls', 'Max calls at once')}
-              {numInput(pol, setPol, 'spending_limit_minutes', 'Overage cap (min)')}
-              {numInput(pol, setPol, 'overage_rate', 'Overage rate (leave empty)')}
-              {numInput(pol, setPol, 'overage_currency', 'Currency')}
-              <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Rounding
-                <select className="senda-input" style={{...sel,height:32}} value={pol.rounding_basis} onChange={e => setPol({ ...pol, rounding_basis: e.target.value })}><option value="aggregate">Period total</option><option value="per_call">Each call</option></select></label>
-              <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Seconds counted
-                <select className="senda-input" style={{...sel,height:32}} value={pol.seconds_basis} onChange={e => setPol({ ...pol, seconds_basis: e.target.value })}><option value="call_duration">Whole call</option><option value="connected">Talk time only</option></select></label>
-              <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>When inbound is used up
-                <select className="senda-input" style={{...sel,height:32}} value={pol.inbound_exhausted || 'allow'} onChange={e => setPol({ ...pol, inbound_exhausted: e.target.value })}><option value="allow">Keep taking calls</option><option value="voicemail">Take a message</option></select></label>
-            </div>
-            <div style={{display:'flex',gap:14,flexWrap:'wrap',marginBottom:8}}>
-              {flag(pol, setPol, 'shared_allowance', 'One shared pool for incoming + outgoing')}
-              {flag(pol, setPol, 'enforce_outbound', 'Block new outgoing calls when used up')}
-              {flag(pol, setPol, 'enforce_inbound', 'Apply the incoming fallback when used up')}
-              {flag(pol, setPol, 'overage_enabled', 'Allow extra minutes (overage)')}
-            </div>
-            <div style={{display:'flex',gap:8}}>
-              <button className="senda-btn senda-btn-sm" onClick={savePolicy}>Save policy</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setPol(null)}>Cancel</button>
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 }
