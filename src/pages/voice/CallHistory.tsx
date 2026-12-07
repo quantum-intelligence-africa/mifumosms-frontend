@@ -794,8 +794,30 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                             </span>
                                             <span className="font-mono tabular-nums">{formatLength(sub.duration_seconds)}</span>
                                             <Badge variant={subMissed ? "destructive" : "default"}>{outcomeLabel(sub, t)}</Badge>
-                                            {sub.analysis?.summary && (
+                                            {sub.analysis?.summary ? (
                                               <span className="line-clamp-1 min-w-0 flex-1 text-xs text-foreground/80" title={sub.analysis.summary}>{sub.analysis.summary}</span>
+                                            ) : (
+                                              <span className="min-w-0 flex-1 text-xs text-muted-foreground">
+                                                {sub.analysis?.status === "pending" || sub.analysis?.status === "processing" ? t("voice.calls.outcome_in_progress")
+                                                  : !subRec ? t("voice.calls.summary_no_recording")
+                                                  : !sub.analysis ? t("voice.calls.summary_not_analysed")
+                                                  : sub.analysis.status === "failed" ? t("voice.calls.summary_failed")
+                                                  : t("voice.calls.summary_unclear")}
+                                              </span>
+                                            )}
+                                            {subRec && (
+                                              <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="h-7 shrink-0 px-2"
+                                                title={t("voice.calls.analyze_call")}
+                                                aria-label={t("voice.calls.analyze_call")}
+                                                onClick={() => analyzeSelected([sub.id])}
+                                                disabled={analyzing}
+                                              >
+                                                <Sparkles className="mr-1 h-3.5 w-3.5 text-primary" />
+                                                <span className="text-xs">{t("voice.calls.analyze_short")}</span>
+                                              </Button>
                                             )}
                                           </div>
                                         );
