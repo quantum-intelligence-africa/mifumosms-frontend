@@ -17033,7 +17033,7 @@ function VoiceUsageTab() {
   const [orgQuery, setOrgQuery]   = useState('');
   const [orgSort, setOrgSort]     = useState({ key: 'customer_billable_minutes', dir: 'desc' });
   const [numQuery, setNumQuery]   = useState('');
-  const [numSort, setNumSort]     = useState({ key: 'calls', dir: 'desc' });
+  const [numSort, setNumSort]     = useState({ key: 'customer_billable_minutes', dir: 'desc' });
   const [callDetail, setCallDetail] = useState(null);   // a CallUsage row shown in the side drawer
   const [allOrgs, setAllOrgs]     = useState([]);       // {id,name} captured on an unfiltered load, for the call-records org picker
   const [notices, setNotices]     = useState({ count: 0, results: [] });   // usage-threshold notification history
@@ -17442,35 +17442,24 @@ function VoiceUsageTab() {
               <table style={{width:'100%',borderCollapse:'collapse'}}>
                 <thead><tr>
                   {sortTh('Organization', 'tenant', orgSort, setOrgSort)}
-                  {sortTh('In', 'inbound', orgSort, setOrgSort, 'right')}
-                  {sortTh('Out', 'outbound', orgSort, setOrgSort, 'right')}
-                  {sortTh('Connected min', 'connected_minutes', orgSort, setOrgSort, 'right')}
-                  {sortTh('Customer min', 'customer_billable_minutes', orgSort, setOrgSort, 'right')}
+                  {sortTh('Plan min', 'plan_minutes', orgSort, setOrgSort, 'right')}
                   {sortTh('Inbound min', 'inbound_minutes', orgSort, setOrgSort, 'right')}
                   {sortTh('Outbound min', 'outbound_minutes', orgSort, setOrgSort, 'right')}
-                  {sortTh('Provider min', 'provider_billable_minutes', orgSort, setOrgSort, 'right')}
-                  {sortTh('Variance', 'variance_minutes', orgSort, setOrgSort, 'right')}
+                  {sortTh('Total used', 'customer_billable_minutes', orgSort, setOrgSort, 'right')}
                   {sortTh('Provider cost', 'provider_cost', orgSort, setOrgSort, 'right')}
-                  {sortTh('Total cost', 'customer_cost', orgSort, setOrgSort, 'right')}
-                  {sortTh('Issues', 'recon_issues', orgSort, setOrgSort, 'right')}
                   <th style={thR}></th>
                 </tr></thead>
                 <tbody>
-                  {orgRows.length === 0 && <tr><td colSpan={13} style={{...td,color:'#94a3b8',textAlign:'center',padding:'20px'}}>{data.by_organization.length ? 'No organization matches your search.' : 'No calls in this period.'}</td></tr>}
+                  {orgRows.length === 0 && <tr><td colSpan={7} style={{...td,color:'#94a3b8',textAlign:'center',padding:'20px'}}>{data.by_organization.length ? 'No organization matches your search.' : 'No calls in this period.'}</td></tr>}
                   {orgRows.map(r => (
                     <tr key={r.tenant_id} style={{borderTop:'1px solid #f1f5f9',cursor:'pointer'}} onClick={() => setOrgId(r.tenant_id)}
                       onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'} onMouseLeave={e => e.currentTarget.style.background = ''}>
                       <td style={{...td,fontWeight:600,color:'#0f172a'}}>{r.tenant}</td>
-                      <td style={tdR}>{fmtN(r.inbound)}</td><td style={tdR}>{fmtN(r.outbound)}</td>
-                      <td style={tdR}>{fmtN(r.connected_minutes, 1)}</td>
-                      <td style={tdR}>{fmtN(r.customer_billable_minutes, 1)}</td>
+                      <td style={tdR}>{r.plan_minutes == null ? '—' : fmtN(r.plan_minutes)}</td>
                       <td style={tdR}>{fmtN(r.inbound_minutes, 1)}</td>
                       <td style={tdR}>{fmtN(r.outbound_minutes, 1)}</td>
-                      <td style={tdR}>{r.provider_billable_minutes === null ? '—' : fmtN(r.provider_billable_minutes, 1)}</td>
-                      <td style={{...tdR,color: r.variance_minutes && Math.abs(r.variance_minutes) > 0.01 ? '#b45309' : '#334155'}}>{r.variance_minutes === null ? '—' : fmtN(r.variance_minutes, 2)}</td>
+                      <td style={{...tdR,fontWeight:600,color:'#0f172a'}}>{fmtN(r.customer_billable_minutes, 1)}</td>
                       <td style={tdR}>{cost(r.provider_cost)}</td>
-                      <td style={{...tdR,fontWeight:600,color:'#0f172a'}}>{r.customer_cost != null ? `${r.customer_currency} ${fmtN(Number(r.customer_cost), 2)}` : '—'}</td>
-                      <td style={tdR}>{r.recon_issues ? <span style={{display:'inline-block',minWidth:20,padding:'1px 7px',borderRadius:999,background:'#fee2e2',color:'#b91c1c',fontWeight:700,fontSize:11}}>{r.recon_issues}</span> : <span style={{color:'#cbd5e1'}}>—</span>}</td>
                       <td style={{...tdR}}><span style={{color:BRAND,fontWeight:600}}>View →</span></td>
                     </tr>
                   ))}
@@ -17490,26 +17479,19 @@ function VoiceUsageTab() {
                 <table style={{width:'100%',borderCollapse:'collapse'}}>
                   <thead><tr>
                     {sortTh('Number', 'number', numSort, setNumSort)}
-                    {sortTh('Calls', 'calls', numSort, setNumSort, 'right')}
-                    {sortTh('In', 'inbound', numSort, setNumSort, 'right')}
-                    {sortTh('Out', 'outbound', numSort, setNumSort, 'right')}
-                    {sortTh('Connected min', 'connected_minutes', numSort, setNumSort, 'right')}
-                    {sortTh('Customer min', 'customer_billable_minutes', numSort, setNumSort, 'right')}
                     {sortTh('Inbound min', 'inbound_minutes', numSort, setNumSort, 'right')}
                     {sortTh('Outbound min', 'outbound_minutes', numSort, setNumSort, 'right')}
+                    {sortTh('Total used', 'customer_billable_minutes', numSort, setNumSort, 'right')}
                     {sortTh('Provider cost', 'provider_cost', numSort, setNumSort, 'right')}
-                    {sortTh('Total cost', 'customer_cost', numSort, setNumSort, 'right')}
                   </tr></thead>
                   <tbody>
-                    {numRows.length === 0 && <tr><td colSpan={10} style={{...td,color:'#94a3b8',textAlign:'center',padding:'20px'}}>No number matches your search.</td></tr>}
+                    {numRows.length === 0 && <tr><td colSpan={5} style={{...td,color:'#94a3b8',textAlign:'center',padding:'20px'}}>No number matches your search.</td></tr>}
                     {numRows.map(r => (
                       <tr key={r.number} style={{borderTop:'1px solid #f1f5f9'}}>
-                        <td style={{...td,fontWeight:600,color:'#0f172a'}}>{r.number}</td><td style={tdR}>{fmtN(r.calls)}</td>
-                        <td style={tdR}>{fmtN(r.inbound)}</td><td style={tdR}>{fmtN(r.outbound)}</td>
-                        <td style={tdR}>{fmtN(r.connected_minutes, 1)}</td><td style={tdR}>{fmtN(r.customer_billable_minutes, 1)}</td>
+                        <td style={{...td,fontWeight:600,color:'#0f172a'}}>{r.number}</td>
                         <td style={tdR}>{fmtN(r.inbound_minutes, 1)}</td><td style={tdR}>{fmtN(r.outbound_minutes, 1)}</td>
+                        <td style={{...tdR,fontWeight:600,color:'#0f172a'}}>{fmtN(r.customer_billable_minutes, 1)}</td>
                         <td style={tdR}>{cost(r.provider_cost)}</td>
-                        <td style={{...tdR,fontWeight:600,color:'#0f172a'}}>{r.customer_cost != null ? `${r.customer_currency} ${fmtN(Number(r.customer_cost), 2)}` : '—'}</td>
                       </tr>
                     ))}
                   </tbody>
