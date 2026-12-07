@@ -395,6 +395,10 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
   const filtered = search || tab !== "all" || range !== "all" || agentId !== "all" || sentiment !== "any";
   // A grouped row stands for every call in it: selecting the row selects them all.
   const idsOf = (call: CallSummary) => (call.group ? call.group.calls.map((c) => c.id) : [call.id]);
+  // Analysis needs a recording, so "analyze this number" means every recorded call in the group — not just the
+  // representative row. (A number with five calls gets all five analysed, each with its own transcript/summary.)
+  const recordedIdsOf = (call: CallSummary) =>
+    (call.group ? call.group.calls : [call]).filter((c) => c.recording).map((c) => c.id);
   const selectableCalls = calls.filter((call) => Boolean(call.recording) || deletionAllowed);
   const allSelectableSelected = selectableCalls.length > 0 && selectableCalls.every((call) => idsOf(call).every((id) => selectedCallIds.has(id)));
   const toggleMany = (ids: string[]) =>
@@ -472,8 +476,8 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                     {analysisMessage || t("voice.calls.selected_count", { count: selectedCallIds.size })}
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {selectedCallIds.size > 0 && calls.some((c) => selectedCallIds.has(c.id) && c.recording) && (
-                      <Button size="sm" onClick={() => analyzeSelected(calls.filter((c) => selectedCallIds.has(c.id) && c.recording).map((c) => c.id))} disabled={analyzing}>
+                    {selectedCallIds.size > 0 && calls.some((c) => selectedCallIds.has(c.id) && recordedIdsOf(c).length > 0) && (
+                      <Button size="sm" onClick={() => analyzeSelected(calls.filter((c) => selectedCallIds.has(c.id)).flatMap((c) => recordedIdsOf(c)))} disabled={analyzing}>
                         <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                         {analyzing ? t("voice.calls.analysis_running") : t("voice.calls.analyze_selected")}
                       </Button>
@@ -748,14 +752,14 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                               </TableCell>
                               <TableCell className="text-right" onClick={(event) => event.stopPropagation()}>
                                 <div className="flex items-center justify-end gap-1">
-                                  {rec && (
+                                  {recordedIdsOf(call).length > 0 && (
                                     <Button
                                       variant="ghost"
                                       size="sm"
                                       className="h-8 px-2"
                                       title={t("voice.calls.analyze_call")}
                                       aria-label={t("voice.calls.analyze_call")}
-                                      onClick={() => analyzeSelected([call.id])}
+                                      onClick={() => analyzeSelected(recordedIdsOf(call))}
                                       disabled={analyzing}
                                     >
                                       <Sparkles className="mr-1 h-3.5 w-3.5 text-primary" />
