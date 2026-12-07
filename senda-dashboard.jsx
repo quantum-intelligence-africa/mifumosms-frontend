@@ -17005,6 +17005,8 @@ function VoiceUsageTab() {
   const [range, setRange]     = useState('last_7');
   const [from, setFrom]       = useState('');
   const [to, setTo]           = useState('');
+  const [dayVal, setDayVal]   = useState(() => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; });  // Day & Week modes
+  const [monthVal, setMonthVal] = useState(() => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; });                                      // Month mode
   const [filter, setFilter]   = useState({});            // drill-down: { metric?, recon?, direction?, tenant? }
   const [data, setData]       = useState(null);
   const [loading, setLoading] = useState(true);
@@ -17045,16 +17047,37 @@ function VoiceUsageTab() {
   const [hiddenCols, setHiddenCols] = useState(() => { try { return JSON.parse(localStorage.getItem('voice-usage-call-cols') || '{}'); } catch { return {}; } });
   const toggleCol = (key) => setHiddenCols(h => { const n = { ...h, [key]: !h[key] }; try { localStorage.setItem('voice-usage-call-cols', JSON.stringify(n)); } catch {} return n; });
 
+  // Day / Week / Month are flexible pickers resolved to a concrete date range and sent to the API as `custom`
+  // (the backend knows today / last_7 / this_month / last_month / custom). This keeps the UI flexible with no backend change.
+  const isoD = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const resolved = (() => {
+    if (range === 'day')  return { apiRange: 'custom', df: dayVal, dt: dayVal, ready: !!dayVal };
+    if (range === 'week') {
+      if (!dayVal) return { apiRange: 'custom', df: '', dt: '', ready: false };
+      const d = new Date(dayVal + 'T00:00:00');
+      const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));   // Monday of that week
+      const sun = new Date(mon); sun.setDate(mon.getDate() + 6);                     // Sunday
+      return { apiRange: 'custom', df: isoD(mon), dt: isoD(sun), ready: true };
+    }
+    if (range === 'month') {
+      if (!monthVal) return { apiRange: 'custom', df: '', dt: '', ready: false };
+      const [y, m] = monthVal.split('-').map(Number);
+      return { apiRange: 'custom', df: isoD(new Date(y, m - 1, 1)), dt: isoD(new Date(y, m, 0)), ready: true };
+    }
+    if (range === 'custom') return { apiRange: 'custom', df: from, dt: to, ready: !!(from && to) };
+    return { apiRange: range, df: '', dt: '', ready: true };
+  })();
+
   const q = (extra = {}) => {
-    const params = new URLSearchParams({ range, ...extra });
-    if (range === 'custom') { params.set('date_from', from); params.set('date_to', to); }
+    const params = new URLSearchParams({ range: resolved.apiRange, ...extra });
+    if (resolved.apiRange === 'custom') { params.set('date_from', resolved.df); params.set('date_to', resolved.dt); }
     Object.entries(filter).forEach(([k, v]) => { if (v) params.set(k, v); });
     return params;
   };
   const errText = (res, fallback) => typeof res.error === 'string' ? res.error : (res.error?.message || res.error?.detail || fallback);
 
   const load = () => {
-    if (range === 'custom' && (!from || !to)) return;
+    if (!resolved.ready) return;
     setLoading(true);
     voiceAdminFetch(`/voice/admin/voice-usage/?${q()}`, {}, onLogout).then(res => {
       setLoading(false);
@@ -17065,12 +17088,12 @@ function VoiceUsageTab() {
       }
     });
   };
-  useEffect(load, [range, from, to, filter]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setPage(1); }, [range, from, to, filter]);
+  useEffect(load, [range, from, to, dayVal, monthVal, filter]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPage(1); }, [range, from, to, dayVal, monthVal, filter]);
   useEffect(() => {
-    if (range === 'custom' && (!from || !to)) return;
+    if (!resolved.ready) return;
     voiceAdminFetch(`/voice/admin/voice-usage/calls/?${q({ page: String(page), page_size: String(PAGE) })}`, {}, onLogout).then(res => { if (res.success) setCalls(res.data); });
-  }, [range, from, to, filter, page, PAGE]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [range, from, to, dayVal, monthVal, filter, page, PAGE]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     voiceAdminFetch('/voice/admin/voice-usage/policies/', {}, onLogout).then(res => { if (res.success) setPolicies(res.data || []); });
     voiceAdminFetch('/voice/admin/voice-usage/settings/', {}, onLogout).then(res => { if (res.success) setCfg(res.data); });
@@ -17166,7 +17189,7 @@ function VoiceUsageTab() {
   };
   const reconcileNow = () => {
     setBusy(true);
-    voiceAdminFetch('/voice/admin/voice-usage/reconcile/', { method: 'POST', body: JSON.stringify({ range, date_from: from, date_to: to }) }, onLogout).then(res => {
+    voiceAdminFetch('/voice/admin/voice-usage/reconcile/', { method: 'POST', body: JSON.stringify({ range: resolved.apiRange, date_from: resolved.df, date_to: resolved.dt }) }, onLogout).then(res => {
       setBusy(false);
       if (!res.success) { showToast?.(errText(res, 'Reconciliation failed.'), 'error'); return; }
       showToast?.(`Checked ${res.data.checked} calls, ${res.data.mismatches} need attention.`, res.data.ok ? 'success' : 'error');
@@ -17306,14 +17329,22 @@ function VoiceUsageTab() {
 
       {/* Reporting period toolbar */}
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap',marginBottom:16}}>
-        <div style={{display:'inline-flex',background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:8,padding:3,gap:2}}>
-          {[['today','Today'],['last_7','Last 7 days'],['this_month','This month'],['last_month','Last month'],['custom','Custom']].map(([val, lbl]) => (
+        <div style={{display:'inline-flex',flexWrap:'wrap',background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:8,padding:3,gap:2}}>
+          {[['today','Today'],['last_7','Last 7 days'],['this_month','This month'],['last_month','Last month'],['day','Day'],['week','Week'],['month','Month'],['custom','Custom']].map(([val, lbl]) => (
             <button key={val} onClick={() => setRange(val)}
               style={{border:'none',borderRadius:6,padding:'5px 11px',fontSize:12,fontWeight:600,cursor:'pointer',
                 background: range === val ? '#fff' : 'transparent', color: range === val ? '#0f172a' : '#64748b',
                 boxShadow: range === val ? '0 1px 2px rgba(16,24,40,.08)' : 'none'}}>{lbl}</button>
           ))}
         </div>
+        {range === 'day' && <input type="date" className="senda-input" style={{...sel,minWidth:150}} value={dayVal} onChange={e => setDayVal(e.target.value)}/>}
+        {range === 'week' && (
+          <div style={{display:'flex',gap:8,alignItems:'center'}}>
+            <input type="date" className="senda-input" style={{...sel,minWidth:150}} value={dayVal} onChange={e => setDayVal(e.target.value)}/>
+            <span style={{fontSize:11.5,color:'#64748b',whiteSpace:'nowrap'}}>{resolved.ready ? `week of ${resolved.df} → ${resolved.dt}` : 'pick any day'}</span>
+          </div>
+        )}
+        {range === 'month' && <input type="month" className="senda-input" style={{...sel,minWidth:150}} value={monthVal} onChange={e => setMonthVal(e.target.value)}/>}
         {range === 'custom' && <div style={{display:'flex',gap:6,alignItems:'center'}}><input type="date" className="senda-input" style={{...sel,minWidth:138}} value={from} onChange={e => setFrom(e.target.value)}/><span style={{color:'#94a3b8',fontSize:12}}>→</span><input type="date" className="senda-input" style={{...sel,minWidth:138}} value={to} onChange={e => setTo(e.target.value)}/></div>}
         <div style={{fontSize:11.5,color:'#94a3b8',marginLeft:'auto',whiteSpace:'nowrap'}}>
           {data ? <>{data.period.from} → {data.period.to} · {data.timezone}</> : 'Loading…'}
