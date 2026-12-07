@@ -327,11 +327,13 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
     await fetchCalls(1, false);
   };
 
-  const analyzeSelected = async (callIds: string[]) => {
+  // force = re-run even if a call was already analysed (its first analysis produced no usable summary — e.g. a
+  // transcription that failed — so pressing Analyze again should redo it, not be skipped as "already analysed").
+  const analyzeSelected = async (callIds: string[], force = false) => {
     if (!callIds.length || analyzing) return;
     setAnalyzing(true);
     setAnalysisMessage(null);
-    const res = await voiceApi.post<{ queued: number; reason?: string }>("/audio/analyze-calls/", { call_ids: callIds });
+    const res = await voiceApi.post<{ queued: number; reason?: string }>("/audio/analyze-calls/", { call_ids: callIds, force });
     if (res.success && res.data) {
       setAnalysisMessage(
         res.data.queued > 0
@@ -759,7 +761,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                       className="h-8 px-2"
                                       title={t("voice.calls.analyze_call")}
                                       aria-label={t("voice.calls.analyze_call")}
-                                      onClick={() => analyzeSelected(recordedIdsOf(call))}
+                                      onClick={() => analyzeSelected(recordedIdsOf(call), Boolean(call.analysis))}
                                       disabled={analyzing}
                                     >
                                       <Sparkles className="mr-1 h-3.5 w-3.5 text-primary" />
@@ -812,7 +814,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                                 className="h-7 shrink-0 px-2"
                                                 title={t("voice.calls.analyze_call")}
                                                 aria-label={t("voice.calls.analyze_call")}
-                                                onClick={() => analyzeSelected([sub.id])}
+                                                onClick={() => analyzeSelected([sub.id], Boolean(sub.analysis))}
                                                 disabled={analyzing}
                                               >
                                                 <Sparkles className="mr-1 h-3.5 w-3.5 text-primary" />
