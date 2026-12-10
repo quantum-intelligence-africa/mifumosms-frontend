@@ -160,6 +160,9 @@ const [newTag, setNewTag] = useState("");
 const tagInputRef = useRef<HTMLInputElement>(null);
 const [mobileAllContacts, setMobileAllContacts] = useState<Contact[]>([]);
 const [isLoadingMobileAllContacts, setIsLoadingMobileAllContacts] = useState(false);
+// True when a large contact book was truncated for the mobile browse list, so
+// we can tell the user to search (server-side) for anyone past the cap.
+const [mobileBrowseTruncated, setMobileBrowseTruncated] = useState(false);
 
 // Contact action handlers
 const handleSendMessage = (contact: Contact) => {
@@ -266,7 +269,12 @@ const predefinedTags = [
 
 const location = useLocation();
 
-// Mobile: fetch and cache all contacts across all pages (single list, no pagination UX)
+// Mobile browse list: load a BOUNDED window of recent contacts (not the whole
+// book). Loading every page used to pull up to ~100k rows over ~1000 sequential
+// requests into one array and render them unwindowed — which froze low-end
+// phones. Anyone past the cap is still fully reachable via search, which runs
+// server-side (see the search effect below).
+const MOBILE_BROWSE_MAX = 500; // 5 pages × 100
 const fetchAllContactsForMobile = useCallback(async () => {
   try {
     setIsLoadingMobileAllContacts(true);
@@ -274,7 +282,9 @@ const fetchAllContactsForMobile = useCallback(async () => {
     let page = 1;
     let hasMore = true;
     const pageSizeForFetch = 100;
+    const maxPages = Math.ceil(MOBILE_BROWSE_MAX / pageSizeForFetch);
     const all: Contact[] = [];
+    let truncated = false;
 
     while (hasMore) {
       const response = await apiClient.getContacts({
@@ -287,15 +297,19 @@ const fetchAllContactsForMobile = useCallback(async () => {
         hasMore = !!response.data.next;
         page += 1;
 
-        if (page > 1000) break; // safety guard
+        if (page > maxPages) {
+          truncated = hasMore; // there were more contacts than the cap
+          break;
+        }
       } else {
         hasMore = false;
       }
     }
 
     setMobileAllContacts(all);
+    setMobileBrowseTruncated(truncated);
   } catch (error) {
-    console.error("Failed to fetch all mobile contacts:", error);
+    console.error("Failed to fetch mobile contacts:", error);
     setMobileAllContacts([]);
   } finally {
     setIsLoadingMobileAllContacts(false);
@@ -318,9 +332,23 @@ useEffect(() => {
     fetchContacts();
 }, [fetchContacts, isMobile, fetchAllContactsForMobile]);
 
+// Large contact book on mobile: tell the user once that browse shows the most
+// recent ones and search finds the rest.
+useEffect(() => {
+  if (mobileBrowseTruncated) {
+    toast({
+      title: "Showing your most recent contacts",
+      description: "You have a large contact list — use search to find anyone else.",
+    });
+  }
+}, [mobileBrowseTruncated, toast]);
 
-// Use full list on mobile for better UX
-const contactsForView = isMobile ? mobileAllContacts : contacts;
+
+// Mobile shows the bounded browse list while idle, but switches to the
+// server-filtered results the moment the user searches — so search reaches the
+// whole contact book, not just the browsed window.
+const mobileSearching = isMobile && searchQuery.trim().length > 0;
+const contactsForView = isMobile ? (mobileSearching ? contacts : mobileAllContacts) : contacts;
 
 // Get all unique tags from displayed contacts source
 const allTags = Array.from(new Set((contactsForView || []).flatMap(c => c.tags).filter(tag => tag && tag.trim() !== "")));
@@ -336,12 +364,10 @@ const matchesTag = filterTag === "all" || contact.tags.includes(filterTag);
 return matchesSearch && matchesTag;
 });
 
-// Handle search with debouncing for better performance
+// Handle search with debouncing for better performance. Both mobile and desktop
+// now search server-side, so a large contact book is fully searchable without
+// loading it all into the browser.
 useEffect(() => {
-if (isMobile) {
-  // Mobile uses local filtering over full loaded list
-  return;
-}
 const timeoutId = setTimeout(() => {
   if (searchQuery.trim()) {
     // Use server-side search for better performance with large datasets
@@ -356,9 +382,11 @@ return () => clearTimeout(timeoutId);
 // eslint-disable-next-line react-hooks/exhaustive-deps
 }, [searchQuery, isMobile]);
 
-// Backend caps contact pages at 1000 (ContactPagination); rendering more rows
-// than that in the table makes the browser the bottleneck, not the API.
-const PAGE_SIZE_OPTIONS = [20, 50, 100, 200, 500, 1000];
+// Page-size choices are capped at 200: beyond that, rendering live table rows
+// (no row virtualization yet) makes the browser — especially low-end phones —
+// the bottleneck, not the API. Users page/search for more instead of rendering
+// 500-1000 rows at once. (Server still supports larger page_size for exports.)
+const PAGE_SIZE_OPTIONS = [20, 50, 100, 200];
 
 // Set lookup keeps per-row checkbox state O(1) instead of scanning the id array.
 const selectedIdSet = useMemo(() => new Set(selectedContacts), [selectedContacts]);

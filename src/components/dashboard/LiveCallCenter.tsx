@@ -14,7 +14,13 @@ import { formatDuration } from "@/components/callcenter/callUtils";
 import { SetupCard } from "@/components/callcenter/SetupCard";
 import { callCenterApi, type LiveSnapshot } from "@/services/callCenterApi";
 
+// Base cadence while the live socket is NOT connected. When it IS connected the
+// socket already pushes urgent missed-call / agent-status changes and triggers
+// an immediate refresh, so we poll more slowly (just to catch snapshot-only
+// figures like queue waiting counts). Polling also pauses entirely while the
+// browser tab is hidden, and refreshes once on return.
 const POLL_MS = 15_000;
+const POLL_MS_SOCKET_READY = 45_000;
 
 function Stat({ label, value, tone, unit }: { label: string; value: number; tone?: string; unit?: string }) {
   return (
@@ -42,9 +48,18 @@ export default function LiveCallCenter() {
 
   useEffect(() => {
     void load();
-    const id = setInterval(load, POLL_MS);
-    return () => clearInterval(id);
-  }, [load]);
+    // Only poll while the tab is visible; slow the cadence when the socket is
+    // live (it pushes the urgent changes). Refresh once when the tab regains
+    // focus so a returning user never stares at stale numbers.
+    const period = cc.socketState === "ready" ? POLL_MS_SOCKET_READY : POLL_MS;
+    const id = setInterval(() => { if (!document.hidden) void load(); }, period);
+    const onVisible = () => { if (!document.hidden) void load(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [load, cc.socketState]);
   // A call starting, ending or being missed refreshes straight away instead of waiting for the next tick.
   useEffect(() => cc.subscribe((e) => (e.event === "missed_call" || e.event === "agent_status") && void load()), [cc, load]);
 
