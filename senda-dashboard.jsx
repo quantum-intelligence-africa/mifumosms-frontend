@@ -71,8 +71,10 @@ import {
 } from 'lucide-react';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-const BRAND   = '#2563EB';
-const BRAND2  = '#1d4ed8';
+// MBT palette: restrained blue accent (used sparingly for focus, links, tabs, charts). Primary surfaces are dark charcoal.
+const BRAND   = '#0d64a7';
+const BRAND2  = '#0a4e82';
+const INK     = '#141414';   // charcoal — primary buttons + active navigation (MBT --blue)
 const GREEN   = '#10b981';
 const AMBER   = '#f59e0b';
 const RED     = '#ef4444';
@@ -511,9 +513,21 @@ const AppContext = React.createContext({ showToast: () => {}, onLogout: () => {}
 
 // ─── CSS Injection ────────────────────────────────────────────────────────────
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+/* MBT design tokens — black/charcoal primary, restrained blue accent, light surfaces. */
+:root{
+  --ink:#0a0a0a; --blue:#141414; --blue-d:#000000; --accent:#0d64a7;
+  --tint:#eef1f5; --bg:#f5f6f8; --card:#ffffff; --line:#e4e7ec;
+  --text:#1f2430; --muted:#6b7280; --green:#17803d; --red:#c0392b; --radius:12px;
+}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;color:var(--text);}
+/* MBT layout utilities */
+.stack{display:grid;gap:16px;}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(210px,1fr));gap:16px;}
+.pad{padding:14px;}
 ::-webkit-scrollbar{width:5px;height:5px;}
 ::-webkit-scrollbar-track{background:#f1f5f9;}
 ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px;}
@@ -541,50 +555,50 @@ body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
 /* ── Design system (enterprise, compact, light-first) ─────────────────────────
    Retuned tokens cascade across every page that uses .senda-* classes:
    subtle borders/shadows (no glow), compact sizing, restrained colour. */
-.senda-card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 2px rgba(16,24,40,.04);}
-.senda-card:hover{box-shadow:0 2px 8px rgba(16,24,40,.07);}
+.senda-card{background:var(--card);border-radius:12px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(31,47,77,.04);}
+.senda-card:hover{box-shadow:0 2px 8px rgba(31,47,77,.07);}
 
 .senda-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;border-radius:9px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s;}
 .senda-btn:hover{filter:none;}
 .senda-btn:active{transform:translateY(.5px);}
-.senda-btn-primary{background:${BRAND};color:#fff;padding:0 16px;height:36px;font-size:13px;}
-.senda-btn-primary:hover{background:#1d4ed8;}
-.senda-btn-sm{padding:0 12px;height:30px;font-size:12.5px;border-radius:7px;}
-.senda-btn-ghost{background:#fff;color:#475569;border:1px solid #e2e8f0;}
-.senda-btn-ghost:hover{background:#f8fafc;color:#172033;border-color:#cbd5e1;}
-.senda-btn-danger{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;}
-.senda-btn-danger:hover{background:#fee2e2;}
-.senda-btn-success{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;}
-.senda-btn-success:hover{background:#dcfce7;}
+.senda-btn-primary{background:var(--blue);color:#fff;padding:0 16px;height:36px;font-size:13px;}
+.senda-btn-primary:hover{background:var(--blue-d);}
+.senda-btn-sm{padding:0 12px;height:31px;font-size:12.5px;border-radius:8px;}
+.senda-btn-ghost{background:#fff;color:#475569;border:1px solid var(--line);}
+.senda-btn-ghost:hover{background:var(--tint);color:var(--text);border-color:#cbd5e1;}
+.senda-btn-danger{background:#fdecea;color:var(--red);border:1px solid #fecaca;}
+.senda-btn-danger:hover{background:#fbdcd8;}
+.senda-btn-success{background:#eaf6ef;color:var(--green);border:1px solid #bbf7d0;}
+.senda-btn-success:hover{background:#d6eede;}
 
-.senda-input{width:100%;height:38px;border:1px solid #e2e8f0;border-radius:9px;padding:0 12px;font-size:13px;font-family:inherit;color:#172033;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;}
-.senda-input:focus{border-color:${BRAND};box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.senda-input{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:14px;font-family:inherit;color:var(--text);background:var(--tint);outline:none;transition:border-color .15s,box-shadow .15s,background .15s;}
+.senda-input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(13,100,167,.14);}
 .senda-input::placeholder{color:#94a3b8;}
 
 .senda-table{width:100%;border-collapse:collapse;}
-.senda-table thead th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748b;background:#f8fafc;padding:9px 14px;border-bottom:1px solid #e2e8f0;}
+.senda-table thead th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:#fafbfe;padding:9px 14px;border-bottom:1px solid var(--line);}
 .senda-table tbody tr{border-bottom:1px solid #f1f5f9;transition:background .12s;}
-.senda-table tbody tr:hover{background:#f8fafc;}
+.senda-table tbody tr:hover{background:#f6f7f9;}
 .senda-table tbody td{padding:11px 14px;font-size:13px;color:#334155;}
 .senda-table tbody tr:last-child{border-bottom:none;}
 
-.senda-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:7px;font-size:11px;font-weight:600;line-height:1.5;}
-.badge-green{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;}
-.badge-red{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;}
-.badge-amber{background:#fffbeb;color:#d97706;border:1px solid #fde68a;}
-.badge-blue{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;}
+.senda-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:7px;font-size:11.5px;font-weight:600;line-height:1.5;}
+.badge-green{background:#eaf6ef;color:var(--green);border:1px solid #bbf7d0;}
+.badge-red{background:#fdecea;color:var(--red);border:1px solid #fecaca;}
+.badge-amber{background:#fffbeb;color:#b45309;border:1px solid #fde68a;}
+.badge-blue{background:#eaf2fb;color:var(--accent);border:1px solid #bfdbfe;}
 .badge-violet{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;}
-.badge-gray{background:#f8fafc;color:#475569;border:1px solid #e2e8f0;}
+.badge-gray{background:var(--tint);color:#475569;border:1px solid var(--line);}
 .badge-orange{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;}
 .badge-cyan{background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;}
 
-.senda-nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;transition:background .12s,color .12s;color:#64748b;font-size:13px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;white-space:nowrap;}
-.senda-nav-item:hover{background:#f1f5f9;color:#0f172a;}
-.senda-nav-item.active{background:#0f172a;color:#fff;font-weight:600;}
-.senda-nav-item.active:hover{background:#0f172a;color:#fff;}
+.senda-nav-item{display:flex;align-items:center;gap:9px;padding:6px 14px;min-height:40px;border-radius:7px;cursor:pointer;transition:background .12s,color .12s;color:var(--muted);font-size:12.5px;font-weight:500;border:none;border-left:4px solid transparent;background:transparent;width:100%;text-align:left;white-space:nowrap;}
+.senda-nav-item:hover{background:var(--tint);color:var(--text);}
+.senda-nav-item.active{background:var(--blue);color:#fff;font-weight:600;border-left-color:var(--accent);}
+.senda-nav-item.active:hover{background:var(--blue);color:#fff;}
 .senda-nav-icon{width:17px;height:17px;flex-shrink:0;}
-.senda-ops-link{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;text-decoration:none;color:#172033;transition:background .15s,border-color .15s,box-shadow .15s;}
-.senda-ops-link:hover{background:#f8fafc;border-color:#cbd5e1;box-shadow:0 2px 8px rgba(16,24,40,.06);}
+.senda-ops-link{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;color:var(--text);transition:background .15s,border-color .15s,box-shadow .15s;}
+.senda-ops-link:hover{background:var(--tint);border-color:#cbd5e1;box-shadow:0 2px 8px rgba(31,47,77,.06);}
 .senda-ops-kind{font-size:10px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
 
 .tab-wrapper{display:flex;gap:2px;border-bottom:1px solid #e2e8f0;margin-bottom:18px;}
@@ -770,8 +784,8 @@ function StatCard({ title, value, desc, icon: Icon, accent, sparkline, sparkKey 
       <div style={{width:40,height:40,borderRadius:11,background:`${accent}14`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginBottom:12}}>
         {Icon ? <Icon size={19} style={{width:19,height:19,color:accent}} strokeWidth={2.2}/> : null}
       </div>
-      <div style={{fontSize:26,fontWeight:700,color:'#0f172a',letterSpacing:'-.5px',lineHeight:1.05}}>{value}</div>
-      <div style={{marginTop:6,fontSize:11,fontWeight:600,letterSpacing:'.05em',textTransform:'uppercase',color:'#94a3b8'}}>{title}</div>
+      <div style={{fontSize:26,fontWeight:600,color:'var(--text)',letterSpacing:'-.5px',lineHeight:1.05}}>{value}</div>
+      <div style={{marginTop:6,fontSize:11.5,fontWeight:600,letterSpacing:'.04em',textTransform:'uppercase',color:'var(--muted)'}}>{title}</div>
       {desc && (
         <div style={{marginTop:4,fontSize:11,color:'#94a3b8',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{desc}</div>
       )}
@@ -818,8 +832,8 @@ function SectionHeader({ title, subtitle, actions }) {
   return (
     <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:8}}>
       <div>
-        <h3 style={{fontSize:20,fontWeight:600,color:'#0f172a',letterSpacing:'-.3px'}}>{title}</h3>
-        {subtitle && <p style={{fontSize:13,color:'#94a3b8',marginTop:3}}>{subtitle}</p>}
+        <h3 style={{fontSize:22,fontWeight:600,color:'var(--text)',letterSpacing:'-.3px'}}>{title}</h3>
+        {subtitle && <p style={{fontSize:13,color:'var(--muted)',marginTop:3}}>{subtitle}</p>}
       </div>
       {actions && <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{actions}</div>}
     </div>
@@ -24860,20 +24874,26 @@ function Sidebar({ active, setActive, onLogout, mode }) {
   const navState = useNavState(active);
   if (mode === 'hidden') return null;
   const collapsed = mode === 'icon';
-  const w = collapsed ? 60 : 220;
+  const w = collapsed ? 60 : 208;
 
-  const navBtn = (n) => (
-    <button key={n.id} className={`senda-nav-item${active===n.id?' active':''}`}
+  const navBtn = (n) => {
+    const isActive = active === n.id;
+    return (
+    <button key={n.id} className={`senda-nav-item${isActive?' active':''}`}
       onClick={()=>setActive(n.id)}
       title={collapsed?n.label:''}
       style={{justifyContent:collapsed?'center':'flex-start'}}>
-      <n.Icon className="senda-nav-icon" strokeWidth={2.2} />
+      {/* MBT nav icon tile: 24×24, tinted — turns white (with a dark glyph) when the item is active. */}
+      <span style={{width:24,height:24,borderRadius:6,flexShrink:0,display:'inline-flex',alignItems:'center',justifyContent:'center',background:isActive?'#fff':'var(--tint)'}}>
+        <n.Icon size={14} strokeWidth={2.2} color={isActive?'var(--blue)':'var(--muted)'} />
+      </span>
       {!collapsed && <span>{n.label}</span>}
       {n.id === 'analysisalerts' && alertCount > 0 && (
-        <span title={`${alertCount} open alert(s)`} style={{marginLeft:collapsed?0:'auto',background:'#dc2626',color:'#fff',fontSize:10,fontWeight:700,borderRadius:999,padding:'1px 6px',minWidth:16,textAlign:'center'}}>{alertCount}</span>
+        <span title={`${alertCount} open alert(s)`} style={{marginLeft:collapsed?0:'auto',background:'var(--red)',color:'#fff',fontSize:10,fontWeight:700,borderRadius:999,padding:'1px 6px',minWidth:16,textAlign:'center'}}>{alertCount}</span>
       )}
     </button>
-  );
+    );
+  };
   // A group's body: flat items, or labeled sub-sections (a faint sub-header in full mode, a divider when collapsed).
   const navBody = (group) => group.sections
     ? group.sections.map((sec, si) => (
@@ -29192,7 +29212,7 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
 
   return (
     <AppContext.Provider value={{ showToast: showToast || (()=>{}), onLogout, adminInfo, setActive }}>
-    <div style={{display:'flex',height:'100vh',background:'#f8fafc',overflow:'hidden'}}>
+    <div style={{display:'flex',height:'100vh',background:'var(--bg)',overflow:'hidden'}}>
       <Sidebar active={active} setActive={setActive} onLogout={onLogout} mode={sidebarMode}/>
 
       <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',minWidth:0}}>
@@ -29245,8 +29265,8 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
         </header>
 
         {/* Content */}
-        <main ref={mainRef} style={{flex:1,overflowY:'auto',padding:isMobile?'16px 12px 24px':'24px',minWidth:0}}>
-          {tabMap[active]}
+        <main ref={mainRef} style={{flex:1,overflowY:'auto',padding:isMobile?'16px 12px 24px':'28px 40px 60px',minWidth:0}}>
+          <div style={{maxWidth:1480,margin:'0 auto'}}>{tabMap[active]}</div>
         </main>
       </div>
 
