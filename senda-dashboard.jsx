@@ -24848,7 +24848,7 @@ function NavSearch({ value, onChange, padding }) {
     <div style={{padding: padding || '0 8px 8px', position:'relative'}}>
       <Search size={13} color="#94a3b8" style={{position:'absolute', left:18, top:9}}/>
       <input value={value} onChange={e => onChange(e.target.value)} placeholder="Search menu" aria-label="Search menu"
-        style={{width:'100%', height:30, borderRadius:8, border:'1px solid #e2e8f0', background:'#f8fafc', padding:'0 8px 0 28px', fontSize:12, outline:'none', boxSizing:'border-box'}}/>
+        style={{width:'100%', height:32, borderRadius:8, border:'1px solid var(--line)', background:'#fff', color:'var(--text)', padding:'0 8px 0 28px', fontSize:12.5, outline:'none', boxSizing:'border-box'}}/>
     </div>
   );
 }
@@ -24883,8 +24883,8 @@ function Sidebar({ active, setActive, onLogout, mode }) {
       onClick={()=>setActive(n.id)}
       title={collapsed?n.label:''}
       style={{justifyContent:collapsed?'center':'flex-start'}}>
-      {/* MBT nav icon tile: 24×24, tinted — turns white (with a dark glyph) when the item is active. */}
-      <span style={{width:24,height:24,borderRadius:6,flexShrink:0,display:'inline-flex',alignItems:'center',justifyContent:'center',background:isActive?'#fff':'var(--tint)'}}>
+      {/* MBT nav icon tile: 24×24. Transparent at rest (keeps the white sidebar crisp); turns white with a dark glyph when active. */}
+      <span style={{width:24,height:24,borderRadius:6,flexShrink:0,display:'inline-flex',alignItems:'center',justifyContent:'center',background:isActive?'#fff':'transparent'}}>
         <n.Icon size={14} strokeWidth={2.2} color={isActive?'var(--blue)':'var(--muted)'} />
       </span>
       {!collapsed && <span>{n.label}</span>}
