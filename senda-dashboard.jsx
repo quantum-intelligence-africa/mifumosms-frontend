@@ -15206,6 +15206,112 @@ function CreditAlertsTab() {
 // ─── Net Profit: SMS, sender IDs and call center on their own, then all together ───────────────
 // Each product is compared only with its own cost. The costs are admin-set rates (what we pay upstream), applied to every month shown. A product with no
 // rate yet shows its revenue but no cost/profit (never a fake 100% margin), and the combined total says its cost is incomplete.
+function CallCenterTopUpAdminTab() {
+  const { showToast, onLogout } = React.useContext(AppContext);
+  const [cfg, setCfg] = useState(null);
+  const [rows, setRows] = useState([]);
+  const [filter, setFilter] = useState('');
+  const [q, setQ] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [form, setForm] = useState({ organization_id: '', amount: '', phone_number: '', mobile_money_provider: 'vodacom' });
+
+  const loadCfg = async () => { const r = await adminFetch('/api/admin/v1/call-center/topup-settings', {}, onLogout); if (r.success) setCfg(r.data); };
+  const loadRows = async () => {
+    const qs = new URLSearchParams();
+    if (filter) qs.set('status', filter);
+    if (q.trim()) qs.set('q', q.trim());
+    const r = await adminFetch(`/api/admin/v1/call-center/topups?${qs.toString()}`, {}, onLogout);
+    if (r.success) setRows(r.data || []);
+  };
+  useEffect(() => { loadCfg(); }, []);
+  useEffect(() => { loadRows(); }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const saveCfg = async () => {
+    setSaving(true);
+    const body = { enabled: cfg.enabled, tzs_per_minute: Number(cfg.tzs_per_minute) || 0, min_amount: Number(cfg.min_amount) || 0, max_amount: Number(cfg.max_amount) || 0, meter: cfg.meter };
+    const r = await adminFetch('/api/admin/v1/call-center/topup-settings', { method: 'PATCH', body: JSON.stringify(body) }, onLogout);
+    setSaving(false);
+    if (r.success) { setCfg(r.data); showToast('Top-up settings saved', 'success'); } else showToast(r.error || 'Could not save', 'error');
+  };
+  const createTopup = async () => {
+    setCreating(true);
+    const r = await adminFetch('/api/admin/v1/call-center/topups/create', { method: 'POST', body: JSON.stringify({ ...form, amount: Number(form.amount) || 0 }) }, onLogout);
+    setCreating(false);
+    if (r.success) { showToast('Top-up started — the customer gets a payment prompt', 'success'); setForm({ organization_id: '', amount: '', phone_number: '', mobile_money_provider: 'vodacom' }); loadRows(); }
+    else showToast(r.error || 'Could not start top-up', 'error');
+  };
+
+  const money = (n) => 'TZS ' + Number(n || 0).toLocaleString('en-US');
+  const input = { padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: 8, fontSize: 14, width: '100%', boxSizing: 'border-box' };
+  const btn = (bg) => ({ padding: '9px 14px', background: bg, color: '#fff', border: 'none', borderRadius: 8, fontWeight: 600, cursor: 'pointer' });
+  const card = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 16, marginBottom: 16 };
+  const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, alignItems: 'end' };
+
+  return (
+    <div>
+      <SectionHeader title="Call Center Top-ups" subtitle="Set the per-minute rate, monitor top-ups, and start a top-up for an organization." />
+
+      <div style={card}>
+        <div style={{ fontWeight: 700, marginBottom: 10 }}>Rate & availability</div>
+        {!cfg ? <div style={{ color: '#94a3b8' }}>Loading…</div> : (
+          <>
+            <div style={grid}>
+              <label>Enabled<br/><select value={cfg.enabled ? '1' : '0'} onChange={e => setCfg({ ...cfg, enabled: e.target.value === '1' })} style={input}><option value="1">On</option><option value="0">Off</option></select></label>
+              <label>TZS per minute<br/><input type="number" value={cfg.tzs_per_minute} onChange={e => setCfg({ ...cfg, tzs_per_minute: e.target.value })} style={input}/></label>
+              <label>Min amount<br/><input type="number" value={cfg.min_amount} onChange={e => setCfg({ ...cfg, min_amount: e.target.value })} style={input}/></label>
+              <label>Max amount<br/><input type="number" value={cfg.max_amount} onChange={e => setCfg({ ...cfg, max_amount: e.target.value })} style={input}/></label>
+              <label>Meter<br/><select value={cfg.meter} onChange={e => setCfg({ ...cfg, meter: e.target.value })} style={input}><option value="shared">Shared</option><option value="inbound">Inbound</option><option value="outbound">Outbound</option></select></label>
+              <button onClick={saveCfg} disabled={saving} style={btn(BRAND)}>{saving ? 'Saving…' : 'Save'}</button>
+            </div>
+            {!cfg.active ? <div style={{ color: '#b45309', marginTop: 8, fontSize: 13 }}>Top-ups are OFF. Enable it and set a rate above 0 for the Top Up button to appear for customers.</div> : null}
+          </>
+        )}
+      </div>
+
+      <div style={card}>
+        <div style={{ fontWeight: 700, marginBottom: 10 }}>Start a top-up for an organization</div>
+        <div style={grid}>
+          <label>Organization ID<br/><input value={form.organization_id} onChange={e => setForm({ ...form, organization_id: e.target.value })} placeholder="tenant UUID" style={input}/></label>
+          <label>Amount (TZS)<br/><input type="number" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} style={input}/></label>
+          <label>Customer phone<br/><input value={form.phone_number} onChange={e => setForm({ ...form, phone_number: e.target.value })} placeholder="0744…" style={input}/></label>
+          <label>Provider<br/><select value={form.mobile_money_provider} onChange={e => setForm({ ...form, mobile_money_provider: e.target.value })} style={input}><option value="vodacom">M-Pesa (Vodacom)</option><option value="airtel">Airtel Money</option><option value="tigo">Mixx by Yas</option><option value="halotel">Halotel</option></select></label>
+          <button onClick={createTopup} disabled={creating || !form.organization_id || !form.amount || !form.phone_number} style={btn('#16a34a')}>{creating ? 'Starting…' : 'Send payment prompt'}</button>
+        </div>
+        {cfg ? <div style={{ color: '#64748b', marginTop: 8, fontSize: 13 }}>Minutes = amount ÷ {cfg.tzs_per_minute || 0} TZS/min. The customer approves on their phone; minutes credit automatically.</div> : null}
+      </div>
+
+      <div style={{ ...card, marginBottom: 0 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
+          <div style={{ fontWeight: 700, flex: 1 }}>Top-ups</div>
+          <select value={filter} onChange={e => setFilter(e.target.value)} style={{ ...input, width: 150 }}><option value="">All statuses</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="expired">Expired</option></select>
+          <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && loadRows()} placeholder="Search org / phone / ref" style={{ ...input, width: 220 }}/>
+          <button onClick={loadRows} style={btn(BRAND)}>Search</button>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <thead><tr style={{ textAlign: 'left', color: '#64748b', borderBottom: '1px solid #e2e8f0' }}>{['Organization','Amount','Minutes','Status','Credited','Phone','Reference','Created'].map(h => <th key={h} style={{ padding: '8px 6px' }}>{h}</th>)}</tr></thead>
+            <tbody>
+              {rows.length === 0 ? <tr><td colSpan={8} style={{ padding: 16, color: '#94a3b8' }}>No top-ups.</td></tr> : rows.map(r => (
+                <tr key={r.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                  <td style={{ padding: '8px 6px' }}>{r.organization}</td>
+                  <td style={{ padding: '8px 6px' }}>{money(r.amount)}</td>
+                  <td style={{ padding: '8px 6px' }}>{Number(r.minutes).toLocaleString()}</td>
+                  <td style={{ padding: '8px 6px' }}>{r.status}</td>
+                  <td style={{ padding: '8px 6px' }}>{r.credited ? '✓' : '—'}</td>
+                  <td style={{ padding: '8px 6px' }}>{r.phone_number}</td>
+                  <td style={{ padding: '8px 6px', fontFamily: 'monospace', fontSize: 12 }}>{r.reference || '—'}</td>
+                  <td style={{ padding: '8px 6px' }}>{(r.created_at || '').slice(0, 16).replace('T', ' ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function NetProfitTab() {
   const { showToast, onLogout } = React.useContext(AppContext);
   const [months, setMonths] = useState(12);
@@ -24602,6 +24708,7 @@ const NAV_GROUPS = [
       { id:'voiceproviders', Icon:Phone,       label:'Voice Providers'  },
       { id:'aiproviders',    Icon:Sparkles,    label:'AI Provider'      },
       { id:'callcenterplans', Icon:CreditCard, label:'Call Center Plans' },
+      { id:'cctopups',       Icon:Wallet,      label:'CC Top-ups'       },
     ]},
   ]},
   { title: 'Billing', items: [
@@ -28978,6 +29085,7 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
     deletionrequests:<DeletionRequestsTab/>,
     demorequests:<DemoRequestsTab/>,
     callcenterplans:<CallCenterPlansTab/>,
+    cctopups:     <CallCenterTopUpAdminTab/>,
     comingsoon:   <ComingSoonTab/>,
     waotp:        <WaOtpTab/>,
     packages:     <PackagesTab/>,
