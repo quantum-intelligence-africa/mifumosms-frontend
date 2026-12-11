@@ -88,6 +88,7 @@ const VoiceAgents = lazy(() => import("./pages/VoiceAgents"));
 const IvrFlowList = lazy(() => import("./pages/voice/IvrFlowList"));
 const VoiceNumbers = lazy(() => import("./pages/voice/VoiceNumbers"));
 const WebCall = lazy(() => import("./pages/WebCall"));
+const PayCallCenterTopUp = lazy(() => import("./pages/PayCallCenterTopUp"));
 const CallHistory = lazy(() => import("./pages/voice/CallHistory"));
 const Voicemail = lazy(() => import("./pages/voice/Voicemail"));
 const Recordings = lazy(() => import("./pages/voice/Recordings"));
@@ -308,6 +309,8 @@ const AppContent = () => {
         <Route path="/call-center/signup" element={<Navigate to="/signup?service=call-center" replace />} />
         {/* A business shares this link so customers can call its number from the browser; public on purpose. */}
         <Route path="/call/:key" element={<WebCall />} />
+        {/* Call Center minute top-up payment link: an admin sends this to a customer to pay; public on purpose. */}
+        <Route path="/pay/cc-topup/:token" element={<PayCallCenterTopUp />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/smsactivation" element={<PublicOnly><Smsactivation /></PublicOnly>} />
