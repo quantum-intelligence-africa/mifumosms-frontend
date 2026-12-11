@@ -541,10 +541,10 @@ body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
 /* ── Design system (enterprise, compact, light-first) ─────────────────────────
    Retuned tokens cascade across every page that uses .senda-* classes:
    subtle borders/shadows (no glow), compact sizing, restrained colour. */
-.senda-card{background:#fff;border-radius:10px;border:1px solid #e2e8f0;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+.senda-card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 2px rgba(16,24,40,.04);}
 .senda-card:hover{box-shadow:0 2px 8px rgba(16,24,40,.07);}
 
-.senda-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;border-radius:8px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s;}
+.senda-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;border-radius:9px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s;}
 .senda-btn:hover{filter:none;}
 .senda-btn:active{transform:translateY(.5px);}
 .senda-btn-primary{background:${BRAND};color:#fff;padding:0 16px;height:36px;font-size:13px;}
@@ -557,7 +557,7 @@ body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
 .senda-btn-success{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;}
 .senda-btn-success:hover{background:#dcfce7;}
 
-.senda-input{width:100%;height:36px;border:1px solid #e2e8f0;border-radius:8px;padding:0 12px;font-size:13px;font-family:inherit;color:#172033;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;}
+.senda-input{width:100%;height:38px;border:1px solid #e2e8f0;border-radius:9px;padding:0 12px;font-size:13px;font-family:inherit;color:#172033;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;}
 .senda-input:focus{border-color:${BRAND};box-shadow:0 0 0 3px rgba(37,99,235,.12);}
 .senda-input::placeholder{color:#94a3b8;}
 
@@ -565,10 +565,10 @@ body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
 .senda-table thead th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748b;background:#f8fafc;padding:9px 14px;border-bottom:1px solid #e2e8f0;}
 .senda-table tbody tr{border-bottom:1px solid #f1f5f9;transition:background .12s;}
 .senda-table tbody tr:hover{background:#f8fafc;}
-.senda-table tbody td{padding:10px 14px;font-size:12.5px;color:#334155;}
+.senda-table tbody td{padding:11px 14px;font-size:13px;color:#334155;}
 .senda-table tbody tr:last-child{border-bottom:none;}
 
-.senda-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:600;line-height:1.5;}
+.senda-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:7px;font-size:11px;font-weight:600;line-height:1.5;}
 .badge-green{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;}
 .badge-red{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;}
 .badge-amber{background:#fffbeb;color:#d97706;border:1px solid #fde68a;}
@@ -578,9 +578,10 @@ body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
 .badge-orange{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;}
 .badge-cyan{background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;}
 
-.senda-nav-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px;cursor:pointer;transition:background .12s,color .12s;color:#64748b;font-size:13px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;white-space:nowrap;}
-.senda-nav-item:hover{background:#f8fafc;color:#172033;}
-.senda-nav-item.active{background:#eff6ff;color:${BRAND};font-weight:600;box-shadow:inset 2px 0 0 ${BRAND};}
+.senda-nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;transition:background .12s,color .12s;color:#64748b;font-size:13px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;white-space:nowrap;}
+.senda-nav-item:hover{background:#f1f5f9;color:#0f172a;}
+.senda-nav-item.active{background:#0f172a;color:#fff;font-weight:600;}
+.senda-nav-item.active:hover{background:#0f172a;color:#fff;}
 .senda-nav-icon{width:17px;height:17px;flex-shrink:0;}
 .senda-ops-link{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;text-decoration:none;color:#172033;transition:background .15s,border-color .15s,box-shadow .15s;}
 .senda-ops-link:hover{background:#f8fafc;border-color:#cbd5e1;box-shadow:0 2px 8px rgba(16,24,40,.06);}
@@ -619,8 +620,9 @@ body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
     scroll-snap-align:start;
     padding:12px 12px!important;
   }
-  .senda-stat-grid > .senda-card > div:first-child > span{font-size:9px!important;}
-  .senda-stat-grid > .senda-card > div:nth-child(2){font-size:20px!important;}
+  .senda-stat-grid > .senda-card > div:first-child{width:32px!important;height:32px!important;border-radius:9px!important;margin-bottom:8px!important;}
+  .senda-stat-grid > .senda-card > div:nth-child(2){font-size:22px!important;}
+  .senda-stat-grid > .senda-card > div:nth-child(3){font-size:9px!important;}
   /* Chart and table cards: lighter padding on phones */
   .chart-h-responsive{height:180px!important;}
   .senda-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
@@ -764,16 +766,14 @@ function StatCard({ title, value, desc, icon: Icon, accent, sparkline, sparkKey 
     && sparkline.some(d => Number(d?.[sparkKey] || 0) > 0);
   const sparkId = `spark-${(title || 'k').replace(/[^a-z0-9]/gi, '')}`;
   return (
-    <div className="senda-card" style={{padding:'13px 15px',transition:'border-color .15s,box-shadow .15s',cursor:'default'}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
-        <span style={{fontSize:11,fontWeight:600,letterSpacing:'.04em',textTransform:'uppercase',color:'#94a3b8'}}>{title}</span>
-        <div style={{width:28,height:28,borderRadius:7,background:`${accent}14`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          {Icon ? <Icon size={15} className="senda-nav-icon" style={{width:15,height:15,color:accent}} strokeWidth={2.2}/> : null}
-        </div>
+    <div className="senda-card" style={{padding:'16px 18px',transition:'border-color .15s,box-shadow .15s',cursor:'default'}}>
+      <div style={{width:40,height:40,borderRadius:11,background:`${accent}14`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginBottom:12}}>
+        {Icon ? <Icon size={19} style={{width:19,height:19,color:accent}} strokeWidth={2.2}/> : null}
       </div>
-      <div style={{fontSize:22,fontWeight:700,color:'#172033',letterSpacing:'-.3px',lineHeight:1.05}}>{value}</div>
+      <div style={{fontSize:26,fontWeight:700,color:'#0f172a',letterSpacing:'-.5px',lineHeight:1.05}}>{value}</div>
+      <div style={{marginTop:6,fontSize:11,fontWeight:600,letterSpacing:'.05em',textTransform:'uppercase',color:'#94a3b8'}}>{title}</div>
       {desc && (
-        <div style={{marginTop:5,fontSize:11,color:'#94a3b8',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{desc}</div>
+        <div style={{marginTop:4,fontSize:11,color:'#94a3b8',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{desc}</div>
       )}
       {hasSpark && (
         <div style={{height:32,marginTop:8,marginLeft:-6,marginRight:-6}}>
@@ -818,8 +818,8 @@ function SectionHeader({ title, subtitle, actions }) {
   return (
     <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:8}}>
       <div>
-        <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>{title}</h3>
-        {subtitle && <p style={{fontSize:12,color:'#94a3b8',marginTop:2}}>{subtitle}</p>}
+        <h3 style={{fontSize:20,fontWeight:600,color:'#0f172a',letterSpacing:'-.3px'}}>{title}</h3>
+        {subtitle && <p style={{fontSize:13,color:'#94a3b8',marginTop:3}}>{subtitle}</p>}
       </div>
       {actions && <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{actions}</div>}
     </div>
@@ -24902,8 +24902,8 @@ function Sidebar({ active, setActive, onLogout, mode }) {
         </div>
         {!collapsed && (
           <div style={{marginLeft:10}}>
-            <div style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.3px'}}>SENDA</div>
-            <div style={{fontSize:9,color:'#94a3b8',fontWeight:600,textTransform:'uppercase',letterSpacing:'.1em'}}>Admin Panel</div>
+            <div style={{fontSize:17,fontWeight:800,color:'#0f172a',letterSpacing:'-.3px'}}>SENDA</div>
+            <div style={{fontSize:9,color:'#94a3b8',fontWeight:600,textTransform:'uppercase',letterSpacing:'.12em'}}>Admin Portal</div>
           </div>
         )}
       </div>
@@ -24964,8 +24964,8 @@ function LeftDrawerNav({ open, onClose, active, setActive, onLogout, adminInfo }
         style={{
           width:'100%', display:'flex', alignItems:'center', gap:12,
           padding:'11px 12px', borderRadius:9, border:'none',
-          background: isActive ? `${BRAND}14` : 'transparent',
-          color: isActive ? BRAND : '#475569',
+          background: isActive ? '#0f172a' : 'transparent',
+          color: isActive ? '#fff' : '#475569',
           fontWeight: isActive ? 700 : 500, fontSize:13.5,
           cursor:'pointer', marginBottom:2, textAlign:'left',
           transition:'background .12s, color .12s',
@@ -24973,13 +24973,12 @@ function LeftDrawerNav({ open, onClose, active, setActive, onLogout, adminInfo }
       >
         <span style={{
           width:30, height:30, borderRadius:8,
-          background: isActive ? BRAND : '#f1f5f9',
+          background: isActive ? 'rgba(255,255,255,.16)' : '#f1f5f9',
           display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0,
         }}>
           <n.Icon size={16} strokeWidth={2.2} color={isActive ? '#fff' : '#64748b'}/>
         </span>
         <span style={{flex:1, minWidth:0, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}}>{n.label}</span>
-        {isActive && <span style={{width:6, height:6, borderRadius:'50%', background:BRAND, flexShrink:0}}/>}
       </button>
     );
   };
