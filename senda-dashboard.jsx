@@ -17007,21 +17007,27 @@ function VoiceAlertsTab() {
   const [busy, setBusy]   = useState({});   // { tenantId: true } while sending
   const [tpls, setTpls]   = useState(null); // { configured, templates:[{name,language,status,category}], detail }
   const [tplBusy, setTplBusy] = useState(false);
-  // One-off service announcement (e.g. a planned-downtime notice) broadcast to organizations.
+  // One-off service announcement (e.g. a planned-downtime notice) sent to chosen organizations.
   const [annMsg, setAnnMsg]   = useState('');
-  const [annScope, setAnnScope] = useState('callcenter');
   const [announcing, setAnnouncing] = useState(false);
+  const [ccOrgs, setCcOrgs]   = useState(null);   // [{id,name}] call-center orgs
+  const [annPick, setAnnPick] = useState([]);     // selected org ids
+  const [annSearch, setAnnSearch] = useState('');
+  const loadCcOrgs = () => voiceAdminFetch('/voice/admin/voice-usage/cc-organizations/', {}, onLogout).then(res => { if (res.success) setCcOrgs(res.data?.organizations || []); });
+  const toggleOrg = (id) => setAnnPick(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+  const annFiltered = (ccOrgs || []).filter(o => !annSearch.trim() || (o.name || '').toLowerCase().includes(annSearch.trim().toLowerCase()));
   const sendAnnouncement = () => {
     const msg = annMsg.trim();
     if (!msg) { showToast?.('Type the announcement message first.', 'error'); return; }
-    const where = annScope === 'all' ? 'ALL organizations' : 'all Call Center organizations';
-    if (!window.confirm(`Send this announcement to ${where} by SMS + email (+ WhatsApp where available)?\n\nReal messages will be sent.\n\n"${msg}"`)) return;
+    if (annPick.length === 0) { showToast?.('Select at least one organization.', 'error'); return; }
+    const names = (ccOrgs || []).filter(o => annPick.includes(o.id)).map(o => o.name);
+    if (!window.confirm(`Send this announcement to ${annPick.length} organization(s) by SMS + email (+ WhatsApp where available)?\n\n${names.slice(0,8).join(', ')}${names.length>8?` …and ${names.length-8} more`:''}\n\nReal messages will be sent.`)) return;
     setAnnouncing(true);
-    voiceAdminFetch('/voice/admin/voice-usage/announce/', { method: 'POST', body: JSON.stringify({ message: msg, scope: annScope }) }, onLogout).then(res => {
+    voiceAdminFetch('/voice/admin/voice-usage/announce/', { method: 'POST', body: JSON.stringify({ message: msg, tenant_ids: annPick }) }, onLogout).then(res => {
       setAnnouncing(false);
       if (!res.success) { showToast?.(errText(res, 'Could not send the announcement.'), 'error'); return; }
       showToast?.(`Announcement sending to ${res.data?.queued ?? 0} organization(s). Results appear in the alerts list below.`, 'success');
-      setAnnMsg('');
+      setAnnMsg(''); setAnnPick([]);
       setTimeout(load, 2500);
     }).catch(() => { setAnnouncing(false); showToast?.('Network error while sending the announcement.', 'error'); });
   };
@@ -17039,7 +17045,7 @@ function VoiceAlertsTab() {
       else showToast?.(errText(res, 'Could not fetch templates.'), 'error');
     }).catch(() => setTplBusy(false));
   };
-  useEffect(() => { load(); loadTemplates(); const t = setInterval(load, 60000); return () => clearInterval(t); }, []);  // eslint-disable-line
+  useEffect(() => { load(); loadTemplates(); loadCcOrgs(); const t = setInterval(load, 60000); return () => clearInterval(t); }, []);  // eslint-disable-line
   const saveCfg = () => voiceAdminFetch('/voice/admin/voice-usage/service-alerts/', { method: 'PUT', body: JSON.stringify(cfg) }, onLogout).then(res => {
     if (!res.success) { showToast?.(errText(res, 'Could not save.'), 'error'); return; }
     setData(res.data); setCfg(res.data.settings); showToast?.('Saved.', 'success');
@@ -17104,23 +17110,41 @@ function VoiceAlertsTab() {
         </div>
       )}
 
-      {/* One-off service announcement (e.g. a planned-downtime notice) sent to organizations now. */}
+      {/* One-off service announcement (e.g. a planned-downtime notice) sent to chosen organizations now. */}
       <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:16,marginBottom:16}}>
         <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Send a service announcement</div>
-        <div style={{fontSize:12,color:'#64748b',margin:'4px 0 12px'}}>Send a one-off message to your organizations now — e.g. a planned-downtime notice. Delivered by SMS + email (and WhatsApp where an approved template allows). Each send is recorded in the alerts list below.</div>
+        <div style={{fontSize:12,color:'#64748b',margin:'4px 0 12px'}}>Send a one-off message to selected organizations now — e.g. a planned-downtime notice. Delivered by SMS + email (and WhatsApp where an approved template allows). Each send is recorded in the alerts list below.</div>
         <textarea className="senda-input" style={{width:'100%',minHeight:84,fontSize:13,resize:'vertical'}} value={annMsg} onChange={e => setAnnMsg(e.target.value)}
-          placeholder={"e.g. SENDA: Voice/call service in Tanzania is temporarily down due to a provider network issue (not SENDA). Expected back within 48 hrs. SMS still works. Apologies."}/>
-        <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',marginTop:10}}>
-          <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Send to
-            <select className="senda-input" value={annScope} onChange={e => setAnnScope(e.target.value)} style={{height:34,width:260}}>
-              <option value="callcenter">Call Center organizations (use voice)</option>
-              <option value="all">All organizations</option>
-            </select>
-          </label>
-          <span style={{fontSize:11,color:(annMsg.length>160)?'#c2410c':'#94a3b8',marginTop:16}}>{annMsg.length} chars{annMsg.length>160?` · ${Math.ceil(annMsg.length/153)} SMS segments`:''}</span>
-          <button className="senda-btn senda-btn-sm senda-btn-primary" style={{marginLeft:'auto',opacity:announcing||!annMsg.trim()?0.6:1}} disabled={announcing||!annMsg.trim()} onClick={sendAnnouncement}>{announcing?'Sending…':'Send announcement'}</button>
+          placeholder={"e.g. SENDA: Habari {org}, huduma ya simu imesimama kwa muda kutokana na hitilafu ya mtoa huduma (sio SENDA). Inarejea ndani ya saa 48. SMS zinaenda kawaida. Samahani."}/>
+        <div style={{fontSize:11,color:'#94a3b8',margin:'3px 0 10px'}}>Tip: use <strong>{'{org}'}</strong> and each message will include that organization's own name.</div>
+
+        {/* Choose which organizations to send to */}
+        <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:6}}>
+          <label style={{fontSize:12,fontWeight:700,color:'#334155'}}>Send to these organizations</label>
+          <span style={{fontSize:11,color:'#64748b'}}>· {annPick.length} selected</span>
+          <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:26,marginLeft:'auto'}} onClick={() => setAnnPick(annFiltered.map(o => o.id))}>Select all{annSearch?' shown':''}</button>
+          <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:26}} onClick={() => setAnnPick([])}>Clear</button>
         </div>
-        <div style={{fontSize:11,color:'#94a3b8',marginTop:8}}>Real SMS/email are sent to every organization in scope. Over 160 chars sends as multiple SMS segments (higher cost).</div>
+        <input className="senda-input" value={annSearch} onChange={e => setAnnSearch(e.target.value)} placeholder="Search organizations by name…" style={{height:34,marginBottom:6}}/>
+        <div style={{border:'1px solid #e2e8f0',borderRadius:8,maxHeight:220,overflowY:'auto',background:'#fafbfe'}}>
+          {ccOrgs === null ? <div style={{padding:12,fontSize:12,color:'#94a3b8'}}>Loading organizations…</div>
+            : annFiltered.length === 0 ? <div style={{padding:12,fontSize:12,color:'#94a3b8'}}>{(ccOrgs.length===0)?'No Call Center organizations found.':'No match.'}</div>
+            : annFiltered.map(o => {
+              const on = annPick.includes(o.id);
+              return (
+                <label key={o.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 12px',borderBottom:'1px solid #f1f5f9',cursor:'pointer',background:on?'#eef5ff':'transparent'}}>
+                  <input type="checkbox" checked={on} onChange={() => toggleOrg(o.id)}/>
+                  <span style={{fontSize:13,color:'#1f2430'}}>{o.name}</span>
+                </label>
+              );
+            })}
+        </div>
+
+        <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',marginTop:10}}>
+          <span style={{fontSize:11,color:(annMsg.length>160)?'#c2410c':'#94a3b8'}}>{annMsg.length} chars{annMsg.length>160?` · ${Math.ceil(annMsg.length/153)} SMS segments`:''}</span>
+          <button className="senda-btn senda-btn-sm senda-btn-primary" style={{marginLeft:'auto',opacity:(announcing||!annMsg.trim()||annPick.length===0)?0.6:1}} disabled={announcing||!annMsg.trim()||annPick.length===0} onClick={sendAnnouncement}>{announcing?'Sending…':`Send to ${annPick.length||''} organization${annPick.length===1?'':'s'}`}</button>
+        </div>
+        <div style={{fontSize:11,color:'#94a3b8',marginTop:8}}>Real SMS/email are sent to each selected organization. Over 160 chars sends as multiple SMS segments (higher cost).</div>
       </div>
 
       {/* Plan expiry reminders */}
