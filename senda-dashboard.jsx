@@ -17078,7 +17078,10 @@ function VoiceAlertsTab() {
           </div>
           <label style={{fontSize:12,color:'#64748b',display:'block',margin:'12px 0 3px'}}>Message sent to the organization (placeholder: {'{org}'})</label>
           <textarea className="senda-input" style={{width:'100%',minHeight:70,fontSize:13,resize:'vertical'}} value={cfg.failed_call_alert_message || ''} placeholder={data?.default_message || ''} onChange={e => setCfg({ ...cfg, failed_call_alert_message: e.target.value })}/>
-          <div style={{fontSize:11,color:'#94a3b8',marginTop:3}}>Leave blank to use the default Swahili message. This same text is sent by SMS and WhatsApp.</div>
+          <div style={{fontSize:11,color:'#94a3b8',marginTop:3,display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
+            <span style={{flex:1,minWidth:200}}>Leave blank to use the default Swahili message. Sent by SMS + WhatsApp. Kept to one SMS segment (≤160 chars including the organization name — a longer message is trimmed). Use {'{org}'} for the organization name.</span>
+            <span style={{fontWeight:600,whiteSpace:'nowrap',color:(cfg.failed_call_alert_message||'').length>160?'#c0392b':'#94a3b8'}}>{(cfg.failed_call_alert_message||'').length}/160</span>
+          </div>
           <button className="senda-btn senda-btn-sm" style={{marginTop:10}} onClick={saveCfg}>Save settings</button>
         </div>
       )}
