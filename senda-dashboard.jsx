@@ -17007,6 +17007,24 @@ function VoiceAlertsTab() {
   const [busy, setBusy]   = useState({});   // { tenantId: true } while sending
   const [tpls, setTpls]   = useState(null); // { configured, templates:[{name,language,status,category}], detail }
   const [tplBusy, setTplBusy] = useState(false);
+  // One-off service announcement (e.g. a planned-downtime notice) broadcast to organizations.
+  const [annMsg, setAnnMsg]   = useState('');
+  const [annScope, setAnnScope] = useState('callcenter');
+  const [announcing, setAnnouncing] = useState(false);
+  const sendAnnouncement = () => {
+    const msg = annMsg.trim();
+    if (!msg) { showToast?.('Type the announcement message first.', 'error'); return; }
+    const where = annScope === 'all' ? 'ALL organizations' : 'all Call Center organizations';
+    if (!window.confirm(`Send this announcement to ${where} by SMS + email (+ WhatsApp where available)?\n\nReal messages will be sent.\n\n"${msg}"`)) return;
+    setAnnouncing(true);
+    voiceAdminFetch('/voice/admin/voice-usage/announce/', { method: 'POST', body: JSON.stringify({ message: msg, scope: annScope }) }, onLogout).then(res => {
+      setAnnouncing(false);
+      if (!res.success) { showToast?.(errText(res, 'Could not send the announcement.'), 'error'); return; }
+      showToast?.(`Announcement sending to ${res.data?.queued ?? 0} organization(s). Results appear in the alerts list below.`, 'success');
+      setAnnMsg('');
+      setTimeout(load, 2500);
+    }).catch(() => { setAnnouncing(false); showToast?.('Network error while sending the announcement.', 'error'); });
+  };
   const errText = (res, fb) => typeof res.error === 'string' ? res.error : (res.error?.message || res.error?.detail || fb);
   const fmtT = (t) => t ? new Date(t).toLocaleString() : '—';
   const load = () => voiceAdminFetch('/voice/admin/voice-usage/service-alerts/', {}, onLogout).then(res => {
@@ -17085,6 +17103,25 @@ function VoiceAlertsTab() {
           <button className="senda-btn senda-btn-sm" style={{marginTop:10}} onClick={saveCfg}>Save settings</button>
         </div>
       )}
+
+      {/* One-off service announcement (e.g. a planned-downtime notice) sent to organizations now. */}
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:16,marginBottom:16}}>
+        <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Send a service announcement</div>
+        <div style={{fontSize:12,color:'#64748b',margin:'4px 0 12px'}}>Send a one-off message to your organizations now — e.g. a planned-downtime notice. Delivered by SMS + email (and WhatsApp where an approved template allows). Each send is recorded in the alerts list below.</div>
+        <textarea className="senda-input" style={{width:'100%',minHeight:84,fontSize:13,resize:'vertical'}} value={annMsg} onChange={e => setAnnMsg(e.target.value)}
+          placeholder={"e.g. SENDA: Voice/call service in Tanzania is temporarily down due to a provider network issue (not SENDA). Expected back within 48 hrs. SMS still works. Apologies."}/>
+        <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',marginTop:10}}>
+          <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:3}}>Send to
+            <select className="senda-input" value={annScope} onChange={e => setAnnScope(e.target.value)} style={{height:34,width:260}}>
+              <option value="callcenter">Call Center organizations (use voice)</option>
+              <option value="all">All organizations</option>
+            </select>
+          </label>
+          <span style={{fontSize:11,color:(annMsg.length>160)?'#c2410c':'#94a3b8',marginTop:16}}>{annMsg.length} chars{annMsg.length>160?` · ${Math.ceil(annMsg.length/153)} SMS segments`:''}</span>
+          <button className="senda-btn senda-btn-sm senda-btn-primary" style={{marginLeft:'auto',opacity:announcing||!annMsg.trim()?0.6:1}} disabled={announcing||!annMsg.trim()} onClick={sendAnnouncement}>{announcing?'Sending…':'Send announcement'}</button>
+        </div>
+        <div style={{fontSize:11,color:'#94a3b8',marginTop:8}}>Real SMS/email are sent to every organization in scope. Over 160 chars sends as multiple SMS segments (higher cost).</div>
+      </div>
 
       {/* Plan expiry reminders */}
       {cfg && (
