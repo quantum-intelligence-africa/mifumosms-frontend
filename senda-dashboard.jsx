@@ -17261,16 +17261,31 @@ function VoiceAlertsTab() {
 
       {/* Alert log */}
       <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,padding:16}}>
-        <div style={{fontSize:14,fontWeight:700,color:'#0f172a',marginBottom:10}}>Alerts sent</div>
+        <div style={{fontSize:14,fontWeight:700,color:'#0f172a',marginBottom:4}}>Alerts sent</div>
+        {/* Summary: how many real email addresses and phone numbers were sent to successfully across every send below.
+            "Sent" means the mail server / SMS provider accepted it — not a carrier delivery receipt. */}
+        {(() => {
+          const listOf = (s) => (s || '').split(',').map(x => x.trim()).filter(Boolean);
+          const emailsReached = alerts.reduce((n, a) => n + (a.emailed ? listOf(a.recipients_emails).length : 0), 0);
+          const smsReached    = alerts.reduce((n, a) => n + (a.sms_sent ? listOf(a.recipients_phones).length : 0), 0);
+          return (
+            <div style={{fontSize:12,color:'#64748b',marginBottom:12}}>
+              Across {alerts.length} send{alerts.length === 1 ? '' : 's'}: <b style={{color:'#166534'}}>{emailsReached}</b> email address{emailsReached === 1 ? '' : 'es'} and <b style={{color:'#166534'}}>{smsReached}</b> phone number{smsReached === 1 ? '' : 's'} sent to successfully. <span style={{color:'#94a3b8'}}>“Sent” = accepted by the mail server / SMS provider, not a carrier delivery receipt.</span>
+            </div>
+          );
+        })()}
         {alerts.length === 0 ? <div style={{color:'#94a3b8',fontSize:13}}>No alerts have been sent yet.</div> : (
           <div style={{overflowX:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:12.5}}>
               <thead><tr style={{textAlign:'left',color:'#64748b',borderBottom:'2px solid #e2e8f0'}}>
                 <th style={{padding:'6px 8px'}}>Time</th><th style={{padding:'6px 8px'}}>Organization</th><th style={{padding:'6px 8px'}}>How</th>
-                <th style={{padding:'6px 8px'}}>Channels</th><th style={{padding:'6px 8px'}}>Sent to</th><th style={{padding:'6px 8px'}}>Message</th>
+                <th style={{padding:'6px 8px'}}>Channels</th><th style={{padding:'6px 8px'}}>Sent to (real recipients)</th><th style={{padding:'6px 8px'}}>Message</th>
               </tr></thead>
               <tbody>
-                {alerts.map(a => (
+                {alerts.map(a => {
+                  const emails = (a.recipients_emails || '').split(',').map(x => x.trim()).filter(Boolean);
+                  const phones = (a.recipients_phones || '').split(',').map(x => x.trim()).filter(Boolean);
+                  return (
                   <tr key={a.id} style={{borderBottom:'1px solid #f1f5f9',verticalAlign:'top'}}>
                     <td style={{padding:'6px 8px',whiteSpace:'nowrap',color:'#475569'}}>{fmtT(a.created_at)}</td>
                     <td style={{padding:'6px 8px',color:'#0f172a'}}>{a.tenant}{a.failed_calls ? <div style={{color:'#94a3b8'}}>{a.failed_calls} failed</div> : null}</td>
@@ -17280,10 +17295,22 @@ function VoiceAlertsTab() {
                       <Chip ok={a.whatsapp_sent} label="WhatsApp" reason={a.whatsapp_reason}/>
                       <Chip ok={a.emailed} label="Email"/>
                     </td>
-                    <td style={{padding:'6px 8px',color:'#64748b',maxWidth:180,wordBreak:'break-word'}}>{a.recipients_phones || '—'}</td>
+                    <td style={{padding:'6px 8px',color:'#64748b',maxWidth:280,fontSize:11.5}}>
+                      <div style={{display:'flex',flexDirection:'column',gap:4}}>
+                        <div title={phones.join('\n')}>
+                          <b style={{color: a.sms_sent ? '#166534' : '#b91c1c'}}>SMS → {phones.length} number{phones.length === 1 ? '' : 's'}</b>
+                          {phones.length ? <span> · {phones.join(', ')}</span> : <span style={{color:'#94a3b8'}}> · none on file</span>}
+                        </div>
+                        <div title={emails.join('\n')}>
+                          <b style={{color: a.emailed ? '#166534' : '#b91c1c'}}>Email → {emails.length} address{emails.length === 1 ? '' : 'es'}</b>
+                          {emails.length ? <span> · {emails.join(', ')}</span> : <span style={{color:'#94a3b8'}}> · none on file</span>}
+                        </div>
+                      </div>
+                    </td>
                     <td style={{padding:'6px 8px',color:'#475569',maxWidth:300}}>{a.message}</td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
