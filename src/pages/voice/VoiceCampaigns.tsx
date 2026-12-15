@@ -16,6 +16,7 @@ import { voiceApi } from "@/services/voiceApi";
 interface Campaign {
   id: string; name: string; status: string; mode: string; total_recipients: number; eligible_recipients: number;
   estimated_cost: string; estimated_currency: string; consent_attested: boolean; message_template_id: string | null;
+  message_text?: string; message_voice?: string;
   stats?: Record<string, number>;
 }
 interface Recipient { id: string; phone: string; name: string; status: string; outcome: string; attempts: number; message_percent: number }
@@ -39,6 +40,7 @@ export default function VoiceCampaigns() {
   const [voices, setVoices] = useState<{ id: string; label: string; gender: string; language: string }[]>([]);
   const [previewing, setPreviewing] = useState(false);
   const [paste, setPaste] = useState("");
+  const [msgDraft, setMsgDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -66,6 +68,7 @@ export default function VoiceCampaigns() {
   };
 
   const openCampaign = useCallback(async (id: string) => {
+    setMsgDraft(null);
     const res = await voiceApi.get<Campaign>(`/voice/campaigns/${id}/`);
     if (res.success && res.data) setSel(res.data);
     const rr = await voiceApi.get<{ results: Recipient[] }>(`/voice/campaigns/${id}/recipients/?page_size=100`);
@@ -148,6 +151,16 @@ export default function VoiceCampaigns() {
     if (!res.success) { toast({ title: res.error || "Could not redial.", variant: "destructive" }); return; }
     toast({ title: `Re-queued ${res.data?.requeued ?? 0} number(s) to call again.` });
     if (res.data) setSel(res.data); await load();
+  };
+
+  const saveMessage = async () => {
+    if (!sel || !sel.message_template_id || msgDraft === null) return;
+    setBusy(true);
+    const res = await voiceApi.patch(`/voice/campaigns/templates/${sel.message_template_id}/`, { text: msgDraft });
+    setBusy(false);
+    if (!res.success) { toast({ title: res.error || "Could not save the message.", variant: "destructive" }); return; }
+    toast({ title: "Announcement message saved." });
+    setMsgDraft(null); await openCampaign(sel.id);
   };
 
   const del = async (c: Campaign, e?: React.MouseEvent) => {
@@ -299,6 +312,25 @@ export default function VoiceCampaigns() {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
+              {sel.mode === "announcement" && sel.message_template_id && (
+                <div className="space-y-2 rounded-md border p-3">
+                  <p className="text-sm font-medium">Announcement message</p>
+                  <Textarea value={msgDraft ?? sel.message_text ?? ""} onChange={(e) => setMsgDraft(e.target.value)} rows={3}
+                    placeholder="The words played to each person. E.g. Habari {name}, karibu…" />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs text-muted-foreground">Insert (optional):</span>
+                    {["name", "company", "reference"].map((v) => (
+                      <button key={v} type="button" onClick={() => setMsgDraft(`${msgDraft ?? sel.message_text ?? ""}{${v}}`)}
+                        className="rounded border px-1.5 py-0.5 font-mono text-[11px] text-foreground hover:bg-muted">{`{${v}}`}</button>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => void saveMessage()} disabled={busy || msgDraft === null || msgDraft === (sel.message_text ?? "")}>Save message</Button>
+                    {msgDraft !== null && <Button size="sm" variant="outline" onClick={() => setMsgDraft(null)}>Cancel</Button>}
+                  </div>
+                  <p className="text-xs text-muted-foreground">Changing the words updates what future / redialed calls announce. Calls already placed are not changed.</p>
+                </div>
+              )}
               {sel.status === "draft" && (
                 <div className="space-y-2 rounded-md border p-3">
                   <p className="text-sm font-medium">Import recipients</p>
