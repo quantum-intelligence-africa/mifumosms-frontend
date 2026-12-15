@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Phone, AlertCircle, RefreshCw, Copy, ExternalLink, CheckCircle2, XCircle, Unlink, Mic, Plus, Trash2 } from "lucide-react";
+import { Phone, AlertCircle, RefreshCw, Copy, ExternalLink, CheckCircle2, XCircle, Unlink, Mic, Plus, Trash2, PhoneOff } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -29,6 +29,8 @@ interface VoiceAccount {
   /** Linked to a provider, so calls can reach it. A number typed by hand starts unconnected. */
   connected?: boolean;
   always_record_calls: boolean;
+  /** Outgoing-only: when no flow is connected, refuse incoming calls with a short "no connection" message. */
+  reject_inbound_without_flow: boolean;
   is_active: boolean;
 }
 
@@ -154,6 +156,20 @@ export default function VoiceNumbers() {
         title: checked ? t("voice.numbers.recording_on_title") : t("voice.numbers.recording_off_title"),
         description: checked ? t("voice.numbers.recording_on_desc") : t("voice.numbers.recording_off_desc"),
       });
+    } else {
+      toast({ title: t("voice.numbers.update_failed"), description: res.error || t("common.try_again_desc"), variant: "destructive" });
+    }
+  };
+
+  const handleRejectInboundToggle = async (accountId: string, checked: boolean) => {
+    setSavingId(accountId);
+    const res = await voiceApi.patch<VoiceAccount>(`/voice/accounts/${accountId}/`, {
+      reject_inbound_without_flow: checked,
+    });
+    setSavingId(null);
+    if (res.success && res.data) {
+      setAccounts((prev) => prev.map((a) => (a.id === accountId ? res.data as VoiceAccount : a)));
+      toast({ title: checked ? t("voice.numbers.outgoing_only_on_title") : t("voice.numbers.outgoing_only_off_title") });
     } else {
       toast({ title: t("voice.numbers.update_failed"), description: res.error || t("common.try_again_desc"), variant: "destructive" });
     }
@@ -508,6 +524,23 @@ export default function VoiceNumbers() {
                           id={`record-${account.id}`}
                           checked={account.always_record_calls}
                           onCheckedChange={(checked) => handleRecordAllToggle(account.id, checked)}
+                          disabled={savingId === account.id}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+                        <Label htmlFor={`reject-inbound-${account.id}`} className="flex items-start gap-2 text-xs font-normal text-foreground">
+                          <PhoneOff className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                          <span>
+                            <span className="font-medium">{t("voice.numbers.outgoing_only_title")}</span>
+                            <br />
+                            <span className="text-muted-foreground">{t("voice.numbers.outgoing_only_desc")}</span>
+                          </span>
+                        </Label>
+                        <Switch
+                          id={`reject-inbound-${account.id}`}
+                          checked={account.reject_inbound_without_flow}
+                          onCheckedChange={(checked) => handleRejectInboundToggle(account.id, checked)}
                           disabled={savingId === account.id}
                         />
                       </div>
