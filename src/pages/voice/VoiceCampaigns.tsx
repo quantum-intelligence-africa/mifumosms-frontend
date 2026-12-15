@@ -2,7 +2,7 @@
 // Backend: senda-voice voice/views_campaigns.py. Config-heavy work (IVR/AI flows) reuses the IVR builder; this page covers
 // the announcement end-to-end plus live monitoring for every mode.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Megaphone, Plus, Play, Pause, Square, Upload, RefreshCw, Download, Trash2 } from "lucide-react";
+import { Megaphone, Plus, Play, Pause, Square, Upload, RefreshCw, Download, Trash2, PhoneOutgoing } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -34,7 +34,7 @@ export default function VoiceCampaigns() {
   const [sel, setSel] = useState<Campaign | null>(null);
   const [recips, setRecips] = useState<Recipient[]>([]);
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({ name: "", message: "", consent: false, mode: "announcement", flowId: "", voiceId: "" });
+  const [form, setForm] = useState({ name: "", message: "", consent: false, mode: "announcement", flowId: "", voiceId: "", concurrency: 20 });
   const [flows, setFlows] = useState<{ id: string; name: string; status: string }[]>([]);
   const [voices, setVoices] = useState<{ id: string; label: string; gender: string; language: string }[]>([]);
   const [previewing, setPreviewing] = useState(false);
@@ -94,12 +94,12 @@ export default function VoiceCampaigns() {
     }
     const res = await voiceApi.post<Campaign>("/voice/campaigns/", {
       name: form.name, mode: form.mode, consent_attested: true,
-      message_template_id: templateId,
+      message_template_id: templateId, concurrency: form.concurrency,
       ivr_flow_id: form.mode === "announcement" ? undefined : form.flowId,
     });
     setBusy(false);
     if (!res.success) { toast({ title: res.error || "Could not create the campaign.", variant: "destructive" }); return; }
-    setCreating(false); setForm({ name: "", message: "", consent: false, mode: "announcement", flowId: "", voiceId: "" }); await load();
+    setCreating(false); setForm({ name: "", message: "", consent: false, mode: "announcement", flowId: "", voiceId: "", concurrency: 20 }); await load();
     if (res.data) void openCampaign(res.data.id);
   };
 
@@ -134,6 +134,19 @@ export default function VoiceCampaigns() {
     const res = await voiceApi.post<Campaign>(`/voice/campaigns/${sel.id}/${action}/`, {});
     setBusy(false);
     if (!res.success) { toast({ title: res.error || "Action failed.", variant: "destructive" }); return; }
+    if (res.data) setSel(res.data); await load();
+  };
+
+  const redial = async () => {
+    if (!sel) return;
+    const n = (Number(st.no_answer) || 0) + (Number(st.busy) || 0) + (Number(st.failed) || 0);
+    if (n === 0) { toast({ title: "No unanswered numbers to call again." }); return; }
+    if (!window.confirm(`Call the ${n} number(s) that did not answer (no answer / busy / failed) again?`)) return;
+    setBusy(true);
+    const res = await voiceApi.post<Campaign & { requeued?: number }>(`/voice/campaigns/${sel.id}/redial/`, {});
+    setBusy(false);
+    if (!res.success) { toast({ title: res.error || "Could not redial.", variant: "destructive" }); return; }
+    toast({ title: `Re-queued ${res.data?.requeued ?? 0} number(s) to call again.` });
     if (res.data) setSel(res.data); await load();
   };
 
@@ -219,6 +232,13 @@ export default function VoiceCampaigns() {
                 {flows.length === 0 && " No published flows yet — publish one first."}
               </p>
             )}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-muted-foreground">Simultaneous calls:</span>
+              <Input type="number" min={1} max={40} value={form.concurrency}
+                onChange={(e) => setForm({ ...form, concurrency: Math.max(1, Math.min(40, Number(e.target.value) || 1)) })}
+                className="h-8 w-20" />
+              <span className="text-xs text-muted-foreground">How many numbers are dialed at once (1–40). The list is worked through automatically; higher = faster. Africa's Talking allows up to ~40 at a time.</span>
+            </div>
             <label className="flex items-start gap-2 text-sm text-muted-foreground">
               <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} className="mt-1" />
               I confirm this organization has a lawful basis and permission to call these recipients.
@@ -261,6 +281,11 @@ export default function VoiceCampaigns() {
                   {ACTIVE.has(sel.status) && <Button size="sm" variant="outline" onClick={() => act("pause")} disabled={busy}><Pause className="mr-1 h-4 w-4" />Pause</Button>}
                   {sel.status === "paused" && <Button size="sm" onClick={() => act("resume")} disabled={busy}><Play className="mr-1 h-4 w-4" />Resume</Button>}
                   {(ACTIVE.has(sel.status) || sel.status === "paused") && <Button size="sm" variant="destructive" onClick={() => act("cancel")} disabled={busy}><Square className="mr-1 h-4 w-4" />Cancel</Button>}
+                  {sel.status !== "draft" && ((Number(st.no_answer) || 0) + (Number(st.busy) || 0) + (Number(st.failed) || 0)) > 0 && (
+                    <Button size="sm" variant="outline" onClick={() => void redial()} disabled={busy}>
+                      <PhoneOutgoing className="mr-1 h-4 w-4" />Redial unanswered ({(Number(st.no_answer) || 0) + (Number(st.busy) || 0) + (Number(st.failed) || 0)})
+                    </Button>
+                  )}
                   <Button size="sm" variant="outline" onClick={() => void openCampaign(sel.id)}><RefreshCw className="h-4 w-4" /></Button>
                   <a href={`${voiceApi.baseUrl}/voice/campaigns/${sel.id}/export/`} target="_blank" rel="noreferrer">
                     <Button size="sm" variant="outline"><Download className="h-4 w-4" /></Button>

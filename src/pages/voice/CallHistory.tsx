@@ -94,6 +94,8 @@ interface CallSummary {
   analysis: RowAnalysis | null;
   /** Set when this caller rang the same line more than once that day: this row is the latest call, `calls` has every one of them. */
   group?: { count: number; answered: number; calls: CallSummary[] } | null;
+  /** Set when this is an outbound call placed by a voice campaign — the campaign it belongs to. Null for normal calls. */
+  campaign?: { id: string; name: string } | null;
 }
 
 type AnalysisJob = AnalysisJobFull;
@@ -686,6 +688,12 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                     {call.missed_for.agents.length > 0 && call.missed_for.team && !call.missed_for.agents.includes(call.missed_for.team) && (
                                       <p className="truncate text-xs text-muted-foreground">{call.missed_for.team}</p>
                                     )}
+                                  </div>
+                                ) : call.campaign && !(call.agent?.name || call.answered_by?.name || call.agent_name) ? (
+                                  // Outbound campaign calls have no human agent — show the campaign instead of a blank "—".
+                                  <div className="max-w-[14rem]" title={call.campaign.name}>
+                                    <p className="text-[11px] font-medium uppercase tracking-wide text-violet-600">{t("voice.calls.campaign")}</p>
+                                    <p className="truncate text-sm text-foreground">{call.campaign.name}</p>
                                   </div>
                                 ) : (
                                   <AgentChip name={call.agent?.name || call.answered_by?.name || call.agent_name} department={call.agent?.department} />

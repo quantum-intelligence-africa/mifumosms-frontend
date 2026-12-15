@@ -98,6 +98,7 @@ const sw: Record<string, string> = {
   "voice.calls.no_calls_desc": "Simu halisi zitakazoingia au kutoka zitaonekana hapa.",
   "voice.calls.col_caller": "Mpiga simu",
   "voice.calls.col_agent": "Wakala",
+  "voice.calls.campaign": "Kampeni",
   "voice.calls.col_time": "Muda",
   "voice.calls.col_length": "Urefu",
   "voice.calls.col_ai_summary": "Muhtasari wa AI",

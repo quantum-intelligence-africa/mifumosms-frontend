@@ -99,6 +99,7 @@ const translations = {
     "voice.calls.no_calls_desc": "Real inbound or outbound calls will show up here.",
     "voice.calls.col_caller": "Caller",
     "voice.calls.col_agent": "Agent",
+    "voice.calls.campaign": "Campaign",
     "voice.calls.col_time": "Time",
     "voice.calls.col_length": "Length",
     "voice.calls.col_ai_summary": "AI Summary",
