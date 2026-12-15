@@ -84,7 +84,7 @@ export default function VoiceCampaigns() {
   const create = async () => {
     if (!form.name.trim()) { toast({ title: "Enter a campaign name.", variant: "destructive" }); return; }
     if (form.mode === "announcement" && !form.message.trim()) { toast({ title: "Enter a message to play.", variant: "destructive" }); return; }
-    if (form.mode !== "announcement" && !form.flowId) { toast({ title: "Pick a published flow for this mode.", variant: "destructive" }); return; }
+    if (form.mode !== "announcement" && form.mode !== "direct" && !form.flowId) { toast({ title: "Pick a published flow for this mode.", variant: "destructive" }); return; }
     if (!form.consent) { toast({ title: "Confirm you have a lawful basis to call this audience.", variant: "destructive" }); return; }
     setBusy(true);
     let templateId: string | undefined;
@@ -95,7 +95,7 @@ export default function VoiceCampaigns() {
     const res = await voiceApi.post<Campaign>("/voice/campaigns/", {
       name: form.name, mode: form.mode, consent_attested: true,
       message_template_id: templateId, concurrency: form.concurrency,
-      ivr_flow_id: form.mode === "announcement" ? undefined : form.flowId,
+      ivr_flow_id: (form.mode === "announcement" || form.mode === "direct") ? undefined : form.flowId,
     });
     setBusy(false);
     if (!res.success) { toast({ title: res.error || "Could not create the campaign.", variant: "destructive" }); return; }
@@ -187,11 +187,12 @@ export default function VoiceCampaigns() {
               <select value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}
                 className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground">
                 <option value="announcement">Announcement (play a message)</option>
+                <option value="direct">Direct call (no message / flow)</option>
                 <option value="ivr">IVR menu (keypad)</option>
                 <option value="ai">AI voice agent</option>
                 <option value="live_agent">Connect to a human agent</option>
               </select>
-              {form.mode !== "announcement" && (
+              {form.mode !== "announcement" && form.mode !== "direct" && (
                 <select value={form.flowId} onChange={(e) => setForm({ ...form, flowId: e.target.value })}
                   className="h-9 min-w-[200px] flex-1 rounded-md border border-input bg-background px-2 text-sm text-foreground">
                   <option value="">Choose a published flow…</option>
@@ -225,6 +226,10 @@ export default function VoiceCampaigns() {
                   </Button>
                 </div>
               </div>
+            ) : form.mode === "direct" ? (
+              <p className="text-xs text-muted-foreground">
+                Direct mode places a plain call to each number with <span className="font-medium">no announcement, menu or flow</span>. The line simply connects (no automated audio) and the campaign records the outcome (answered / no answer / busy) as usual. Use this to just reach the numbers — nothing is played.
+              </p>
             ) : (
               <p className="text-xs text-muted-foreground">
                 This mode runs your chosen flow on each answered call ({form.mode === "ai" ? "the flow's AI agent node" : form.mode === "live_agent" ? "its transfer/queue to an agent" : "its keypad menu"}).
