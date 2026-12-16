@@ -100,6 +100,7 @@ const VoiceOverview = lazy(() => import("./pages/voice/VoiceOverview"));
 const IvrFlowBuilder = lazy(() => import("./pages/voice/IvrFlowBuilder"));
 const VoiceCampaigns = lazy(() => import("./pages/voice/VoiceCampaigns"));
 const CallCenterHome = lazy(() => import("./pages/callcenter/Home"));
+const MobilePhone = lazy(() => import("./pages/MobilePhone"));
 const CallCenterAnalytics = lazy(() => import("./pages/callcenter/Analytics"));
 const CallCenterTeams = lazy(() => import("./pages/callcenter/Teams"));
 const CallCenterAgents = lazy(() => import("./pages/callcenter/CallCenterAgents"));
@@ -327,6 +328,12 @@ const AppContent = () => {
               <Route path="/call-center" element={
                 <ProtectedRoute requireCallCenter="member" comingSoonKey="voice_ivr">
                   <CallCenterHome />
+                </ProtectedRoute>
+              } />
+              {/* Lean full-screen phone for the mobile app's WebView (the browser softphone runs here where it works). */}
+              <Route path="/m/phone" element={
+                <ProtectedRoute requireCallCenter="member" comingSoonKey="voice_ivr">
+                  <MobilePhone />
                 </ProtectedRoute>
               } />
               <Route path="/call-center/live" element={
