@@ -8,6 +8,9 @@ import { WrapUpDialog } from "./WrapUpDialog";
 export function CallCenterOverlay() {
   const { enabled, isAgent } = useCallCenter();
   if (!enabled || !isAgent) return null;
+  // The mobile app's /m/phone WebView renders its own full-screen incoming / in-call UI (MobilePhone.tsx); the desktop
+  // panels here would float on top of it and look cramped, so stay out of the way on that route.
+  if (typeof window !== "undefined" && window.location.pathname === "/m/phone") return null;
   return (
     <>
       <IncomingCallModal />
