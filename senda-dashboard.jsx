@@ -19139,6 +19139,95 @@ function CallerNameLookupCard() {
   );
 }
 
+// LiveKit OUTBOUND SIP trunk: the self-hosted SIP gateway that lets the mobile app PLACE calls (deploy/livekit-sip-gateway).
+// Enter the gateway address + the shared SIP auth, press Sync — the server creates the LiveKit outbound trunk.
+function LiveKitOutboundCard() {
+  const { onLogout, showToast } = React.useContext(AppContext);
+  const [saved, setSaved] = useState(null);
+  const [form, setForm]   = useState({ address: '', number: '', user: '', password: '', trunk_id: '' });
+  const [busy, setBusy]   = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [result, setResult] = useState(null);
+  const label = { fontSize: 11, fontWeight: 700, color: '#475569' };
+  const box = { display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 220px' };
+
+  const apply = (ob) => {
+    setSaved(ob);
+    setForm({ address: ob.address || '', number: ob.number || '', user: ob.user || '', password: '', trunk_id: ob.trunk_id || '' });
+  };
+  useEffect(() => {
+    voiceAdminFetch('/voice/admin/settings/', {}, onLogout).then(res => { if (res.success && res.data?.livekit_outbound) apply(res.data.livekit_outbound); });
+  }, [onLogout]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setResult(null); };
+  const changed = !!saved && (form.password !== '' || ['address', 'number', 'user', 'trunk_id'].some(k => (form[k] || '') !== (saved[k] || '')));
+
+  const save = () => {
+    setBusy(true);
+    const body = { address: form.address, number: form.number, user: form.user, trunk_id: form.trunk_id };
+    if (form.password) body.password = form.password;
+    voiceAdminFetch('/voice/admin/settings/', { method: 'PATCH', body: JSON.stringify({ livekit_outbound: body }) }, onLogout).then(res => {
+      setBusy(false);
+      if (!res.success) { showToast?.('Could not save.', 'error'); return; }
+      apply(res.data.livekit_outbound);
+      showToast?.('Outbound trunk settings saved.', 'success');
+    });
+  };
+  const sync = () => {
+    setSyncing(true); setResult(null);
+    voiceAdminFetch('/voice/admin/livekit/outbound/sync/', { method: 'POST' }, onLogout).then(res => {
+      setSyncing(false);
+      setResult(res.success ? res.data : { ok: false, message: res.error || 'Sync failed.' });
+      if (res.success && res.data?.trunk_id) setSaved(s => ({ ...(s || {}), trunk_id: res.data.trunk_id }));
+    });
+  };
+
+  if (!saved) return null;
+  const ready = !!saved.trunk_id;
+  return (
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>In-app outbound calls (LiveKit SIP gateway)</div>
+        <span style={{padding:'3px 10px',borderRadius:99,fontSize:11,fontWeight:700,background:ready ? '#d1fae5' : '#f1f5f9',color:ready ? '#065f46' : '#64748b'}}>
+          {ready ? 'Trunk set' : 'Not set up'}
+        </span>
+      </div>
+      <p style={{fontSize:12,color:'#94a3b8',margin:'4px 0 10px',lineHeight:1.5}}>
+        Lets agents PLACE calls from the SENDA app. Point this at your self-hosted SIP gateway (see deploy/livekit-sip-gateway):
+        enter its public IP and the shared SIP username/password you set in the gateway's .env, Save, then press Sync. The password is stored encrypted and never shown again.
+      </p>
+      <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+        <div style={box}>
+          <label style={label}>Gateway address</label>
+          <input className="senda-input" style={{height:36,fontSize:13}} value={form.address} placeholder="203.0.113.10" onChange={e => set('address', e.target.value)} autoComplete="off"/>
+        </div>
+        <div style={box}>
+          <label style={label}>Caller ID (E.164)</label>
+          <input className="senda-input" style={{height:36,fontSize:13}} value={form.number} placeholder="+255699920088" onChange={e => set('number', e.target.value)} autoComplete="off"/>
+        </div>
+      </div>
+      <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:10}}>
+        <div style={box}>
+          <label style={label}>SIP username</label>
+          <input className="senda-input" style={{height:36,fontSize:13}} value={form.user} placeholder="senda_livekit" onChange={e => set('user', e.target.value)} autoComplete="off"/>
+        </div>
+        <div style={box}>
+          <label style={label}>SIP password {saved.pass_set && <span style={{color:'#15803d'}}>· saved</span>}</label>
+          <input className="senda-input" style={{height:36,fontSize:13}} type="password" value={form.password} onChange={e => set('password', e.target.value)} autoComplete="new-password"
+            placeholder={saved.pass_set ? 'Saved. Leave empty to keep it' : 'Shared SIP secret'}/>
+        </div>
+      </div>
+      <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginTop:12}}>
+        <button className="senda-btn senda-btn-sm senda-btn-primary" disabled={busy || !changed} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={syncing || changed || !form.address} onClick={sync}
+          title={changed ? 'Save first' : 'Create/update the LiveKit outbound trunk'}>{syncing ? 'Syncing…' : 'Sync trunk'}</button>
+        {result && <span style={{fontSize:12.5,fontWeight:600,color:result.ok ? '#15803d' : '#b91c1c'}}>{result.message}</span>}
+        {ready && !result && <span style={{fontSize:12,color:'#94a3b8'}}>Trunk id: {saved.trunk_id}</span>}
+      </div>
+    </div>
+  );
+}
+
 // ─── Admin page kit: the same few building blocks on every page, so pages look and behave alike ───
 // Tiles: a row of key figures. A tile with onClick is a filter shortcut (the selected one is outlined).
 function StatTiles({ items }) {
@@ -19880,6 +19969,7 @@ function VoiceNumbersTab() {
 
       <LiveVoiceCard/>
       <CallerNameLookupCard/>
+      <LiveKitOutboundCard/>
         </VoiceSettingsGroup>
         </div>
       )}
