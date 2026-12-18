@@ -19079,6 +19079,66 @@ function LiveVoiceCard() {
   );
 }
 
+// Caller-name lookup (Abliner): the API key that lets SENDA show WHO is calling (the number's registered name) when the
+// caller is not already in the organization's contacts. Key is write-only — the server only ever says whether one is saved.
+function CallerNameLookupCard() {
+  const { onLogout, showToast } = React.useContext(AppContext);
+  const [keySet, setKeySet] = useState(null);   // null until loaded; then true/false
+  const [key, setKey]       = useState('');
+  const [busy, setBusy]     = useState(false);
+  const label = { fontSize: 11, fontWeight: 700, color: '#475569' };
+
+  useEffect(() => {
+    voiceAdminFetch('/voice/admin/settings/', {}, onLogout).then(res => { if (res.success) setKeySet(!!res.data?.abliner?.key_set); });
+  }, [onLogout]);
+
+  const save = () => {
+    const trimmed = key.trim();
+    if (!trimmed) return;
+    setBusy(true);
+    voiceAdminFetch('/voice/admin/settings/', { method: 'PATCH', body: JSON.stringify({ abliner_api_key: trimmed }) }, onLogout).then(res => {
+      setBusy(false);
+      if (!res.success) { showToast?.('Could not save the key.', 'error'); return; }
+      setKeySet(!!res.data?.abliner?.key_set); setKey('');
+      showToast?.('Caller-name lookup saved.', 'success');
+    });
+  };
+  const clear = () => {
+    setBusy(true);
+    voiceAdminFetch('/voice/admin/settings/', { method: 'PATCH', body: JSON.stringify({ clear_abliner_key: true }) }, onLogout).then(res => {
+      setBusy(false);
+      if (!res.success) { showToast?.('Could not remove the key.', 'error'); return; }
+      setKeySet(false); setKey('');
+      showToast?.('Caller-name lookup turned off.', 'success');
+    });
+  };
+
+  if (keySet === null) return null;
+  return (
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
+        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Caller name lookup (Abliner)</div>
+        <span style={{padding:'3px 10px',borderRadius:99,fontSize:11,fontWeight:700,background:keySet ? '#d1fae5' : '#f1f5f9',color:keySet ? '#065f46' : '#64748b'}}>
+          {keySet ? 'On' : 'Off'}
+        </span>
+      </div>
+      <p style={{fontSize:12,color:'#94a3b8',margin:'4px 0 10px',lineHeight:1.5}}>
+        Shows WHO is calling — the number's registered name — when the caller is not already saved as a contact. Get a key from abliner.net and paste it here.
+        Results are cached so the same number is not looked up twice. The key is stored encrypted and never shown again. Leave empty to keep the saved key.
+      </p>
+      <div style={{display:'flex',gap:8,alignItems:'flex-end',flexWrap:'wrap'}}>
+        <div style={{display:'flex',flexDirection:'column',gap:4,flex:'1 1 280px'}}>
+          <label style={label}>Abliner API key {keySet && <span style={{color:'#15803d'}}>· saved</span>}</label>
+          <input className="senda-input" style={{height:36,fontSize:13}} type="password" value={key} onChange={e => setKey(e.target.value)} autoComplete="new-password"
+            placeholder={keySet ? 'Saved. Leave empty to keep it' : 'Paste the Abliner API key'}/>
+        </div>
+        <button className="senda-btn senda-btn-sm senda-btn-primary" disabled={busy || !key.trim()} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+        {keySet && <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={busy} onClick={clear}>Turn off</button>}
+      </div>
+    </div>
+  );
+}
+
 // ─── Admin page kit: the same few building blocks on every page, so pages look and behave alike ───
 // Tiles: a row of key figures. A tile with onClick is a filter shortcut (the selected one is outlined).
 function StatTiles({ items }) {
@@ -19819,6 +19879,7 @@ function VoiceNumbersTab() {
       </div>
 
       <LiveVoiceCard/>
+      <CallerNameLookupCard/>
         </VoiceSettingsGroup>
         </div>
       )}
