@@ -517,6 +517,21 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
 
   const reconnectSoftphone = useCallback(() => setSoftphoneEpoch((n) => n + 1), []);
 
+  // Auto-reconnect the browser softphone when it drops, so the agent never has to refresh the page to place a call.
+  // Back off on repeated failures, reset once it's ready again, and skip failures a reconnect can't fix (no number set,
+  // microphone denied — those need the agent/admin to act).
+  const softphoneRetries = useRef(0);
+  useEffect(() => {
+    if (!browserMode) return;
+    if (softphone !== "error") { softphoneRetries.current = 0; return; }
+    if (softphoneNote === "no_number" || softphoneNote === "mic_denied") return;
+    const n = softphoneRetries.current++;
+    if (n > 8) return; // stop hammering after a while; the Reconnect button still works
+    const delay = Math.min(1500 * 2 ** n, 30000);
+    const id = window.setTimeout(() => setSoftphoneEpoch((e) => e + 1), delay);
+    return () => window.clearTimeout(id);
+  }, [softphone, softphoneNote, browserMode]);
+
   const sendDtmfKey = (digit: string) => {
     try {
       clientRef.current?.dtmf(digit);
