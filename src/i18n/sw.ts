@@ -252,6 +252,7 @@ const sw: Record<string, string> = {
   "voice.numbers.no_flows_prefix": "Bado hakuna mtiririko uliochapishwa —",
   "voice.numbers.no_flows_link": "chapisha mmoja kwanza",
   "voice.numbers.webhook_label": "Webhook URL (bandika kwenye sehemu ya callback URL ya mtoa huduma wako)",
+  "voice.numbers.app_callback_label": "Callback ya Africa's Talking — bandika hii kwenye Voice callback ya namba hii (inaita app ya SENDA na kucheza menyu)",
   "voice.numbers.record_title": "Rekodi kila mazungumzo",
   "voice.numbers.record_desc": "Inarekodi kiotomatiki kila simu inayotumwa kwa wakala kwenye namba hii.",
   "voice.numbers.outgoing_only_title": "Kutoka tu — kataa simu zinazoingia",

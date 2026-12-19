@@ -24,6 +24,8 @@ interface VoiceAccount {
   active_flow: string | null;
   active_flow_detail: { id: string; name: string; status: string } | null;
   webhook_url: string | null;
+  /** The ``trunk:<SIP host>`` to paste into Africa's Talking so this number rings the SENDA app / plays its menu. Same for every number. */
+  livekit_callback: string | null;
   display_name: string;
   phone_number: string;
   /** Linked to a provider, so calls can reach it. A number typed by hand starts unconnected. */
@@ -490,6 +492,26 @@ export default function VoiceNumbers() {
                           </p>
                         )}
                       </div>
+
+                      {account.livekit_callback && (
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground">{t("voice.numbers.app_callback_label")}</label>
+                          <div className="mt-1 flex items-center gap-1.5">
+                            <code className="flex-1 truncate rounded-md border border-input bg-muted px-2 py-1.5 text-xs">
+                              {account.livekit_callback}
+                            </code>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              className="h-8 w-8 shrink-0"
+                              onClick={() => copyWebhook(account.livekit_callback as string)}
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      )}
 
                       {account.webhook_url && (
                         <div>

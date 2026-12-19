@@ -253,6 +253,7 @@ const translations = {
     "voice.numbers.no_flows_prefix": "No published flows yet —",
     "voice.numbers.no_flows_link": "publish one first",
     "voice.numbers.webhook_label": "Webhook URL (paste into your provider's callback URL field)",
+    "voice.numbers.app_callback_label": "Africa's Talking callback — paste this into this number's Voice callback (rings the SENDA app & plays the menu)",
     "voice.numbers.record_title": "Record every conversation",
     "voice.numbers.record_desc": "Automatically records every call forwarded to an agent on this number.",
     "voice.numbers.outgoing_only_title": "Outgoing only — reject incoming calls",
