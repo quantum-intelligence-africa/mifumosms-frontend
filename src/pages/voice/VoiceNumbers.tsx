@@ -23,6 +23,8 @@ interface VoiceAccount {
   id: string;
   active_flow: string | null;
   active_flow_detail: { id: string; name: string; status: string } | null;
+  /** Set when this number answers with the SENDA Knowledge Challenge (AI quiz), which runs before any connected flow. */
+  quiz_live: { enabled: boolean; config_name: string; published: boolean } | null;
   webhook_url: string | null;
   /** The ``trunk:<SIP host>`` to paste into Africa's Talking so this number rings the SENDA app / plays its menu. Same for every number. */
   livekit_callback: string | null;
@@ -48,7 +50,7 @@ const NONE = "__none__";
 export default function VoiceNumbers() {
   const isMobile = useIsMobile();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accounts, setAccounts] = useState<VoiceAccount[]>([]);
   const [flows, setFlows] = useState<IvrFlowSummary[]>([]);
@@ -433,6 +435,42 @@ export default function VoiceNumbers() {
                           <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">{t("voice.numbers.not_connected")}</p>
                         )}
                       </div>
+
+                      {account.quiz_live?.enabled && (
+                        <div className={`rounded-md border px-3 py-2 text-sm ${account.quiz_live.published
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200"
+                          : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"}`}>
+                          <div className="flex items-start gap-1.5">
+                            {account.quiz_live.published
+                              ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                              : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />}
+                            <div className="min-w-0">
+                              <p className="font-medium">
+                                {account.quiz_live.published
+                                  ? (language === "sw"
+                                      ? "SENDA Knowledge Challenge (chemsha bongo ya AI) inajibu nambari hii."
+                                      : "SENDA Knowledge Challenge (AI quiz) answers this number.")
+                                  : (language === "sw"
+                                      ? "Changamoto imewashwa lakini bado haijachapishwa."
+                                      : "The Challenge is switched on but not published yet.")}
+                              </p>
+                              <p className="mt-0.5 text-[11px] opacity-90">
+                                {account.quiz_live.published
+                                  ? (language === "sw"
+                                      ? "Inaendeshwa badala ya mtiririko wowote uliounganishwa hapa chini."
+                                      : "It runs instead of any flow connected below.")
+                                  : (language === "sw"
+                                      ? "Ichapishe kwenye mipangilio ya Knowledge Challenge ili ijibu simu."
+                                      : "Publish it in the Knowledge Challenge settings so it answers calls.")}
+                                {" "}
+                                <Link to="/voice/quiz" className="underline underline-offset-2">
+                                  {language === "sw" ? "Fungua Knowledge Challenge" : "Open Knowledge Challenge"}
+                                </Link>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       <div>
                         <label className="text-xs font-medium text-muted-foreground">{t("voice.numbers.active_flow_label")}</label>
