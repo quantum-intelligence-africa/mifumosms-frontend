@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
-import { appLocale } from "@/utils/appLocale";
+import { appLanguage, appLocale } from "@/utils/appLocale";
 import { aiEn, aiKey } from "@/i18n/aiAgent";
 import { HandoverPreview } from "@/components/callcenter/HandoverPreview";
 import { PageFrame } from "@/components/callcenter/PageFrame";
@@ -283,7 +283,7 @@ export default function AIAssistant() {
                 <TabsTrigger key={tab} value={tab}>{t(aiKey(`ai.tab.${tab}`))}</TabsTrigger>
               ))}
               <TabsTrigger value="quiz">
-                {appLocale().startsWith("sw") ? "Changamoto ya Maarifa" : "Knowledge Challenge"}
+                {appLanguage() === "sw" ? "Changamoto ya Maarifa" : "Knowledge Challenge"}
               </TabsTrigger>
             </TabsList>
 
@@ -532,8 +532,8 @@ export default function AIAssistant() {
               <Card>
                 <CardContent className="space-y-3 p-4">
                   <ToggleRow
-                    label={appLocale().startsWith("sw") ? "Tumia msaidizi huyu kuendesha Changamoto" : "Use this assistant to run the Challenge"}
-                    help={appLocale().startsWith("sw")
+                    label={appLanguage() === "sw" ? "Tumia msaidizi huyu kuendesha Changamoto" : "Use this assistant to run the Challenge"}
+                    help={appLanguage() === "sw"
                       ? "Changamoto itaendeshwa kupitia nodi ya Wakala wa AI kwenye IVR ya kawaida. Haitahamisha simu kwa mhudumu."
                       : "The Challenge runs through this assistant's AI Agent node in the normal IVR flow. Challenge calls are never transferred to human agents."}
                     checked={settings.quiz?.enabled ?? false}
