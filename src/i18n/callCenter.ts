@@ -1116,6 +1116,9 @@ export const ccEn = {
   "enh.request_failed": "Could not start the enhancement",
   "enh.off_hint": "Noise reduction is turned off for this organization.",
   "enh.level_change": "Level change",
+
+  // ── Knowledge Challenge (AI quiz) ──────────────────────────────────────────
+  "quiz.nav.title": "Knowledge Challenge",
 } as const;
 
 /** For keys assembled at runtime (e.g. `cc.role.${role}`): narrows a plain string to a known key. */
