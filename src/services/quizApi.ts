@@ -117,6 +117,13 @@ export interface QuizGenerationJob {
   created_at?: string;
 }
 
+export interface QuizGenerationProvider {
+  id: string;
+  name: string;
+  provider_type: 'openai' | 'huggingface' | 'anthropic';
+  model: string;
+}
+
 export interface QuizParticipant {
   id: string;
   phone_number: string;
@@ -275,8 +282,9 @@ export const quizApi = {
     voiceApi.post<{ deleted: number }>(`${B}/questions/bulk-delete/`, body),
   reviewQuestion: (id: string, action: 'approve' | 'reject' | 'disable' | 'pending', reason?: string) =>
     voiceApi.post<QuizQuestion>(`${B}/questions/${id}/review/`, { action, reason }),
-  generateQuestions: (body: { category?: string; difficulty?: string; count?: number; target?: number; auto_approve?: boolean; topic?: string; use_web?: boolean; language?: string }) =>
+  generateQuestions: (body: { category?: string; difficulty?: string; count?: number; target?: number; auto_approve?: boolean; topic?: string; use_web?: boolean; language?: string; provider_id?: string }) =>
     voiceApi.post<QuizGenerationJob>(`${B}/questions/generate/`, body),
+  listGenerationProviders: () => voiceApi.get<QuizGenerationProvider[]>(`${B}/questions/generation-providers/`),
   generationStatus: (jobId: string) =>
     voiceApi.get<QuizGenerationJob>(`${B}/questions/generate/${jobId}/`),
   // Recent generation jobs (newest first) — lets the UI resume showing an in-flight background run after a reload.

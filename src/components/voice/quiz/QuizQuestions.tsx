@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { quizApi, rows, type QuizCategory, type QuizQuestion, type QuizGenerationJob } from "@/services/quizApi";
+import { quizApi, rows, type QuizCategory, type QuizQuestion, type QuizGenerationJob, type QuizGenerationProvider } from "@/services/quizApi";
 import { useTr } from "@/components/voice/quiz/tr";
 
 const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
@@ -440,7 +440,22 @@ function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCa
   const [autoApprove, setAutoApprove] = useState(true);
   const [topic, setTopic] = useState("");
   const [useWeb, setUseWeb] = useState(true);
+  const [providerId, setProviderId] = useState("__platform_default__");
+  const [providers, setProviders] = useState<QuizGenerationProvider[]>([]);
+  const [providerLoadError, setProviderLoadError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    quizApi.listGenerationProviders().then((res) => {
+      if (!active) return;
+      if (res.success && res.data) setProviders(res.data);
+      else setProviderLoadError(res.error || "provider list request failed");
+    }).catch((error: unknown) => {
+      if (active) setProviderLoadError(error instanceof Error ? error.message : "provider list request failed");
+    });
+    return () => { active = false; };
+  }, []);
 
   // Fire-and-forget: kick off the run on the server and hand the job back to the page, which shows a live progress banner.
   // Generation keeps running on the worker whether or not this dialog (or the browser) stays open.
@@ -449,7 +464,8 @@ function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCa
     const res = await quizApi.generateQuestions({
       category: category === ALL_CATS ? undefined : category,
       target, auto_approve: autoApprove, difficulty: "all",
-      topic: topic.trim() || undefined, use_web: useWeb,
+      topic: topic.trim() || undefined, use_web: useWeb, language: "sw",
+      provider_id: providerId === "__platform_default__" ? undefined : providerId,
     });
     setBusy(false);
     if (!res.success || !res.data) {
@@ -494,6 +510,28 @@ function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCa
             <Label>{tr("Topic (optional)", "Mada (hiari)")}</Label>
             <Input value={topic} onChange={(e) => setTopic(e.target.value)}
                    placeholder={tr("e.g. Mount Kilimanjaro, solar system…", "mf. Mlima Kilimanjaro, mfumo wa jua…")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>{tr("AI provider", "Mtoa huduma wa AI")}</Label>
+            <Select value={providerId} onValueChange={setProviderId}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__platform_default__">
+                  {tr("Current platform default", "Mtoa huduma chaguomsingi wa mfumo")}
+                </SelectItem>
+                {providers.map((provider) => (
+                  <SelectItem key={provider.id} value={provider.id}>
+                    {provider.name} ({provider.provider_type}{provider.model ? ` · ${provider.model}` : ""})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-[11px] text-muted-foreground">
+              {providerLoadError
+                ? `${tr("Could not load configured providers.", "Imeshindikana kupakia watoa huduma.")} ${providerLoadError}`
+                : tr("Choose Claude here to use it only for these quiz questions; other AI features keep their existing provider.",
+                    "Chagua Claude hapa ili aitumike kwa maswali haya pekee; huduma nyingine za AI zitaendelea kutumia mtoa huduma wake wa sasa.")}
+            </p>
           </div>
           <div className="flex items-center justify-between rounded-md border p-3">
             <div className="space-y-0.5 pr-3">

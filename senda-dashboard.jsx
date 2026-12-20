@@ -21377,10 +21377,12 @@ function VoiceProvidersTab() {
 // this key — their own "AI & Call Intelligence" page is only an on/off
 // preference plus which result fields to keep (see audioanalysis.AICallAnalysisSettings).
 // Configuring one here is what makes AI analysis actually work platform-wide.
+// Anthropic is a quiz-only credential and is deliberately never offered as a global default.
 const AI_PROVIDER_TYPES = [
   { value: 'huggingface', label: 'Hugging Face (call transcription & analysis)' },
   { value: 'elevenlabs', label: 'ElevenLabs (call transcription — Scribe)' },
   { value: 'openai', label: 'OpenAI-compatible (OpenAI, Groq, OpenRouter — transcription & analysis)' },
+  { value: 'anthropic', label: 'Anthropic Claude (quiz question generation)' },
   { value: 'gemini', label: 'Google Gemini (transcription & analysis — strong on Swahili/English mixing)' },
   { value: 'soniox', label: 'Soniox (call transcription — code-switching)' },
   { value: 'speechmatics', label: 'Speechmatics (call transcription — East African accents)' },
@@ -21412,6 +21414,11 @@ const AI_CREDENTIAL_FIELDS = {
     { key: 'base_url',         label: 'API base URL (optional — set for Groq or another OpenAI-compatible host)', placeholder: 'https://api.groq.com/openai/v1' },
     { key: 'model',            label: 'Chat model (for call summary & AI agent)',                      required: false, placeholder: 'e.g. llama-3.3-70b-versatile' },
     { key: 'transcribe_model', label: 'Speech model (optional — auto-detected; Groq uses whisper-large-v3)', placeholder: 'whisper-large-v3' },
+  ],
+  anthropic: [
+    { key: 'api_key',  label: 'Anthropic API key', required: true, secret: true, placeholder: 'sk-ant-…' },
+    { key: 'model',    label: 'Claude model ID', required: true, placeholder: 'Enter the model ID enabled for your account' },
+    { key: 'base_url', label: 'API base URL (optional)', placeholder: 'https://api.anthropic.com/v1' },
   ],
   gemini: [
     { key: 'api_key',  label: 'Google AI Studio API key', required: true, secret: true, placeholder: 'AIza…' },
@@ -21536,7 +21543,7 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
   const isNew = !row;
   const [name, setName]                 = useState(row?.name || 'Hugging Face');
   // The name follows the provider type until the admin types their own.
-  const defaultNameFor = (type) => ({ huggingface: 'Hugging Face', elevenlabs: 'ElevenLabs', openai: 'OpenAI' }[type] || type);
+  const defaultNameFor = (type) => ({ huggingface: 'Hugging Face', elevenlabs: 'ElevenLabs', openai: 'OpenAI', anthropic: 'Anthropic Claude' }[type] || type);
   const [providerType, setProviderType] = useState(row?.provider_type || 'huggingface');
   const [isActive, setIsActive]         = useState(row ? row.is_active : true);
   const [isDefault, setIsDefault]       = useState(row?.is_default || false);
@@ -21588,7 +21595,8 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
         if (credentials[key] !== undefined) credentials[key] = Number(credentials[key]);
       }
     }
-    const payload = { name: name.trim(), provider_type: providerType, is_active: isActive, is_default: isDefault, tenant: tenantId };
+    const payload = { name: name.trim(), provider_type: providerType, is_active: isActive,
+      is_default: providerType === 'anthropic' ? false : isDefault, tenant: tenantId };
     // Editing: only send credentials the admin actually typed (the backend
     // merges rather than replaces on update, so a blank field keeps its saved value).
     if (isNew || Object.keys(credentials).length > 0) payload.credentials = credentials;
@@ -21621,7 +21629,13 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
           <div style={{display:'flex',flexDirection:'column',gap:4}}>
             <label style={{fontSize:11,fontWeight:700,color:'#475569'}}>Provider type</label>
             <select value={providerType} disabled={!isNew}
-              onChange={e=>{ setProviderType(e.target.value); setCreds({}); }}
+              onChange={e=>{
+                const next = e.target.value;
+                if (isNew && name === defaultNameFor(providerType)) setName(defaultNameFor(next));
+                setProviderType(next);
+                setCreds({});
+                setIsDefault(false);
+              }}
               className="senda-input" style={{height:38,fontSize:13,cursor:isNew?'pointer':'not-allowed'}}>
               {AI_PROVIDER_TYPES.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
@@ -21640,6 +21654,11 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
               <input type="password" className="senda-input" style={{height:38,fontSize:13}} value={creds.api_key ?? ''} placeholder={isNew ? 'hf_…' : '••••••••'}
                 onChange={e => setCred('api_key', e.target.value)}/>
               <span style={{fontSize:11,color:'#94a3b8'}}>Needs permission to call Inference Providers. Kept on the server, never shown again.</span>
+            </div>
+          )}
+          {providerType === 'anthropic' && (
+            <div style={{fontSize:11,color:'#1e40af',background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:8,padding:'8px 10px'}}>
+              This Claude credential is selectable for quiz question generation only. It will not change the default provider for calls or other AI features.
             </div>
           )}
           {providerType === 'huggingface' && <HfModelFields creds={creds} setCred={setCred} isNew={isNew} row={row} catalog={catalog}/>}
@@ -21663,10 +21682,12 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
             <input type="checkbox" checked={isActive} onChange={e=>setIsActive(e.target.checked)}/>
             Active
           </label>
-          <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12,color:'#475569',cursor:'pointer'}}>
-            <input type="checkbox" checked={isDefault} onChange={e=>setIsDefault(e.target.checked)}/>
-            Default provider for its type
-          </label>
+          {providerType !== 'anthropic' && (
+            <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12,color:'#475569',cursor:'pointer'}}>
+              <input type="checkbox" checked={isDefault} onChange={e=>setIsDefault(e.target.checked)}/>
+              Default provider for its type
+            </label>
+          )}
 
           <div style={{display:'flex',flexDirection:'column',gap:6,borderTop:'1px solid #f1f5f9',paddingTop:14}}>
             <label style={{fontSize:11,fontWeight:700,color:'#475569'}}>Used by</label>
@@ -21904,7 +21925,7 @@ function AIProvidersTab() {
         <div>
           <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>AI Provider</h2>
           <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0',maxWidth:640,lineHeight:1.45}}>
-            AI credentials for post-call analysis and AI-assisted flow steps. A credential is global (every organization) by default; you can also assign a key to a single organization using the “Used by” field. Organizations only switch analysis on or off — they never see these keys.
+            AI credentials for post-call analysis and AI-assisted flow steps. Anthropic is selectable only for quiz question generation and cannot be the global default. Credentials are global (every organization) by default; you can also assign one to an organization using the “Used by” field. Organizations never see these keys.
           </p>
         </div>
         <button onClick={()=>setEditing({})}
@@ -21960,7 +21981,9 @@ function AIProvidersTab() {
                 </td>
                 <td style={td}>{row.is_active ? <CheckCircle2 size={15} color={GREEN}/> : <XCircle size={15} color={'#cbd5e1'}/>}</td>
                 <td style={td}>
-                  {row.is_default
+                  {row.provider_type === 'anthropic'
+                    ? <span style={{fontSize:11,fontWeight:700,color:'#1e40af',background:'#dbeafe',borderRadius:999,padding:'3px 10px'}}>Quiz only</span>
+                    : row.is_default
                     ? <span style={{fontSize:11,fontWeight:700,color:'#047857',background:'#d1fae5',borderRadius:999,padding:'3px 10px'}}>Default</span>
                     : <button onClick={()=>makeDefault(row)} disabled={!row.is_active}
                         style={{height:28,padding:'0 10px',borderRadius:7,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:11.5,fontWeight:600,cursor:row.is_active?'pointer':'default',opacity:row.is_active?1:.5}}>
