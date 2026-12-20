@@ -15,6 +15,7 @@ export interface AgentSettings {
   /** Say "I am an AI" at the start (a sentence the system adds when the greeting does not already say it). */
   announce_ai: boolean;
   knowledge: string;
+  quiz?: { enabled: boolean; config_id: string };
   inbound_enabled: boolean;
   outbound_enabled: boolean;
   reasoning: { credential_id: string; model: string; temperature: number; timeout_seconds: number; fallback_credential_id: string; allow_fallback: boolean };

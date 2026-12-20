@@ -26,7 +26,13 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline"> = {
   archived: "outline",
 };
 
-export default function QuizAdmin() {
+type QuizAdminProps = {
+  embedded?: boolean;
+  configuredId?: string;
+  onConfigChange?: (id: string) => void;
+};
+
+export default function QuizAdmin({ embedded = false, configuredId = "", onConfigChange }: QuizAdminProps) {
   const tr = useTr();
   const { toast } = useToast();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -51,13 +57,16 @@ export default function QuizAdmin() {
     setCreating(false);
     if (res.success && res.data) {
       setConfig(res.data);
+      onConfigChange?.(res.data.id);
       toast({ title: tr("Quiz created", "Jaribio limeundwa"), description: tr("Default categories and reward tiers were added.", "Makundi na zawadi chaguomsingi vimeongezwa.") });
     } else {
       toast({ title: tr("Could not create the quiz", "Imeshindikana kuunda jaribio"), description: res.error, variant: "destructive" });
     }
   };
 
-  const shell = (body: React.ReactNode) => (
+  const shell = (body: React.ReactNode) => embedded ? (
+    <div className="space-y-3.5">{body}</div>
+  ) : (
     <div className="flex h-screen overflow-hidden bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -83,8 +92,8 @@ export default function QuizAdmin() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            {tr("Set up an AI telephone quiz: callers answer graded knowledge questions in Kiswahili or English and can win rewards. This creates your quiz with starter categories and reward tiers you can edit.",
-                "Anzisha jaribio la maarifa kwa simu: wapigaji hujibu maswali yanayopimwa kwa Kiswahili au Kiingereza na wanaweza kushinda zawadi. Hii huunda jaribio lako na makundi na viwango vya zawadi vya kuanzia unavyoweza kuhariri.")}
+            {tr("Configure the questions, scoring and rewards for the Knowledge Challenge. Calls run through the selected AI Assistant in your normal IVR flow.",
+                "Sanidi maswali, alama na zawadi za Changamoto ya Maarifa. Simu zitaendeshwa kupitia Msaidizi wa AI aliyechaguliwa kwenye mtiririko wako wa kawaida wa IVR.")}
           </p>
           <div className="max-w-sm space-y-1.5">
             <Label htmlFor="quiz-name">{tr("Quiz name", "Jina la jaribio")}</Label>
@@ -112,6 +121,28 @@ export default function QuizAdmin() {
         <Badge variant={STATUS_VARIANT[config.status] ?? "secondary"} className="capitalize">{config.status}</Badge>
       </header>
 
+      {embedded && (
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-3">
+            <p className="text-sm text-muted-foreground">
+              {configuredId === config.id
+                ? tr("This Challenge is connected to the selected AI Assistant.", "Changamoto hii imeunganishwa na Msaidizi wa AI aliyechaguliwa.")
+                : tr("Connect this Challenge to the selected AI Assistant to run it from an AI Agent node in your IVR.", "Unganisha Changamoto hii na Msaidizi wa AI aliyechaguliwa ili iendeshwe kupitia nodi ya Wakala wa AI kwenye IVR yako.")}
+            </p>
+            <Button
+              size="sm"
+              variant={configuredId === config.id ? "outline" : "default"}
+              onClick={() => onConfigChange?.(config.id)}
+              disabled={configuredId === config.id}
+            >
+              {configuredId === config.id
+                ? tr("Connected", "Imeunganishwa")
+                : tr("Connect to this assistant", "Unganisha na msaidizi huyu")}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       <Tabs defaultValue="overview" className="w-full">
         <TabsList className="flex w-full flex-wrap justify-start">
           <TabsTrigger value="overview">{tr("Overview", "Muhtasari")}</TabsTrigger>
@@ -126,7 +157,7 @@ export default function QuizAdmin() {
         <TabsContent value="calls" className="mt-3"><QuizCalls /></TabsContent>
         <TabsContent value="participants" className="mt-3"><QuizParticipants /></TabsContent>
         <TabsContent value="rewards" className="mt-3"><QuizRewards configId={config.id} /></TabsContent>
-        <TabsContent value="settings" className="mt-3"><QuizSettings config={config} onChange={setConfig} onReload={load} /></TabsContent>
+        <TabsContent value="settings" className="mt-3"><QuizSettings config={config} onChange={setConfig} /></TabsContent>
       </Tabs>
     </>,
   );

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AlertCircle, Bot, CheckCircle2, Loader2, Pause, Play, Plus, Send, Trash2, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ import {
 } from "@/services/aiAgentApi";
 import { callCenterApi, describeError, type Team } from "@/services/callCenterApi";
 import { AILiveTalk } from "@/components/callcenter/AILiveTalk";
+import QuizAdmin from "@/pages/voice/QuizAdmin";
 
 const STATUS_STYLE: Record<AgentStatus, string> = {
   draft: "bg-muted text-muted-foreground",
@@ -66,6 +68,7 @@ const emailsText = (list: string[]) => list.join(", ");
 const parseEmails = (text: string) => text.split(/[,;\s]+/).map((s) => s.trim()).filter(Boolean);
 
 export default function AIAssistant() {
+  const [searchParams] = useSearchParams();
   const { t } = useLanguage();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -153,8 +156,8 @@ export default function AIAssistant() {
     }
   };
 
-  const save = async () => {
-    if (!current || !settings) return;
+  const save = async (): Promise<boolean> => {
+    if (!current || !settings) return false;
     setSaving(true);
     setFieldErrors({});
     const res = await aiAgentApi.agents.update(current.id, { ...meta, settings });
@@ -165,16 +168,18 @@ export default function AIAssistant() {
       setDirty(false);
       toast({ title: t("ai.saved") });
       void pick(current.id);
+      return true;
     } else {
       const errors = res.errors as Record<string, string | string[]> | undefined;
       if (errors) setFieldErrors(Object.fromEntries(Object.entries(errors).map(([k, v]) => [k, Array.isArray(v) ? String(v[0]) : String(v)])));
       toast({ title: t("ai.save_failed"), description: describeError(res), variant: "destructive" });
+      return false;
     }
   };
 
   const act = async (action: "publish" | "pause" | "resume" | "archive" | "restore" | "test") => {
     if (!current) return;
-    if (dirty && action === "publish") await save();
+    if (dirty && action === "publish" && !(await save())) return;
     setActing(true);
     const res = await aiAgentApi.agents.action(current.id, action);
     setActing(false);
@@ -272,11 +277,14 @@ export default function AIAssistant() {
             </CardContent>
           </Card>
 
-          <Tabs defaultValue={settings.knowledge.trim() ? "general" : "teach"}>
+          <Tabs defaultValue={searchParams.get("tab") === "quiz" ? "quiz" : settings.knowledge.trim() ? "general" : "teach"}>
             <TabsList className="flex h-auto flex-wrap justify-start gap-1">
               {(["teach", "knowledge", "general", "providers", "handoff", "email", "limits", "privacy", "test", "activity"] as const).map((tab) => (
                 <TabsTrigger key={tab} value={tab}>{t(aiKey(`ai.tab.${tab}`))}</TabsTrigger>
               ))}
+              <TabsTrigger value="quiz">
+                {appLocale().startsWith("sw") ? "Changamoto ya Maarifa" : "Knowledge Challenge"}
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="teach" className="mt-3">
@@ -518,6 +526,31 @@ export default function AIAssistant() {
 
             <TabsContent value="activity" className="mt-3">
               <ActivityCard usage={usage} audit={audit} />
+            </TabsContent>
+
+            <TabsContent value="quiz" className="mt-3 space-y-3">
+              <Card>
+                <CardContent className="space-y-3 p-4">
+                  <ToggleRow
+                    label={appLocale().startsWith("sw") ? "Tumia msaidizi huyu kuendesha Changamoto" : "Use this assistant to run the Challenge"}
+                    help={appLocale().startsWith("sw")
+                      ? "Changamoto itaendeshwa kupitia nodi ya Wakala wa AI kwenye IVR ya kawaida. Haitahamisha simu kwa mhudumu."
+                      : "The Challenge runs through this assistant's AI Agent node in the normal IVR flow. Challenge calls are never transferred to human agents."}
+                    checked={settings.quiz?.enabled ?? false}
+                    onChange={(enabled) => edit((draft) => {
+                      draft.quiz = { ...(draft.quiz ?? { enabled: false, config_id: "" }), enabled };
+                    })}
+                  />
+                  {fieldErrors["quiz.config_id"] && <p className="text-sm text-red-700">{fieldErrors["quiz.config_id"]}</p>}
+                </CardContent>
+              </Card>
+              <QuizAdmin
+                embedded
+                configuredId={settings.quiz?.config_id ?? ""}
+                onConfigChange={(configId) => edit((draft) => {
+                  draft.quiz = { ...(draft.quiz ?? { enabled: false, config_id: "" }), config_id: configId };
+                })}
+              />
             </TabsContent>
           </Tabs>
 

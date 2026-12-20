@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Rocket, Save, Pause } from "lucide-react";
-import { voiceApi } from "@/services/voiceApi";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,39 +11,23 @@ import { useToast } from "@/hooks/use-toast";
 import { quizApi, type QuizConfig } from "@/services/quizApi";
 import { useTr } from "@/components/voice/quiz/tr";
 
-type Props = { config: QuizConfig; onChange: (c: QuizConfig) => void; onReload: () => void };
+type Props = { config: QuizConfig; onChange: (c: QuizConfig) => void };
 
 const EDITABLE: (keyof QuizConfig)[] = [
   "name", "default_language", "greeting_sw", "greeting_en", "rules_intro_sw", "rules_intro_en", "personality",
   "questions_per_session", "pct_medium", "pct_hard", "pct_advanced", "adaptive_difficulty", "marks_per_question",
   "partial_credit", "passing_score", "max_attempts_per_participant_per_day", "max_participants_per_day",
   "repeat_question_cooldown_days", "record_calls", "require_consent", "recording_notice_sw", "recording_notice_en",
-  "rewards_enabled", "require_reward_approval", "tts_model", "tts_voice_sw", "tts_voice_en", "stt_model",
-  "llm_model", "grading_model", "speaking_speed",
+  "rewards_enabled", "require_reward_approval", "grading_model",
 ];
 
-export function QuizSettings({ config, onChange, onReload }: Props) {
+export function QuizSettings({ config, onChange }: Props) {
   const tr = useTr();
   const { toast } = useToast();
   const [form, setForm] = useState<QuizConfig>(config);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [accounts, setAccounts] = useState<Array<{ id: string; phone_number: string; display_name: string }>>([]);
-
-  useEffect(() => {
-    voiceApi.get<Array<{ id: string; phone_number: string; display_name: string }>>("/voice/accounts/")
-      .then((r) => { if (r.success && Array.isArray(r.data)) setAccounts(r.data); });
-  }, []);
-
   const set = <K extends keyof QuizConfig>(k: K, v: QuizConfig[K]) => setForm((f) => ({ ...f, [k]: v }));
-
-  const setVoiceAccount = async (accountId: string | null) => {
-    setBusy(true);
-    const res = await quizApi.updateConfig(config.id, { voice_account: accountId });
-    setBusy(false);
-    if (res.success && res.data) { onChange(res.data); setForm(res.data); }
-    else toast({ title: tr("Could not attach the number", "Imeshindikana kuambatanisha namba"), description: res.error, variant: "destructive" });
-  };
 
   const save = async () => {
     setSaving(true);
@@ -64,19 +47,6 @@ export function QuizSettings({ config, onChange, onReload }: Props) {
     else toast({ title: tr("Could not update", "Imeshindikana"), description: res.error, variant: "destructive" });
   };
 
-  const setNumber = async (enabled: boolean) => {
-    setBusy(true);
-    const res = await quizApi.setNumber(config.id, enabled);
-    setBusy(false);
-    if (res.success) {
-      toast({ title: enabled ? tr("Quiz is live on the number", "Jaribio liko hewani kwenye namba") : tr("Taken offline", "Limeondolewa hewani"),
-              description: res.data?.warning || undefined });
-      onReload();
-    } else {
-      toast({ title: tr("Could not change the number", "Imeshindikana kubadili namba"), description: res.error, variant: "destructive" });
-    }
-  };
-
   const mixSum = form.pct_medium + form.pct_hard + form.pct_advanced;
 
   return (
@@ -84,10 +54,10 @@ export function QuizSettings({ config, onChange, onReload }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           {config.status === "published"
-            ? tr("This quiz is live. Saving applies your changes — questions per call, difficulty mix, scoring — to the NEXT call right away (a call in progress keeps its current settings).",
-                 "Jaribio hili liko hewani. Kuhifadhi kunatumia mabadiliko yako — maswali kwa simu, mchanganyiko wa ugumu, alama — kwenye simu INAYOFUATA mara moja (simu inayoendelea inabaki na mipangilio yake).")
-            : tr("Edit the quiz, then Publish so it can answer calls. Switching the number live rings the AI quiz host on real calls.",
-                 "Hariri jaribio, kisha Chapisha ili liweze kujibu simu. Kuwasha namba hewani huwasha mwenyeji wa AI kwenye simu halisi.")}
+            ? tr("This Challenge is published. Saving applies question-count, difficulty and scoring changes to the next call; a call in progress keeps its current settings.",
+                 "Changamoto hii imechapishwa. Kuhifadhi hutumia mabadiliko ya idadi ya maswali, ugumu na alama kwenye simu inayofuata; simu inayoendelea hubaki na mipangilio yake.")
+            : tr("Edit the Challenge, then publish it. Connect it to this AI Assistant and publish the assistant to use it from your normal IVR flow.",
+                 "Hariri Changamoto, kisha ichapishe. Iunganishe na Msaidizi huyu wa AI na umchapishie msaidizi ili uitumie kwenye mtiririko wa kawaida wa IVR.")}
         </p>
         <div className="flex gap-2">
           <Button size="sm" onClick={save} disabled={saving}><Save className="mr-1.5 h-4 w-4" />{saving ? tr("Saving…", "Inahifadhi…") : tr("Save", "Hifadhi")}</Button>
@@ -151,43 +121,10 @@ export function QuizSettings({ config, onChange, onReload }: Props) {
       </Card>
 
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">{tr("Voice & models (optional)", "Sauti na modeli (si lazima)")}</CardTitle></CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-sm">{tr("Answer grading model (optional)", "Modeli ya kusahihisha majibu (si lazima)")}</CardTitle></CardHeader>
         <CardContent className="grid gap-3 pt-0 sm:grid-cols-2">
-          <p className="sm:col-span-2 text-xs text-muted-foreground">{tr("Leave blank to use the platform defaults. Set a Swahili-tuned voice here without changing the general AI line.", "Acha wazi kutumia chaguomsingi. Weka sauti maalum ya Kiswahili hapa bila kubadili laini ya kawaida ya AI.")}</p>
-          <TextField label={tr("TTS voice (Kiswahili)", "Sauti ya TTS (Kiswahili)")} value={form.tts_voice_sw} onChange={(v) => set("tts_voice_sw", v)} />
-          <TextField label={tr("TTS voice (English)", "Sauti ya TTS (Kiingereza)")} value={form.tts_voice_en} onChange={(v) => set("tts_voice_en", v)} />
-          <TextField label={tr("TTS model", "Modeli ya TTS")} value={form.tts_model} onChange={(v) => set("tts_model", v)} />
-          <TextField label={tr("STT model", "Modeli ya STT")} value={form.stt_model} onChange={(v) => set("stt_model", v)} />
-          <TextField label={tr("Conversation LLM", "LLM ya mazungumzo")} value={form.llm_model} onChange={(v) => set("llm_model", v)} />
+          <p className="sm:col-span-2 text-xs text-muted-foreground">{tr("The selected AI Assistant provides the speaking voice and speech recognition. Leave this blank to use the configured default grader.", "Msaidizi wa AI aliyechaguliwa ndiye anayetoa sauti na utambuzi wa maneno. Acha wazi kutumia modeli chaguomsingi ya kusahihisha.")}</p>
           <TextField label={tr("Grading LLM", "LLM ya kusahihisha")} value={form.grading_model} onChange={(v) => set("grading_model", v)} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">{tr("Phone number", "Namba ya simu")}</CardTitle></CardHeader>
-        <CardContent className="space-y-3 pt-0">
-          <div className="space-y-1.5">
-            <Label>{tr("Number this quiz answers", "Namba jaribio linalojibu")}</Label>
-            <Select value={config.voice_account ?? "__none__"} onValueChange={(v) => setVoiceAccount(v === "__none__" ? null : v)}>
-              <SelectTrigger><SelectValue placeholder={tr("Choose a number", "Chagua namba")} /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__none__">{tr("Not set", "Haijawekwa")}</SelectItem>
-                {accounts.map((a) => (
-                  <SelectItem key={a.id} value={a.id}>{a.phone_number}{a.display_name ? ` · ${a.display_name}` : ""}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">{tr("Add numbers on the Phone numbers page. The number's callback in Africa's Talking must point at the LiveKit trunk.", "Ongeza namba katika ukurasa wa Namba za simu. Callback ya namba katika Africa's Talking lazima ielekee kwenye trunk ya LiveKit.")}</p>
-          </div>
-          {config.voice_account && (
-            <>
-              <div className="flex gap-2">
-                <Button size="sm" onClick={() => setNumber(true)} disabled={busy || config.status !== "published"}>{tr("Go live", "Washa hewani")}</Button>
-                <Button size="sm" variant="outline" onClick={() => setNumber(false)} disabled={busy}>{tr("Take offline", "Ondoa hewani")}</Button>
-              </div>
-              {config.status !== "published" && <p className="text-xs text-amber-600">{tr("Publish the quiz before going live.", "Chapisha jaribio kabla ya kuliwasha hewani.")}</p>}
-            </>
-          )}
         </CardContent>
       </Card>
     </div>

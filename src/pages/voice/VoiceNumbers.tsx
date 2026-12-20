@@ -23,10 +23,8 @@ interface VoiceAccount {
   id: string;
   active_flow: string | null;
   active_flow_detail: { id: string; name: string; status: string } | null;
-  /** While enabled, the Challenge is the only inbound handler; normal IVR/agent routing is blocked. */
-  quiz_live: { enabled: boolean; config_name: string; published: boolean } | null;
   webhook_url: string | null;
-  /** The ``trunk:<SIP host>`` for inbound calls; required for Knowledge Challenge calls. */
+  /** The ``trunk:<SIP host>`` for LiveKit phone answering. */
   livekit_callback: string | null;
   display_name: string;
   phone_number: string;
@@ -50,7 +48,7 @@ const NONE = "__none__";
 export default function VoiceNumbers() {
   const isMobile = useIsMobile();
   const { toast } = useToast();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accounts, setAccounts] = useState<VoiceAccount[]>([]);
   const [flows, setFlows] = useState<IvrFlowSummary[]>([]);
@@ -436,70 +434,18 @@ export default function VoiceNumbers() {
                         )}
                       </div>
 
-                      {account.quiz_live?.enabled && (
-                        <div className={`rounded-md border px-3 py-2 text-sm ${account.quiz_live.published
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200"
-                          : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"}`}>
-                          <div className="flex items-start gap-1.5">
-                            {account.quiz_live.published
-                              ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                              : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />}
-                            <div className="min-w-0">
-                              <p className="font-medium">
-                                {account.quiz_live.published
-                                  ? (language === "sw"
-                                      ? "SENDA Knowledge Challenge (chemsha bongo ya AI) inajibu nambari hii."
-                                      : "SENDA Knowledge Challenge (AI quiz) answers this number.")
-                                  : (language === "sw"
-                                      ? "Changamoto imewashwa lakini bado haijachapishwa."
-                                      : "The Challenge is switched on but not published yet.")}
-                              </p>
-                              <p className="mt-0.5 text-[11px] opacity-90">
-                                {account.quiz_live.published
-                                  ? (language === "sw"
-                                      ? "Mtiririko wa kawaida na uhamisho kwa wakala vimesimamishwa. Tumia trunk ya LiveKit hapa chini kwenye Voice callback ya mtoa huduma; webhook ya IVR imezuiwa."
-                                      : "Normal IVR and agent transfers are paused. Set the provider's Voice callback to the LiveKit trunk below; the IVR webhook is blocked.")
-                                  : (language === "sw"
-                                      ? "IVR na mawakala bado wamezuiwa. Chapisha Challenge au izime ili kurudia kutumia IVR."
-                                      : "IVR and agents remain blocked. Publish the Challenge or switch it off to resume normal IVR calls.")}
-                                {" "}
-                                <Link to="/voice/quiz" className="underline underline-offset-2">
-                                  {language === "sw" ? "Fungua Knowledge Challenge" : "Open Knowledge Challenge"}
-                                </Link>
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
                       <div>
                         <label className="text-xs font-medium text-muted-foreground">
-                          {account.quiz_live?.enabled
-                            ? (language === "sw" ? "Mtiririko wa IVR uliohifadhiwa (umesimamishwa)" : "Saved IVR flow (paused)")
-                            : t("voice.numbers.active_flow_label")}
+                          {t("voice.numbers.active_flow_label")}
                         </label>
 
                         {account.active_flow_detail ? (
-                          <div className={`mt-1 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 ${
-                            account.quiz_live?.enabled
-                              ? "border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/30"
-                              : "border-emerald-200 bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/30"
-                          }`}>
-                            <span className={`flex min-w-0 items-center gap-1.5 text-sm ${
-                              account.quiz_live?.enabled
-                                ? "text-amber-900 dark:text-amber-200"
-                                : "text-emerald-900 dark:text-emerald-200"
-                            }`}>
-                              {account.quiz_live?.enabled
-                                ? <AlertCircle className="h-4 w-4 shrink-0" />
-                                : <CheckCircle2 className="h-4 w-4 shrink-0" />}
+                          <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-900/50 dark:bg-emerald-950/30">
+                            <span className="flex min-w-0 items-center gap-1.5 text-sm text-emerald-900 dark:text-emerald-200">
+                              <CheckCircle2 className="h-4 w-4 shrink-0" />
                               <span className="truncate">
                                 <strong>{account.active_flow_detail.name}</strong>{" "}
-                                {account.quiz_live?.enabled
-                                  ? (language === "sw"
-                                      ? "umehifadhiwa lakini umesimamishwa wakati Challenge imewashwa."
-                                      : "is saved but paused while Knowledge Challenge is enabled.")
-                                  : t("voice.numbers.flow_connected_suffix", { number: account.phone_number || t("voice.numbers.this_number") })}
+                                {t("voice.numbers.flow_connected_suffix", { number: account.phone_number || t("voice.numbers.this_number") })}
                               </span>
                             </span>
                             <Button
@@ -508,7 +454,7 @@ export default function VoiceNumbers() {
                               size="sm"
                               className="h-7 shrink-0 gap-1 text-xs"
                               onClick={() => handleDisconnect(account)}
-                              disabled={savingId === account.id || Boolean(account.quiz_live?.enabled)}
+                              disabled={savingId === account.id}
                             >
                               <Unlink className="h-3 w-3" />
                               {t("voice.numbers.disconnect")}
@@ -524,7 +470,7 @@ export default function VoiceNumbers() {
                         <Select
                           value={account.active_flow ?? NONE}
                           onValueChange={(value) => handleFlowChange(account.id, value)}
-                          disabled={savingId === account.id || Boolean(account.quiz_live?.enabled)}
+                          disabled={savingId === account.id}
                         >
                           <SelectTrigger className="mt-2">
                             <SelectValue placeholder={t("voice.numbers.connect_flow_placeholder")} />
@@ -552,11 +498,7 @@ export default function VoiceNumbers() {
                       {account.livekit_callback && (
                         <div>
                           <label className="text-xs font-medium text-muted-foreground">
-                            {account.quiz_live?.enabled
-                              ? (language === "sw"
-                                  ? "Knowledge Challenge: weka trunk hii kwenye Voice callback ya mtoa huduma"
-                                  : "Knowledge Challenge: set this LiveKit trunk as the provider's Voice callback")
-                              : t("voice.numbers.app_callback_label")}
+                            {t("voice.numbers.app_callback_label")}
                           </label>
                           <div className="mt-1 flex items-center gap-1.5">
                             <code className="flex-1 truncate rounded-md border border-input bg-muted px-2 py-1.5 text-xs">
@@ -578,11 +520,7 @@ export default function VoiceNumbers() {
                       {account.webhook_url && (
                         <div>
                           <label className="text-xs font-medium text-muted-foreground">
-                            {account.quiz_live?.enabled
-                              ? (language === "sw"
-                                  ? "Webhook ya IVR (imezuiwa wakati Knowledge Challenge imewashwa)"
-                                  : "Normal IVR webhook (blocked while Knowledge Challenge is enabled)")
-                              : t("voice.numbers.webhook_label")}
+                            {t("voice.numbers.webhook_label")}
                           </label>
                           <div className="mt-1 flex items-center gap-1.5">
                             <code className="flex-1 truncate rounded-md border border-input bg-muted px-2 py-1.5 text-xs">
