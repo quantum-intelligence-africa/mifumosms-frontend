@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { quizApi, rows, type QuizCategory, type QuizQuestion } from "@/services/quizApi";
+import { quizApi, rows, type QuizCategory, type QuizQuestion, type QuizGenerationJob } from "@/services/quizApi";
 import { useTr } from "@/components/voice/quiz/tr";
 
 const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
@@ -34,6 +34,8 @@ export function QuizQuestions() {
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing] = useState<QuizQuestion | null>(null);
   const [showGen, setShowGen] = useState(false);
+  const [activeJob, setActiveJob] = useState<QuizGenerationJob | null>(null);
+  const pollRef = useRef<{ cancelled: boolean } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -46,8 +48,57 @@ export function QuizQuestions() {
     setLoading(false);
   }, [fStatus, fDifficulty, fCategory]);
 
+  // Follow a background generation run to completion. Generation runs on the server regardless of the browser; this only
+  // keeps the on-page banner in sync, so the admin can start a run, close the dialog, and keep working.
+  const trackJob = useCallback((job: QuizGenerationJob) => {
+    if (pollRef.current) pollRef.current.cancelled = true;
+    const token = { cancelled: false };
+    pollRef.current = token;
+    setActiveJob(job);
+    (async () => {
+      let current = job;
+      while (!token.cancelled && (current.status === "queued" || current.status === "running")) {
+        await new Promise((r) => setTimeout(r, 3000));
+        if (token.cancelled) return;
+        const s = await quizApi.generationStatus(current.job);
+        if (token.cancelled) return;
+        if (!s.success || !s.data) continue;
+        current = s.data;
+        setActiveJob(s.data);
+      }
+      if (token.cancelled) return;
+      if (current.status === "done") {
+        toast({ title: tr(`Generated ${current.created} questions`, `Yametengenezwa maswali ${current.created}`),
+                description: current.auto_approve ? tr("They're live now.", "Yako hewani sasa.") : tr("They're pending your review.", "Yanasubiri ukaguzi wako.") });
+        setFStatus(ANY);
+      } else if (current.status === "failed") {
+        toast({ title: tr("Generation failed", "Kutengeneza kumeshindikana"), description: current.detail || current.error, variant: "destructive" });
+      }
+      load();
+      // leave the finished state visible briefly, then clear the banner
+      setTimeout(() => { if (!token.cancelled) setActiveJob(null); }, 4000);
+    })();
+  }, [load, toast, tr]);
+
+  // trackJob's identity changes each render (useTr returns a fresh fn), so hold the latest via a ref and run the resume
+  // effect ONCE on mount — otherwise it would re-fetch the job list on every render.
+  const trackJobRef = useRef(trackJob);
+  trackJobRef.current = trackJob;
+
   useEffect(() => { quizApi.listCategories().then((r) => setCategories(rows(r))); }, []);
   useEffect(() => { load(); }, [load]);
+
+  // On mount, resume any run still in flight (survives a page reload or navigating away and back).
+  useEffect(() => {
+    let cancelled = false;
+    quizApi.listGenerationJobs().then((r) => {
+      if (cancelled) return;
+      const jobs = r.success && r.data ? r.data : [];
+      const live = jobs.find((j) => j.status === "running" || j.status === "queued");
+      if (live) trackJobRef.current(live);
+    });
+    return () => { cancelled = true; if (pollRef.current) pollRef.current.cancelled = true; };
+  }, []);
 
   const review = async (q: QuizQuestion, action: "approve" | "reject" | "disable") => {
     setBusyId(q.id);
@@ -94,6 +145,37 @@ export function QuizQuestions() {
           <Button size="sm" onClick={() => setShowCreate(true)}><Plus className="mr-1.5 h-4 w-4" />{tr("Add question", "Ongeza swali")}</Button>
         </div>
       </div>
+
+      {activeJob && (
+        <Card className="border-primary/40 bg-primary/5">
+          <CardContent className="flex items-center gap-3 p-3">
+            <Sparkles className={`h-4 w-4 shrink-0 text-primary ${activeJob.status === "queued" || activeJob.status === "running" ? "animate-pulse" : ""}`} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">
+                {activeJob.status === "done" ? tr(`Generated ${activeJob.created} questions`, `Yametengenezwa maswali ${activeJob.created}`)
+                  : activeJob.status === "failed" ? tr("Generation stopped", "Kutengeneza kumesimama")
+                  : tr("Generating questions in the background", "Inatengeneza maswali nyuma")}
+                {activeJob.category_name ? ` · ${activeJob.category_name}` : ""}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {activeJob.status === "running" || activeJob.status === "queued"
+                  ? (activeJob.target > 0
+                      ? tr(`${activeJob.created} of ${activeJob.target} so far — you can leave this page and keep working.`,
+                           `${activeJob.created} kati ya ${activeJob.target} hadi sasa — unaweza kuondoka na kuendelea na kazi.`)
+                      : tr("Working… you can leave this page and keep working.", "Inafanya kazi… unaweza kuondoka na kuendelea na kazi."))
+                  : activeJob.status === "failed"
+                    ? (activeJob.detail || activeJob.error || tr("Please try again.", "Tafadhali jaribu tena."))
+                    : (activeJob.auto_approve ? tr("They're live now.", "Yako hewani sasa.") : tr("They're pending your review.", "Yanasubiri ukaguzi wako."))}
+              </p>
+            </div>
+            {(activeJob.status === "running" || activeJob.status === "queued") && activeJob.target > 0 && (
+              <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                {Math.min(100, Math.round((activeJob.created / activeJob.target) * 100))}%
+              </span>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {loading ? <Skeleton className="h-48 w-full" /> : questions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{tr("No questions match.", "Hakuna maswali yanayolingana.")}</p>
@@ -142,7 +224,7 @@ export function QuizQuestions() {
 
       {showCreate && <QuestionDialog categories={categories} onClose={() => setShowCreate(false)} onSaved={() => { setShowCreate(false); load(); }} />}
       {editing && <QuestionDialog categories={categories} question={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />}
-      {showGen && <GenerateDialog categories={categories} onClose={() => setShowGen(false)} onDone={() => { setShowGen(false); setFStatus(ANY); load(); }} />}
+      {showGen && <GenerateDialog categories={categories} onClose={() => setShowGen(false)} onStarted={(job) => { setShowGen(false); trackJob(job); }} />}
     </div>
   );
 }
@@ -219,7 +301,7 @@ function QuestionDialog({ categories, question, onClose, onSaved }: { categories
 
 const ALL_CATS = "__all__";
 
-function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCategory[]; onClose: () => void; onDone: () => void }) {
+function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCategory[]; onClose: () => void; onStarted: (job: QuizGenerationJob) => void }) {
   const tr = useTr();
   const { toast } = useToast();
   const [category, setCategory] = useState(categories[0]?.id ?? ALL_CATS);
@@ -228,49 +310,25 @@ function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCateg
   const [topic, setTopic] = useState("");
   const [useWeb, setUseWeb] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const cancelled = useRef(false);
-  useEffect(() => () => { cancelled.current = true; }, []);
 
+  // Fire-and-forget: kick off the run on the server and hand the job back to the page, which shows a live progress banner.
+  // Generation keeps running on the worker whether or not this dialog (or the browser) stays open.
   const run = async () => {
     setBusy(true);
-    setProgress(0);
     const res = await quizApi.generateQuestions({
       category: category === ALL_CATS ? undefined : category,
       target, auto_approve: autoApprove, difficulty: "all",
       topic: topic.trim() || undefined, use_web: useWeb,
     });
+    setBusy(false);
     if (!res.success || !res.data) {
-      setBusy(false);
-      toast({ title: tr("Could not generate", "Imeshindikana kutengeneza"), description: res.error, variant: "destructive" });
+      toast({ title: tr("Could not start", "Imeshindikana kuanza"), description: res.error, variant: "destructive" });
       return;
     }
-    // Bulk generation runs in the background (online sources + many AI calls); poll until it finishes.
-    const jobId = res.data.job;
-    const deadline = Date.now() + Math.min(40, Math.max(5, Math.ceil(target / 20))) * 60000;
-    while (Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 3000));
-      if (cancelled.current) return;
-      const s = await quizApi.generationStatus(jobId);
-      if (cancelled.current) return;
-      if (!s.success || !s.data) continue;
-      setProgress(s.data.created);
-      if (s.data.status === "done") {
-        setBusy(false);
-        const where = autoApprove ? tr("They are live now.", "Yako hewani sasa.") : tr("They are pending your review.", "Yanasubiri ukaguzi wako.");
-        toast({ title: tr(`Generated ${s.data.created} questions`, `Yametengenezwa maswali ${s.data.created}`), description: where });
-        onDone();
-        return;
-      }
-      if (s.data.status === "failed") {
-        setBusy(false);
-        toast({ title: tr("Could not generate", "Imeshindikana kutengeneza"), description: s.data.detail || s.data.error, variant: "destructive" });
-        return;
-      }
-    }
-    setBusy(false);
-    toast({ title: tr("Still generating in the background", "Bado inatengeneza nyuma"), description: tr("It keeps running — refresh the list in a bit to see more.", "Inaendelea — onyesha upya orodha baadaye kuona zaidi.") });
-    onDone();
+    toast({ title: tr("Generating in the background", "Inatengeneza nyuma"),
+            description: tr("You can close this and keep working — progress shows on the Questions page.",
+                            "Unaweza kufunga na kuendelea na kazi — maendeleo yanaonekana kwenye ukurasa wa Maswali.") });
+    onStarted(res.data);
   };
 
   return (
@@ -331,7 +389,7 @@ function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCateg
           <Button variant="outline" onClick={onClose} disabled={busy}>{tr("Cancel", "Ghairi")}</Button>
           <Button onClick={run} disabled={busy}>
             <Sparkles className="mr-1.5 h-4 w-4" />
-            {busy ? (progress ? tr(`Generating… ${progress}/${target}`, `Inatengeneza… ${progress}/${target}`) : tr("Generating…", "Inatengeneza…")) : tr("Generate", "Tengeneza")}
+            {busy ? tr("Starting…", "Inaanza…") : tr("Generate in background", "Tengeneza nyuma")}
           </Button>
         </DialogFooter>
       </DialogContent>

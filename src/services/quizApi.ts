@@ -113,6 +113,8 @@ export interface QuizGenerationJob {
   auto_approve: boolean;
   error: string;
   detail?: string;
+  category_name?: string;
+  created_at?: string;
 }
 
 export interface QuizParticipant {
@@ -271,6 +273,8 @@ export const quizApi = {
     voiceApi.post<QuizGenerationJob>(`${B}/questions/generate/`, body),
   generationStatus: (jobId: string) =>
     voiceApi.get<QuizGenerationJob>(`${B}/questions/generate/${jobId}/`),
+  // Recent generation jobs (newest first) — lets the UI resume showing an in-flight background run after a reload.
+  listGenerationJobs: () => voiceApi.get<QuizGenerationJob[]>(`${B}/questions/generate/`),
 
   // participants
   listParticipants: (filters: { blocked?: string; q?: string } = {}) =>
