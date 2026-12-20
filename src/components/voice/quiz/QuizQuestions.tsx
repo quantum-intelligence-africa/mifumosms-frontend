@@ -19,6 +19,7 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "dest
 };
 const DIFFICULTIES = ["medium", "hard", "advanced"];
 const ANY = "__any__";
+const PAGE_SIZE = 25;
 
 export function QuizQuestions() {
   const tr = useTr();
@@ -29,6 +30,10 @@ export function QuizQuestions() {
   const [fStatus, setFStatus] = useState(ANY);
   const [fDifficulty, setFDifficulty] = useState(ANY);
   const [fCategory, setFCategory] = useState(ANY);
+  const [search, setSearch] = useState("");   // raw text in the box
+  const [query, setQuery] = useState("");     // debounced value actually sent to the server
+  const [page, setPage] = useState(1);
+  const [count, setCount] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const [showCreate, setShowCreate] = useState(false);
@@ -43,10 +48,13 @@ export function QuizQuestions() {
       status: fStatus === ANY ? undefined : fStatus,
       difficulty: fDifficulty === ANY ? undefined : fDifficulty,
       category: fCategory === ANY ? undefined : fCategory,
+      q: query || undefined,
+      page, page_size: PAGE_SIZE,
     });
     setQuestions(rows(res));
+    setCount(res.success && res.data ? res.data.count : 0);
     setLoading(false);
-  }, [fStatus, fDifficulty, fCategory]);
+  }, [fStatus, fDifficulty, fCategory, query, page]);
 
   // Follow a background generation run to completion. Generation runs on the server regardless of the browser; this only
   // keeps the on-page banner in sync, so the admin can start a run, close the dialog, and keep working.
@@ -88,6 +96,18 @@ export function QuizQuestions() {
   useEffect(() => { quizApi.listCategories().then((r) => setCategories(rows(r))); }, []);
   useEffect(() => { load(); }, [load]);
 
+  // Debounce the search box into the query sent to the server; jump back to page 1 whenever a filter or the search changes.
+  useEffect(() => {
+    const t = setTimeout(() => setQuery(search.trim()), 350);
+    return () => clearTimeout(t);
+  }, [search]);
+  useEffect(() => { setPage(1); }, [fStatus, fDifficulty, fCategory, query]);
+  // If approving/rejecting (or a filter) shrinks the bank below the current page, step back so we never strand an empty page.
+  useEffect(() => {
+    const tp = Math.max(1, Math.ceil(count / PAGE_SIZE));
+    if (!loading && page > tp) setPage(tp);
+  }, [count, loading, page]);
+
   // On mount, resume any run still in flight (survives a page reload or navigating away and back).
   useEffect(() => {
     let cancelled = false;
@@ -114,9 +134,16 @@ export function QuizQuestions() {
 
   const catName = (q: QuizQuestion) => categories.find((c) => c.id === q.category)?.name || q.category_key;
 
+  const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const from = count === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const to = Math.min(count, page * PAGE_SIZE);
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
+        <Input value={search} onChange={(e) => setSearch(e.target.value)}
+               placeholder={tr("Search questions or answers…", "Tafuta maswali au majibu…")}
+               className="h-9 w-full sm:w-56" />
         <Select value={fStatus} onValueChange={setFStatus}>
           <SelectTrigger className="h-9 w-40"><SelectValue placeholder={tr("Status", "Hali")} /></SelectTrigger>
           <SelectContent>
@@ -177,6 +204,14 @@ export function QuizQuestions() {
         </Card>
       )}
 
+      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span>
+          {count === 1 ? tr("1 question", "swali 1") : tr(`${count} questions`, `maswali ${count}`)}
+          {query ? tr(` matching “${query}”`, ` yanayolingana na “${query}”`) : ""}
+        </span>
+        {count > PAGE_SIZE && <span className="tabular-nums">{tr(`${from}–${to} of ${count}`, `${from}–${to} kati ya ${count}`)}</span>}
+      </div>
+
       {loading ? <Skeleton className="h-48 w-full" /> : questions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{tr("No questions match.", "Hakuna maswali yanayolingana.")}</p>
       ) : (
@@ -219,6 +254,16 @@ export function QuizQuestions() {
               </CardContent>
             </Card>
           ))}
+        </div>
+      )}
+
+      {count > PAGE_SIZE && (
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <span className="text-xs text-muted-foreground tabular-nums">{tr(`Page ${page} of ${totalPages}`, `Ukurasa ${page} wa ${totalPages}`)}</span>
+          <div className="flex gap-1.5">
+            <Button size="sm" variant="outline" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>{tr("Previous", "Iliyopita")}</Button>
+            <Button size="sm" variant="outline" disabled={page >= totalPages || loading} onClick={() => setPage((p) => p + 1)}>{tr("Next", "Ifuatayo")}</Button>
+          </div>
         </div>
       )}
 

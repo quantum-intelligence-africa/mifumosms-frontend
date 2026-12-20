@@ -262,8 +262,11 @@ export const quizApi = {
   deleteCategory: (id: string) => voiceApi.delete(`${B}/categories/${id}/`),
 
   // questions
-  listQuestions: (filters: { status?: string; difficulty?: string; category?: string; source?: string; q?: string } = {}) =>
-    voiceApi.get<Paginated<QuizQuestion>>(`${B}/questions/${qs(filters)}`),
+  listQuestions: (filters: { status?: string; difficulty?: string; category?: string; source?: string; q?: string; page?: number; page_size?: number } = {}) => {
+    const { page, page_size, ...rest } = filters;
+    return voiceApi.get<Paginated<QuizQuestion>>(`${B}/questions/${qs({
+      ...rest, page: page ? String(page) : undefined, page_size: page_size ? String(page_size) : undefined })}`);
+  },
   createQuestion: (body: Partial<QuizQuestion>) => voiceApi.post<QuizQuestion>(`${B}/questions/`, body),
   updateQuestion: (id: string, body: Partial<QuizQuestion>) => voiceApi.patch<QuizQuestion>(`${B}/questions/${id}/`, body),
   deleteQuestion: (id: string) => voiceApi.delete(`${B}/questions/${id}/`),
