@@ -18425,6 +18425,110 @@ function TranscriptImpactPanel({ cmp, metrics, onRun }) {
   );
 }
 
+// Admin test bench for an external Swahili ASR (speech-to-text) server. Paste the current model URL + key (the dev tunnel
+// rotates, so these live in the UI, not a redeploy), upload a clip, and see the transcription + how long it took. The key is
+// sent only to our backend, which forwards it to the model — it never reaches the model straight from the browser.
+function VoiceAsrTab() {
+  const [url, setUrl] = useState('https://emotions-triangle-ultra-lab.trycloudflare.com');
+  const [key, setKey] = useState('');
+  const [file, setFile] = useState(null);
+  const [busy, setBusy] = useState('');     // '' | 'health' | 'transcribe'
+  const [health, setHealth] = useState(null);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+
+  const callAsr = async (withFile) => {
+    setBusy(withFile ? 'transcribe' : 'health');
+    setError('');
+    if (withFile) setResult(null); else setHealth(null);
+    try {
+      const token = getToken();
+      const fd = new FormData();
+      if (url.trim()) fd.append('url', url.trim());
+      if (key.trim()) fd.append('key', key.trim());
+      if (withFile && file) fd.append('file', file);
+      const res = await fetch(`${VOICE_BASE_URL}/voice/admin/asr-test/`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: fd,
+        credentials: 'include',
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(body?.detail || `Request failed (${res.status}).`); return; }
+      if (withFile) setResult(body); else setHealth(body);
+    } catch {
+      setError('Could not reach the server.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const ratio = result && result.seconds_audio > 0 ? (result.seconds_compute / result.seconds_audio) : null;
+
+  return (
+    <div style={{ maxWidth: 820 }}>
+      <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 4px', color: 'var(--text)' }}>Swahili ASR test bench</h2>
+      <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 16px' }}>
+        Paste the current model URL and key, then upload an audio clip (wav / flac / ogg / mp3) to see the transcription and
+        how long it took. The key is sent only to the SENDA server, which forwards it to the model.
+      </p>
+
+      <div className="senda-card" style={{ padding: 18, display: 'grid', gap: 14 }}>
+        <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+          Model URL
+          <input className="senda-input" value={url} onChange={e => setUrl(e.target.value)}
+                 placeholder="https://xxxx.trycloudflare.com" />
+        </label>
+        <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+          API key (X-API-Key)
+          <input className="senda-input" type="password" value={key} onChange={e => setKey(e.target.value)}
+                 placeholder="paste the real key" autoComplete="off" />
+        </label>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{ border: '1px solid var(--line)' }}
+                  disabled={!!busy || !url.trim()} onClick={() => callAsr(false)}>
+            {busy === 'health' ? 'Checking…' : 'Check health'}
+          </button>
+          {health && (
+            <span className="senda-badge" style={{ background: health.ok ? '#dcfce7' : '#fee2e2', color: health.ok ? '#166534' : '#991b1b' }}>
+              {health.ok ? 'Server OK' : `Not OK (${health.status_code ?? '—'})`}
+              {health.health && typeof health.health === 'object' && health.health.base ? ` · ${health.health.base}` : ''}
+            </span>
+          )}
+        </div>
+
+        <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+          Audio file
+          <input type="file" accept="audio/*,.wav,.flac,.ogg,.mp3,.m4a" onChange={e => setFile(e.target.files?.[0] || null)}
+                 style={{ fontSize: 13 }} />
+        </label>
+
+        <div>
+          <button type="button" className="senda-btn senda-btn-sm" disabled={!!busy || !file} onClick={() => callAsr(true)}>
+            <Sparkles style={{ width: 15, height: 15 }} />{busy === 'transcribe' ? 'Transcribing…' : 'Transcribe'}
+          </button>
+        </div>
+
+        {error && <div style={{ color: '#dc2626', fontSize: 13 }}>{error}</div>}
+
+        {result && (
+          <div className="senda-card" style={{ padding: 14, background: 'var(--tint)' }}>
+            <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 13 }}>Transcription</div>
+            <div style={{ whiteSpace: 'pre-wrap', fontSize: 14, color: 'var(--text)' }}>{result.text || '(empty)'}</div>
+            {(result.seconds_audio != null || result.seconds_compute != null) && (
+              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--muted)' }}>
+                Audio: {result.seconds_audio}s · Compute: {result.seconds_compute}s
+                {ratio != null ? ` · ${ratio.toFixed(2)}× real-time` : ''}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function VoiceRecordingsTab() {
   const { onLogout, showToast } = React.useContext(AppContext);
   const [status, setStatus] = useState('all');
@@ -25100,6 +25204,7 @@ const NAV_GROUPS = [
       { id:'voicerecordings', Icon:Sparkles,   label:'Recordings (A/B)' },
     ]},
     { label: 'Analytics', items: [
+      { id:'voiceasr',       Icon:Sparkles,    label:'ASR Test'         },
       { id:'voiceusage',     Icon:BarChart3,   label:'Voice Usage'      },
       { id:'voicealerts',    Icon:AlertTriangle, label:'Call Failure Alerts' },
       { id:'analysisemails', Icon:Mail,        label:'Analysis Emails'  },
@@ -29511,6 +29616,7 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
     agentaccounts:  <AgentAccountsTab/>,
     calllogs:       <VoiceCallLogsTab/>,
     voicerecordings: <VoiceRecordingsTab/>,
+    voiceasr:       <VoiceAsrTab/>,
     voiceusage:     <VoiceUsageTab/>,
     voicealerts:    <VoiceAlertsTab/>,
     analysisemails: <AnalysisEmailsTab/>,
