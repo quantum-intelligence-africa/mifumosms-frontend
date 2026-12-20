@@ -109,6 +109,8 @@ export interface QuizGenerationJob {
   created: number;
   skipped: number;
   used_web: boolean;
+  target: number;
+  auto_approve: boolean;
   error: string;
   detail?: string;
 }
@@ -265,7 +267,7 @@ export const quizApi = {
   deleteQuestion: (id: string) => voiceApi.delete(`${B}/questions/${id}/`),
   reviewQuestion: (id: string, action: 'approve' | 'reject' | 'disable' | 'pending', reason?: string) =>
     voiceApi.post<QuizQuestion>(`${B}/questions/${id}/review/`, { action, reason }),
-  generateQuestions: (body: { category: string; difficulty: string; count: number; topic?: string; use_web?: boolean; language?: string }) =>
+  generateQuestions: (body: { category?: string; difficulty?: string; count?: number; target?: number; auto_approve?: boolean; topic?: string; use_web?: boolean; language?: string }) =>
     voiceApi.post<QuizGenerationJob>(`${B}/questions/generate/`, body),
   generationStatus: (jobId: string) =>
     voiceApi.get<QuizGenerationJob>(`${B}/questions/generate/${jobId}/`),

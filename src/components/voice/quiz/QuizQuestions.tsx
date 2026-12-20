@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Plus, Sparkles, X, Ban } from "lucide-react";
+import { Check, Plus, Sparkles, X, Ban, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +32,7 @@ export function QuizQuestions() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const [showCreate, setShowCreate] = useState(false);
+  const [editing, setEditing] = useState<QuizQuestion | null>(null);
   const [showGen, setShowGen] = useState(false);
 
   const load = useCallback(async () => {
@@ -114,6 +115,9 @@ export function QuizQuestions() {
                   <p className="mt-1 text-xs"><span className="text-muted-foreground">{tr("Answer:", "Jibu:")} </span>{q.correct_answer_sw || q.correct_answer_en}</p>
                 </div>
                 <div className="flex gap-1.5">
+                  <Button size="sm" variant="outline" disabled={busyId === q.id} onClick={() => setEditing(q)}>
+                    <Pencil className="mr-1 h-3.5 w-3.5" />{tr("Edit", "Hariri")}
+                  </Button>
                   {q.status !== "approved" && (
                     <Button size="sm" variant="outline" disabled={busyId === q.id} onClick={() => review(q, "approve")}>
                       <Check className="mr-1 h-3.5 w-3.5" />{tr("Approve", "Idhinisha")}
@@ -136,40 +140,51 @@ export function QuizQuestions() {
         </div>
       )}
 
-      {showCreate && <CreateDialog categories={categories} onClose={() => setShowCreate(false)} onSaved={() => { setShowCreate(false); load(); }} />}
-      {showGen && <GenerateDialog categories={categories} onClose={() => setShowGen(false)} onDone={() => { setShowGen(false); setFStatus("pending_review"); load(); }} />}
+      {showCreate && <QuestionDialog categories={categories} onClose={() => setShowCreate(false)} onSaved={() => { setShowCreate(false); load(); }} />}
+      {editing && <QuestionDialog categories={categories} question={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />}
+      {showGen && <GenerateDialog categories={categories} onClose={() => setShowGen(false)} onDone={() => { setShowGen(false); setFStatus(ANY); load(); }} />}
     </div>
   );
 }
 
-function CreateDialog({ categories, onClose, onSaved }: { categories: QuizCategory[]; onClose: () => void; onSaved: () => void }) {
+function QuestionDialog({ categories, question, onClose, onSaved }: { categories: QuizCategory[]; question?: QuizQuestion; onClose: () => void; onSaved: () => void }) {
   const tr = useTr();
   const { toast } = useToast();
-  const [category, setCategory] = useState(categories[0]?.id ?? "");
-  const [difficulty, setDifficulty] = useState("medium");
-  const [textSw, setTextSw] = useState("");
-  const [textEn, setTextEn] = useState("");
-  const [ansSw, setAnsSw] = useState("");
-  const [ansEn, setAnsEn] = useState("");
-  const [keyPoints, setKeyPoints] = useState("");
+  const editing = !!question;
+  const [category, setCategory] = useState(question?.category ?? categories[0]?.id ?? "");
+  const [difficulty, setDifficulty] = useState<string>(question?.difficulty ?? "medium");
+  const [textSw, setTextSw] = useState(question?.text_sw ?? "");
+  const [textEn, setTextEn] = useState(question?.text_en ?? "");
+  const [ansSw, setAnsSw] = useState(question?.correct_answer_sw ?? "");
+  const [ansEn, setAnsEn] = useState(question?.correct_answer_en ?? "");
+  const [keyPoints, setKeyPoints] = useState((question?.key_points ?? []).join("\n"));
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
     setSaving(true);
-    const res = await quizApi.createQuestion({
+    const body = {
       category, difficulty: difficulty as QuizQuestion["difficulty"],
       text_sw: textSw, text_en: textEn, correct_answer_sw: ansSw, correct_answer_en: ansEn,
       key_points: keyPoints.split("\n").map((s) => s.trim()).filter(Boolean),
-    });
+    };
+    const res = editing ? await quizApi.updateQuestion(question!.id, body) : await quizApi.createQuestion(body);
     setSaving(false);
-    if (res.success) { toast({ title: tr("Question added (pending review)", "Swali limeongezwa (linasubiri ukaguzi)") }); onSaved(); }
-    else toast({ title: tr("Could not save", "Imeshindikana"), description: res.error, variant: "destructive" });
+    if (res.success) {
+      toast({ title: editing ? tr("Question updated", "Swali limesasishwa") : tr("Question added (pending review)", "Swali limeongezwa (linasubiri ukaguzi)") });
+      onSaved();
+    } else toast({ title: tr("Could not save", "Imeshindikana"), description: res.error, variant: "destructive" });
   };
 
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader><DialogTitle>{tr("Add a question", "Ongeza swali")}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{editing ? tr("Edit question", "Hariri swali") : tr("Add a question", "Ongeza swali")}</DialogTitle></DialogHeader>
+        {editing && question?.source === "ai_generated" && (
+          <p className="text-xs text-muted-foreground">
+            {tr("AI-drafted — review and edit the wording and answer, then approve.",
+                "Imetungwa na AI — kagua na hariri maneno na jibu, kisha idhinisha.")}
+          </p>
+        )}
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
@@ -202,39 +217,48 @@ function CreateDialog({ categories, onClose, onSaved }: { categories: QuizCatego
   );
 }
 
+const ALL_CATS = "__all__";
+
 function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCategory[]; onClose: () => void; onDone: () => void }) {
   const tr = useTr();
   const { toast } = useToast();
-  const [category, setCategory] = useState(categories[0]?.id ?? "");
-  const [difficulty, setDifficulty] = useState("medium");
-  const [count, setCount] = useState(3);
+  const [category, setCategory] = useState(categories[0]?.id ?? ALL_CATS);
+  const [target, setTarget] = useState(50);
+  const [autoApprove, setAutoApprove] = useState(true);
   const [topic, setTopic] = useState("");
   const [useWeb, setUseWeb] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
   const cancelled = useRef(false);
   useEffect(() => () => { cancelled.current = true; }, []);
 
   const run = async () => {
     setBusy(true);
-    const res = await quizApi.generateQuestions({ category, difficulty, count, topic: topic.trim() || undefined, use_web: useWeb });
+    setProgress(0);
+    const res = await quizApi.generateQuestions({
+      category: category === ALL_CATS ? undefined : category,
+      target, auto_approve: autoApprove, difficulty: "all",
+      topic: topic.trim() || undefined, use_web: useWeb,
+    });
     if (!res.success || !res.data) {
       setBusy(false);
       toast({ title: tr("Could not generate", "Imeshindikana kutengeneza"), description: res.error, variant: "destructive" });
       return;
     }
-    // Generation runs in the background (it fetches online sources + calls the AI); poll until it finishes.
+    // Bulk generation runs in the background (online sources + many AI calls); poll until it finishes.
     const jobId = res.data.job;
-    const deadline = Date.now() + 150000; // ~2.5 min
+    const deadline = Date.now() + Math.min(40, Math.max(5, Math.ceil(target / 20))) * 60000;
     while (Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 2500));
+      await new Promise((r) => setTimeout(r, 3000));
       if (cancelled.current) return;
       const s = await quizApi.generationStatus(jobId);
       if (cancelled.current) return;
       if (!s.success || !s.data) continue;
+      setProgress(s.data.created);
       if (s.data.status === "done") {
         setBusy(false);
-        const src = s.data.used_web ? tr(" from online sources", " kutoka vyanzo vya mtandaoni") : "";
-        toast({ title: tr(`Generated ${s.data.created} questions`, `Yametengenezwa maswali ${s.data.created}`), description: tr(`They are pending your review${src}.`, `Yanasubiri ukaguzi wako${src}.`) });
+        const where = autoApprove ? tr("They are live now.", "Yako hewani sasa.") : tr("They are pending your review.", "Yanasubiri ukaguzi wako.");
+        toast({ title: tr(`Generated ${s.data.created} questions`, `Yametengenezwa maswali ${s.data.created}`), description: where });
         onDone();
         return;
       }
@@ -245,7 +269,7 @@ function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCateg
       }
     }
     setBusy(false);
-    toast({ title: tr("Still generating…", "Bado inatengeneza…"), description: tr("This is taking longer than usual — check the pending list shortly.", "Inachukua muda zaidi — angalia orodha inayosubiri baadaye.") });
+    toast({ title: tr("Still generating in the background", "Bado inatengeneza nyuma"), description: tr("It keeps running — refresh the list in a bit to see more.", "Inaendelea — onyesha upya orodha baadaye kuona zaidi.") });
     onDone();
   };
 
@@ -254,53 +278,61 @@ function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCateg
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{tr("Generate questions with AI", "Tengeneza maswali kwa AI")}</DialogTitle></DialogHeader>
         <p className="text-xs text-muted-foreground">
-          {tr("Questions are grounded in online sources (Wikipedia, English + Swahili) and any knowledge material you added for the category, then saved for your review before they can be asked. Run this a few times to build a varied bank — callers get different questions at random.",
-              "Maswali yanatokana na vyanzo vya mtandaoni (Wikipedia, Kiingereza + Kiswahili) na maarifa yoyote uliyoongeza kwa kundi husika, kisha yanahifadhiwa kwa ukaguzi wako kabla hayajaulizwa. Endesha hii mara kadhaa kujenga hazina pana — wapigaji hupata maswali tofauti kwa nasibu.")}
+          {tr("Builds a bank across all difficulty levels, grounded in online sources (Wikipedia, English + Swahili) and any material you added, skipping duplicates. The bigger the approved bank, the more each caller gets a different random set.",
+              "Hujenga hazina katika ngazi zote za ugumu, ikitokana na vyanzo vya mtandaoni (Wikipedia, Kiingereza + Kiswahili) na maarifa uliyoongeza, ikiruka marudio. Kadiri hazina iliyoidhinishwa inavyokuwa kubwa, ndivyo kila mpigaji anavyopata seti tofauti kwa nasibu.")}
         </p>
         <div className="space-y-3">
           <div className="space-y-1.5">
             <Label>{tr("Category", "Kundi")}</Label>
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+              <SelectContent>
+                <SelectItem value={ALL_CATS}>{tr("All categories", "Makundi yote")}</SelectItem>
+                {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+              </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>{tr("How many to generate", "Idadi ya kutengeneza")}</Label>
+            <Input type="number" min={1} max={50000} value={target}
+                   onChange={(e) => setTarget(Math.max(1, Math.min(50000, Number(e.target.value) || 1)))} />
+            <p className="text-[11px] text-muted-foreground">
+              {tr("Spread across all levels. Large numbers run for a while in the background (many AI calls). Start a few hundred, then scale up.",
+                  "Inasambazwa katika ngazi zote. Idadi kubwa huendeshwa kwa muda nyuma (miito mingi ya AI). Anza mia chache, kisha ongeza.")}
+            </p>
           </div>
           <div className="space-y-1.5">
             <Label>{tr("Topic (optional)", "Mada (hiari)")}</Label>
             <Input value={topic} onChange={(e) => setTopic(e.target.value)}
                    placeholder={tr("e.g. Mount Kilimanjaro, solar system…", "mf. Mlima Kilimanjaro, mfumo wa jua…")} />
-            <p className="text-[11px] text-muted-foreground">
-              {tr("Narrow the questions to a subject. Leave blank to draw from the category broadly.",
-                  "Lenga maswali kwenye mada mahususi. Acha wazi ili yatoke kwenye kundi kwa upana.")}
-            </p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>{tr("Difficulty", "Ugumu")}</Label>
-              <Select value={difficulty} onValueChange={setDifficulty}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{DIFFICULTIES.map((d) => <SelectItem key={d} value={d} className="capitalize">{d}</SelectItem>)}</SelectContent>
-              </Select>
+          <div className="flex items-center justify-between rounded-md border p-3">
+            <div className="space-y-0.5 pr-3">
+              <Label className="cursor-pointer">{tr("Approve automatically", "Idhinisha kiotomatiki")}</Label>
+              <p className="text-[11px] text-muted-foreground">
+                {tr("Make them askable immediately (needed at scale). Off = saved for your review first.",
+                    "Yafanye yaweze kuulizwa mara moja (inahitajika kwa wingi). Zima = yahifadhiwe kwa ukaguzi kwanza.")}
+              </p>
             </div>
-            <div className="space-y-1.5">
-              <Label>{tr("How many", "Idadi")}</Label>
-              <Input type="number" min={1} max={10} value={count} onChange={(e) => setCount(Math.max(1, Math.min(10, Number(e.target.value) || 1)))} />
-            </div>
+            <Switch checked={autoApprove} onCheckedChange={setAutoApprove} />
           </div>
           <div className="flex items-center justify-between rounded-md border p-3">
             <div className="space-y-0.5 pr-3">
               <Label className="cursor-pointer">{tr("Use online sources", "Tumia vyanzo vya mtandaoni")}</Label>
               <p className="text-[11px] text-muted-foreground">
-                {tr("Pull real, citable facts from the web when you have no material of your own.",
-                    "Vuta ukweli halisi unaoweza kuthibitishwa kutoka mtandaoni ikiwa huna maarifa yako mwenyewe.")}
+                {tr("Pull real, citable facts from the web (Tanzania + worldwide).",
+                    "Vuta ukweli halisi unaoweza kuthibitishwa kutoka mtandaoni (Tanzania + dunia nzima).")}
               </p>
             </div>
             <Switch checked={useWeb} onCheckedChange={setUseWeb} />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>{tr("Cancel", "Ghairi")}</Button>
-          <Button onClick={run} disabled={busy || !category}><Sparkles className="mr-1.5 h-4 w-4" />{busy ? tr("Generating…", "Inatengeneza…") : tr("Generate", "Tengeneza")}</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>{tr("Cancel", "Ghairi")}</Button>
+          <Button onClick={run} disabled={busy}>
+            <Sparkles className="mr-1.5 h-4 w-4" />
+            {busy ? (progress ? tr(`Generating… ${progress}/${target}`, `Inatengeneza… ${progress}/${target}`) : tr("Generating…", "Inatengeneza…")) : tr("Generate", "Tengeneza")}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
