@@ -18434,6 +18434,7 @@ function VoiceRecordingsTab() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
+  const [downloading, setDownloading] = useState(false);
   const [open, setOpen] = useState({});   // recording id -> its transcript comparison is expanded
   const audio = useRef({});   // recording id -> { original, enhanced } <audio> elements
 
@@ -18457,6 +18458,35 @@ function VoiceRecordingsTab() {
       if (res.success) { showToast?.('The enhanced copy is being made. It will appear here in a moment.', 'success'); load(); }
       else showToast?.(res.error || 'Could not start the enhancement.', 'error');
     });
+  };
+
+  // Download every recording that matches the current filters (all pages, not just the 25 on screen) as one ZIP, foldered by
+  // organization. The endpoint needs the admin bearer token, so we fetch the file ourselves and hand the browser the blob.
+  const downloadZip = async () => {
+    setDownloading(true);
+    try {
+      const params = new URLSearchParams({ status });
+      if (search) params.set('q', search);
+      const token = getToken();
+      const res = await fetch(`${VOICE_BASE_URL}/voice/admin/recordings/download-zip/?${params}`,
+        { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: 'include' });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        showToast?.(body?.detail || (res.status === 403 ? 'Only a super admin can download recordings.' : 'Could not download the recordings.'), 'error');
+        return;
+      }
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/)?.[1] || 'recordings.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast?.('Your recordings are downloading as a ZIP.', 'success');
+    } catch {
+      showToast?.('Could not download the recordings.', 'error');
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const compareTranscripts = (row) => {
@@ -18511,6 +18541,11 @@ function VoiceRecordingsTab() {
         {chip('waiting', 'Waiting', sm?.waiting)}
         {chip('failed', 'Failed', sm?.failed)}
         <input className="senda-input" placeholder="Search a number or organization..." value={q} onChange={e => setQ(e.target.value)} style={{marginLeft:'auto',width:260,height:34,fontSize:13}}/>
+        <button onClick={downloadZip} disabled={downloading || !data?.count} title="Download every recording matching the current filters as one ZIP, foldered by organization"
+          style={{height:34,padding:'0 14px',borderRadius:8,border:'none',whiteSpace:'nowrap',fontSize:12.5,fontWeight:700,
+            background:(downloading || !data?.count) ? '#cbd5e1' : BRAND, color:'#fff', cursor:(downloading || !data?.count) ? 'default' : 'pointer'}}>
+          {downloading ? 'Preparing ZIP…' : `Download all${data?.count ? ` (${data.count})` : ''}`}
+        </button>
       </div>
 
       {error && <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px',marginBottom:14}}>{error}</div>}
