@@ -1097,5 +1097,5 @@ export const ccSw: Record<keyof typeof ccEn, string> = {
   "enh.off_hint": "Kupunguza kelele kumezimwa kwa shirika hili.",
   "enh.level_change": "Mabadiliko ya sauti",
 
-  "quiz.nav.title": "Changamoto ya Maarifa",
+  "quiz.nav.title": "Maswali na alama",
 };

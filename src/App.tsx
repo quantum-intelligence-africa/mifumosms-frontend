@@ -545,7 +545,7 @@ const AppContent = () => {
                 </ProtectedRoute>
               } />
               <Route path="/voice/quiz" element={
-                <Navigate to="/call-center/ai-assistant?tab=quiz" replace />
+                <Navigate to="/call-center/ai-assistant?tab=questions" replace />
               } />
               <Route path="/voice/numbers" element={
                 <ProtectedRoute requireIvrAccess comingSoonKey="voice_ivr">

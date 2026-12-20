@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { quizApi, rows, type QuizCategory, type QuizQuestion, type QuizGenerationJob, type QuizGenerationProvider } from "@/services/quizApi";
+import { quizApi, rows, type QuizCategory, type QuizQuestion, type QuizGenerationJob } from "@/services/quizApi";
 import { useTr } from "@/components/voice/quiz/tr";
 
 const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
@@ -24,7 +24,7 @@ const ANY = "__any__";
 const PAGE_SIZES = [25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
 const DEFAULT_PAGE_SIZE = 25;
 
-export function QuizQuestions() {
+export function QuizQuestions({ assistantId, assistantModelLabel }: { assistantId: string; assistantModelLabel: string }) {
   const tr = useTr();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -355,7 +355,7 @@ export function QuizQuestions() {
 
       {showCreate && <QuestionDialog categories={categories} onClose={() => setShowCreate(false)} onSaved={() => { setShowCreate(false); load(); }} />}
       {editing && <QuestionDialog categories={categories} question={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />}
-      {showGen && <GenerateDialog categories={categories} onClose={() => setShowGen(false)} onStarted={(job) => { setShowGen(false); trackJob(job); }} />}
+      {showGen && <GenerateDialog assistantId={assistantId} assistantModelLabel={assistantModelLabel} categories={categories} onClose={() => setShowGen(false)} onStarted={(job) => { setShowGen(false); trackJob(job); }} />}
     </div>
   );
 }
@@ -432,7 +432,9 @@ function QuestionDialog({ categories, question, onClose, onSaved }: { categories
 
 const ALL_CATS = "__all__";
 
-function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCategory[]; onClose: () => void; onStarted: (job: QuizGenerationJob) => void }) {
+function GenerateDialog({ assistantId, assistantModelLabel, categories, onClose, onStarted }: {
+  assistantId: string; assistantModelLabel: string; categories: QuizCategory[]; onClose: () => void; onStarted: (job: QuizGenerationJob) => void;
+}) {
   const tr = useTr();
   const { toast } = useToast();
   const [category, setCategory] = useState(categories[0]?.id ?? ALL_CATS);
@@ -440,22 +442,7 @@ function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCa
   const [autoApprove, setAutoApprove] = useState(true);
   const [topic, setTopic] = useState("");
   const [useWeb, setUseWeb] = useState(true);
-  const [providerId, setProviderId] = useState("__platform_default__");
-  const [providers, setProviders] = useState<QuizGenerationProvider[]>([]);
-  const [providerLoadError, setProviderLoadError] = useState("");
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    quizApi.listGenerationProviders().then((res) => {
-      if (!active) return;
-      if (res.success && res.data) setProviders(res.data);
-      else setProviderLoadError(res.error || "provider list request failed");
-    }).catch((error: unknown) => {
-      if (active) setProviderLoadError(error instanceof Error ? error.message : "provider list request failed");
-    });
-    return () => { active = false; };
-  }, []);
 
   // Fire-and-forget: kick off the run on the server and hand the job back to the page, which shows a live progress banner.
   // Generation keeps running on the worker whether or not this dialog (or the browser) stays open.
@@ -465,7 +452,7 @@ function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCa
       category: category === ALL_CATS ? undefined : category,
       target, auto_approve: autoApprove, difficulty: "all",
       topic: topic.trim() || undefined, use_web: useWeb, language: "sw",
-      provider_id: providerId === "__platform_default__" ? undefined : providerId,
+      assistant_id: assistantId,
     });
     setBusy(false);
     if (!res.success || !res.data) {
@@ -483,8 +470,8 @@ function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCa
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{tr("Generate questions with AI", "Tengeneza maswali kwa AI")}</DialogTitle></DialogHeader>
         <p className="text-xs text-muted-foreground">
-          {tr("Builds a bank across all difficulty levels, grounded in online sources (Wikipedia, English + Swahili) and any material you added, skipping duplicates. The bigger the approved bank, the more each caller gets a different random set.",
-              "Hujenga hazina katika ngazi zote za ugumu, ikitokana na vyanzo vya mtandaoni (Wikipedia, Kiingereza + Kiswahili) na maarifa uliyoongeza, ikiruka marudio. Kadiri hazina iliyoidhinishwa inavyokuwa kubwa, ndivyo kila mpigaji anavyopata seti tofauti kwa nasibu.")}
+          {tr("Builds a question bank from this assistant's ready Teach/Knowledge sources, optionally supplemented by online sources. The selected assistant model writes the questions; review the bank before callers are asked.",
+              "Huunda hazina ya maswali kutoka kwenye vyanzo vilivyo tayari vya Mafunzo/Maarifa vya msaidizi huyu, na inaweza kuongezewa vyanzo vya mtandaoni. Modeli iliyochaguliwa kwa msaidizi huandika maswali; kagua hazina kabla wapigaji hawajaulizwa.")}
         </p>
         <div className="space-y-3">
           <div className="space-y-1.5">
@@ -511,26 +498,12 @@ function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCa
             <Input value={topic} onChange={(e) => setTopic(e.target.value)}
                    placeholder={tr("e.g. Mount Kilimanjaro, solar system…", "mf. Mlima Kilimanjaro, mfumo wa jua…")} />
           </div>
-          <div className="space-y-1.5">
-            <Label>{tr("AI provider", "Mtoa huduma wa AI")}</Label>
-            <Select value={providerId} onValueChange={setProviderId}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__platform_default__">
-                  {tr("Current platform default", "Mtoa huduma chaguomsingi wa mfumo")}
-                </SelectItem>
-                {providers.map((provider) => (
-                  <SelectItem key={provider.id} value={provider.id}>
-                    {provider.name} ({provider.provider_type}{provider.model ? ` · ${provider.model}` : ""})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="space-y-1 rounded-md border bg-muted/30 p-3">
+            <Label>{tr("Uses this assistant's model", "Inatumia modeli ya msaidizi huyu")}</Label>
+            <p className="text-sm font-medium">{assistantModelLabel}</p>
             <p className="text-[11px] text-muted-foreground">
-              {providerLoadError
-                ? `${tr("Could not load configured providers.", "Imeshindikana kupakia watoa huduma.")} ${providerLoadError}`
-                : tr("Choose Claude here to use it only for these quiz questions; other AI features keep their existing provider.",
-                    "Chagua Claude hapa ili aitumike kwa maswali haya pekee; huduma nyingine za AI zitaendelea kutumia mtoa huduma wake wa sasa.")}
+              {tr("Change the model in this assistant's AI & voice settings; it is shared by question generation and answer grading.",
+                  "Badilisha modeli kwenye mipangilio ya AI na sauti ya msaidizi huyu; inatumika kwa utengenezaji wa maswali na usahihishaji wa majibu.")}
             </p>
           </div>
           <div className="flex items-center justify-between rounded-md border p-3">
@@ -547,8 +520,8 @@ function GenerateDialog({ categories, onClose, onStarted }: { categories: QuizCa
             <div className="space-y-0.5 pr-3">
               <Label className="cursor-pointer">{tr("Use online sources", "Tumia vyanzo vya mtandaoni")}</Label>
               <p className="text-[11px] text-muted-foreground">
-                {tr("Pull real, citable facts from the web (Tanzania + worldwide).",
-                    "Vuta ukweli halisi unaoweza kuthibitishwa kutoka mtandaoni (Tanzania + dunia nzima).")}
+                {tr("Supplement the assistant's trained knowledge with citable facts from the web.",
+                    "Ongeza maarifa aliyofundishwa msaidizi kwa ukweli unaoweza kuthibitishwa kutoka mtandaoni.")}
               </p>
             </div>
             <Switch checked={useWeb} onCheckedChange={setUseWeb} />

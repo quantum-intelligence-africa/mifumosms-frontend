@@ -14,11 +14,11 @@ import { useTr } from "@/components/voice/quiz/tr";
 type Props = { config: QuizConfig; onChange: (c: QuizConfig) => void };
 
 const EDITABLE: (keyof QuizConfig)[] = [
-  "name", "default_language", "greeting_sw", "greeting_en", "rules_intro_sw", "rules_intro_en", "personality",
+  "name", "default_language", "rules_intro_sw", "rules_intro_en",
   "questions_per_session", "pct_medium", "pct_hard", "pct_advanced", "adaptive_difficulty", "marks_per_question",
   "partial_credit", "passing_score", "max_attempts_per_participant_per_day", "max_participants_per_day",
   "repeat_question_cooldown_days", "record_calls", "require_consent", "recording_notice_sw", "recording_notice_en",
-  "rewards_enabled", "require_reward_approval", "grading_model",
+  "rewards_enabled", "require_reward_approval",
 ];
 
 export function QuizSettings({ config, onChange }: Props) {
@@ -54,10 +54,10 @@ export function QuizSettings({ config, onChange }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           {config.status === "published"
-            ? tr("This Challenge is published. Saving applies question-count, difficulty and scoring changes to the next call; a call in progress keeps its current settings.",
-                 "Changamoto hii imechapishwa. Kuhifadhi hutumia mabadiliko ya idadi ya maswali, ugumu na alama kwenye simu inayofuata; simu inayoendelea hubaki na mipangilio yake.")
-            : tr("Edit the Challenge, then publish it. Connect it to this AI Assistant and publish the assistant to use it from your normal IVR flow.",
-                 "Hariri Changamoto, kisha ichapishe. Iunganishe na Msaidizi huyu wa AI na umchapishie msaidizi ili uitumie kwenye mtiririko wa kawaida wa IVR.")}
+            ? tr("This question set is published. Saving count, difficulty and scoring changes applies to the next call; a call in progress keeps its current settings.",
+                 "Seti hii ya maswali imechapishwa. Kuhifadhi mabadiliko ya idadi, ugumu na alama kutaanza kwenye simu inayofuata; simu inayoendelea itaendelea na mipangilio yake.")
+            : tr("Edit the question set, then publish it. Calls use the selected assistant's greeting, model, voice and trained knowledge.",
+                 "Hariri seti ya maswali, kisha ichapishe. Simu zinatumia salamu, modeli, sauti na maarifa aliyofundishwa msaidizi aliyechaguliwa.")}
         </p>
         <div className="flex gap-2">
           <Button size="sm" onClick={save} disabled={saving}><Save className="mr-1.5 h-4 w-4" />{saving ? tr("Saving…", "Inahifadhi…") : tr("Save", "Hifadhi")}</Button>
@@ -70,7 +70,7 @@ export function QuizSettings({ config, onChange }: Props) {
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-sm">{tr("Basics", "Misingi")}</CardTitle></CardHeader>
         <CardContent className="grid gap-3 pt-0 sm:grid-cols-2">
-          <TextField label={tr("Name", "Jina")} value={form.name} onChange={(v) => set("name", v)} />
+          <TextField label={tr("Question set name", "Jina la seti ya maswali")} value={form.name} onChange={(v) => set("name", v)} />
           <div className="space-y-1.5">
             <Label>{tr("Default language", "Lugha chaguomsingi")}</Label>
             <Select value={form.default_language} onValueChange={(v) => set("default_language", v as QuizConfig["default_language"])}>
@@ -78,9 +78,6 @@ export function QuizSettings({ config, onChange }: Props) {
               <SelectContent><SelectItem value="sw">Kiswahili</SelectItem><SelectItem value="en">English</SelectItem></SelectContent>
             </Select>
           </div>
-          <AreaField className="sm:col-span-2" label={tr("Greeting (Kiswahili)", "Salamu (Kiswahili)")} value={form.greeting_sw} onChange={(v) => set("greeting_sw", v)} />
-          <AreaField className="sm:col-span-2" label={tr("Greeting (English)", "Salamu (Kiingereza)")} value={form.greeting_en} onChange={(v) => set("greeting_en", v)} />
-          <AreaField className="sm:col-span-2" label={tr("Host personality", "Tabia ya mwenyeji")} value={form.personality} onChange={(v) => set("personality", v)} />
         </CardContent>
       </Card>
 
@@ -120,13 +117,6 @@ export function QuizSettings({ config, onChange }: Props) {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">{tr("Answer grading model (optional)", "Modeli ya kusahihisha majibu (si lazima)")}</CardTitle></CardHeader>
-        <CardContent className="grid gap-3 pt-0 sm:grid-cols-2">
-          <p className="sm:col-span-2 text-xs text-muted-foreground">{tr("The selected AI Assistant provides the speaking voice and speech recognition. Leave this blank to use the configured default grader.", "Msaidizi wa AI aliyechaguliwa ndiye anayetoa sauti na utambuzi wa maneno. Acha wazi kutumia modeli chaguomsingi ya kusahihisha.")}</p>
-          <TextField label={tr("Grading LLM", "LLM ya kusahihisha")} value={form.grading_model} onChange={(v) => set("grading_model", v)} />
-        </CardContent>
-      </Card>
     </div>
   );
 }

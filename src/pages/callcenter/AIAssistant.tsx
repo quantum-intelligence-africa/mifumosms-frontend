@@ -209,6 +209,12 @@ export default function AIAssistant() {
 
   const reasoningProviders = providers.filter((p) => p.roles.includes("reasoning"));
   const hasEleven = providers.some((p) => p.type === "elevenlabs");
+  const selectedReasoningProvider = providers.find((p) => p.id === settings?.reasoning.credential_id)
+    ?? (settings?.reasoning.credential_id ? undefined : reasoningProviders.find((p) => p.is_default));
+  const assistantModelLabel = [
+    selectedReasoningProvider?.name,
+    settings?.reasoning.model,
+  ].filter(Boolean).join(" · ") || (appLanguage() === "sw" ? "Modeli chaguomsingi wa mfumo" : "Platform default model");
 
   const liveNote = useMemo(() => {
     if (!current) return "";
@@ -277,13 +283,13 @@ export default function AIAssistant() {
             </CardContent>
           </Card>
 
-          <Tabs defaultValue={searchParams.get("tab") === "quiz" ? "quiz" : settings.knowledge.trim() ? "general" : "teach"}>
+          <Tabs defaultValue={searchParams.get("tab") === "quiz" || searchParams.get("tab") === "questions" ? "questions" : settings.knowledge.trim() ? "general" : "teach"}>
             <TabsList className="flex h-auto flex-wrap justify-start gap-1">
               {(["teach", "knowledge", "general", "providers", "handoff", "email", "limits", "privacy", "test", "activity"] as const).map((tab) => (
                 <TabsTrigger key={tab} value={tab}>{t(aiKey(`ai.tab.${tab}`))}</TabsTrigger>
               ))}
-              <TabsTrigger value="quiz">
-                {appLanguage() === "sw" ? "Changamoto ya Maarifa" : "Knowledge Challenge"}
+              <TabsTrigger value="questions">
+                {appLanguage() === "sw" ? "Maswali na alama" : "Questions & scoring"}
               </TabsTrigger>
             </TabsList>
 
@@ -528,14 +534,14 @@ export default function AIAssistant() {
               <ActivityCard usage={usage} audit={audit} />
             </TabsContent>
 
-            <TabsContent value="quiz" className="mt-3 space-y-3">
+            <TabsContent value="questions" className="mt-3 space-y-3">
               <Card>
                 <CardContent className="space-y-3 p-4">
                   <ToggleRow
-                    label={appLanguage() === "sw" ? "Tumia msaidizi huyu kuendesha Changamoto" : "Use this assistant to run the Challenge"}
+                    label={appLanguage() === "sw" ? "Washa simu za maswali kwa msaidizi huyu" : "Enable question calls for this assistant"}
                     help={appLanguage() === "sw"
-                      ? "Changamoto itaendeshwa kupitia nodi ya Wakala wa AI kwenye IVR ya kawaida. Haitahamisha simu kwa mhudumu."
-                      : "The Challenge runs through this assistant's AI Agent node in the normal IVR flow. Challenge calls are never transferred to human agents."}
+                      ? "Simu hizi hutumia salamu, modeli, sauti na maarifa ya Mafunzo/Maarifa ya msaidizi huyu. Idadi ya maswali, alama za mwisho na zawadi pekee ndizo maalum."
+                      : "These calls use this assistant's greeting, model, voice and Teach/Knowledge sources. Only the question count, final score and rewards are specific to question calls."}
                     checked={settings.quiz?.enabled ?? false}
                     onChange={(enabled) => edit((draft) => {
                       draft.quiz = { ...(draft.quiz ?? { enabled: false, config_id: "" }), enabled };
@@ -546,6 +552,9 @@ export default function AIAssistant() {
               </Card>
               <QuizAdmin
                 embedded
+                assistantId={current.id}
+                assistantName={current.name}
+                assistantModelLabel={assistantModelLabel}
                 configuredId={settings.quiz?.config_id ?? ""}
                 onConfigChange={(configId) => edit((draft) => {
                   draft.quiz = { ...(draft.quiz ?? { enabled: false, config_id: "" }), config_id: configId };
