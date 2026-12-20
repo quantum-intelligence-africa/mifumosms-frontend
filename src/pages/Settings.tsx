@@ -184,6 +184,12 @@ const Settings = () => {
   const [waLinkedCopilotId, setWaLinkedCopilotId] = useState<string | null>(null);
   const [waChannelStatus, setWaChannelStatus] = useState<{ phoneNumberId: string; wabaId: string; tokenHint: string; callbackUrl: string } | null>(null);
   const [waStatusLoading, setWaStatusLoading] = useState(false);
+  // WhatsApp provider: Ghala (API-key self-service, default) vs Meta Cloud API (advanced)
+  const [waProvider, setWaProvider] = useState<"ghala" | "meta">("ghala");
+  const [waGhalaApiKey, setWaGhalaApiKey] = useState("");
+  const [waGhalaWebhookSecret, setWaGhalaWebhookSecret] = useState("");
+  const [showWaGhalaKey, setShowWaGhalaKey] = useState(false);
+  const [waGhalaInfo, setWaGhalaInfo] = useState<{ webhookUrl: string; number: string; keyHint: string; connected: boolean } | null>(null);
   const [showApiKey, setShowApiKey] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
@@ -748,6 +754,19 @@ const Settings = () => {
               tokenHint: ch.access_token_hint ?? "",
               callbackUrl: data.data.meta_webhook_callback_url ?? "",
             });
+            if (ch.provider === "ghala") {
+              setWaProvider("ghala");
+              const base = (data.data.meta_webhook_callback_url ?? "").replace(/\/+$/, "");
+              const webhookUrl = ch.ghala_webhook_token ? `${base}/ghala/${ch.ghala_webhook_token}/` : "";
+              setWaGhalaInfo({
+                webhookUrl,
+                number: ch.ghala_number ?? "",
+                keyHint: ch.ghala_api_key_hint ?? "",
+                connected: !!ch.ghala_api_key_configured,
+              });
+            } else if (ch.provider === "meta") {
+              setWaProvider("meta");
+            }
             // Pre-fill non-sensitive fields
             if (ch.phone_number_id) setWaPhoneNumberId(ch.phone_number_id);
             if (ch.graph_api_base) setWaGraphApiBase(ch.graph_api_base);
@@ -2606,7 +2625,57 @@ const Settings = () => {
         return <DeleteInboxDataCard />;
 
       case "whatsapp": {
+        const handleWaGhalaCredentials = async (method: "PUT" | "PATCH") => {
+          setWaCredsError(null);
+          setWaCredsResult(null);
+          const alreadyConnected = !!waGhalaInfo?.connected;
+          if (!alreadyConnected && !waGhalaApiKey.trim()) {
+            setWaCredsError(t("pages.ai_agents.errors.wa_ghala_key_required" as any));
+            return;
+          }
+          try {
+            setWaCredsBusy(true);
+            const body: Record<string, string> = { provider: "ghala" };
+            if (waGhalaApiKey.trim()) body.ghala_api_key = waGhalaApiKey.trim();
+            if (waGhalaWebhookSecret.trim()) body.ghala_webhook_secret = waGhalaWebhookSecret.trim();
+            const token = localStorage.getItem("access_token");
+            const id = waCopilotId.trim();
+            const url = id.startsWith("cb_")
+              ? buildApiUrl(API_CONFIG.ENDPOINTS.EARLY_ACCESS.AI_AGENTS.WHATSAPP_CREDENTIALS(id))
+              : buildApiUrl(API_CONFIG.ENDPOINTS.EARLY_ACCESS.AI_AGENTS.WHATSAPP_CREDENTIALS_AUTO);
+            const res = await fetch(url, {
+              method,
+              headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+              body: JSON.stringify(body),
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok) {
+              throw new Error((data && (data.message || data.error)) || `Request failed (HTTP ${res.status})`);
+            }
+            if (data?.data?.chatbot_id) {
+              setWaLinkedCopilotId(data.data.chatbot_id);
+              setWaCopilotId(data.data.chatbot_id);
+            }
+            const ch = data?.data?.whatsapp_channel;
+            setWaGhalaInfo({
+              webhookUrl: data?.data?.ghala_webhook_url ?? "",
+              number: data?.data?.ghala_connected_number ?? ch?.ghala_number ?? "",
+              keyHint: ch?.ghala_api_key_hint ?? "",
+              connected: true,
+            });
+            setWaGhalaApiKey("");
+            setWaGhalaWebhookSecret("");
+          } catch (err) {
+            setWaCredsError(err instanceof Error ? err.message : "Failed to save credentials");
+          } finally {
+            setWaCredsBusy(false);
+          }
+        };
+
         const handleWaCredentials = async (method: "PUT" | "PATCH") => {
+          if (waProvider === "ghala") {
+            return handleWaGhalaCredentials(method);
+          }
           setWaCredsError(null);
           setWaCredsResult(null);
           if (method === "PUT" && (!waPhoneNumberId.trim() || !waAccessToken.trim() || !waVerifyToken.trim())) {
@@ -2703,8 +2772,28 @@ const Settings = () => {
               </CardHeader>
               <CardContent className="space-y-4 p-3 pt-0">
                 <p className="text-xs text-text-subtle">
-                  {t("pg.Settings.0149")}
+                  {waProvider === "ghala" ? t("pages.ai_agents.whatsapp.ghala_hint" as any) : t("pg.Settings.0149")}
                 </p>
+
+                {/* Provider selector */}
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant={waProvider === "ghala" ? "default" : "outline"}
+                    onClick={() => setWaProvider("ghala")}
+                    className={`flex-1 text-xs ${waProvider === "ghala" ? "bg-emerald-600 hover:bg-emerald-700" : ""}`}
+                  >
+                    {t("pages.ai_agents.whatsapp.provider_ghala" as any)}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={waProvider === "meta" ? "default" : "outline"}
+                    onClick={() => setWaProvider("meta")}
+                    className={`flex-1 text-xs ${waProvider === "meta" ? "bg-emerald-600 hover:bg-emerald-700" : ""}`}
+                  >
+                    {t("pages.ai_agents.whatsapp.provider_meta" as any)}
+                  </Button>
+                </div>
 
                 {/* Existing channel status */}
                 {waStatusLoading ? (
@@ -2712,7 +2801,7 @@ const Settings = () => {
                     <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-muted border-t-foreground/40" />
                     {t("pg.Settings.0150")}
                   </div>
-                ) : waChannelStatus ? (
+                ) : waProvider === "meta" && waChannelStatus ? (
                   <div className="rounded-lg border border-emerald-300 dark:border-emerald-400/40 bg-emerald-50 dark:bg-emerald-950/20 px-3 py-2.5 space-y-1.5">
                     <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                       <CheckCircle className="w-3.5 h-3.5" /> {t("pg.Settings.0151")}
@@ -2743,8 +2832,73 @@ const Settings = () => {
                       </div>
                     ) : null}
                   </div>
+                ) : waProvider === "ghala" && waGhalaInfo?.connected ? (
+                  <div className="rounded-lg border border-emerald-300 dark:border-emerald-400/40 bg-emerald-50 dark:bg-emerald-950/20 px-3 py-2.5 space-y-1.5">
+                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                      <CheckCircle className="w-3.5 h-3.5" /> {t("pages.ai_agents.whatsapp.ghala_connected" as any)}
+                    </p>
+                    {waLinkedCopilotId ? (
+                      <p className="text-xs text-text-subtle">Copilot: <code className="font-mono">{waLinkedCopilotId}</code></p>
+                    ) : null}
+                    {waGhalaInfo.keyHint ? (
+                      <p className="text-xs text-text-subtle">{t("pages.ai_agents.whatsapp.ghala_key_configured" as any, { hint: waGhalaInfo.keyHint })}</p>
+                    ) : null}
+                    {waGhalaInfo.number ? (
+                      <p className="text-xs text-text-subtle">{t("pages.ai_agents.whatsapp.ghala_number_label" as any)}: <code className="font-mono">{waGhalaInfo.number}</code></p>
+                    ) : null}
+                    {waGhalaInfo.webhookUrl ? (
+                      <div>
+                        <p className="text-[10px] font-medium text-text-subtle uppercase tracking-wide">{t("pages.ai_agents.whatsapp.ghala_webhook_label" as any)}</p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs text-text-subtle break-all flex-1">{waGhalaInfo.webhookUrl}</p>
+                          <button
+                            type="button"
+                            onClick={() => void navigator.clipboard.writeText(waGhalaInfo.webhookUrl)}
+                            className="text-muted-foreground hover:text-foreground flex-shrink-0"
+                            title={t("pg.Settings.0155")}
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
                 ) : null}
 
+                {waProvider === "ghala" ? (
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="wa-ghala-key" className="text-xs">{t("pages.ai_agents.whatsapp.ghala_api_key" as any)}</Label>
+                    <div className="relative">
+                      <Input
+                        id="wa-ghala-key"
+                        type={showWaGhalaKey ? "text" : "password"}
+                        placeholder="ghala_live_…"
+                        value={waGhalaApiKey}
+                        onChange={(e) => setWaGhalaApiKey(e.target.value)}
+                        className="glass-subtle border-0 text-sm pr-9"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowWaGhalaKey((v) => !v)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        {showWaGhalaKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="wa-ghala-secret" className="text-xs">{t("pages.ai_agents.whatsapp.ghala_webhook_secret" as any)}</Label>
+                    <Input
+                      id="wa-ghala-secret"
+                      placeholder="whsec_…"
+                      value={waGhalaWebhookSecret}
+                      onChange={(e) => setWaGhalaWebhookSecret(e.target.value)}
+                      className="glass-subtle border-0 text-sm"
+                    />
+                  </div>
+                </div>
+                ) : (
                 <div className="space-y-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="wa-phone-id" className="text-xs">{t("pg.Settings.0156")}</Label>
@@ -2815,6 +2969,7 @@ const Settings = () => {
                     <p className="text-xs text-muted-foreground">{t("pg.Settings.0166")}</p>
                   </div>
                 </div>
+                )}
 
                 {waCredsError ? (
                   <div className="rounded-lg border border-rose-300 bg-rose-50 dark:bg-rose-950/30 dark:border-rose-400/40 px-3 py-2">
@@ -2822,7 +2977,7 @@ const Settings = () => {
                   </div>
                 ) : null}
 
-                {waCredsResult ? (
+                {waProvider === "meta" && waCredsResult ? (
                   <div className="rounded-lg border border-emerald-300 dark:border-emerald-400/40 bg-emerald-50 dark:bg-emerald-950/20 px-3 py-2.5 space-y-1">
                     <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                       <CheckCircle className="w-3.5 h-3.5" /> {t("pg.Settings.0167")}
@@ -2865,6 +3020,7 @@ const Settings = () => {
                   </Button>
                 </div>
 
+                {waProvider === "meta" ? (
                 <Card className="glass border-0 bg-blue-50/50 dark:bg-blue-950/20 border-l-4 border-blue-500">
                   <CardContent className="p-3">
                     <div className="space-y-2 text-xs text-text-subtle">
@@ -2876,6 +3032,13 @@ const Settings = () => {
                     </div>
                   </CardContent>
                 </Card>
+                ) : (
+                <Card className="glass border-0 bg-blue-50/50 dark:bg-blue-950/20 border-l-4 border-blue-500">
+                  <CardContent className="p-3">
+                    <p className="text-xs text-text-subtle leading-relaxed">{t("pages.ai_agents.whatsapp.ghala_hint" as any)}</p>
+                  </CardContent>
+                </Card>
+                )}
               </CardContent>
             </Card>
           </div>
