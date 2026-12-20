@@ -101,6 +101,18 @@ export interface QuizQuestion {
   updated_at: string;
 }
 
+export type GenerationStatus = 'queued' | 'running' | 'done' | 'failed';
+
+export interface QuizGenerationJob {
+  job: string;
+  status: GenerationStatus;
+  created: number;
+  skipped: number;
+  used_web: boolean;
+  error: string;
+  detail?: string;
+}
+
 export interface QuizParticipant {
   id: string;
   phone_number: string;
@@ -254,7 +266,9 @@ export const quizApi = {
   reviewQuestion: (id: string, action: 'approve' | 'reject' | 'disable' | 'pending', reason?: string) =>
     voiceApi.post<QuizQuestion>(`${B}/questions/${id}/review/`, { action, reason }),
   generateQuestions: (body: { category: string; difficulty: string; count: number; topic?: string; use_web?: boolean; language?: string }) =>
-    voiceApi.post<{ created: number; skipped: number; used_web: boolean; questions: QuizQuestion[] }>(`${B}/questions/generate/`, body),
+    voiceApi.post<QuizGenerationJob>(`${B}/questions/generate/`, body),
+  generationStatus: (jobId: string) =>
+    voiceApi.get<QuizGenerationJob>(`${B}/questions/generate/${jobId}/`),
 
   // participants
   listParticipants: (filters: { blocked?: string; q?: string } = {}) =>

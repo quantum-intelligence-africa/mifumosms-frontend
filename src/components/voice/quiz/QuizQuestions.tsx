@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Plus, Sparkles, X, Ban } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -211,18 +211,42 @@ function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCateg
   const [topic, setTopic] = useState("");
   const [useWeb, setUseWeb] = useState(true);
   const [busy, setBusy] = useState(false);
+  const cancelled = useRef(false);
+  useEffect(() => () => { cancelled.current = true; }, []);
 
   const run = async () => {
     setBusy(true);
     const res = await quizApi.generateQuestions({ category, difficulty, count, topic: topic.trim() || undefined, use_web: useWeb });
-    setBusy(false);
-    if (res.success && res.data) {
-      const src = res.data.used_web ? tr(" (from online sources)", " (kutoka vyanzo vya mtandaoni)") : "";
-      toast({ title: tr(`Generated ${res.data.created} questions`, `Yametengenezwa maswali ${res.data.created}`), description: tr(`They are pending your review${src}.`, `Yanasubiri ukaguzi wako${src}.`) });
-      onDone();
-    } else {
+    if (!res.success || !res.data) {
+      setBusy(false);
       toast({ title: tr("Could not generate", "Imeshindikana kutengeneza"), description: res.error, variant: "destructive" });
+      return;
     }
+    // Generation runs in the background (it fetches online sources + calls the AI); poll until it finishes.
+    const jobId = res.data.job;
+    const deadline = Date.now() + 150000; // ~2.5 min
+    while (Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 2500));
+      if (cancelled.current) return;
+      const s = await quizApi.generationStatus(jobId);
+      if (cancelled.current) return;
+      if (!s.success || !s.data) continue;
+      if (s.data.status === "done") {
+        setBusy(false);
+        const src = s.data.used_web ? tr(" from online sources", " kutoka vyanzo vya mtandaoni") : "";
+        toast({ title: tr(`Generated ${s.data.created} questions`, `Yametengenezwa maswali ${s.data.created}`), description: tr(`They are pending your review${src}.`, `Yanasubiri ukaguzi wako${src}.`) });
+        onDone();
+        return;
+      }
+      if (s.data.status === "failed") {
+        setBusy(false);
+        toast({ title: tr("Could not generate", "Imeshindikana kutengeneza"), description: s.data.detail || s.data.error, variant: "destructive" });
+        return;
+      }
+    }
+    setBusy(false);
+    toast({ title: tr("Still generating…", "Bado inatengeneza…"), description: tr("This is taking longer than usual — check the pending list shortly.", "Inachukua muda zaidi — angalia orodha inayosubiri baadaye.") });
+    onDone();
   };
 
   return (
