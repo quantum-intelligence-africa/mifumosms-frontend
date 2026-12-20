@@ -270,6 +270,9 @@ export const quizApi = {
   createQuestion: (body: Partial<QuizQuestion>) => voiceApi.post<QuizQuestion>(`${B}/questions/`, body),
   updateQuestion: (id: string, body: Partial<QuizQuestion>) => voiceApi.patch<QuizQuestion>(`${B}/questions/${id}/`, body),
   deleteQuestion: (id: string) => voiceApi.delete(`${B}/questions/${id}/`),
+  // Delete many at once: either the selected rows ({ ids }) or every question matching the current filters ({ all: true, ...filters }).
+  bulkDeleteQuestions: (body: { ids?: string[]; all?: boolean; status?: string; difficulty?: string; category?: string; source?: string; q?: string }) =>
+    voiceApi.post<{ deleted: number }>(`${B}/questions/bulk-delete/`, body),
   reviewQuestion: (id: string, action: 'approve' | 'reject' | 'disable' | 'pending', reason?: string) =>
     voiceApi.post<QuizQuestion>(`${B}/questions/${id}/review/`, { action, reason }),
   generateQuestions: (body: { category?: string; difficulty?: string; count?: number; target?: number; auto_approve?: boolean; topic?: string; use_web?: boolean; language?: string }) =>

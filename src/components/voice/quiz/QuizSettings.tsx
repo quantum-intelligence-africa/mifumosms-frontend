@@ -83,8 +83,11 @@ export function QuizSettings({ config, onChange, onReload }: Props) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {tr("Edit the quiz, then Publish so it can answer calls. Switching the number live rings the AI quiz host on real calls.",
-              "Hariri jaribio, kisha Chapisha ili liweze kujibu simu. Kuwasha namba hewani huwasha mwenyeji wa AI kwenye simu halisi.")}
+          {config.status === "published"
+            ? tr("This quiz is live. Saving applies your changes — questions per call, difficulty mix, scoring — to the NEXT call right away (a call in progress keeps its current settings).",
+                 "Jaribio hili liko hewani. Kuhifadhi kunatumia mabadiliko yako — maswali kwa simu, mchanganyiko wa ugumu, alama — kwenye simu INAYOFUATA mara moja (simu inayoendelea inabaki na mipangilio yake).")
+            : tr("Edit the quiz, then Publish so it can answer calls. Switching the number live rings the AI quiz host on real calls.",
+                 "Hariri jaribio, kisha Chapisha ili liweze kujibu simu. Kuwasha namba hewani huwasha mwenyeji wa AI kwenye simu halisi.")}
         </p>
         <div className="flex gap-2">
           <Button size="sm" onClick={save} disabled={saving}><Save className="mr-1.5 h-4 w-4" />{saving ? tr("Saving…", "Inahifadhi…") : tr("Save", "Hifadhi")}</Button>

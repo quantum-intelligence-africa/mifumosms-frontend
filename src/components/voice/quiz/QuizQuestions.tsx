@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Plus, Sparkles, X, Ban, Pencil } from "lucide-react";
+import { Check, Plus, Sparkles, X, Ban, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,7 +20,9 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline" | "dest
 };
 const DIFFICULTIES = ["medium", "hard", "advanced"];
 const ANY = "__any__";
-const PAGE_SIZE = 25;
+// Rows per page the admin can pick — small by default for a snappy page, up to 10000 to review/clear a huge bank at once.
+const PAGE_SIZES = [25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+const DEFAULT_PAGE_SIZE = 25;
 
 export function QuizQuestions() {
   const tr = useTr();
@@ -33,8 +36,11 @@ export function QuizQuestions() {
   const [search, setSearch] = useState("");   // raw text in the box
   const [query, setQuery] = useState("");     // debounced value actually sent to the server
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [count, setCount] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());  // ids ticked for bulk delete (cleared on any reload)
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing] = useState<QuizQuestion | null>(null);
@@ -44,17 +50,18 @@ export function QuizQuestions() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setSelected(new Set());  // the visible set is about to change — drop any ticked rows so a stale id can't be deleted
     const res = await quizApi.listQuestions({
       status: fStatus === ANY ? undefined : fStatus,
       difficulty: fDifficulty === ANY ? undefined : fDifficulty,
       category: fCategory === ANY ? undefined : fCategory,
       q: query || undefined,
-      page, page_size: PAGE_SIZE,
+      page, page_size: pageSize,
     });
     setQuestions(rows(res));
     setCount(res.success && res.data ? res.data.count : 0);
     setLoading(false);
-  }, [fStatus, fDifficulty, fCategory, query, page]);
+  }, [fStatus, fDifficulty, fCategory, query, page, pageSize]);
 
   // Follow a background generation run to completion. Generation runs on the server regardless of the browser; this only
   // keeps the on-page banner in sync, so the admin can start a run, close the dialog, and keep working.
@@ -101,12 +108,12 @@ export function QuizQuestions() {
     const t = setTimeout(() => setQuery(search.trim()), 350);
     return () => clearTimeout(t);
   }, [search]);
-  useEffect(() => { setPage(1); }, [fStatus, fDifficulty, fCategory, query]);
+  useEffect(() => { setPage(1); }, [fStatus, fDifficulty, fCategory, query, pageSize]);
   // If approving/rejecting (or a filter) shrinks the bank below the current page, step back so we never strand an empty page.
   useEffect(() => {
-    const tp = Math.max(1, Math.ceil(count / PAGE_SIZE));
+    const tp = Math.max(1, Math.ceil(count / pageSize));
     if (!loading && page > tp) setPage(tp);
-  }, [count, loading, page]);
+  }, [count, loading, page, pageSize]);
 
   // On mount, resume any run still in flight (survives a page reload or navigating away and back).
   useEffect(() => {
@@ -134,9 +141,57 @@ export function QuizQuestions() {
 
   const catName = (q: QuizQuestion) => categories.find((c) => c.id === q.category)?.name || q.category_key;
 
-  const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
-  const from = count === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const to = Math.min(count, page * PAGE_SIZE);
+  const toggleOne = (id: string) => setSelected((prev) => {
+    const next = new Set(prev);
+    next.has(id) ? next.delete(id) : next.add(id);
+    return next;
+  });
+  const allOnPageSelected = questions.length > 0 && questions.every((q) => selected.has(q.id));
+  const toggleAllOnPage = () => setSelected((prev) => {
+    const next = new Set(prev);
+    if (allOnPageSelected) questions.forEach((q) => next.delete(q.id));
+    else questions.forEach((q) => next.add(q.id));
+    return next;
+  });
+
+  const deleteSelected = async () => {
+    const ids = [...selected];
+    if (!ids.length) return;
+    if (!window.confirm(tr(`Delete ${ids.length} selected question(s)? This cannot be undone.`,
+                           `Futa maswali ${ids.length} uliyochagua? Hatua hii haiwezi kutenduliwa.`))) return;
+    setBulkBusy(true);
+    const res = await quizApi.bulkDeleteQuestions({ ids });
+    setBulkBusy(false);
+    if (res.success) { toast({ title: tr(`Deleted ${res.data?.deleted ?? ids.length}`, `Yamefutwa ${res.data?.deleted ?? ids.length}`) }); load(); }
+    else toast({ title: tr("Could not delete", "Imeshindikana kufuta"), description: res.error, variant: "destructive" });
+  };
+
+  // Delete every question matching the CURRENT filters/search (all pages, not just what's on screen).
+  const deleteAllMatching = async () => {
+    if (!count) return;
+    const scoped = fStatus !== ANY || fDifficulty !== ANY || fCategory !== ANY || !!query;
+    const msg = scoped
+      ? tr(`Delete all ${count} questions matching the current filters? This cannot be undone.`,
+           `Futa maswali yote ${count} yanayolingana na vichujio vya sasa? Hatua hii haiwezi kutenduliwa.`)
+      : tr(`Delete ALL ${count} questions in the bank? This cannot be undone.`,
+           `Futa maswali YOTE ${count} kwenye hazina? Hatua hii haiwezi kutenduliwa.`);
+    if (!window.confirm(msg)) return;
+    setBulkBusy(true);
+    const res = await quizApi.bulkDeleteQuestions({
+      all: true,
+      status: fStatus === ANY ? undefined : fStatus,
+      difficulty: fDifficulty === ANY ? undefined : fDifficulty,
+      category: fCategory === ANY ? undefined : fCategory,
+      q: query || undefined,
+    });
+    setBulkBusy(false);
+    if (res.success) { toast({ title: tr(`Deleted ${res.data?.deleted ?? count}`, `Yamefutwa ${res.data?.deleted ?? count}`) }); setPage(1); load(); }
+    else toast({ title: tr("Could not delete", "Imeshindikana kufuta"), description: res.error, variant: "destructive" });
+  };
+
+  const totalPages = Math.max(1, Math.ceil(count / pageSize));
+  const from = count === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(count, page * pageSize);
 
   return (
     <div className="space-y-3">
@@ -204,21 +259,52 @@ export function QuizQuestions() {
         </Card>
       )}
 
-      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {count === 1 ? tr("1 question", "swali 1") : tr(`${count} questions`, `maswali ${count}`)}
           {query ? tr(` matching “${query}”`, ` yanayolingana na “${query}”`) : ""}
         </span>
-        {count > PAGE_SIZE && <span className="tabular-nums">{tr(`${from}–${to} of ${count}`, `${from}–${to} kati ya ${count}`)}</span>}
+        <div className="flex items-center gap-2">
+          {count > pageSize && <span className="tabular-nums">{tr(`${from}–${to} of ${count}`, `${from}–${to} kati ya ${count}`)}</span>}
+          <span>{tr("Per page", "Kwa ukurasa")}</span>
+          <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
+            <SelectTrigger className="h-7 w-24"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {PAGE_SIZES.map((n) => <SelectItem key={n} value={String(n)}>{n.toLocaleString()}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
+
+      {!loading && questions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-md border bg-muted/30 px-3 py-2 text-xs">
+          <label className="flex cursor-pointer items-center gap-2">
+            <Checkbox checked={allOnPageSelected} onCheckedChange={toggleAllOnPage} />
+            {tr("Select page", "Chagua ukurasa")}
+          </label>
+          <span className="text-muted-foreground">{tr(`${selected.size} selected`, `${selected.size} yamechaguliwa`)}</span>
+          <div className="ml-auto flex gap-2">
+            <Button size="sm" variant="outline" disabled={bulkBusy || selected.size === 0}
+                    onClick={deleteSelected} className="text-destructive hover:text-destructive">
+              <Trash2 className="mr-1 h-3.5 w-3.5" />{tr("Delete selected", "Futa yaliyochaguliwa")}
+            </Button>
+            <Button size="sm" variant="outline" disabled={bulkBusy || count === 0}
+                    onClick={deleteAllMatching} className="text-destructive hover:text-destructive">
+              <Trash2 className="mr-1 h-3.5 w-3.5" />{tr(`Delete all (${count})`, `Futa yote (${count})`)}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {loading ? <Skeleton className="h-48 w-full" /> : questions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{tr("No questions match.", "Hakuna maswali yanayolingana.")}</p>
       ) : (
         <div className="space-y-2">
           {questions.map((q) => (
-            <Card key={q.id}>
+            <Card key={q.id} className={selected.has(q.id) ? "ring-1 ring-primary/40" : undefined}>
               <CardContent className="flex flex-wrap items-start justify-between gap-3 p-3">
+                <Checkbox className="mt-1" checked={selected.has(q.id)} onCheckedChange={() => toggleOne(q.id)}
+                          aria-label={tr("Select question", "Chagua swali")} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={STATUS_VARIANT[q.status] ?? "secondary"} className="capitalize">{q.status.replace("_", " ")}</Badge>
@@ -257,7 +343,7 @@ export function QuizQuestions() {
         </div>
       )}
 
-      {count > PAGE_SIZE && (
+      {count > pageSize && (
         <div className="flex items-center justify-between gap-2 pt-1">
           <span className="text-xs text-muted-foreground tabular-nums">{tr(`Page ${page} of ${totalPages}`, `Ukurasa ${page} wa ${totalPages}`)}</span>
           <div className="flex gap-1.5">
