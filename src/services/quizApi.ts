@@ -253,8 +253,8 @@ export const quizApi = {
   deleteQuestion: (id: string) => voiceApi.delete(`${B}/questions/${id}/`),
   reviewQuestion: (id: string, action: 'approve' | 'reject' | 'disable' | 'pending', reason?: string) =>
     voiceApi.post<QuizQuestion>(`${B}/questions/${id}/review/`, { action, reason }),
-  generateQuestions: (body: { category: string; difficulty: string; count: number }) =>
-    voiceApi.post<{ created: number; skipped: number; questions: QuizQuestion[] }>(`${B}/questions/generate/`, body),
+  generateQuestions: (body: { category: string; difficulty: string; count: number; topic?: string; use_web?: boolean; language?: string }) =>
+    voiceApi.post<{ created: number; skipped: number; used_web: boolean; questions: QuizQuestion[] }>(`${B}/questions/generate/`, body),
 
   // participants
   listParticipants: (filters: { blocked?: string; q?: string } = {}) =>

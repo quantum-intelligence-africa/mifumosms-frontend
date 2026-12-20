@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -207,14 +208,17 @@ function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCateg
   const [category, setCategory] = useState(categories[0]?.id ?? "");
   const [difficulty, setDifficulty] = useState("medium");
   const [count, setCount] = useState(3);
+  const [topic, setTopic] = useState("");
+  const [useWeb, setUseWeb] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const run = async () => {
     setBusy(true);
-    const res = await quizApi.generateQuestions({ category, difficulty, count });
+    const res = await quizApi.generateQuestions({ category, difficulty, count, topic: topic.trim() || undefined, use_web: useWeb });
     setBusy(false);
     if (res.success && res.data) {
-      toast({ title: tr(`Generated ${res.data.created} questions`, `Yametengenezwa maswali ${res.data.created}`), description: tr("They are pending your review.", "Yanasubiri ukaguzi wako.") });
+      const src = res.data.used_web ? tr(" (from online sources)", " (kutoka vyanzo vya mtandaoni)") : "";
+      toast({ title: tr(`Generated ${res.data.created} questions`, `Yametengenezwa maswali ${res.data.created}`), description: tr(`They are pending your review${src}.`, `Yanasubiri ukaguzi wako${src}.`) });
       onDone();
     } else {
       toast({ title: tr("Could not generate", "Imeshindikana kutengeneza"), description: res.error, variant: "destructive" });
@@ -226,8 +230,8 @@ function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCateg
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{tr("Generate questions with AI", "Tengeneza maswali kwa AI")}</DialogTitle></DialogHeader>
         <p className="text-xs text-muted-foreground">
-          {tr("Questions are grounded only in the knowledge material you added for the category, then saved for your review before they can be asked.",
-              "Maswali yanatokana tu na maarifa uliyoongeza kwa kundi husika, kisha yanahifadhiwa kwa ukaguzi wako kabla hayajaulizwa.")}
+          {tr("Questions are grounded in online sources (Wikipedia, English + Swahili) and any knowledge material you added for the category, then saved for your review before they can be asked. Run this a few times to build a varied bank — callers get different questions at random.",
+              "Maswali yanatokana na vyanzo vya mtandaoni (Wikipedia, Kiingereza + Kiswahili) na maarifa yoyote uliyoongeza kwa kundi husika, kisha yanahifadhiwa kwa ukaguzi wako kabla hayajaulizwa. Endesha hii mara kadhaa kujenga hazina pana — wapigaji hupata maswali tofauti kwa nasibu.")}
         </p>
         <div className="space-y-3">
           <div className="space-y-1.5">
@@ -236,6 +240,15 @@ function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCateg
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
             </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>{tr("Topic (optional)", "Mada (hiari)")}</Label>
+            <Input value={topic} onChange={(e) => setTopic(e.target.value)}
+                   placeholder={tr("e.g. Mount Kilimanjaro, solar system…", "mf. Mlima Kilimanjaro, mfumo wa jua…")} />
+            <p className="text-[11px] text-muted-foreground">
+              {tr("Narrow the questions to a subject. Leave blank to draw from the category broadly.",
+                  "Lenga maswali kwenye mada mahususi. Acha wazi ili yatoke kwenye kundi kwa upana.")}
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
@@ -249,6 +262,16 @@ function GenerateDialog({ categories, onClose, onDone }: { categories: QuizCateg
               <Label>{tr("How many", "Idadi")}</Label>
               <Input type="number" min={1} max={10} value={count} onChange={(e) => setCount(Math.max(1, Math.min(10, Number(e.target.value) || 1)))} />
             </div>
+          </div>
+          <div className="flex items-center justify-between rounded-md border p-3">
+            <div className="space-y-0.5 pr-3">
+              <Label className="cursor-pointer">{tr("Use online sources", "Tumia vyanzo vya mtandaoni")}</Label>
+              <p className="text-[11px] text-muted-foreground">
+                {tr("Pull real, citable facts from the web when you have no material of your own.",
+                    "Vuta ukweli halisi unaoweza kuthibitishwa kutoka mtandaoni ikiwa huna maarifa yako mwenyewe.")}
+              </p>
+            </div>
+            <Switch checked={useWeb} onCheckedChange={setUseWeb} />
           </div>
         </div>
         <DialogFooter>
