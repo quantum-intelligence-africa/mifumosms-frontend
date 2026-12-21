@@ -75,7 +75,7 @@ export interface AgentConfig extends AgentConfigSummary {
 export interface ProviderInfo {
   id: string;
   name: string;
-  type: "openai" | "huggingface" | "elevenlabs";
+  type: "openai" | "huggingface" | "anthropic" | "elevenlabs";
   is_default: boolean;
   roles: Array<"reasoning" | "listening" | "voice">;
   /** Only sent as false to SENDA staff, so a switched-off provider can be explained instead of silently missing. */

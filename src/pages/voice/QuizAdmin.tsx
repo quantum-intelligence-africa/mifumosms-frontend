@@ -97,8 +97,8 @@ export default function QuizAdmin({
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            {tr("Create a fixed question set for this assistant. It uses the assistant's greeting, model and ready Teach/Knowledge sources; set only the question count, scoring and rewards here.",
-                "Unda seti maalum ya maswali kwa msaidizi huyu. Inatumia salamu, modeli na vyanzo vya Mafunzo/Maarifa vilivyo tayari vya msaidizi; hapa weka idadi ya maswali, alama na zawadi pekee.")}
+            {tr("This is not a second AI assistant: calls use this assistant's greeting, model, voice and Teach/Knowledge. Set only questions, scoring and rewards here.",
+                "Huyu si msaidizi mwingine wa AI: simu hutumia salamu, modeli, sauti na Mafunzo/Maarifa ya msaidizi huyu. Weka maswali, alama na zawadi pekee hapa.")}
           </p>
           <div className="max-w-sm space-y-1.5">
             <Label htmlFor="quiz-name">{tr("Question set name", "Jina la seti ya maswali")}</Label>
@@ -144,7 +144,7 @@ export default function QuizAdmin({
               disabled={configuredId === config.id}
             >
               {configuredId === config.id
-                ? tr("Using this question set", "Inatumia seti hii ya maswali")
+                ? tr("Linked to this assistant", "Imeunganishwa na msaidizi huyu")
                 : tr("Use with this assistant", "Tumia na msaidizi huyu")}
             </Button>
           </CardContent>
