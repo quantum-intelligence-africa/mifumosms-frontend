@@ -25,7 +25,7 @@ interface Props {
 export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQuestions }: Props) {
   const tr = useTr();
   const { toast } = useToast();
-  const [count, setCount] = useState(30);
+  const [count, setCount] = useState(100);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const on = Boolean(settings.quiz?.enabled);
@@ -95,9 +95,9 @@ export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQue
           </p>
           {on && <p className="mt-1 text-xs font-medium text-green-700">{tr("Question calls are on for this assistant.", "Simu za maswali zimewashwa kwa msaidizi huyu.")}</p>}
         </div>
-        {!trained && (
+        {!trained && !on && (
           <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-            {tr("Teach it first (above, or add documents in Knowledge), then come back here.", "Mfundishe kwanza (juu, au ongeza nyaraka kwenye Maarifa), kisha rudi hapa.")}
+            {tr("Nothing is saved from Teach yet. Press \"Use this draft\" above, or add documents in Knowledge (documents work too), then write the questions.", "Bado hakuna kilichohifadhiwa kutoka Mfundishe. Bonyeza \"Tumia rasimu hii\" juu, au ongeza nyaraka kwenye Maarifa (nyaraka pia zinatosha), kisha tengeneza maswali.")}
           </p>
         )}
         <div className="flex flex-wrap items-end gap-3">
@@ -112,6 +112,10 @@ export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQue
           </Button>
           {on && <Button variant="outline" onClick={onOpenQuestions} disabled={busy}>{tr("Review questions & scoring", "Kagua maswali na alama")}</Button>}
         </div>
+        <p className="text-xs text-muted-foreground">
+          {tr("This is the size of the question bank, not how many a caller gets. Each call asks only the number set in Questions & scoring > Settings, picked at random from the bank, so a bigger bank means fewer repeats. You can write more at any time.",
+              "Hii ni ukubwa wa benki ya maswali, si idadi ambayo mpigaji anapata. Kila simu inauliza idadi iliyowekwa kwenye Maswali na alama > Mipangilio, yakichaguliwa bila mpangilio kutoka benki, kwa hivyo benki kubwa inamaanisha marudio machache. Unaweza kutengeneza zaidi wakati wowote.")}
+        </p>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       </CardContent>
     </Card>
