@@ -140,7 +140,7 @@ export const aiEn = {
   "ai.f.languages": "Languages callers may use",
   "ai.f.default_language": "Starts in",
   "ai.f.greeting": "Greeting",
-  "ai.f.greeting_help": "Write the greeting callers hear first. It is required to publish. {company} becomes your business name. The assistant never pretends to be a person if a caller asks.",
+  "ai.f.greeting_help": "Write the greeting callers hear first. If you leave it empty a standard welcome is used. {company} becomes your business name. The assistant never pretends to be a person if a caller asks.",
   "ai.f.announce_ai": "Say \"I am an AI\" at the start",
   "ai.f.announce_ai_help": "On: if your greeting does not already say it, the system adds a sentence saying the caller is talking to an AI. Off: your greeting is spoken exactly as you wrote it.",
   "ai.f.closing": "Goodbye",

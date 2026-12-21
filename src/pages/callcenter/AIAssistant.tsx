@@ -64,6 +64,23 @@ function ToggleRow({ label, help, checked, onChange }: { label: string; help?: s
   );
 }
 
+/** The tab a server error belongs to, so a failed Publish opens the place where it can be fixed. */
+function tabForField(key: string): string | undefined {
+  if (key.startsWith("quiz")) return "questions";
+  if (key.startsWith("reasoning") || key.startsWith("voice") || key.startsWith("listening")) return "providers";
+  if (key.startsWith("handoff") || key.startsWith("permissions")) return "handoff";
+  if (key.startsWith("notifications")) return "email";
+  if (key.startsWith("limits")) return "limits";
+  if (["greeting", "closing", "knowledge", "languages", "default_language", "name"].includes(key)) return "general";
+  return undefined;
+}
+function tabForReadiness(message: string): string | undefined {
+  const m = message.toLowerCase();
+  if (m.includes("greeting")) return "general";
+  if (m.includes("provider") || m.includes("elevenlabs")) return "providers";
+  return undefined;
+}
+
 const emailsText = (list: string[]) => list.join(", ");
 const parseEmails = (text: string) => text.split(/[,;\s]+/).map((s) => s.trim()).filter(Boolean);
 
@@ -91,6 +108,7 @@ export default function AIAssistant() {
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [acting, setActing] = useState(false);
+  const [tab, setTab] = useState<string | null>(null);
 
   const pick = useCallback(async (id: string) => {
     const res = await aiAgentApi.agents.get(id);
@@ -172,6 +190,8 @@ export default function AIAssistant() {
     } else {
       const errors = res.errors as Record<string, string | string[]> | undefined;
       if (errors) setFieldErrors(Object.fromEntries(Object.entries(errors).map(([k, v]) => [k, Array.isArray(v) ? String(v[0]) : String(v)])));
+      const failed = errors ? Object.keys(errors).map(tabForField).find(Boolean) : undefined;
+      if (failed) setTab(failed);
       toast({ title: t("ai.save_failed"), description: describeError(res), variant: "destructive" });
       return false;
     }
@@ -190,7 +210,17 @@ export default function AIAssistant() {
       if (refreshed.success && refreshed.data) setList(refreshed.data.results);
       await pick(current.id);
     } else {
-      toast({ title: t("ai.action_failed"), description: describeError(res), variant: "destructive" });
+      const errors = (res.errors ?? {}) as Record<string, string | string[]>;
+      const messages = Object.values(errors).flatMap((v) => (Array.isArray(v) ? v.map(String) : [String(v)]));
+      const target = Object.entries(errors).flatMap(([key, v]) => {
+        if (key === "readiness") return (Array.isArray(v) ? v : [v]).map((m) => tabForReadiness(String(m)));
+        return [tabForField(key)];
+      }).find(Boolean);
+      if (action === "publish" && target) setTab(target);
+      if (action === "publish") {
+        setFieldErrors(Object.fromEntries(Object.entries(errors).filter(([k]) => k !== "readiness").map(([k, v]) => [k, Array.isArray(v) ? String(v[0]) : String(v)])));
+      }
+      toast({ title: t("ai.action_failed"), description: messages.length ? messages.join(" ") : describeError(res), variant: "destructive" });
     }
   };
 
@@ -283,7 +313,10 @@ export default function AIAssistant() {
             </CardContent>
           </Card>
 
-          <Tabs defaultValue={searchParams.get("tab") === "quiz" || searchParams.get("tab") === "questions" ? "questions" : settings.knowledge.trim() ? "general" : "teach"}>
+          <Tabs
+            value={tab ?? (searchParams.get("tab") === "quiz" || searchParams.get("tab") === "questions" ? "questions" : settings.knowledge.trim() ? "general" : "teach")}
+            onValueChange={setTab}
+          >
             <TabsList className="flex h-auto flex-wrap justify-start gap-1">
               {(["teach", "knowledge", "general", "providers", "handoff", "email", "limits", "privacy", "test", "activity"] as const).map((tab) => (
                 <TabsTrigger key={tab} value={tab}>{t(aiKey(`ai.tab.${tab}`))}</TabsTrigger>
@@ -544,8 +577,8 @@ export default function AIAssistant() {
                   <ToggleRow
                     label={appLanguage() === "sw" ? "Washa simu za maswali kwa msaidizi huyu" : "Enable question calls for this assistant"}
                     help={appLanguage() === "sw"
-                      ? "Simu hizi hutumia salamu, modeli, sauti na maarifa ya Mafunzo/Maarifa ya msaidizi huyu. Idadi ya maswali, alama za mwisho na zawadi pekee ndizo maalum."
-                      : "These calls use this assistant's greeting, model, voice and Teach/Knowledge sources. Only the question count, final score and rewards are specific to question calls."}
+                      ? "Msaidizi huyu mmoja anasalimu, anajibu na kuuliza maswali kwa salamu, modeli, sauti na maarifa yake. Ukibonyeza Chapisha, seti ya maswali inaanza kazi pamoja naye."
+                      : "One trained assistant greets, answers and asks the questions, with its own greeting, model, voice and Teach/Knowledge sources. Press Publish and the question set goes live with it."}
                     checked={settings.quiz?.enabled ?? false}
                     onChange={(enabled) => edit((draft) => {
                       draft.quiz = { ...(draft.quiz ?? { enabled: false, config_id: "" }), enabled };

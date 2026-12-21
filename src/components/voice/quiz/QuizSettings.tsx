@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { quizApi, type QuizConfig } from "@/services/quizApi";
 import { useTr } from "@/components/voice/quiz/tr";
 
-type Props = { config: QuizConfig; onChange: (c: QuizConfig) => void };
+type Props = { config: QuizConfig; onChange: (c: QuizConfig) => void; embedded?: boolean };
 
 const EDITABLE: (keyof QuizConfig)[] = [
   "name", "default_language", "rules_intro_sw", "rules_intro_en",
@@ -21,7 +21,7 @@ const EDITABLE: (keyof QuizConfig)[] = [
   "rewards_enabled", "require_reward_approval",
 ];
 
-export function QuizSettings({ config, onChange }: Props) {
+export function QuizSettings({ config, onChange, embedded = false }: Props) {
   const tr = useTr();
   const { toast } = useToast();
   const [form, setForm] = useState<QuizConfig>(config);
@@ -53,7 +53,10 @@ export function QuizSettings({ config, onChange }: Props) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {config.status === "published"
+          {embedded
+            ? tr("Edit the questions and scoring, then Save. They go live together with the assistant when you press Publish at the top.",
+                 "Hariri maswali na alama, kisha Hifadhi. Vinaanza kazi pamoja na msaidizi unapobonyeza Chapisha juu.")
+            : config.status === "published"
             ? tr("This question set is published. Saving count, difficulty and scoring changes applies to the next call; a call in progress keeps its current settings.",
                  "Seti hii ya maswali imechapishwa. Kuhifadhi mabadiliko ya idadi, ugumu na alama kutaanza kwenye simu inayofuata; simu inayoendelea itaendelea na mipangilio yake.")
             : tr("Edit the question set, then publish it. Calls use the selected assistant's greeting, model, voice and trained knowledge.",
@@ -61,7 +64,7 @@ export function QuizSettings({ config, onChange }: Props) {
         </p>
         <div className="flex gap-2">
           <Button size="sm" onClick={save} disabled={saving}><Save className="mr-1.5 h-4 w-4" />{saving ? tr("Saving…", "Inahifadhi…") : tr("Save", "Hifadhi")}</Button>
-          {config.status !== "published"
+          {embedded ? null : config.status !== "published"
             ? <Button size="sm" variant="default" onClick={() => action("publish")} disabled={busy}><Rocket className="mr-1.5 h-4 w-4" />{tr("Publish", "Chapisha")}</Button>
             : <Button size="sm" variant="outline" onClick={() => action("pause")} disabled={busy}><Pause className="mr-1.5 h-4 w-4" />{tr("Pause", "Simamisha")}</Button>}
         </div>

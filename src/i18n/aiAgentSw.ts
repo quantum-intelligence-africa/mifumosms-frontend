@@ -136,7 +136,7 @@ export const aiSw: Record<keyof typeof aiEn, string> = {
   "ai.f.languages": "Lugha ambazo wapigaji wanaweza kutumia",
   "ai.f.default_language": "Huanza kwa",
   "ai.f.greeting": "Salamu",
-  "ai.f.greeting_help": "Andika salamu ambayo mpigaji anasikia kwanza. Inahitajika ili kuchapisha. {company} hubadilika kuwa jina la biashara yako. Msaidizi hajifanyi kuwa binadamu mpigaji akiuliza.",
+  "ai.f.greeting_help": "Andika salamu ambayo mpigaji anasikia kwanza. Ukiiacha wazi, salamu ya kawaida itatumika. {company} hubadilika kuwa jina la biashara yako. Msaidizi hajifanyi kuwa binadamu mpigaji akiuliza.",
   "ai.f.announce_ai": "Sema \"mimi ni AI\" mwanzoni",
   "ai.f.announce_ai_help": "Imewashwa: kama salamu yako haisemi hivyo, mfumo huongeza sentensi inayosema mpigaji anaongea na AI. Imezimwa: salamu yako inasemwa kama ulivyoandika.",
   "ai.f.closing": "Kuaga",

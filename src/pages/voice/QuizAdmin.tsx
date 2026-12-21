@@ -56,6 +56,12 @@ export default function QuizAdmin({
 
   useEffect(() => { load(); }, [load]);
 
+  // One assistant, one set of questions: inside the assistant page the set is linked automatically, with no second "use it" step.
+  useEffect(() => {
+    if (embedded && config && configuredId !== config.id) onConfigChange?.(config.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [embedded, config?.id, configuredId]);
+
   const create = async () => {
     setCreating(true);
     const res = await quizApi.createConfig({ name: newName.trim() || "Question set", default_language: "sw" });
@@ -123,7 +129,9 @@ export default function QuizAdmin({
             <p className="mt-0.5 text-sm text-foreground/60">{assistantName} · {assistantModelLabel}</p>
           </div>
         </div>
-        <Badge variant={STATUS_VARIANT[config.status] ?? "secondary"} className="capitalize">{config.status}</Badge>
+        {embedded
+          ? <Badge variant="secondary">{tr("Goes live with the assistant", "Inaanza kazi na msaidizi")}</Badge>
+          : <Badge variant={STATUS_VARIANT[config.status] ?? "secondary"} className="capitalize">{config.status}</Badge>}
       </header>
 
       {embedded && (
@@ -131,22 +139,11 @@ export default function QuizAdmin({
           <CardContent className="flex flex-wrap items-center justify-between gap-3 p-3">
             <div className="min-w-0 space-y-1">
             <p className="text-sm text-muted-foreground">
-              {configuredId === config.id
-                ? tr(`Question calls use ${assistantName}'s greeting, model and Teach/Knowledge sources.`, `Simu za maswali zinatumia salamu, modeli na vyanzo vya Mafunzo/Maarifa vya ${assistantName}.`)
-                : tr(`Choose this question set for ${assistantName}. Calls use the same assistant greeting, model and Teach/Knowledge sources.`, `Chagua seti hii ya maswali kwa ${assistantName}. Simu zinatumia salamu, modeli na vyanzo vilevile vya Mafunzo/Maarifa.`)}
+              {tr(`${assistantName} is one trained assistant: it greets, answers and asks these questions with the same greeting, model, voice and Teach/Knowledge sources. Press Publish at the top to put it all live.`,
+                  `${assistantName} ni msaidizi mmoja aliyefundishwa: anasalimu, anajibu na kuuliza maswali haya kwa salamu, modeli, sauti na vyanzo vya Mafunzo/Maarifa vilevile. Bonyeza Chapisha juu ili vyote vianze kazi.`)}
             </p>
             <p className="text-xs font-medium text-foreground">{assistantModelLabel}</p>
             </div>
-            <Button
-              size="sm"
-              variant={configuredId === config.id ? "outline" : "default"}
-              onClick={() => onConfigChange?.(config.id)}
-              disabled={configuredId === config.id}
-            >
-              {configuredId === config.id
-                ? tr("Linked to this assistant", "Imeunganishwa na msaidizi huyu")
-                : tr("Use with this assistant", "Tumia na msaidizi huyu")}
-            </Button>
           </CardContent>
         </Card>
       )}
@@ -165,7 +162,7 @@ export default function QuizAdmin({
         <TabsContent value="calls" className="mt-3"><QuizCalls /></TabsContent>
         <TabsContent value="participants" className="mt-3"><QuizParticipants /></TabsContent>
         <TabsContent value="rewards" className="mt-3"><QuizRewards configId={config.id} /></TabsContent>
-        <TabsContent value="settings" className="mt-3"><QuizSettings config={config} onChange={setConfig} /></TabsContent>
+        <TabsContent value="settings" className="mt-3"><QuizSettings config={config} onChange={setConfig} embedded={embedded} /></TabsContent>
       </Tabs>
     </>,
   );
