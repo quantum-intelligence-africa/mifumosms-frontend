@@ -3,6 +3,7 @@
 // Teach/Knowledge sources. There is nothing else to set up and no second thing to publish: Publish at the top makes it all live.
 import { useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
+import { StepBadge } from "@/components/callcenter/StepBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -30,9 +31,13 @@ interface Props {
   onChanged: () => void;
   /** Opens the "Questions & scoring" tab (to review the questions, set the score and rewards). */
   onOpenQuestions: () => void;
+  /** The number shown in the step badge. */
+  step?: number;
+  /** A Teach draft is waiting to be saved: the questions should be written from the saved version. */
+  draftPending?: boolean;
 }
 
-export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQuestions }: Props) {
+export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQuestions, step = 3, draftPending = false }: Props) {
   const tr = useTr();
   const { toast } = useToast();
   const [count, setCount] = useState(100);
@@ -91,42 +96,58 @@ export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQue
     }
   };
 
+  const sizes = [50, 100, 200, 500];
   return (
     <Card className="border-primary/30">
-      <CardContent className="space-y-3 p-4">
-        <div>
-          <h3 className="flex items-center gap-2 text-base font-semibold">
-            <Sparkles className="h-4 w-4 text-primary" />
-            {tr("Make it ask questions from this training", "Mfanye aulize maswali kutoka kwenye mafunzo haya")}
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {tr("One trained assistant: it greets, answers and asks questions about what you taught it, with the same greeting, model and voice. No second setup and no second publish.",
-                "Msaidizi mmoja aliyefundishwa: anasalimu, anajibu na kuuliza maswali kuhusu ulichomfundisha, kwa salamu, modeli na sauti vilevile. Hakuna usanidi wa pili wala kuchapisha mara ya pili.")}
-          </p>
-          {on && <p className="mt-1 text-xs font-medium text-green-700">{tr("Question calls are on for this assistant.", "Simu za maswali zimewashwa kwa msaidizi huyu.")}</p>}
+      <CardContent className="space-y-4 p-4">
+        <div className="flex items-start gap-3">
+          <StepBadge n={step} done={on} />
+          <div>
+            <h3 className="text-base font-semibold">{tr("Make it ask questions", "Mfanye aulize maswali")}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {tr("The same assistant greets, answers and asks questions about what you taught it, with the same greeting, AI and voice. One setup, one Publish.",
+                  "Msaidizi yuleyule anasalimu, anajibu na kuuliza maswali kuhusu ulichomfundisha, kwa salamu, AI na sauti ileile. Usanidi mmoja, Chapisha mara moja.")}
+            </p>
+            {on && <p className="mt-1 text-xs font-medium text-green-700">{tr("Question calls are on for this assistant.", "Simu za maswali zimewashwa kwa msaidizi huyu.")}</p>}
+          </div>
         </div>
-        {!trained && !on && (
+        {draftPending && (
           <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-            {tr("Nothing is saved from Teach yet. Press \"Use this draft\" above, or add documents in Knowledge (documents work too), then write the questions.", "Bado hakuna kilichohifadhiwa kutoka Mfundishe. Bonyeza \"Tumia rasimu hii\" juu, au ongeza nyaraka kwenye Maarifa (nyaraka pia zinatosha), kisha tengeneza maswali.")}
+            {tr("You have a draft waiting in step 2. Save it first, so the questions are written from what you approved.", "Una rasimu inayosubiri kwenye hatua ya 2. Ihifadhi kwanza, ili maswali yaandikwe kutokana na ulichokubali.")}
           </p>
         )}
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="qft-count">{tr("How many questions to write", "Maswali mangapi ya kutengeneza")}</Label>
-            <Input id="qft-count" type="number" min={1} max={500} className="w-32" value={count} onChange={(e) => setCount(Number(e.target.value) || 1)} disabled={busy} />
+        {!trained && !on && !draftPending && (
+          <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+            {tr("Teach the assistant first (step 1 and 2), or add documents in the Knowledge tab. Documents work too.", "Mfundishe msaidizi kwanza (hatua ya 1 na 2), au ongeza nyaraka kwenye kichupo cha Maarifa. Nyaraka pia zinatosha.")}
+          </p>
+        )}
+        <div className="space-y-2">
+          <Label htmlFor="qft-count">{tr("Size of the question bank", "Ukubwa wa benki ya maswali")}</Label>
+          <div className="flex flex-wrap items-center gap-2">
+            {sizes.map((n) => (
+              <Button key={n} type="button" size="sm" variant={count === n ? "default" : "outline"} onClick={() => setCount(n)} disabled={busy}>{n}</Button>
+            ))}
+            <Input id="qft-count" type="number" min={1} max={500} className="w-24" value={count} onChange={(e) => setCount(Number(e.target.value) || 1)} disabled={busy} />
           </div>
-          <Button onClick={() => void run()} disabled={busy || archived}>
+          <ul className="ml-5 list-disc space-y-0.5 text-xs text-muted-foreground">
+            <li>{tr("Each caller gets only a few of them, picked at random. A bigger bank means fewer repeats.", "Kila mpigaji anapata machache tu, yakichaguliwa bila mpangilio. Benki kubwa inamaanisha marudio machache.")}</li>
+            <li>{tr("How many a caller gets is set in Questions & scoring, under Settings.", "Idadi anayopata mpigaji inawekwa kwenye Maswali na alama, chini ya Mipangilio.")}</li>
+            <li>{tr("Writing again replaces the earlier AI-written questions. Questions you typed yourself stay.", "Kutengeneza tena kunabadilisha maswali ya awali yaliyoandikwa na AI. Uliyoandika mwenyewe yanabaki.")}</li>
+            <li>{tr("Written by the AI and model chosen in step 1.", "Yanaandikwa na AI na modeli iliyochaguliwa kwenye hatua ya 1.")}</li>
+          </ul>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button onClick={() => void run()} disabled={busy || archived || draftPending || (!trained && !on)}>
             {busy
               ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{tr("Setting up…", "Inaandaa…")}</>
-              : on ? tr("Write more questions", "Tengeneza maswali zaidi") : tr("Turn on questions and write them", "Washa maswali na uyatengeneze")}
+              : <><Sparkles className="mr-2 h-4 w-4" />{on ? tr("Write new questions", "Andika maswali mapya") : tr("Turn on questions and write them", "Washa maswali na uyaandike")}</>}
           </Button>
-          {on && <Button variant="outline" onClick={onOpenQuestions} disabled={busy}>{tr("Review questions & scoring", "Kagua maswali na alama")}</Button>}
+          {on && <Button variant="outline" onClick={onOpenQuestions} disabled={busy}>{tr("Review questions and scoring", "Kagua maswali na alama")}</Button>}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {tr("Each time you write questions, the earlier AI-written ones are replaced by the new ones (questions you wrote by hand stay). They are written by the AI and model chosen in ‘AI used for teaching’ above. This is the size of the question bank, not how many a caller gets. Each call asks only the number set in Questions & scoring > Settings, picked at random from the bank, so a bigger bank means fewer repeats. You can write more at any time.",
-              "Kila unapotengeneza maswali, yale ya awali yaliyoandikwa na AI hubadilishwa na mapya (maswali uliyoandika mwenyewe yanabaki). Yanaandikwa na AI na modeli uliyochagua kwenye ‘AI inayotumika kufundisha’ juu. Hii ni ukubwa wa benki ya maswali, si idadi ambayo mpigaji anapata. Kila simu inauliza idadi iliyowekwa kwenye Maswali na alama > Mipangilio, yakichaguliwa bila mpangilio kutoka benki, kwa hivyo benki kubwa inamaanisha marudio machache. Unaweza kutengeneza zaidi wakati wowote.")}
+        {error && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        <p className="border-t pt-3 text-xs text-muted-foreground">
+          {tr("Last step: press Publish at the top of the page. The greeting, knowledge and questions all go live together.", "Hatua ya mwisho: bonyeza Chapisha juu ya ukurasa. Salamu, maarifa na maswali vyote vinaanza kazi pamoja.")}
         </p>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       </CardContent>
     </Card>
   );
