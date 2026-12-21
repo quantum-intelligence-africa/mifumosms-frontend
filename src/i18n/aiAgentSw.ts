@@ -18,7 +18,7 @@ export const aiSw: Record<keyof typeof aiEn, string> = {
   "ai.teach.ai": "AI inayotumika kufundisha",
   "ai.teach.ai_same": "Ile ile ya msaidizi",
   "ai.link.title": "Msaidizi wa AI anayetumika kwenye hatua hii",
-  "ai.link.live": "{{name}} anapokea simu zinazofika kwenye hatua hii. Salamu, maarifa na sauti yake hubadilisha sehemu zilizo chini. Tumia hatua nyingine ya AI, na msaidizi mwingine, kwa idara nyingine.",
+  "ai.link.live": "{{name}} anapokea simu zinazofika kwenye hatua hii. Wapigaji husikia salamu yake mwenyewe (inawekwa kwenye Msaidizi wa AI → Fundisha), pamoja na maarifa na sauti yake. Ujumbe wa kwanza wa hatua hii haitumiki. Tumia hatua nyingine ya AI, na msaidizi mwingine, kwa idara nyingine.",
   "ai.link.paused": "{{name}} amesimamishwa, kwa hiyo wapigaji wanaruka AI na kwenda kwa wahudumu.",
   "ai.link.draft": "{{name}} hajachapishwa bado, kwa hiyo hatua hii inatumia sehemu zilizo chini. Mchapishe kwenye ukurasa wa Msaidizi wa AI.",
   "ai.link.none": "Bado huna msaidizi wa AI. Wapigaji watasikia salamu ya hatua hii. Tengeneza na uchapishe kwenye ukurasa wa Msaidizi wa AI.",

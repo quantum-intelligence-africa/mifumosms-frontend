@@ -24,7 +24,7 @@ import type { AppNodeData, IvrNodeType } from "./types";
  *  Blank = the organization's longest-published one, which is what flows built before this choice existed use. */
 const DEFAULT_ASSISTANT = "__default__";
 
-function AiAssistantLink({ value, onPick }: { value: string; onPick: (id: string) => void }) {
+function AiAssistantLink({ value, onPick, onLive }: { value: string; onPick: (id: string) => void; onLive?: (live: boolean) => void }) {
   const { t } = useLanguage();
   const [agents, setAgents] = useState<AgentConfigSummary[] | null>(null);
   useEffect(() => {
@@ -32,12 +32,15 @@ function AiAssistantLink({ value, onPick }: { value: string; onPick: (id: string
     aiAgentApi.agents.list().then((r) => alive && setAgents(r.success && r.data ? r.data.results : [])).catch(() => alive && setAgents([]));
     return () => { alive = false; };
   }, []);
-  if (agents === null) return null;
-  const liveOnes = agents.filter((a) => a.status === "published" || a.status === "paused");
-  const chosen = value ? agents.find((a) => a.id === value) : liveOnes.slice().sort((a, b) => String(a.published_at).localeCompare(String(b.published_at)))[0];
+  const all = agents ?? [];
+  const liveOnes = all.filter((a) => a.status === "published" || a.status === "paused");
+  const chosen = value ? all.find((a) => a.id === value) : liveOnes.slice().sort((a, b) => String(a.published_at).localeCompare(String(b.published_at)))[0];
   const isLive = chosen && (chosen.status === "published" || chosen.status === "paused");
-  const draft = agents.find((a) => a.status === "draft" || a.status === "test");
+  const draft = all.find((a) => a.status === "draft" || a.status === "test");
   const shown = chosen ?? draft;
+  const greetsItself = agents !== null && Boolean(isLive);
+  useEffect(() => { onLive?.(greetsItself); }, [greetsItself, onLive]);
+  if (agents === null) return null;
   const key = isLive ? (chosen.status === "published" ? "ai.link.live" : "ai.link.paused") : shown ? "ai.link.draft" : "ai.link.none";
   const tone = chosen?.status === "published" ? "border-green-300 bg-green-50 text-green-900" : "border-amber-300 bg-amber-50 text-amber-900";
   return (
@@ -522,6 +525,7 @@ import { AiWriteButton } from "./AiWriteButton";
 
 export function NodeInspector({ nodeId, nodeType, data, onChange, onClose, onDelete }: NodeInspectorProps) {
   const { t } = useLanguage();
+  const [assistantGreets, setAssistantGreets] = useState(false);
   const meta = NODE_META[nodeType];
   const fields = data.fields ?? {};
 
@@ -547,7 +551,7 @@ export function NodeInspector({ nodeId, nodeType, data, onChange, onClose, onDel
             </span>
           </label>
         )}
-        {nodeType === "ai_agent" && !fields.ai_off && <AiAssistantLink value={String(fields.ai_agent_id ?? "")} onPick={(id) => onChange({ ai_agent_id: id })} />}
+        {nodeType === "ai_agent" && !fields.ai_off && <AiAssistantLink value={String(fields.ai_agent_id ?? "")} onPick={(id) => onChange({ ai_agent_id: id })} onLive={setAssistantGreets} />}
         {meta.fields.length === 0 && (
           <p className="text-xs text-muted-foreground">{t("voice.ivr_builder.inspector.no_settings")}</p>
         )}
@@ -555,6 +559,9 @@ export function NodeInspector({ nodeId, nodeType, data, onChange, onClose, onDel
           const responseMode = nodeType === "ai_agent"
             ? ((fields.response_mode as string) || (fields.audio_url ? "audio" : "text"))
             : "";
+          // A live assistant greets callers with its own greeting (AI Assistant → Teach), so the step's own first-message fields are not used.
+          if (nodeType === "ai_agent" && assistantGreets && !fields.ai_off && ["response_mode", "prompt", "audio_url"].includes(field.key)) return null;
+          if (nodeType === "ai_agent" && assistantGreets && !fields.ai_off && field.type === "audio_prompt") return null;
           if (nodeType === "ai_agent" && field.key === "prompt" && responseMode === "audio") return null;
           if (nodeType === "ai_agent" && field.type === "audio_prompt" && responseMode === "text") return null;
           const value = fields[field.key];

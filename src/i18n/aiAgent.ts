@@ -19,7 +19,7 @@ export const aiEn = {
   "ai.teach.ai": "AI used for teaching",
   "ai.teach.ai_same": "Same as the assistant",
   "ai.link.title": "AI assistant used on this step",
-  "ai.link.live": "{{name}} answers calls that reach this step. Its greeting, knowledge and voice replace the fields below. Use another AI step, with another assistant, for another department.",
+  "ai.link.live": "{{name}} answers calls that reach this step. Callers hear its own greeting (set in AI Assistant → Teach), with its knowledge and voice. This step's own first message is not used. Use another AI step, with another assistant, for another department.",
   "ai.link.paused": "{{name}} is paused, so callers skip the AI and go to your people.",
   "ai.link.draft": "{{name}} is not published yet, so this step uses the fields below instead. Publish it on the AI Assistant page.",
   "ai.link.none": "No AI assistant yet. Callers hear this step's own greeting. Create and publish one on the AI Assistant page.",
