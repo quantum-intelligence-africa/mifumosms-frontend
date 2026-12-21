@@ -14,6 +14,8 @@ export interface AgentSettings {
   closing: string;
   /** Say "I am an AI" at the start (a sentence the system adds when the greeting does not already say it). */
   announce_ai: boolean;
+  /** The owner's own "I am an AI" sentence. "" = the standard one. */
+  ai_notice?: string;
   knowledge: string;
   quiz?: { enabled: boolean; config_id: string };
   inbound_enabled: boolean;
@@ -65,6 +67,9 @@ export interface OpeningPreview {
   disclosure: string;
   greeting: string;
   text: string;
+  /** The standard sentences, shown as the starting point when the owner writes their own. */
+  standard_disclosure?: string;
+  standard_notice?: string;
 }
 
 export interface AgentConfig extends AgentConfigSummary {

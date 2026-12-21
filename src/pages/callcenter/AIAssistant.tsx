@@ -336,7 +336,7 @@ export default function AIAssistant() {
             </TabsContent>
 
             <TabsContent value="general" className="mt-3 space-y-3">
-              <OpeningPreview agentId={current.id} refreshKey={`${current.version}-${current.updated_at}`} />
+              <OpeningPreview agentId={current.id} refreshKey={`${current.version}-${current.updated_at}-${policy?.recording_notice_text}`} policy={policy} onPolicyChange={setPolicy} aiNotice={settings.ai_notice ?? ""} onAiNoticeChange={(text) => edit((d) => { d.ai_notice = text; })} />
               <Card><CardContent className="space-y-4 p-4">
                 <Field label={t("ai.name")}><Input value={meta.name} onChange={(e) => { setMeta({ ...meta, name: e.target.value }); setDirty(true); }} placeholder={t("ai.name_placeholder")} /></Field>
                 <Field label={t("ai.purpose")}><Input value={meta.purpose} onChange={(e) => { setMeta({ ...meta, purpose: e.target.value }); setDirty(true); }} placeholder={t("ai.purpose_placeholder")} /></Field>
@@ -559,7 +559,7 @@ export default function AIAssistant() {
             </TabsContent>
 
             <TabsContent value="privacy" className="mt-3 space-y-3">
-              <OpeningPreview agentId={current.id} refreshKey={`${current.version}-${current.updated_at}-${policy?.recording_notice_enabled}-${policy?.recording_notice_text}`} />
+              <OpeningPreview agentId={current.id} refreshKey={`${current.version}-${current.updated_at}-${policy?.recording_notice_enabled}-${policy?.recording_notice_text}`} policy={policy} onPolicyChange={setPolicy} aiNotice={settings.ai_notice ?? ""} onAiNoticeChange={(text) => edit((d) => { d.ai_notice = text; })} />
               {policy && <PolicyCard policy={policy} onChange={setPolicy} />}
             </TabsContent>
 
