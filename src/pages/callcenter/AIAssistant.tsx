@@ -326,7 +326,8 @@ export default function AIAssistant() {
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="teach" className="mt-3">
+            {/* kept mounted while another tab is open: the pasted text, the draft and the running question job must not disappear when you look at another tab */}
+            <TabsContent value="teach" forceMount className="mt-3 data-[state=inactive]:hidden">
               <AITeachPanel config={current} settings={settings} meta={meta} providers={providers} onChanged={() => void pick(current.id)} onOpenQuestions={() => setTab("questions")} />
             </TabsContent>
 
@@ -571,7 +572,7 @@ export default function AIAssistant() {
               <ActivityCard usage={usage} audit={audit} />
             </TabsContent>
 
-            <TabsContent value="questions" className="mt-3 space-y-3">
+            <TabsContent value="questions" forceMount className="mt-3 space-y-3 data-[state=inactive]:hidden">
               <Card>
                 <CardContent className="space-y-3 p-4">
                   <ToggleRow
