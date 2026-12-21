@@ -13,6 +13,16 @@ import { aiAgentApi, type AgentConfig, type AgentSettings } from "@/services/aiA
 import { describeError } from "@/services/callCenterApi";
 import { quizApi, rows } from "@/services/quizApi";
 
+/** The AI and model picked in "AI used for teaching" (the Teach tab remembers them on this computer): the questions are written by it too. */
+function teachingChoice(assistantId: string): { provider_id?: string; model?: string } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(`senda_teach_ai:${assistantId}`) || "{}") as { provider?: string; model?: string };
+    return { provider_id: saved.provider && saved.provider !== "__same__" ? saved.provider : undefined, model: saved.model?.trim() || undefined };
+  } catch {
+    return {};
+  }
+}
+
 interface Props {
   config: AgentConfig;
   settings: AgentSettings;
@@ -61,7 +71,7 @@ export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQue
       }
       // 3. write the questions from what it was taught (its Teach text and its document passages, the RAG store), with the assistant's own model
       const job = await quizApi.generateQuestions({
-        assistant_id: config.id, from_training: true, target: Math.max(1, Math.min(count, 500)), auto_approve: true, difficulty: "all",
+        assistant_id: config.id, from_training: true, replace_existing: true, ...teachingChoice(config.id), target: Math.max(1, Math.min(count, 500)), auto_approve: true, difficulty: "all",
         use_web: false, language: settings.default_language,
       });
       if (!job.success) {
@@ -113,8 +123,8 @@ export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQue
           {on && <Button variant="outline" onClick={onOpenQuestions} disabled={busy}>{tr("Review questions & scoring", "Kagua maswali na alama")}</Button>}
         </div>
         <p className="text-xs text-muted-foreground">
-          {tr("This is the size of the question bank, not how many a caller gets. Each call asks only the number set in Questions & scoring > Settings, picked at random from the bank, so a bigger bank means fewer repeats. You can write more at any time.",
-              "Hii ni ukubwa wa benki ya maswali, si idadi ambayo mpigaji anapata. Kila simu inauliza idadi iliyowekwa kwenye Maswali na alama > Mipangilio, yakichaguliwa bila mpangilio kutoka benki, kwa hivyo benki kubwa inamaanisha marudio machache. Unaweza kutengeneza zaidi wakati wowote.")}
+          {tr("Each time you write questions, the earlier AI-written ones are replaced by the new ones (questions you wrote by hand stay). They are written by the AI and model chosen in ‘AI used for teaching’ above. This is the size of the question bank, not how many a caller gets. Each call asks only the number set in Questions & scoring > Settings, picked at random from the bank, so a bigger bank means fewer repeats. You can write more at any time.",
+              "Kila unapotengeneza maswali, yale ya awali yaliyoandikwa na AI hubadilishwa na mapya (maswali uliyoandika mwenyewe yanabaki). Yanaandikwa na AI na modeli uliyochagua kwenye ‘AI inayotumika kufundisha’ juu. Hii ni ukubwa wa benki ya maswali, si idadi ambayo mpigaji anapata. Kila simu inauliza idadi iliyowekwa kwenye Maswali na alama > Mipangilio, yakichaguliwa bila mpangilio kutoka benki, kwa hivyo benki kubwa inamaanisha marudio machache. Unaweza kutengeneza zaidi wakati wowote.")}
         </p>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       </CardContent>

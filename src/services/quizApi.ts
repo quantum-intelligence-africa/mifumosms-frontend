@@ -275,7 +275,7 @@ export const quizApi = {
     voiceApi.post<{ deleted: number }>(`${B}/questions/bulk-delete/`, body),
   reviewQuestion: (id: string, action: 'approve' | 'reject' | 'disable' | 'pending', reason?: string) =>
     voiceApi.post<QuizQuestion>(`${B}/questions/${id}/review/`, { action, reason }),
-  generateQuestions: (body: { assistant_id: string; category?: string; from_training?: boolean; difficulty?: string; count?: number; target?: number; auto_approve?: boolean; topic?: string; use_web?: boolean; language?: string }) =>
+  generateQuestions: (body: { assistant_id: string; category?: string; from_training?: boolean; replace_existing?: boolean; provider_id?: string; model?: string; difficulty?: string; count?: number; target?: number; auto_approve?: boolean; topic?: string; use_web?: boolean; language?: string }) =>
     voiceApi.post<QuizGenerationJob>(`${B}/questions/generate/`, body),
   generationStatus: (jobId: string) =>
     voiceApi.get<QuizGenerationJob>(`${B}/questions/generate/${jobId}/`),

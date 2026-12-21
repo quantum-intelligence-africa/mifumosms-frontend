@@ -451,7 +451,7 @@ function GenerateDialog({ assistantId, assistantModelLabel, categories, onClose,
     setBusy(true);
     const res = await quizApi.generateQuestions({
       category: fromTraining || category === ALL_CATS ? undefined : category,
-      from_training: fromTraining || undefined,
+      from_training: fromTraining || undefined, replace_existing: true,
       target, auto_approve: autoApprove, difficulty: "all",
       topic: fromTraining ? undefined : topic.trim() || undefined, use_web: useWeb, language: "sw",
       assistant_id: assistantId,
@@ -526,7 +526,7 @@ function GenerateDialog({ assistantId, assistantModelLabel, categories, onClose,
             <div className="space-y-0.5 pr-3">
               <Label className="cursor-pointer">{tr("Approve automatically", "Idhinisha kiotomatiki")}</Label>
               <p className="text-[11px] text-muted-foreground">
-                {tr("Make them askable immediately (needed at scale). Off = saved for your review first.",
+                {tr("Make them askable immediately (needed at scale). Off = saved for your review first. Either way, the earlier AI-written questions of this assistant are replaced by the new ones.",
                     "Yafanye yaweze kuulizwa mara moja (inahitajika kwa wingi). Zima = yahifadhiwe kwa ukaguzi kwanza.")}
               </p>
             </div>
