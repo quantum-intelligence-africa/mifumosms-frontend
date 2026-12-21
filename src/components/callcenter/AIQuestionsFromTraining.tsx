@@ -59,9 +59,9 @@ export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQue
           return;
         }
       }
-      // 3. write the questions from what it was taught, with the assistant's own model
+      // 3. write the questions from what it was taught (its Teach text and its document passages, the RAG store), with the assistant's own model
       const job = await quizApi.generateQuestions({
-        assistant_id: config.id, target: Math.max(1, Math.min(count, 500)), auto_approve: true, difficulty: "all",
+        assistant_id: config.id, from_training: true, target: Math.max(1, Math.min(count, 500)), auto_approve: true, difficulty: "all",
         use_web: false, language: settings.default_language,
       });
       if (!job.success) {

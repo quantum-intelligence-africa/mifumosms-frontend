@@ -437,11 +437,12 @@ function GenerateDialog({ assistantId, assistantModelLabel, categories, onClose,
 }) {
   const tr = useTr();
   const { toast } = useToast();
-  const [category, setCategory] = useState(categories[0]?.id ?? ALL_CATS);
+  const [category, setCategory] = useState(ALL_CATS);
   const [target, setTarget] = useState(50);
   const [autoApprove, setAutoApprove] = useState(true);
   const [topic, setTopic] = useState("");
-  const [useWeb, setUseWeb] = useState(true);
+  const [useWeb, setUseWeb] = useState(false);
+  const [fromTraining, setFromTraining] = useState(true);
   const [busy, setBusy] = useState(false);
 
   // Fire-and-forget: kick off the run on the server and hand the job back to the page, which shows a live progress banner.
@@ -449,9 +450,10 @@ function GenerateDialog({ assistantId, assistantModelLabel, categories, onClose,
   const run = async () => {
     setBusy(true);
     const res = await quizApi.generateQuestions({
-      category: category === ALL_CATS ? undefined : category,
+      category: fromTraining || category === ALL_CATS ? undefined : category,
+      from_training: fromTraining || undefined,
       target, auto_approve: autoApprove, difficulty: "all",
-      topic: topic.trim() || undefined, use_web: useWeb, language: "sw",
+      topic: fromTraining ? undefined : topic.trim() || undefined, use_web: useWeb, language: "sw",
       assistant_id: assistantId,
     });
     setBusy(false);
@@ -474,6 +476,17 @@ function GenerateDialog({ assistantId, assistantModelLabel, categories, onClose,
               "Huunda hazina ya maswali kutoka kwenye vyanzo vilivyo tayari vya Mafunzo/Maarifa vya msaidizi huyu, na inaweza kuongezewa vyanzo vya mtandaoni. Modeli iliyochaguliwa kwa msaidizi huandika maswali; kagua hazina kabla wapigaji hawajaulizwa.")}
         </p>
         <div className="space-y-3">
+          <div className="flex items-center justify-between rounded-md border border-primary/30 bg-primary/5 p-3">
+            <div className="space-y-0.5 pr-3">
+              <Label className="cursor-pointer">{tr("From this assistant's training", "Kutoka kwenye mafunzo ya msaidizi huyu")}</Label>
+              <p className="text-[11px] text-muted-foreground">
+                {tr("Uses what you taught it (Teach text) and its documents (searched with RAG). Turn off to choose a topic category instead.",
+                    "Inatumia ulichomfundisha (maandishi ya Mafunzo) na nyaraka zake (zinatafutwa kwa RAG). Zima ili uchague kundi la mada badala yake.")}
+              </p>
+            </div>
+            <Switch checked={fromTraining} onCheckedChange={setFromTraining} />
+          </div>
+          {!fromTraining && (
           <div className="space-y-1.5">
             <Label>{tr("Category", "Kundi")}</Label>
             <Select value={category} onValueChange={setCategory}>
@@ -484,6 +497,7 @@ function GenerateDialog({ assistantId, assistantModelLabel, categories, onClose,
               </SelectContent>
             </Select>
           </div>
+          )}
           <div className="space-y-1.5">
             <Label>{tr("How many to generate", "Idadi ya kutengeneza")}</Label>
             <Input type="number" min={1} max={50000} value={target}
@@ -493,11 +507,13 @@ function GenerateDialog({ assistantId, assistantModelLabel, categories, onClose,
                   "Inasambazwa katika ngazi zote. Idadi kubwa huendeshwa kwa muda nyuma (miito mingi ya AI). Anza mia chache, kisha ongeza.")}
             </p>
           </div>
+          {!fromTraining && (
           <div className="space-y-1.5">
             <Label>{tr("Topic (optional)", "Mada (hiari)")}</Label>
             <Input value={topic} onChange={(e) => setTopic(e.target.value)}
                    placeholder={tr("e.g. Mount Kilimanjaro, solar system…", "mf. Mlima Kilimanjaro, mfumo wa jua…")} />
           </div>
+          )}
           <div className="space-y-1 rounded-md border bg-muted/30 p-3">
             <Label>{tr("Uses this assistant's model", "Inatumia modeli ya msaidizi huyu")}</Label>
             <p className="text-sm font-medium">{assistantModelLabel}</p>
