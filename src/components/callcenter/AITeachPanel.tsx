@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { aiKey } from "@/i18n/aiAgent";
 import { aiAgentApi, type AgentConfig, type AgentSettings, type LearnResult, type ProviderInfo, type TeachJob, type TeachProposal } from "@/services/aiAgentApi";
 import { describeError } from "@/services/callCenterApi";
+import { AIQuestionsFromTraining } from "@/components/callcenter/AIQuestionsFromTraining";
 
 interface Props {
   config: AgentConfig;
@@ -22,6 +23,8 @@ interface Props {
   onChanged: () => void;
   /** The AI providers that can write text; the owner may pick a different one for teaching than the assistant answers calls with. */
   providers: ProviderInfo[];
+  /** Opens the "Questions & scoring" tab. */
+  onOpenQuestions?: () => void;
 }
 
 const SAME = "__same__";
@@ -46,7 +49,7 @@ async function waitFor<T>(jobId: string, onProgress?: (p: { done: number; total:
   return { id: jobId, kind: "teach", status: "failed", error: "It is taking too long. Try again in a moment.", result: null };
 }
 
-export function AITeachPanel({ config, settings, meta, onChanged, providers }: Props) {
+export function AITeachPanel({ config, settings, meta, onChanged, providers, onOpenQuestions }: Props) {
   const { t } = useLanguage();
   const { toast } = useToast();
   const archived = config.status === "archived";
@@ -118,7 +121,7 @@ export function AITeachPanel({ config, settings, meta, onChanged, providers }: P
     else setError(job.error || t(aiKey("ai.teach.failed")));
   };
 
-  const useDraft = async () => {
+  const applyDraft = async () => {
     if (!draft) return;
     setSaving(true);
     const res = await aiAgentApi.agents.update(config.id, {
@@ -246,6 +249,8 @@ export function AITeachPanel({ config, settings, meta, onChanged, providers }: P
         </CardContent>
       </Card>
 
+      <AIQuestionsFromTraining config={config} settings={settings} onChanged={onChanged} onOpenQuestions={() => onOpenQuestions?.()} />
+
       {draft && (
         <Card className="border-primary/40">
           <CardContent className="space-y-4 p-4">
@@ -275,7 +280,7 @@ export function AITeachPanel({ config, settings, meta, onChanged, providers }: P
               <p className={`text-xs ${draft.knowledge.length > MAX_KNOWLEDGE ? "text-red-700" : "text-muted-foreground"}`}>{t(aiKey("ai.teach.chars"), { n: draft.knowledge.length, max: MAX_KNOWLEDGE })}</p>
             </div>
             <div className="flex gap-2">
-              <Button onClick={() => void useDraft()} disabled={saving || draft.knowledge.length > MAX_KNOWLEDGE || !draft.knowledge.trim()}>
+              <Button onClick={() => void applyDraft()} disabled={saving || draft.knowledge.length > MAX_KNOWLEDGE || !draft.knowledge.trim()}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t(aiKey("ai.teach.use"))}
               </Button>
               <Button variant="outline" onClick={() => setDraft(null)} disabled={saving}>{t(aiKey("ai.teach.discard"))}</Button>

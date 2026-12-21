@@ -327,7 +327,7 @@ export default function AIAssistant() {
             </TabsList>
 
             <TabsContent value="teach" className="mt-3">
-              <AITeachPanel config={current} settings={settings} meta={meta} providers={providers} onChanged={() => void pick(current.id)} />
+              <AITeachPanel config={current} settings={settings} meta={meta} providers={providers} onChanged={() => void pick(current.id)} onOpenQuestions={() => setTab("questions")} />
             </TabsContent>
 
             <TabsContent value="knowledge" className="mt-3">
