@@ -21377,12 +21377,12 @@ function VoiceProvidersTab() {
 // this key — their own "AI & Call Intelligence" page is only an on/off
 // preference plus which result fields to keep (see audioanalysis.AICallAnalysisSettings).
 // Configuring one here is what makes AI analysis actually work platform-wide.
-// Anthropic is a quiz-only credential and is deliberately never offered as a global default.
+// Anthropic can power an assistant or question generation, but is deliberately not a platform default.
 const AI_PROVIDER_TYPES = [
   { value: 'huggingface', label: 'Hugging Face (call transcription & analysis)' },
   { value: 'elevenlabs', label: 'ElevenLabs (call transcription — Scribe)' },
   { value: 'openai', label: 'OpenAI-compatible (OpenAI, Groq, OpenRouter — transcription & analysis)' },
-  { value: 'anthropic', label: 'Anthropic Claude (quiz question generation)' },
+  { value: 'anthropic', label: 'Anthropic Claude (AI assistant & questions)' },
   { value: 'gemini', label: 'Google Gemini (transcription & analysis — strong on Swahili/English mixing)' },
   { value: 'soniox', label: 'Soniox (call transcription — code-switching)' },
   { value: 'speechmatics', label: 'Speechmatics (call transcription — East African accents)' },
@@ -21658,7 +21658,7 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
           )}
           {providerType === 'anthropic' && (
             <div style={{fontSize:11,color:'#1e40af',background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:8,padding:'8px 10px'}}>
-              This Claude credential is selectable for quiz question generation only. It will not change the default provider for calls or other AI features.
+              Select this Claude credential in AI Assistant → AI & voice to power assistant answers. The same model is used for question generation; it is not the platform default.
             </div>
           )}
           {providerType === 'huggingface' && <HfModelFields creds={creds} setCred={setCred} isNew={isNew} row={row} catalog={catalog}/>}
@@ -21925,7 +21925,7 @@ function AIProvidersTab() {
         <div>
           <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>AI Provider</h2>
           <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0',maxWidth:640,lineHeight:1.45}}>
-            AI credentials for post-call analysis and AI-assisted flow steps. Anthropic is selectable only for quiz question generation and cannot be the global default. Credentials are global (every organization) by default; you can also assign one to an organization using the “Used by” field. Organizations never see these keys.
+            AI credentials for post-call analysis and AI-assisted flow steps. Anthropic Claude can be selected as an assistant reasoning model or used for question generation, but is not the platform default. Credentials are global (every organization) by default; you can also assign one to an organization using the “Used by” field. Organizations never see these keys.
           </p>
         </div>
         <button onClick={()=>setEditing({})}
@@ -21982,7 +21982,7 @@ function AIProvidersTab() {
                 <td style={td}>{row.is_active ? <CheckCircle2 size={15} color={GREEN}/> : <XCircle size={15} color={'#cbd5e1'}/>}</td>
                 <td style={td}>
                   {row.provider_type === 'anthropic'
-                    ? <span style={{fontSize:11,fontWeight:700,color:'#1e40af',background:'#dbeafe',borderRadius:999,padding:'3px 10px'}}>Quiz only</span>
+                    ? <span style={{fontSize:11,fontWeight:700,color:'#1e40af',background:'#dbeafe',borderRadius:999,padding:'3px 10px'}}>Not default</span>
                     : row.is_default
                     ? <span style={{fontSize:11,fontWeight:700,color:'#047857',background:'#d1fae5',borderRadius:999,padding:'3px 10px'}}>Default</span>
                     : <button onClick={()=>makeDefault(row)} disabled={!row.is_active}

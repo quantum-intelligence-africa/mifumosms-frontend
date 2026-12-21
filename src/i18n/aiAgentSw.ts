@@ -147,7 +147,7 @@ export const aiSw: Record<keyof typeof aiEn, string> = {
   "ai.f.reasoning_provider": "Mtoa huduma wa modeli ya AI",
   "ai.f.reasoning_default": "Chaguo-msingi la mfumo",
   "ai.f.model": "Modeli (si lazima)",
-  "ai.f.model_help": "Acha wazi kutumia modeli ya mtoa huduma mwenyewe.",
+  "ai.f.model_help": "Acha wazi kutumia modeli iliyohifadhiwa kwa mtoa huduma huyu. Kwa Claude, itatumia kitambulisho cha modeli kilichowekwa.",
   "ai.f.temperature": "Ubunifu (0 = makini sana, 1 = majibu yenye utofauti zaidi)",
   "ai.f.timeout": "Sekunde za kumsubiri AI kabla ya kumpa mpigaji mtu",
   "ai.f.fallback": "Tumia mtoa huduma wa pili ikiwa wa kwanza atashindwa",

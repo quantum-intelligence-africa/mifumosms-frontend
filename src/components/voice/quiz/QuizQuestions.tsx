@@ -223,7 +223,7 @@ export function QuizQuestions({ assistantId, assistantModelLabel }: { assistantI
           </SelectContent>
         </Select>
         <div className="ml-auto flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => setShowGen(true)}><Sparkles className="mr-1.5 h-4 w-4" />{tr("Generate with AI", "Tengeneza kwa AI")}</Button>
+          <Button size="sm" variant="outline" onClick={() => setShowGen(true)}><Sparkles className="mr-1.5 h-4 w-4" />{tr("Generate questions with AI", "Tengeneza maswali kwa AI")}</Button>
           <Button size="sm" onClick={() => setShowCreate(true)}><Plus className="mr-1.5 h-4 w-4" />{tr("Add question", "Ongeza swali")}</Button>
         </div>
       </div>

@@ -152,7 +152,7 @@ export const aiEn = {
   "ai.f.reasoning_provider": "AI model provider",
   "ai.f.reasoning_default": "Platform default",
   "ai.f.model": "Model (optional)",
-  "ai.f.model_help": "Leave blank to use the provider's own model.",
+  "ai.f.model_help": "Leave blank to use the model saved with this provider. For Claude, this is its configured Claude model ID.",
   "ai.f.temperature": "Creativity (0 = very careful, 1 = more varied)",
   "ai.f.timeout": "Seconds to wait for the AI before handing the caller to a person",
   "ai.f.fallback": "Use a second provider if the first fails",

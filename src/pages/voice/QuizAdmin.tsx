@@ -151,7 +151,7 @@ export default function QuizAdmin({
         </Card>
       )}
 
-      <Tabs defaultValue="overview" className="w-full">
+      <Tabs defaultValue="questions" className="w-full">
         <TabsList className="flex w-full flex-wrap justify-start">
           <TabsTrigger value="overview">{tr("Overview", "Muhtasari")}</TabsTrigger>
           <TabsTrigger value="questions">{tr("Questions", "Maswali")}</TabsTrigger>

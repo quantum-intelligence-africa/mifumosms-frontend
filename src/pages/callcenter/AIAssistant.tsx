@@ -355,7 +355,11 @@ export default function AIAssistant() {
                 <ProviderList providers={providers} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label={t("ai.f.reasoning_provider")}>
-                    <Select value={settings.reasoning.credential_id || DEFAULT_PROVIDER} onValueChange={(v) => edit((d) => { d.reasoning.credential_id = v === DEFAULT_PROVIDER ? "" : v; })}>
+                    <Select value={settings.reasoning.credential_id || DEFAULT_PROVIDER} onValueChange={(v) => edit((d) => {
+                      const credentialId = v === DEFAULT_PROVIDER ? "" : v;
+                      if (d.reasoning.credential_id !== credentialId) d.reasoning.model = "";
+                      d.reasoning.credential_id = credentialId;
+                    })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value={DEFAULT_PROVIDER}>{t("ai.f.reasoning_default")}</SelectItem>
