@@ -30038,8 +30038,8 @@ function UserBehaviourTab(){
 
   const [view, setView] = useState('overview');
   const [range, setRange] = useState('30d');
-  const [tenantMode, setTenantMode] = useState(false);
   const [tenantId, setTenantId] = useState('');
+  const [tenantName, setTenantName] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -30050,8 +30050,6 @@ function UserBehaviourTab(){
   const [dev, setDev] = useState(null);
   const [perf, setPerf] = useState(null);
   const [live, setLive] = useState(null);
-
-  const needsPick = tenantMode && !tenantId;
 
   const scopeQ = useCallback((base) => {
     const sep = base.includes('?') ? '&' : '?';
@@ -30067,7 +30065,6 @@ function UserBehaviourTab(){
   }, [scopeQ, onLogout]);
 
   const load = useCallback(() => {
-    if (needsPick) { setLoading(false); return; }
     setLoading(true); setError(null);
     const rng = `range=${range}`;
     const fail = (r, msg) => setError(r?.error?.message || r?.message || msg);
@@ -30075,9 +30072,11 @@ function UserBehaviourTab(){
       Promise.all([
         adminFetch(scopeQ(`/api/analytics/admin/overview/?${rng}`), {}, onLogout),
         adminFetch(scopeQ(`/api/analytics/admin/active-users/?${rng}`), {}, onLogout).catch(()=>({success:false})),
-      ]).then(([o, s]) => {
+        tenantId ? Promise.resolve({success:false}) : adminFetch(`/api/analytics/admin/tenants/?${rng}`, {}, onLogout).catch(()=>({success:false})),
+      ]).then(([o, s, t]) => {
         if (o.success) setOv(o.data); else fail(o, 'Failed to load overview.');
         setSeries(s && s.success ? (s.data?.series || []) : []);
+        if (!tenantId) setTenants(t && t.success ? (t.data?.tenants || []) : []);
       }).catch(e=>setError(e.message)).finally(()=>setLoading(false));
     } else if (view === 'features') {
       const calls = [ adminFetch(scopeQ(`/api/analytics/admin/features/?${rng}`), {}, onLogout) ];
@@ -30097,20 +30096,22 @@ function UserBehaviourTab(){
     } else if (view === 'live') {
       fetchLive(false);
     }
-  }, [view, range, tenantId, needsPick, scopeQ, onLogout, fetchLive]);
+  }, [view, range, tenantId, scopeQ, onLogout, fetchLive]);
 
   useEffect(() => { load(); }, [load]);
 
   // Live view auto-refreshes every 15s without a loading flash.
   useEffect(() => {
-    if (view !== 'live' || needsPick) return;
+    if (view !== 'live') return;
     const id = setInterval(() => fetchLive(true), 15000);
     return () => clearInterval(id);
-  }, [view, needsPick, fetchLive]);
+  }, [view, fetchLive]);
 
   const trend = series.map(d => ({ ...d, label: d.date ? d.date.slice(5) : '' }));
 
-  const scopeLabel = tenantId ? 'One tenant' : 'All tenants + anonymous';
+  const drillInto = (t) => { setTenantId(t.tenant_id); setTenantName(t.tenant_name || t.tenant_id); setView('overview'); };
+  const clearTenant = () => { setTenantId(''); setTenantName(''); };
+  const scopeLabel = tenantId ? (tenantName || 'One tenant') : 'All tenants + anonymous';
   const refreshBtn = (
     <button onClick={load} className="senda-btn senda-btn-ghost senda-btn-sm" style={{display:'flex',alignItems:'center',gap:6}}>
       <RefreshCw size={13} strokeWidth={2.2}/> Refresh
@@ -30129,20 +30130,24 @@ function UserBehaviourTab(){
       <div className="senda-card" style={{padding:'14px 16px',marginBottom:16,display:'flex',gap:14,flexWrap:'wrap',alignItems:'center'}}>
         <div style={{display:'flex',flexDirection:'column',gap:6}}>
           <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.08em'}}>Scope</div>
-          <UbPills value={tenantMode?'tenant':'platform'} onChange={(v)=>{ if(v==='platform'){ setTenantMode(false); setTenantId(''); } else { setTenantMode(true); } }}
-            options={[{id:'platform',label:'Platform-wide'},{id:'tenant',label:'Specific tenant'}]}/>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
+            <button onClick={clearTenant} style={{
+              height:30, padding:'0 12px', borderRadius:8, border:'1px solid '+(!tenantId?BRAND:'#e2e8f0'),
+              background: !tenantId?BRAND:'#f1f5f9', color: !tenantId?'#fff':'#475569', fontWeight:600, fontSize:12, cursor:'pointer',
+            }}>All tenants</button>
+            {tenantId && (
+              <span style={{display:'inline-flex',alignItems:'center',gap:8,height:30,padding:'0 6px 0 12px',borderRadius:8,background:'#eff6ff',border:'1px solid #bfdbfe',fontSize:12,fontWeight:600,color:BRAND}}>
+                {tenantName || 'Selected tenant'}
+                <button onClick={clearTenant} title="Back to all tenants" style={{border:'none',background:'none',cursor:'pointer',color:BRAND,fontSize:15,lineHeight:1,padding:'0 4px'}}>×</button>
+              </span>
+            )}
+          </div>
         </div>
         <div style={{display:'flex',flexDirection:'column',gap:6}}>
           <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.08em'}}>Period</div>
           <UbPills value={range} onChange={setRange}
             options={[{id:'24h',label:'24h'},{id:'7d',label:'7 days'},{id:'30d',label:'30 days'},{id:'90d',label:'90 days'}]}/>
         </div>
-        {tenantMode && (
-          <div style={{display:'flex',flexDirection:'column',gap:6,minWidth:260}}>
-            <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.08em'}}>Tenant</div>
-            <CcTenantPicker onPick={setTenantId} onLogout={onLogout}/>
-          </div>
-        )}
       </div>
 
       {/* Sub-view switcher */}
@@ -30162,17 +30167,37 @@ function UserBehaviourTab(){
         </div>
       )}
 
-      {needsPick ? (
-        <div className="senda-card" style={{padding:'40px 20px',textAlign:'center',color:'var(--muted)',fontSize:13}}>
-          Pick a tenant above to see its activity.
-        </div>
-      ) : loading ? (
+      {loading ? (
         <LoadingState label="Loading behaviour analytics..."/>
       ) : (
         <>
           {/* ── OVERVIEW ── */}
           {view==='overview' && ov && (
             <>
+              {!tenantId && (
+                <div className="senda-card" style={{marginBottom:16,overflow:'hidden'}}>
+                  <div style={{padding:'14px 18px 2px'}}>
+                    <SectionHeader title="Tenants" subtitle="Organizations active in this period — click one to drill into it"/>
+                  </div>
+                  <div className="senda-table-wrap">
+                    <table className="senda-table">
+                      <thead><tr><th>Organization</th><th>Active users</th><th>Sessions</th><th>Engaged time</th><th></th></tr></thead>
+                      <tbody>
+                        {tenants.map(t => (
+                          <tr key={t.tenant_id} onClick={()=>drillInto(t)} style={{cursor:'pointer'}}>
+                            <td style={{fontWeight:600}}>{t.tenant_name || t.tenant_id}</td>
+                            <td>{ubNum(t.active_users)}</td>
+                            <td>{ubNum(t.sessions)}</td>
+                            <td>{ubSecs(t.active_seconds)}</td>
+                            <td style={{textAlign:'right',color:BRAND,fontWeight:700,fontSize:12,whiteSpace:'nowrap'}}>View →</td>
+                          </tr>
+                        ))}
+                        {tenants.length===0 && <tr><td colSpan={5} style={{textAlign:'center',color:'var(--muted)'}}>No tenant activity yet in this period.</td></tr>}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
               <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:16}}>
                 {[
                   { title:'Active Now', value:ubNum(ov.active_users_now), desc:'users in the last 5 min', icon:Activity, accent:GREEN },
