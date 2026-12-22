@@ -18439,12 +18439,37 @@ function VoiceSpeechServicesTab() {
   const [testText, setTestText] = useState('Habari, karibu SENDA. Ninaweza kukusaidia vipi leo?');
   const [testLang, setTestLang] = useState('sw');
   const [switching, setSwitching] = useState(false);
+  const [form, setForm] = useState(null);
+  const [gender, setGender] = useState('female');
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState('');
+  const [testWith, setTestWith] = useState('senda');
+
+  const adopt = (d) => {
+    setData(d);
+    const st = d?.settings;
+    if (!st) return;
+    setForm({ source: st.source, gemini_api_key: '', gemini_voice: st.gemini_voice, gemini_model: st.gemini_model });
+    setGender((st.gemini_voices.find((v) => v.name === st.gemini_voice) || {}).gender || 'female');
+    setTestWith(st.source === 'gemini' ? 'gemini' : 'senda');
+  };
+
+  const saveSettings = async () => {
+    setSaving(true);
+    setSaved('');
+    setError('');
+    const body = { source: form.source, gemini_voice: form.gemini_voice, gemini_model: form.gemini_model };
+    if (form.gemini_api_key.trim()) body.gemini_api_key = form.gemini_api_key.trim();
+    const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`, { method: 'POST', body: JSON.stringify(body) });
+    if (res.success) { adopt(res.data); setSaved('Saved. It applies from the next call.'); } else setError(res.error || 'The voice settings could not be saved.');
+    setSaving(false);
+  };
 
   const setFallback = async (on) => {
     if (on && !window.confirm('Turn the LiveKit fallback ON? While SENDA\'s own voice is not ready, speech will go to LiveKit hosted inference and be billed by LiveKit.')) return;
     setSwitching(true);
     const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`, { method: 'POST', body: JSON.stringify({ fallback: on }) });
-    if (res.success) setData(res.data); else setError(res.error || 'The fallback could not be changed.');
+    if (res.success) adopt(res.data); else setError(res.error || 'The fallback could not be changed.');
     setSwitching(false);
   };
 
@@ -18452,7 +18477,7 @@ function VoiceSpeechServicesTab() {
     setLoading(true);
     setError('');
     const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`);
-    if (res.success) setData(res.data); else setError(res.error || 'Speech services could not be loaded.');
+    if (res.success) adopt(res.data); else setError(res.error || 'Speech services could not be loaded.');
     setLoading(false);
   }, [days]);
   useEffect(() => { load(); }, [load]);
@@ -18460,13 +18485,15 @@ function VoiceSpeechServicesTab() {
   const runTest = async () => {
     setTesting(true);
     setTest(null);
-    const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({ text: testText, language: testLang }) });
+    const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({
+      text: testText, language: testLang, provider: testWith,
+      ...(testWith === 'gemini' && form ? { voice: form.gemini_voice, model: form.gemini_model, ...(form.gemini_api_key.trim() ? { gemini_api_key: form.gemini_api_key.trim() } : {}) } : {}),
+    }) });
     setTest(res.success ? res.data : { ok: false, detail: res.error || 'The test could not be run.' });
     setTesting(false);
-    load();
   };
 
-  const NAMES = { senda: 'SENDA text-to-speech (our own server)', google: 'Google Cloud text-to-speech', endpoint: 'SENDA dedicated server', livekit: 'LiveKit hosted inference', own: 'SENDA own service' };
+  const NAMES = { gemini: 'Google Gemini (our own Google key)', senda: 'SENDA text-to-speech (our own server)', google: 'Google Cloud text-to-speech', endpoint: 'SENDA dedicated server', livekit: 'LiveKit hosted inference', own: 'SENDA own service' };
   const cell = { padding: '6px 10px', fontSize: 12, borderBottom: '1px solid var(--border)', textAlign: 'left' };
   const Usage = ({ title, unit, rows }) => {
     const names = Object.keys(rows || {});
@@ -18536,13 +18563,64 @@ function VoiceSpeechServicesTab() {
             <Service title="It thinks with" name={NAMES[data.thinking.source] || data.thinking.source} detail={data.thinking.model} />
             <Service title="Speaking at once" name={`${data.usage.tts_concurrent_now} now`} detail={`Peak in this period: ${data.usage.tts_concurrent_peak}`} />
           </div>
+          {form && data.settings && (
+            <div className="senda-card" style={{ padding: 14, marginBottom: 12 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>Voice service</div>
+              <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>Choose what the assistant speaks with on calls. Listening and thinking are not changed by this.</div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 260px' }}>Speak with
+                  <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })}>
+                    {data.settings.sources.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                  </select>
+                </label>
+                {form.source === 'gemini' && (<>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 260px' }}>Google Gemini API key {data.settings.gemini_key_saved ? '(saved; type only to replace it)' : '(not saved yet)'}
+                    <input className="senda-input" type="password" autoComplete="new-password" style={{ width: '100%', marginTop: 4 }} value={form.gemini_api_key}
+                      placeholder={data.settings.gemini_key_saved ? '••••••••••••' : 'Paste the key'} onChange={(e) => setForm({ ...form, gemini_api_key: e.target.value })} />
+                  </label>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '0 1 130px' }}>Gender
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={gender} onChange={(e) => {
+                      const g = e.target.value; setGender(g);
+                      const first = data.settings.gemini_voices.find((v) => v.gender === g); if (first) setForm({ ...form, gemini_voice: first.name });
+                    }}>
+                      <option value="female">Female</option>
+                      <option value="male">Male</option>
+                    </select>
+                  </label>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '0 1 170px' }}>Voice
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.gemini_voice} onChange={(e) => setForm({ ...form, gemini_voice: e.target.value })}>
+                      {data.settings.gemini_voices.filter((v) => v.gender === gender).map((v) => <option key={v.name} value={v.name}>{v.name}</option>)}
+                    </select>
+                  </label>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 240px' }}>Model
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.gemini_model} onChange={(e) => setForm({ ...form, gemini_model: e.target.value })}>
+                      {data.settings.gemini_models.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select>
+                  </label>
+                </>)}
+                <button className="senda-btn senda-btn-primary" onClick={saveSettings} disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+              </div>
+              {form.source === 'gemini' && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>Google bills this key for every sentence spoken. Use "Speak it" below to hear a voice before saving.</div>}
+              {saved && <div style={{ fontSize: 12, color: 'var(--success, #16a34a)', marginTop: 8 }}>{saved}</div>}
+            </div>
+          )}
+          {(data.problems || []).length > 0 && (
+            <div className="senda-card" style={{ padding: 14, marginBottom: 12 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--danger, #dc2626)', marginBottom: 6 }}>Recent speech problems on calls</div>
+              {data.problems.slice(0, 6).map((pr, i) => (
+                <div key={i} style={{ fontSize: 12, color: 'var(--text)', padding: '4px 0', borderTop: i ? '1px solid var(--border)' : 'none' }}>
+                  <span style={{ color: 'var(--muted)' }}>{new Date(pr.at).toLocaleString()} · {NAMES[pr.provider] || pr.provider}: </span>{pr.message}
+                </div>
+              ))}
+            </div>
+          )}
           <div className="senda-card" style={{ padding: 14, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 320px' }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>LiveKit fallback: {sp.fallback_on ? 'ON' : 'OFF'}</div>
               <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
                 {sp.fallback_on
-                  ? 'While SENDA\'s own voice is not ready, speech goes to LiveKit hosted inference (billed by LiveKit).'
-                  : 'The assistant speaks only with SENDA\'s own voice. If that voice is not ready, the assistant does not start and the call rings the team instead.'}
+                  ? 'While the chosen voice is not ready, speech goes to LiveKit hosted inference (billed by LiveKit).'
+                  : 'The assistant speaks only with the voice chosen above. If that voice is not ready, the assistant does not start and the call rings the team instead.'}
               </div>
             </div>
             <button className={`senda-btn senda-btn-sm ${sp.fallback_on ? 'senda-btn-primary' : 'senda-btn-ghost'}`} disabled={switching} onClick={() => setFallback(!sp.fallback_on)}>
@@ -18551,10 +18629,14 @@ function VoiceSpeechServicesTab() {
           </div>
           <div className="senda-card" style={{ padding: 14, marginBottom: 18 }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>Test the voice</div>
-            <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>Type a sentence, and the server speaks it with SENDA's own voice so you can listen to it here. No call is placed.</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>Type a sentence and listen to it here. No call is placed. With Google Gemini it uses the voice and model picked above, even before you save.</div>
             <textarea className="senda-input" rows={3} maxLength={300} value={testText} onChange={(e) => setTestText(e.target.value)}
               style={{ width: '100%', resize: 'vertical', marginBottom: 10, height: 'auto', padding: 10 }} placeholder="Type what the assistant should say (up to 300 characters)" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <select className="senda-input" style={{ width: 190 }} value={testWith} onChange={(e) => setTestWith(e.target.value)}>
+                <option value="senda">SENDA's own voice</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
               <select className="senda-input" style={{ width: 140 }} value={testLang} onChange={(e) => setTestLang(e.target.value)}>
                 <option value="sw">Swahili</option>
                 <option value="en">English</option>
