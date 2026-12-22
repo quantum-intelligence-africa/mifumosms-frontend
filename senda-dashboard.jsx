@@ -15421,6 +15421,20 @@ function NetProfitTab() {
     number: r.cost_per_phone_number != null ? String(r.cost_per_phone_number) : '',
   });
 
+  const [thinkTest, setThinkTest] = useState(null);
+  const [thinking, setThinking] = useState(false);
+  const usesGoogle = form && (form.source === 'gemini' || form.listen_source === 'gemini' || form.think_source === 'gemini');
+  const allGoogle = () => setForm({ ...form, source: 'gemini', listen_source: 'gemini', think_source: 'gemini' });
+  const runThinkTest = async () => {
+    setThinking(true);
+    setThinkTest(null);
+    const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({
+      provider: 'gemini-think', model: form.gemini_think_model, ...(form.gemini_api_key.trim() ? { gemini_api_key: form.gemini_api_key.trim() } : {}),
+    }) });
+    setThinkTest(res.success ? res.data : { ok: false, detail: res.error || 'The test could not be run.' });
+    setThinking(false);
+  };
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -18449,7 +18463,7 @@ function VoiceSpeechServicesTab() {
     setData(d);
     const st = d?.settings;
     if (!st) return;
-    setForm({ source: st.source, gemini_api_key: '', gemini_voice: st.gemini_voice, gemini_model: st.gemini_model });
+    setForm({ source: st.source, gemini_api_key: '', gemini_voice: st.gemini_voice, gemini_model: st.gemini_model, listen_source: st.listen_source, think_source: st.think_source, gemini_listen_model: st.gemini_listen_model, gemini_think_model: st.gemini_think_model });
     setGender((st.gemini_voices.find((v) => v.name === st.gemini_voice) || {}).gender || 'female');
     setTestWith(st.source === 'gemini' ? 'gemini' : 'senda');
   };
@@ -18458,7 +18472,7 @@ function VoiceSpeechServicesTab() {
     setSaving(true);
     setSaved('');
     setError('');
-    const body = { source: form.source, gemini_voice: form.gemini_voice, gemini_model: form.gemini_model };
+    const body = { source: form.source, gemini_voice: form.gemini_voice, gemini_model: form.gemini_model, listen_source: form.listen_source, think_source: form.think_source, gemini_listen_model: form.gemini_listen_model, gemini_think_model: form.gemini_think_model };
     if (form.gemini_api_key.trim()) body.gemini_api_key = form.gemini_api_key.trim();
     const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`, { method: 'POST', body: JSON.stringify(body) });
     if (res.success) { adopt(res.data); setSaved('Saved. It applies from the next call.'); } else setError(res.error || 'The voice settings could not be saved.');
@@ -18559,25 +18573,68 @@ function VoiceSpeechServicesTab() {
                 : sp.uses_livekit_inference ? (sp.source === 'livekit' ? 'Speech is going to LiveKit hosted inference.'
                   : `Not ready yet (${sp.not_ready_reason || 'not set up'}), so speech is going to the configured fallback: LiveKit hosted inference.`)
                 : `Ready. Voice: ${sp.voice || 'default'}. Fallback: ${sp.fallback}.`} />
-            <Service title="It listens with" name={NAMES[data.listening.source] || data.listening.source} detail={data.listening.model} />
-            <Service title="It thinks with" name={NAMES[data.thinking.source] || data.thinking.source} detail={data.thinking.model} />
+            <Service title="It listens with" name={NAMES[data.listening.source] || data.listening.source} detail={data.listening.ready === false ? 'Not ready: check the Google key.' : data.listening.model} warn={data.listening.ready === false} />
+            <Service title="It thinks with" name={NAMES[data.thinking.source] || data.thinking.source} detail={data.thinking.ready === false ? 'Not ready: check the Google key and the server client.' : data.thinking.model} warn={data.thinking.ready === false} />
             <Service title="Speaking at once" name={`${data.usage.tts_concurrent_now} now`} detail={`Peak in this period: ${data.usage.tts_concurrent_peak}`} />
           </div>
           {form && data.settings && (
             <div className="senda-card" style={{ padding: 14, marginBottom: 12 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>Voice service</div>
-              <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>Choose what the assistant speaks with on calls. Listening and thinking are not changed by this.</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flex: 1 }}>Services the assistant uses on calls</div>
+                <span style={{ fontSize: 12, fontWeight: 600, color: data.independent_of_livekit ? 'var(--success, #16a34a)' : 'var(--muted)' }}>
+                  {data.independent_of_livekit ? 'Independent of LiveKit inference' : 'Some parts still use LiveKit inference'}
+                </span>
+                <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={allGoogle}>Use Google for all three</button>
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>Choose each part on its own. LiveKit always carries the call audio; this only decides who listens, thinks and speaks.</div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: 10 }}>
+                <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 220px' }}>Listen with
+                  <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.listen_source} onChange={(e) => setForm({ ...form, listen_source: e.target.value })}>
+                    {data.settings.listen_sources.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                  </select>
+                </label>
+                {form.listen_source === 'gemini' && (
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 220px' }}>Listening model
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.gemini_listen_model} onChange={(e) => setForm({ ...form, gemini_listen_model: e.target.value })}>
+                      {data.settings.gemini_listen_models.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select>
+                  </label>
+                )}
+                <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 220px' }}>Think with
+                  <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.think_source} onChange={(e) => setForm({ ...form, think_source: e.target.value })}>
+                    {data.settings.think_sources.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                  </select>
+                </label>
+                {form.think_source === 'gemini' && (<>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 220px' }}>Thinking model
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.gemini_think_model} onChange={(e) => setForm({ ...form, gemini_think_model: e.target.value })}>
+                      {data.settings.gemini_think_models.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select>
+                  </label>
+                  <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={runThinkTest} disabled={thinking}>{thinking ? 'Asking…' : 'Test thinking'}</button>
+                </>)}
+              </div>
+              {form.think_source === 'gemini' && !data.settings.think_client_installed && (
+                <div style={{ fontSize: 12, color: 'var(--danger, #dc2626)', marginBottom: 8 }}>Thinking cannot be saved as Google Gemini yet: the client it needs is not installed on the server.</div>
+              )}
+              {thinkTest && (
+                <div style={{ fontSize: 12, marginBottom: 8, color: thinkTest.ok ? 'var(--text)' : 'var(--danger, #dc2626)' }}>
+                  {thinkTest.ok ? `Google answered in ${thinkTest.ms} ms (${thinkTest.model}): ${thinkTest.answer}` : (thinkTest.detail || 'The test failed.')}
+                </div>
+              )}
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 260px' }}>Speak with
                   <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })}>
                     {data.settings.sources.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                   </select>
                 </label>
-                {form.source === 'gemini' && (<>
+                {usesGoogle && (
                   <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 260px' }}>Google Gemini API key {data.settings.gemini_key_saved ? '(saved; type only to replace it)' : '(not saved yet)'}
                     <input className="senda-input" type="password" autoComplete="new-password" style={{ width: '100%', marginTop: 4 }} value={form.gemini_api_key}
                       placeholder={data.settings.gemini_key_saved ? '••••••••••••' : 'Paste the key'} onChange={(e) => setForm({ ...form, gemini_api_key: e.target.value })} />
                   </label>
+                )}
+                {form.source === 'gemini' && (<>
                   <label style={{ fontSize: 12, color: 'var(--muted)', flex: '0 1 130px' }}>Gender
                     <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={gender} onChange={(e) => {
                       const g = e.target.value; setGender(g);
@@ -18600,7 +18657,7 @@ function VoiceSpeechServicesTab() {
                 </>)}
                 <button className="senda-btn senda-btn-primary" onClick={saveSettings} disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
               </div>
-              {form.source === 'gemini' && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>Google bills this key for every sentence spoken. Use "Speak it" below to hear a voice before saving.</div>}
+              {usesGoogle && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>Google bills this key for what it listens to, thinks and speaks. Use "Speak it" below to hear a voice before saving.</div>}
               {saved && <div style={{ fontSize: 12, color: 'var(--success, #16a34a)', marginTop: 8 }}>{saved}</div>}
             </div>
           )}
