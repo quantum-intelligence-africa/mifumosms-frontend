@@ -70,10 +70,6 @@ export function Section({
   );
 }
 
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB]">{children}</p>;
-}
-
 export function H2({ id, children, className }: { id?: string; children: ReactNode; className?: string }) {
   return (
     <h2 id={id} className={cn("text-3xl font-bold tracking-tight text-[#0B1B3F] sm:text-4xl", className)}>

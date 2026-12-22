@@ -18,7 +18,7 @@ All colors MUST be HSL for consistency and theming.
         /* Card & Container Colors - Multiple depths */
         --card: 0 0% 100%;
         --card-foreground: 0 0% 0%;
-        --card-glass: 0 0% 100% / 0.7;
+        --card-glass: 0 0% 100% / 0.92;
         --card-elevated: 0 0% 100%;
 
         /* Popover & Overlay Colors */
@@ -32,23 +32,19 @@ All colors MUST be HSL for consistency and theming.
         --primary-dark: 221 88% 43%;
         --primary-hover: 221 83% 48%;
 
-        /* Secondary Brand Colors - Refined orange */
-        --secondary: 25 95% 53%;
-        --secondary-foreground: 0 0% 100%;
-        --secondary-light: 25 90% 63%;
-        --secondary-dark: 25 100% 43%;
-        --secondary-hover: 25 95% 48%;
+        /* Secondary - quiet slate surface (shadcn semantics: secondary buttons/badges,
+           progress + slider tracks). Must stay neutral, never a loud accent. */
+        --secondary: 220 14% 91%;
+        --secondary-foreground: 222 24% 12%;
+        --secondary-light: 220 14% 94%;
+        --secondary-dark: 220 13% 84%;
+        --secondary-hover: 220 14% 87%;
 
         /* Success Colors */
         --success: 142 71% 45%;
         --success-foreground: 0 0% 100%;
         --success-light: 142 66% 55%;
         --success-hover: 142 71% 40%;
-
-        /* Earth Tone Accents - More refined */
-        --earth-clay: 25 42% 58%;
-        --earth-terracotta: 15 62% 53%;
-        --earth-sand: 45 22% 78%;
 
         /* Muted & Text Colors - Better hierarchy */
         --muted: 220 14% 93%;
@@ -83,7 +79,6 @@ All colors MUST be HSL for consistency and theming.
 
         /* Gradients - Subtle and refined */
         --gradient-primary: linear-gradient(135deg, hsl(221 83% 53%), hsl(221 78% 63%));
-        --gradient-secondary: linear-gradient(135deg, hsl(25 95% 53%), hsl(25 90% 63%));
         --gradient-surface: linear-gradient(180deg, hsl(220 20% 96%), hsl(220 14% 94%));
         --gradient-glass: linear-gradient(135deg, hsl(0 0% 97% / 0.75), hsl(0 0% 97% / 0.5));
 
@@ -127,7 +122,7 @@ All colors MUST be HSL for consistency and theming.
         /* Card & Container Colors - Multiple depths */
         --card: 222 24% 10%;
         --card-foreground: 0 0% 100%;
-        --card-glass: 222 24% 10% / 0.7;
+        --card-glass: 222 24% 10% / 0.92;
         --card-elevated: 222 22% 12%;
 
         /* Popover & Overlay Colors */
@@ -141,23 +136,18 @@ All colors MUST be HSL for consistency and theming.
         --primary-dark: 221 88% 43%;
         --primary-hover: 221 83% 58%;
 
-        /* Secondary Brand Colors */
-        --secondary: 25 95% 53%;
-        --secondary-foreground: 0 0% 100%;
-        --secondary-light: 25 90% 63%;
-        --secondary-dark: 25 100% 43%;
-        --secondary-hover: 25 95% 58%;
+        /* Secondary - quiet slate surface (dark) */
+        --secondary: 222 18% 16%;
+        --secondary-foreground: 0 0% 98%;
+        --secondary-light: 222 18% 20%;
+        --secondary-dark: 222 18% 12%;
+        --secondary-hover: 222 18% 21%;
 
         /* Success Colors */
         --success: 142 71% 45%;
         --success-foreground: 0 0% 100%;
         --success-light: 142 66% 55%;
         --success-hover: 142 71% 50%;
-
-        /* Earth Tone Accents - Adjusted for dark */
-        --earth-clay: 25 38% 62%;
-        --earth-terracotta: 15 58% 57%;
-        --earth-sand: 45 18% 65%;
 
         /* Muted & Text Colors - Better hierarchy */
         --muted: 222 20% 13%;
@@ -192,7 +182,6 @@ All colors MUST be HSL for consistency and theming.
 
         /* Gradients - Subtle dark gradients */
         --gradient-primary: linear-gradient(135deg, hsl(221 83% 53%), hsl(221 78% 63%));
-        --gradient-secondary: linear-gradient(135deg, hsl(25 95% 53%), hsl(25 90% 63%));
         --gradient-surface: linear-gradient(180deg, hsl(222 25% 9%), hsl(222 20% 11%));
         --gradient-glass: linear-gradient(135deg, hsl(222 24% 10% / 0.7), hsl(222 24% 10% / 0.5));
 
@@ -230,12 +219,11 @@ All colors MUST be HSL for consistency and theming.
 
     body {
         @apply bg-background text-foreground font-sans antialiased;
-        font-family: Inter, system-ui, sans-serif;
+        font-family: "Instrument Sans", system-ui, sans-serif;
         font-size: 13px;
         line-height: 1.5;
         letter-spacing: -0.005em;
         color: #000000;
-        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
         text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -272,39 +260,29 @@ All colors MUST be HSL for consistency and theming.
         color: #ffffff;
     }
 
-    /* Global premium scrollbar for all pages and scroll containers */
+    /* Quiet, native-feeling scrollbars everywhere. */
     * {
         scrollbar-width: thin;
-        scrollbar-color: hsl(var(--primary) / 0.65) hsl(var(--muted) / 0.35);
+        scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
     }
 
     *::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
+        width: 8px;
+        height: 8px;
     }
 
     *::-webkit-scrollbar-track {
-        background: hsl(var(--muted) / 0.35);
-        border-radius: 999px;
+        background: transparent;
     }
 
     *::-webkit-scrollbar-thumb {
-        background: linear-gradient(
-            180deg,
-            hsl(var(--primary) / 0.85),
-            hsl(var(--primary) / 0.55)
-        );
+        background: hsl(var(--muted-foreground) / 0.3);
         border-radius: 999px;
         border: 2px solid hsl(var(--background));
-        box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.15);
     }
 
     *::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(
-            180deg,
-            hsl(var(--primary-light) / 0.95),
-            hsl(var(--primary) / 0.75)
-        );
+        background: hsl(var(--muted-foreground) / 0.5);
     }
 
     *::-webkit-scrollbar-corner {
@@ -317,9 +295,9 @@ All colors MUST be HSL for consistency and theming.
     h4,
     h5,
     h6 {
-        font-family: Inter, system-ui, sans-serif;
+        font-family: "Schibsted Grotesk", "Instrument Sans", system-ui, sans-serif;
         font-weight: 700;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.015em;
         line-height: 1.3;
         color: #000000;
     }
@@ -498,21 +476,20 @@ All colors MUST be HSL for consistency and theming.
 
 @layer components {
 
-    /* Glass Effect Utility Classes - Refined */
+    /* Card surfaces. Historically glassmorphism; now near-opaque, calm cards.
+       Class names kept so existing call sites don't change. */
     .glass {
         background: hsl(var(--card-glass));
-        backdrop-filter: blur(20px) saturate(180%);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
-        border: 1px solid hsl(var(--glass-border));
-        box-shadow: var(--shadow-glass), inset 0 1px 0 0 hsl(0 0% 100% / 0.1);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid hsl(var(--border-subtle));
+        box-shadow: var(--shadow-xs);
     }
 
     .glass-subtle {
         background: hsl(var(--card-glass));
-        backdrop-filter: blur(12px) saturate(160%);
-        -webkit-backdrop-filter: blur(12px) saturate(160%);
         border: 1px solid hsl(var(--border-subtle));
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--shadow-xs);
     }
 
     /* Refined gradient backgrounds */
@@ -532,10 +509,6 @@ All colors MUST be HSL for consistency and theming.
         -webkit-mask-composite: xor;
         mask-composite: exclude;
         opacity: 0.5;
-    }
-
-    .gradient-secondary {
-        background: var(--gradient-secondary);
     }
 
     .gradient-surface {
@@ -591,44 +564,11 @@ All colors MUST be HSL for consistency and theming.
         background-color: hsl(var(--foreground));
     }
 
-    /* Premium scrollbar with better visual feedback */
+    /* Kept for existing call sites: same quiet scrollbar as the global one. */
     .scrollbar-premium {
         scrollbar-width: thin;
-        scrollbar-color: hsl(var(--primary) / 0.65) hsl(var(--muted) / 0.35);
+        scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
         scroll-behavior: smooth;
-    }
-
-    .scrollbar-premium::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
-    }
-
-    .scrollbar-premium::-webkit-scrollbar-track {
-        background: hsl(var(--muted) / 0.35);
-        border-radius: 999px;
-    }
-
-    .scrollbar-premium::-webkit-scrollbar-thumb {
-        background: linear-gradient(
-            180deg,
-            hsl(var(--primary) / 0.85),
-            hsl(var(--primary) / 0.55)
-        );
-        border-radius: 999px;
-        border: 2px solid hsl(var(--background));
-        box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.15);
-    }
-
-    .scrollbar-premium::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(
-            180deg,
-            hsl(var(--primary-light) / 0.95),
-            hsl(var(--primary) / 0.75)
-        );
-    }
-
-    .scrollbar-premium::-webkit-scrollbar-corner {
-        background: transparent;
     }
 
     /* Ensure notification dropdown appears above all content */
@@ -641,189 +581,6 @@ All colors MUST be HSL for consistency and theming.
         z-index: 10000 !important;
     }
 
-    /* ─── Modern Responsive Design Utilities ─── */
-
-    /* Responsive Card System */
-    .card-responsive {
-        @apply rounded-xl border-2 border-gray-200 bg-white shadow-md hover:shadow-lg transition-shadow duration-300;
-    }
-
-    .card-elevated {
-        @apply rounded-2xl border-2 border-gray-300 bg-white shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1;
-    }
-
-    /* Responsive Form Elements */
-    .input-responsive {
-        @apply h-10 sm:h-12 text-sm sm:text-base rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200;
-    }
-
-    .button-responsive {
-        @apply h-10 sm:h-12 px-4 sm:px-6 text-sm sm:text-base font-semibold rounded-lg transition-all duration-300 shadow-md hover:shadow-lg;
-    }
-
-    .button-primary {
-        @apply bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white;
-    }
-
-    .button-secondary {
-        @apply border-2 border-gray-300 hover:bg-gray-100 text-gray-900;
-    }
-
-    .button-success {
-        @apply bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white;
-    }
-
-    /* Responsive Typography */
-    .heading-responsive {
-        @apply text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900;
-    }
-
-    .subheading-responsive {
-        @apply text-base sm:text-lg lg:text-xl font-semibold text-gray-800;
-    }
-
-    .text-responsive {
-        @apply text-sm sm:text-base text-gray-700;
-    }
-
-    .text-small {
-        @apply text-xs sm:text-sm text-gray-600;
-    }
-
-    /* Spacing utilities */
-    .px-responsive {
-        @apply px-3 sm:px-4 md:px-5 lg:px-6;
-    }
-
-    .py-responsive {
-        @apply py-3 sm:py-4 md:py-5 lg:py-6;
-    }
-
-    .gap-responsive {
-        @apply gap-2 sm:gap-3 md:gap-4 lg:gap-5;
-    }
-
-    /* Grid layouts */
-    .grid-responsive-2 {
-        @apply grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4;
-    }
-
-    .grid-responsive-3 {
-        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4;
-    }
-
-    .grid-responsive-4 {
-        @apply grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3;
-    }
-
-    /* Badge styles */
-    .badge-responsive {
-        @apply px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm font-semibold rounded-full;
-    }
-
-    /* Border utilities */
-    .border-subtle {
-        @apply border-2 border-gray-200;
-    }
-
-    .border-highlight {
-        @apply border-2 border-blue-300;
-    }
-
-    .border-success {
-        @apply border-2 border-emerald-300;
-    }
-
-    .border-error {
-        @apply border-2 border-red-300;
-    }
-
-    /* Shadow utilities */
-    .shadow-gentle {
-        @apply shadow-sm;
-    }
-
-    .shadow-elevated {
-        @apply shadow-lg shadow-blue-100/50;
-    }
-
-    /* Gradient backgrounds */
-    .bg-gradient-blue {
-        @apply bg-gradient-to-r from-blue-600 to-indigo-600;
-    }
-
-    .bg-gradient-green {
-        @apply bg-gradient-to-r from-emerald-600 to-teal-600;
-    }
-
-    .bg-gradient-pink {
-        @apply bg-gradient-to-r from-red-600 to-pink-600;
-    }
-
-    .bg-gradient-purple {
-        @apply bg-gradient-to-r from-purple-500 to-pink-500;
-    }
-
-    /* Light background gradients */
-    .bg-light-blue {
-        @apply bg-gradient-to-br from-blue-50 to-indigo-50;
-    }
-
-    .bg-light-green {
-        @apply bg-gradient-to-br from-emerald-50 to-teal-50;
-    }
-
-    .bg-light-pink {
-        @apply bg-gradient-to-br from-red-50 to-pink-50;
-    }
-
-    .bg-light-purple {
-        @apply bg-gradient-to-br from-purple-50 to-pink-50;
-    }
-
-    /* Animation classes */
-    @keyframes slideInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-
-    @keyframes scaleIn {
-        from {
-            opacity: 0;
-            transform: scale(0.95);
-        }
-        to {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
-
-    .animate-slide-in-up {
-        animation: slideInUp 0.3s ease-out;
-    }
-
-    .animate-fade-in {
-        animation: fadeIn 0.2s ease-out;
-    }
-
-    .animate-scale-in {
-        animation: scaleIn 0.2s ease-out;
-    }
 }
 
 

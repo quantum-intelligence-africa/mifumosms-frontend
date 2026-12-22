@@ -551,7 +551,7 @@ const Analytics = () => {
               <Card className="glass border-0">
                 <CardHeader className="p-3">
                   <CardTitle className="flex items-center gap-2 text-sm">
-                    <PieChart className="w-4 h-4 text-secondary" />
+                    <PieChart className="w-4 h-4 text-primary" />
                     {tx("SMS by how they were sent", "SMS kwa njia ya kutuma")}
                   </CardTitle>
                 </CardHeader>
@@ -621,7 +621,7 @@ const Analytics = () => {
             {partialNote}
             {/* One campaign, when the page was opened from it (?campaign=<id>) */}
             {selectedCampaign && data.campaignDetail && (
-              <Card className="glass border-0 border-l-4 border-primary">
+              <Card className="glass border-0">
                 <CardHeader className="p-3">
                   <CardTitle className="flex items-center justify-between gap-2 text-sm">
                     <span className="truncate">{data.campaignDetail.campaign_name}</span>
@@ -984,8 +984,8 @@ const Analytics = () => {
                             key={category.id}
                             className={`glass border-0 cursor-pointer transition-all duration-200 ${
                               currentCategory === category.id
-                                ? 'border-l-4 border-t-4 border-primary bg-primary/5 shadow-lg'
-                                : 'hover:shadow-lg'
+                                ? 'ring-1 ring-primary bg-primary/5'
+                                : 'hover:shadow-md'
                             }`}
                             onClick={() => setCurrentCategory(category.id)}
                           >

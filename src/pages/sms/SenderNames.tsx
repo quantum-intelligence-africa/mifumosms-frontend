@@ -1322,7 +1322,7 @@ const SenderNames = () => {
               </div>
 
               {/* Error Card */}
-              <Card className="p-4 glass border-l-4 border-destructive">
+              <Card className="p-4 glass border border-destructive/30 bg-destructive/5">
                 <div className="flex gap-3">
                   <AlertTriangle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
                    <div>

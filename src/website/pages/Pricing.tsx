@@ -106,7 +106,7 @@ function CallCenterPlans() {
                 <div className="mt-4 min-h-[56px]">
                   {p.price !== null ? (
                     <>
-                      <p className="text-2xl font-extrabold tabular-nums text-[#0B1B3F]">{fmtTZS(p.price)}</p>
+                      <p className="text-2xl font-bold tabular-nums text-[#0B1B3F]">{fmtTZS(p.price)}</p>
                       <p className="text-xs text-[#5B6575]">{tr("per month, billed monthly", "kwa mwezi, hulipwa kila mwezi")}</p>
                     </>
                   ) : p.pending ? (
@@ -151,7 +151,7 @@ function CallCenterPlans() {
             <h3 className="flex items-center gap-2 text-lg font-semibold text-[#0B1B3F]">
               <Rocket className="h-5 w-5 text-[#2563EB]" aria-hidden /> {tr("One-time onboarding fee", "Ada ya kuanza (mara moja)")}
             </h3>
-            <p className="mt-1 text-2xl font-extrabold text-[#0B1B3F]">
+            <p className="mt-1 text-2xl font-bold text-[#0B1B3F]">
               {ONBOARDING_FEE.amount !== null ? fmtTZS(ONBOARDING_FEE.amount) : tr("Amount to be confirmed", "Kiasi kitathibitishwa")}
             </p>
           </div>

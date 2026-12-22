@@ -163,7 +163,7 @@ const NotificationDropdown = ({ className }: NotificationDropdownProps) => {
                     key={notification.id || `notification-${index}`}
                     className={cn(
                       "p-4 hover:bg-gray-50 cursor-pointer transition-colors",
-                      notification.is_unread && "bg-blue-50 border-l-4 border-l-blue-500"
+                      notification.is_unread && "bg-blue-50"
                     )}
                     onClick={() => handleNotificationClick(notification)}
                   >

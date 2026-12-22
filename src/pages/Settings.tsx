@@ -3051,7 +3051,7 @@ const Settings = () => {
                 </div>
 
                 {waProvider === "meta" ? (
-                <Card className="glass border-0 bg-blue-50/50 dark:bg-blue-950/20 border-l-4 border-blue-500">
+                <Card className="glass border-0 bg-blue-50/50 dark:bg-blue-950/20">
                   <CardContent className="p-3">
                     <div className="space-y-2 text-xs text-text-subtle">
                       <p><strong>{t("pg.Settings.0173")}</strong> {t("pg.Settings.0174")}</p>
@@ -3063,7 +3063,7 @@ const Settings = () => {
                   </CardContent>
                 </Card>
                 ) : (
-                <Card className="glass border-0 bg-blue-50/50 dark:bg-blue-950/20 border-l-4 border-blue-500">
+                <Card className="glass border-0 bg-blue-50/50 dark:bg-blue-950/20">
                   <CardContent className="p-3">
                     <p className="text-xs text-text-subtle leading-relaxed">{t("pages.ai_agents.whatsapp.ghala_hint" as any)}</p>
                   </CardContent>
@@ -3091,7 +3091,7 @@ const Settings = () => {
     if (user?.is_partina) {
       return (
         <div className="space-y-4">
-          <Card className="glass border-0 border-l-4 border-green-500">
+          <Card className="glass border-0 bg-green-50/50 dark:bg-green-950/20">
             <CardContent className="p-3">
               <div className="flex items-start gap-3">
                 <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
@@ -3343,8 +3343,8 @@ const Settings = () => {
                             key={category.id}
                             className={`glass border-0 cursor-pointer transition-all duration-200 ${
                               currentCategory === category.id
-                                ? 'border-l-4 border-t-4 border-primary bg-primary/5 shadow-lg'
-                                : 'hover:shadow-lg'
+                                ? 'ring-1 ring-primary bg-primary/5'
+                                : 'hover:shadow-md'
                             }`}
                             onClick={() => setCurrentCategory(category.id)}
                           >

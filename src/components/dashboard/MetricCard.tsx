@@ -79,7 +79,7 @@ export function MetricCard({
       <Card className="p-3 sm:p-4 lg:p-5 glass hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-border-subtle group min-h-[100px] sm:min-h-[110px]">
         <div className="flex items-center gap-3 sm:gap-4 h-full">
           {/* Icon on the left */}
-          <div className="p-2 sm:p-2.5 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 flex-shrink-0 group-hover:scale-110 transition-transform">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-primary/10 flex-shrink-0">
             <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
           </div>
 

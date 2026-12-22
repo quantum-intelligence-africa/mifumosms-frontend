@@ -612,7 +612,7 @@ const Smsactivation = () => {
                 {/* Submit Button */}
                 <Button
                   type="submit"
-                  className="w-full h-10 text-sm font-semibold bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 rounded-lg"
+                  className="w-full h-10 text-sm font-semibold rounded-lg"
                   disabled={isLoading || token.length !== 6}
                 >
                   {isLoading ? t("auth.sms_activation.activating") : t("auth.sms_activation.activate_account")}
@@ -840,7 +840,7 @@ const Smsactivation = () => {
 
                 <Button
                   type="submit"
-                  className="w-full h-10 text-sm font-semibold bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 rounded-lg"
+                  className="w-full h-10 text-sm font-semibold rounded-lg"
                   disabled={isLoading || token.length !== 6}
                 >
                   {isLoading ? t("auth.sms_activation.activating") : t("auth.sms_activation.activate_account")}

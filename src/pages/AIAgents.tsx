@@ -1491,7 +1491,7 @@ export default function AIAgents() {
             </header>
 
             <div className="relative bg-card dark:bg-card/95 rounded-xl sm:rounded-2xl border border-border dark:border-border/60 shadow-[0_1px_4px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.3)] overflow-hidden mb-4 sm:mb-5 md:mb-6">
-              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-500 via-violet-500 to-indigo-500" />
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-primary" />
 
               <div className="flex flex-col lg:flex-row">
                 <div className="flex-1 px-3 sm:px-5 pt-3.5 sm:pt-6 pb-3.5 sm:pb-5 lg:py-6 lg:pr-0">
@@ -2154,7 +2154,7 @@ export default function AIAgents() {
                       ═══════════════════════════════════════════ */}
                   <div className="hidden md:block">
                   {/* ── Generate with AI ─────────────────────────────── */}
-                  <div className="mb-3 rounded-xl border border-violet-300 dark:border-violet-400/40 bg-gradient-to-br from-violet-600/10 dark:from-violet-400/20 to-indigo-600/10 dark:to-indigo-400/20 p-4 sm:p-5 md:p-6">
+                  <div className="mb-3 rounded-xl border border-violet-200 dark:border-violet-400/30 bg-violet-50/60 dark:bg-violet-900/10 p-4 sm:p-5 md:p-6">
                     <div className="mb-3 sm:mb-4 flex items-start gap-3">
                       <div className="min-w-0">
                         <p className="text-xs sm:text-sm md:text-base font-bold text-violet-700 dark:text-violet-300 leading-tight">{t("pages.ai_agents.builder.generate.title" as any)}</p>

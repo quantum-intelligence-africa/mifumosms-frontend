@@ -28,7 +28,7 @@ export function TierCards({ tiers, unit, ctaTo, ctaLabel }: { tiers: Tier[]; uni
               )}
               <h3 className="text-xl font-bold text-[#0B1B3F]">{t.name}</h3>
               <p className="mt-1 text-sm text-[#4B5565]">{t.summary}</p>
-              <p className="mt-5 text-3xl font-extrabold tabular-nums text-[#0B1B3F]">
+              <p className="mt-5 text-3xl font-bold tabular-nums text-[#0B1B3F]">
                 TZS {t.rate}
                 <span className="text-base font-semibold text-[#5B6575]"> / {unit}</span>
               </p>
@@ -85,7 +85,7 @@ export function SmsCalculator() {
       </div>
       <div className="rounded-2xl bg-[#F5F6F8] p-5" aria-live="polite">
         <p className="text-sm text-[#5B6575]">{tr("Total cost", "Gharama jumla")}</p>
-        <p className="text-4xl font-extrabold tabular-nums text-[#0B1B3F]">{n && !below ? fmtTZS(n * rate) : "—"}</p>
+        <p className="text-4xl font-bold tabular-nums text-[#0B1B3F]">{n && !below ? fmtTZS(n * rate) : "—"}</p>
         <p className="mt-1 text-sm text-[#3F4A5A]">
           {n && !below
             ? tr(`${nFmt} SMS at TZS ${rate} each`, `SMS ${nFmt} kwa TZS ${rate} kila moja`)
