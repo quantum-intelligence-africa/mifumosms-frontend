@@ -277,6 +277,116 @@ export function usersCsvPath(range: RangeKey): string {
   return `${A.USERS}?range=${range}&export=csv`;
 }
 
+// ---- All Pages & Locations (registry inventory) ---------------------------
+export interface InventoryPageRow {
+  route: string;
+  platform: string;
+  name: string;
+  feature: string;
+  subfeature: string;
+  status: string;
+  is_public: boolean;
+  is_dynamic: boolean;
+  auto_classified: boolean;
+  exclusion_reason: string;
+  first_discovered: string | null;
+  views: number;
+  actions: number;
+  unique_users: number;
+  unique_visitors: number;
+  avg_active_seconds: number;
+  last_visited: string | null;
+}
+export interface PagesInventory {
+  range: string;
+  platform: string;
+  results: InventoryPageRow[];
+  count: number;
+  page: number;
+  page_size: number;
+}
+export async function loadPagesInventory(
+  range: RangeKey,
+  opts: { platform?: string; feature?: string; status?: string; search?: string; page?: number } = {}
+): Promise<PagesInventory> {
+  const p = new URLSearchParams({ range, platform: opts.platform || "web" });
+  if (opts.feature) p.set("feature", opts.feature);
+  if (opts.status) p.set("status", opts.status);
+  if (opts.search) p.set("search", opts.search);
+  if (opts.page) p.set("page", String(opts.page));
+  return get(`${A.PAGES_INVENTORY}?${p.toString()}`);
+}
+
+export interface PageDetail {
+  route: string;
+  platform: string;
+  registered: boolean;
+  name: string;
+  feature: string;
+  subfeature: string;
+  status: string;
+  views: number;
+  actions: number;
+  unique_users: number;
+  unique_visitors: number;
+  avg_active_seconds: number;
+  first_visit: string | null;
+  last_visit: string | null;
+  devices: { key: string; count: number }[];
+  platforms: { key: string; count: number }[];
+  prev_pages: { route: string; count: number }[];
+  next_pages: { route: string; count: number }[];
+  trend: { date: string; views: number; actions: number }[];
+}
+export async function loadPageDetail(range: RangeKey, route: string, platform = "web"): Promise<PageDetail> {
+  const p = new URLSearchParams({ range, route, platform });
+  return get(`${A.PAGE_DETAIL}?${p.toString()}`);
+}
+
+export interface Engagement {
+  total_sessions: number;
+  total_active_seconds: number;
+  avg_active_seconds: number;
+  avg_page_views: number;
+  distribution: { bucket: string; sessions: number }[];
+  by_feature: { feature: string; avg_active_seconds: number; sessions: number }[];
+  series: ActiveUsersPoint[];
+}
+export async function loadEngagement(range: RangeKey): Promise<Engagement> {
+  return get(`${A.ENGAGEMENT}?range=${range}`);
+}
+
+export interface JourneyStep {
+  event_name: string;
+  category: string;
+  feature: string;
+  subfeature: string;
+  route: string;
+  path: string;
+  ts: string;
+}
+export interface Journey {
+  session: {
+    session_id: number;
+    identity: string;
+    is_authenticated: boolean;
+    role: string;
+    platform: string;
+    device: string;
+    browser: string;
+    os: string;
+    started_at: string;
+    ended_at: string | null;
+    active_seconds: number;
+    page_views: number;
+    events: number;
+  };
+  steps: JourneyStep[];
+}
+export async function loadJourney(sessionId: number): Promise<Journey> {
+  return get(`${A.JOURNEY}?session=${sessionId}`);
+}
+
 export function secondsToHuman(total: number): string {
   if (!total || total < 0) return "0s";
   const h = Math.floor(total / 3600);

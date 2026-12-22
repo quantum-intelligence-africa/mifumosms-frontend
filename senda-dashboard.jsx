@@ -30101,6 +30101,155 @@ function ubFeat(f){ return UB_FEATURE_LABELS[f] || (f ? f.replace(/_/g,' ').repl
 function ubSecs(s){ s=Math.max(0, Math.round(s||0)); if(s<60) return `${s}s`; const m=Math.floor(s/60); if(m<60) return `${m}m ${s%60}s`; const h=Math.floor(m/60); return `${h}h ${m%60}m`; }
 function ubPct(v){ return `${Math.round((v||0)*100)}%`; }
 function ubNum(n){ return (n==null?0:n).toLocaleString(); }
+function ubWhen(iso){ if(!iso) return '—'; try{ const d=new Date(iso); const diff=(Date.now()-d.getTime())/1000; if(diff<60) return 'just now'; if(diff<3600) return `${Math.floor(diff/60)}m ago`; if(diff<86400) return `${Math.floor(diff/3600)}h ago`; if(diff<2592000) return `${Math.floor(diff/86400)}d ago`; return d.toLocaleDateString(); }catch{ return '—'; } }
+const UB_STATUS = {
+  active:{label:'Active',color:GREEN,bg:'#ecfdf5'},
+  unclassified:{label:'Unclassified',color:ORANGE,bg:'#fff7ed'},
+  excluded:{label:'Excluded',color:'#94a3b8',bg:'#f1f5f9'},
+  inactive:{label:'Inactive',color:AMBER,bg:'#fffbeb'},
+  inaccessible:{label:'Inaccessible',color:RED,bg:'#fef2f2'},
+  unknown:{label:'Unknown',color:'#94a3b8',bg:'#f1f5f9'},
+};
+function UbStatusBadge({ status }){
+  const s = UB_STATUS[status] || UB_STATUS.unknown;
+  return <span style={{display:'inline-flex',alignItems:'center',gap:5,fontSize:10.5,fontWeight:700,color:s.color,background:s.bg,border:`1px solid ${s.color}33`,borderRadius:20,padding:'2px 9px',whiteSpace:'nowrap'}}><span style={{width:6,height:6,borderRadius:'50%',background:s.color}}/>{s.label}</span>;
+}
+function UbField({ label, children }){
+  return <div style={{display:'flex',flexDirection:'column',gap:5}}><div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.08em'}}>{label}</div>{children}</div>;
+}
+const UB_SELECT_STYLE = { height:30, padding:'0 8px', borderRadius:8, border:'1px solid #e2e8f0', background:'#fff', color:'#475569', fontSize:12, fontWeight:600, cursor:'pointer' };
+const UB_INPUT_STYLE = { height:30, padding:'0 10px', borderRadius:8, border:'1px solid #e2e8f0', background:'#fff', color:'#475569', fontSize:12, minWidth:160 };
+
+function UbPager({ meta, page, onPage }){
+  if (!meta) return null;
+  const total = meta.count || 0;
+  const size = meta.page_size || 25;
+  const pages = Math.max(1, Math.ceil(total / size));
+  if (pages <= 1) return <div style={{fontSize:11,color:'#94a3b8'}}>{ubNum(total)} total</div>;
+  return (
+    <div style={{display:'flex',alignItems:'center',gap:10,fontSize:12,color:'#64748b'}}>
+      <button className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page<=1} onClick={()=>onPage(page-1)}>← Prev</button>
+      <span>Page {page} of {pages} · {ubNum(total)} total</span>
+      <button className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page>=pages} onClick={()=>onPage(page+1)}>Next →</button>
+    </div>
+  );
+}
+
+function UbClassifyModal({ row, onClose, onSubmit }){
+  const [feature, setFeature] = useState(row.feature || '');
+  const [subfeature, setSubfeature] = useState(row.subfeature || '');
+  const [name, setName] = useState(row.name || '');
+  const [status, setStatus] = useState(row.status === 'unclassified' ? 'active' : row.status);
+  const [reason, setReason] = useState(row.exclusion_reason || '');
+  const save = () => onSubmit({
+    route: row.route, platform: row.platform, feature, subfeature, name, status,
+    exclusion_reason: status === 'excluded' ? reason : '',
+  });
+  return (
+    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+      <div onClick={e=>e.stopPropagation()} className="senda-card" style={{width:'100%',maxWidth:460,padding:22}}>
+        <div style={{fontSize:15,fontWeight:700,color:'var(--text)',marginBottom:4}}>Classify page</div>
+        <div style={{fontFamily:'monospace',fontSize:12,color:'#64748b',marginBottom:16,wordBreak:'break-all'}}>{row.route} <span style={{color:'#94a3b8'}}>[{row.platform}]</span></div>
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          <UbField label="Display name"><input style={{...UB_INPUT_STYLE,width:'100%'}} value={name} onChange={e=>setName(e.target.value)}/></UbField>
+          <UbField label="Feature">
+            <select style={{...UB_SELECT_STYLE,width:'100%'}} value={feature} onChange={e=>setFeature(e.target.value)}>
+              <option value="">— unclassified —</option>
+              {Object.keys(UB_FEATURE_LABELS).filter(k=>k!=='other').map(k=><option key={k} value={k}>{ubFeat(k)}</option>)}
+            </select>
+          </UbField>
+          <UbField label="Subfeature"><input style={{...UB_INPUT_STYLE,width:'100%'}} value={subfeature} onChange={e=>setSubfeature(e.target.value)} placeholder="e.g. Delivery Reports"/></UbField>
+          <UbField label="Status">
+            <select style={{...UB_SELECT_STYLE,width:'100%'}} value={status} onChange={e=>setStatus(e.target.value)}>
+              <option value="active">Active</option><option value="unclassified">Unclassified</option>
+              <option value="excluded">Excluded (not counted)</option><option value="inaccessible">Inaccessible</option>
+            </select>
+          </UbField>
+          {status==='excluded' && <UbField label="Exclusion reason"><input style={{...UB_INPUT_STYLE,width:'100%'}} value={reason} onChange={e=>setReason(e.target.value)} placeholder="why is this not a trackable page?"/></UbField>}
+        </div>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:20}}>
+          <button className="senda-btn senda-btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="senda-btn" onClick={save} style={{background:BRAND,color:'#fff',border:'none'}}>Save</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function UbPageDrawer({ data, onClose }){
+  const d = data || {};
+  return (
+    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:1000,display:'flex',justifyContent:'flex-end'}}>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:520,height:'100%',background:'#fff',overflowY:'auto',padding:24,boxShadow:'-8px 0 24px rgba(0,0,0,.12)'}}>
+        {d.loading ? <LoadingState label="Loading page…"/> : (
+          <>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,marginBottom:4}}>
+              <div style={{fontSize:16,fontWeight:700,color:'var(--text)'}}>{d.name||d.route}</div>
+              <button onClick={onClose} style={{border:'none',background:'none',cursor:'pointer',fontSize:22,lineHeight:1,color:'#94a3b8'}}>×</button>
+            </div>
+            <div style={{fontFamily:'monospace',fontSize:12,color:'#64748b',marginBottom:12,wordBreak:'break-all'}}>{d.route} <span style={{color:'#94a3b8'}}>[{d.platform}]</span></div>
+            <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:16}}>
+              <UbStatusBadge status={d.status}/>
+              <span style={{fontSize:11,fontWeight:600,color:'#64748b',background:'#f1f5f9',borderRadius:20,padding:'2px 9px'}}>{ubFeat(d.feature)}{d.subfeature?` · ${d.subfeature}`:''}</span>
+            </div>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:18}}>
+              {[['Views',ubNum(d.views)],['Actions',ubNum(d.actions)],['Users',ubNum(d.unique_users)],['Visitors',ubNum(d.unique_visitors)],['Avg engaged',ubSecs(d.avg_active_seconds)],['Last visit',ubWhen(d.last_visit)]].map(([k,v])=>(
+                <div key={k} style={{background:'#f8fafc',borderRadius:10,padding:'10px 12px'}}><div style={{fontSize:18,fontWeight:700,color:'var(--text)'}}>{v}</div><div style={{fontSize:10.5,color:'#94a3b8',fontWeight:600}}>{k}</div></div>
+              ))}
+            </div>
+            {(d.prev_pages||[]).length>0 && <UbMiniList title="Came from" rows={d.prev_pages}/>}
+            {(d.next_pages||[]).length>0 && <UbMiniList title="Went to" rows={d.next_pages}/>}
+            {(d.devices||[]).length>0 && <UbMiniKV title="Devices" rows={d.devices}/>}
+            {(d.tenants||[]).length>0 && (
+              <div style={{marginTop:16}}>
+                <div style={{fontSize:12,fontWeight:700,color:'var(--text)',marginBottom:8}}>Tenants</div>
+                {d.tenants.map((t,i)=>(<div key={i} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'4px 0',borderBottom:'1px solid #f1f5f9'}}><span style={{color:'#475569'}}>{t.tenant_name}</span><span style={{fontWeight:600}}>{ubNum(t.views)}</span></div>))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+function UbMiniList({ title, rows }){
+  return <div style={{marginTop:12}}><div style={{fontSize:12,fontWeight:700,color:'var(--text)',marginBottom:6}}>{title}</div>{rows.map((r,i)=>(<div key={i} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'3px 0'}}><span style={{fontFamily:'monospace',color:'#64748b',maxWidth:360,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.route}</span><span style={{fontWeight:600}}>{ubNum(r.count)}</span></div>))}</div>;
+}
+function UbMiniKV({ title, rows }){
+  return <div style={{marginTop:12}}><div style={{fontSize:12,fontWeight:700,color:'var(--text)',marginBottom:6}}>{title}</div>{rows.map((r,i)=>(<div key={i} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'3px 0'}}><span style={{color:'#64748b'}}>{r.key}</span><span style={{fontWeight:600}}>{ubNum(r.count)}</span></div>))}</div>;
+}
+
+function UbJourneyDrawer({ data, onClose }){
+  const steps = data?.steps || [];
+  const s = data?.session || {};
+  return (
+    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:1000,display:'flex',justifyContent:'flex-end'}}>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:520,height:'100%',background:'#fff',overflowY:'auto',padding:24,boxShadow:'-8px 0 24px rgba(0,0,0,.12)'}}>
+        {data?.loading ? <LoadingState label="Loading journey…"/> : (
+          <>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,marginBottom:4}}>
+              <div style={{fontSize:16,fontWeight:700,color:'var(--text)'}}>{s.identity||'Session'}</div>
+              <button onClick={onClose} style={{border:'none',background:'none',cursor:'pointer',fontSize:22,lineHeight:1,color:'#94a3b8'}}>×</button>
+            </div>
+            <div style={{fontSize:12,color:'#64748b',marginBottom:16}}>{[s.role,s.platform,s.device,s.browser].filter(Boolean).join(' · ')} · {ubSecs(s.active_seconds)} engaged · {ubNum(s.page_views)} pages</div>
+            <div style={{position:'relative',paddingLeft:18}}>
+              {steps.map((st,i)=>(
+                <div key={i} style={{position:'relative',paddingBottom:14}}>
+                  <span style={{position:'absolute',left:-18,top:3,width:9,height:9,borderRadius:'50%',background:st.category==='navigation'?BRAND:GREEN}}/>
+                  {i<steps.length-1 && <span style={{position:'absolute',left:-14,top:12,bottom:0,width:1,background:'#e2e8f0'}}/>}
+                  <div style={{fontSize:12.5,fontWeight:600,color:'var(--text)'}}>{st.event_name}</div>
+                  <div style={{fontSize:11,color:'#64748b',fontFamily:'monospace',wordBreak:'break-all'}}>{st.route||st.path||''}{st.subfeature?` · ${st.subfeature}`:''}</div>
+                  <div style={{fontSize:10,color:'#94a3b8'}}>{st.ts ? new Date(st.ts).toLocaleTimeString() : ''}</div>
+                </div>
+              ))}
+              {steps.length===0 && <div style={{fontSize:12,color:'var(--muted)'}}>No recorded steps.</div>}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function UbPills({ value, onChange, options }){
   return (
@@ -30159,6 +30308,21 @@ function UserBehaviourTab(){
   const [dev, setDev] = useState(null);
   const [perf, setPerf] = useState(null);
   const [live, setLive] = useState(null);
+  // All Pages & Locations
+  const [pages, setPages] = useState(null);
+  const [pFilters, setPFilters] = useState({ platform:'web', feature:'', status:'', search:'' });
+  const [pPage, setPPage] = useState(1);
+  const [pageDetail, setPageDetail] = useState(null);
+  const [classifyRow, setClassifyRow] = useState(null);
+  // Users & Journeys
+  const [users, setUsers] = useState(null);
+  const [uPage, setUPage] = useState(1);
+  const [uSearch, setUSearch] = useState('');
+  const [journey, setJourney] = useState(null);
+  // Engagement + Coverage
+  const [eng, setEng] = useState(null);
+  const [cov, setCov] = useState(null);
+  const [covPlatform, setCovPlatform] = useState('');
 
   const scopeQ = useCallback((base) => {
     const sep = base.includes('?') ? '&' : '?';
@@ -30202,12 +30366,72 @@ function UserBehaviourTab(){
       adminFetch(scopeQ(`/api/analytics/admin/performance/?${rng}`), {}, onLogout)
         .then(p => { if (p.success) setPerf(p.data); else fail(p, 'Failed to load performance.'); })
         .catch(e=>setError(e.message)).finally(()=>setLoading(false));
+    } else if (view === 'engagement') {
+      adminFetch(scopeQ(`/api/analytics/admin/engagement/?${rng}`), {}, onLogout)
+        .then(e => { if (e.success) setEng(e.data); else fail(e, 'Failed to load engagement.'); })
+        .catch(e=>setError(e.message)).finally(()=>setLoading(false));
+    } else if (view === 'coverage') {
+      const q = covPlatform ? `?platform=${covPlatform}` : '';
+      adminFetch(`/api/analytics/admin/coverage/${q}`, {}, onLogout)
+        .then(c => { if (c.success) setCov(c.data); else fail(c, 'Failed to load coverage.'); })
+        .catch(e=>setError(e.message)).finally(()=>setLoading(false));
     } else if (view === 'live') {
       fetchLive(false);
+    } else {
+      setLoading(false);
     }
-  }, [view, range, tenantId, scopeQ, onLogout, fetchLive]);
+  }, [view, range, tenantId, scopeQ, onLogout, fetchLive, covPlatform]);
 
   useEffect(() => { load(); }, [load]);
+
+  // All Pages & Locations — its own fetch (filters + pagination)
+  const fetchPages = useCallback(() => {
+    setLoading(true); setError(null);
+    const p = pFilters;
+    const qp = new URLSearchParams({ range, platform: p.platform || 'all', page: String(pPage), page_size: '25' });
+    if (p.feature) qp.set('feature', p.feature);
+    if (p.status) qp.set('status', p.status);
+    if (p.search) qp.set('search', p.search);
+    adminFetch(scopeQ(`/api/analytics/admin/pages/?${qp.toString()}`), {}, onLogout)
+      .then(r => { if (r.success) setPages(r.data); else setError(r.error?.message || r.message || 'Failed to load pages.'); })
+      .catch(e=>setError(e.message)).finally(()=>setLoading(false));
+  }, [pFilters, pPage, range, scopeQ, onLogout]);
+  useEffect(() => { if (view === 'pages') fetchPages(); }, [view, fetchPages]);
+
+  // Users & Journeys — session list
+  const fetchUsers = useCallback(() => {
+    setLoading(true); setError(null);
+    const qp = new URLSearchParams({ range, page: String(uPage), page_size: '25' });
+    if (uSearch) qp.set('search', uSearch);
+    adminFetch(scopeQ(`/api/analytics/admin/users/?${qp.toString()}`), {}, onLogout)
+      .then(r => { if (r.success) setUsers(r.data); else setError(r.error?.message || r.message || 'Failed to load users.'); })
+      .catch(e=>setError(e.message)).finally(()=>setLoading(false));
+  }, [uPage, uSearch, range, scopeQ, onLogout]);
+  useEffect(() => { if (view === 'journeys') fetchUsers(); }, [view, fetchUsers]);
+
+  const openJourney = useCallback((sessionId) => {
+    setJourney({ loading:true, session_id:sessionId });
+    adminFetch(scopeQ(`/api/analytics/admin/journey/?session=${sessionId}`), {}, onLogout)
+      .then(r => { if (r.success) setJourney(r.data); else { setJourney(null); setError(r.error?.message || 'Failed to load journey.'); } })
+      .catch(e=>{ setJourney(null); setError(e.message); });
+  }, [scopeQ, onLogout]);
+
+  const openPageDetail = useCallback((route, platform) => {
+    setPageDetail({ loading:true, route });
+    const qp = new URLSearchParams({ range, route, platform: platform || 'web' });
+    adminFetch(scopeQ(`/api/analytics/admin/page-detail/?${qp.toString()}`), {}, onLogout)
+      .then(r => { if (r.success) setPageDetail(r.data); else { setPageDetail(null); setError(r.error?.message || 'Failed to load page.'); } })
+      .catch(e=>{ setPageDetail(null); setError(e.message); });
+  }, [range, scopeQ, onLogout]);
+
+  const submitClassify = useCallback((payload) => {
+    adminFetch('/api/analytics/admin/classify/', { method:'POST', body: JSON.stringify(payload) }, onLogout)
+      .then(r => {
+        if (r.success) { setClassifyRow(null); if (view==='coverage') load(); else fetchPages(); }
+        else setError(r.error?.message || r.message || 'Failed to classify page.');
+      })
+      .catch(e=>setError(e.message));
+  }, [onLogout, view, load, fetchPages]);
 
   // Live view auto-refreshes every 15s without a loading flash.
   useEffect(() => {
@@ -30264,9 +30488,13 @@ function UserBehaviourTab(){
         <UbPills value={view} onChange={setView} options={[
           {id:'overview',label:'Overview'},
           {id:'features',label:'Features'},
+          {id:'pages',label:'All Pages'},
+          {id:'journeys',label:'Journeys'},
+          {id:'engagement',label:'Engagement'},
           {id:'devices',label:'Devices'},
           {id:'performance',label:'Performance'},
           {id:'live',label:'Live'},
+          {id:'coverage',label:'Coverage'},
         ]}/>
       </div>
 
@@ -30429,6 +30657,215 @@ function UserBehaviourTab(){
             </>
           )}
 
+          {/* ── ALL PAGES & LOCATIONS ── */}
+          {view==='pages' && (
+            <>
+              <div className="senda-card" style={{padding:'12px 14px',marginBottom:14,display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end'}}>
+                <UbField label="Platform">
+                  <select style={UB_SELECT_STYLE} value={pFilters.platform} onChange={e=>{setPPage(1);setPFilters(f=>({...f,platform:e.target.value}));}}>
+                    <option value="web">Web</option><option value="android">Android</option><option value="ios">iOS</option><option value="all">All platforms</option>
+                  </select>
+                </UbField>
+                <UbField label="Feature">
+                  <select style={UB_SELECT_STYLE} value={pFilters.feature} onChange={e=>{setPPage(1);setPFilters(f=>({...f,feature:e.target.value}));}}>
+                    <option value="">All features</option>
+                    {Object.keys(UB_FEATURE_LABELS).filter(k=>k!=='other').map(k=><option key={k} value={k}>{ubFeat(k)}</option>)}
+                  </select>
+                </UbField>
+                <UbField label="Status">
+                  <select style={UB_SELECT_STYLE} value={pFilters.status} onChange={e=>{setPPage(1);setPFilters(f=>({...f,status:e.target.value}));}}>
+                    <option value="">Any status</option><option value="active">Active</option><option value="unclassified">Unclassified</option><option value="excluded">Excluded</option><option value="inaccessible">Inaccessible</option>
+                  </select>
+                </UbField>
+                <UbField label="Search (Enter)">
+                  <input style={UB_INPUT_STYLE} placeholder="route or name…" defaultValue={pFilters.search}
+                    onKeyDown={e=>{ if(e.key==='Enter'){ setPPage(1); setPFilters(f=>({...f,search:e.target.value.trim()})); } }}/>
+                </UbField>
+              </div>
+              <div style={{fontSize:11,color:'#94a3b8',marginBottom:8}}>Every discovered page is listed — including zero-activity and unclassified routes. Click a row for its detail; classify unclassified routes with the button.</div>
+              <div className="senda-table-wrap" style={{marginBottom:12}}>
+                <table className="senda-table">
+                  <thead><tr><th>Page</th><th>Route</th><th>Feature</th><th>Subfeature</th><th>Status</th><th>Users</th><th>Views</th><th>Actions</th><th>Avg</th><th>Last visit</th><th></th></tr></thead>
+                  <tbody>
+                    {(pages?.results||[]).map(p=>(
+                      <tr key={p.platform+p.route} style={{cursor:'pointer'}} onClick={()=>openPageDetail(p.route,p.platform)}>
+                        <td style={{fontWeight:600}}>{p.name||'—'}</td>
+                        <td style={{fontFamily:'monospace',fontSize:11,color:'#64748b',maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={p.route}>{p.route}</td>
+                        <td>{ubFeat(p.feature)}</td>
+                        <td style={{color:'#64748b'}}>{p.subfeature||'—'}</td>
+                        <td><UbStatusBadge status={p.status}/></td>
+                        <td>{ubNum(p.unique_users)}</td>
+                        <td>{ubNum(p.views)}</td>
+                        <td>{ubNum(p.actions)}</td>
+                        <td>{ubSecs(p.avg_active_seconds)}</td>
+                        <td style={{whiteSpace:'nowrap',color:'#94a3b8',fontSize:11}}>{ubWhen(p.last_visited)}</td>
+                        <td onClick={e=>e.stopPropagation()} style={{textAlign:'right'}}>
+                          {p.status==='unclassified'
+                            ? <button className="senda-btn senda-btn-sm" onClick={()=>setClassifyRow(p)} style={{background:ORANGE,color:'#fff',border:'none'}}>Classify</button>
+                            : <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={()=>setClassifyRow(p)}>Edit</button>}
+                        </td>
+                      </tr>
+                    ))}
+                    {(pages && (pages.results||[]).length===0) && <tr><td colSpan={11} style={{textAlign:'center',color:'var(--muted)'}}>No pages match these filters.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+              <UbPager meta={pages} page={pPage} onPage={setPPage}/>
+            </>
+          )}
+
+          {/* ── USER JOURNEYS ── */}
+          {view==='journeys' && (
+            <>
+              <div className="senda-card" style={{padding:'12px 14px',marginBottom:14,display:'flex',gap:12,alignItems:'flex-end',flexWrap:'wrap'}}>
+                <UbField label="Search (Enter)">
+                  <input style={UB_INPUT_STYLE} placeholder="email or session…" defaultValue={uSearch}
+                    onKeyDown={e=>{ if(e.key==='Enter'){ setUPage(1); setUSearch(e.target.value.trim()); } }}/>
+                </UbField>
+                <div style={{fontSize:11,color:'#94a3b8',alignSelf:'center'}}>Click a session to replay its chronological journey.</div>
+              </div>
+              <div className="senda-table-wrap" style={{marginBottom:12}}>
+                <table className="senda-table">
+                  <thead><tr><th>Who</th><th>Role</th><th>Device</th><th>Last feature</th><th>Pages</th><th>Engaged</th><th>Started</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {(users?.results||[]).map(s=>(
+                      <tr key={s.session_id} style={{cursor:'pointer'}} onClick={()=>openJourney(s.session_id)}>
+                        <td style={{fontWeight:600,maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={s.identity}>{s.identity}</td>
+                        <td>{s.role}</td>
+                        <td>{[s.platform,s.device].filter(Boolean).join(' · ')||'—'}</td>
+                        <td>{ubFeat(s.last_feature)}</td>
+                        <td>{ubNum(s.page_views)}</td>
+                        <td>{ubSecs(s.active_seconds)}</td>
+                        <td style={{whiteSpace:'nowrap',color:'#94a3b8',fontSize:11}}>{ubWhen(s.started_at)}</td>
+                        <td>{(()=>{ const col=s.status==='online'?GREEN:s.status==='idle'?AMBER:s.status==='ended'?'#94a3b8':RED; return <span style={{display:'inline-flex',alignItems:'center',gap:5,fontSize:11,fontWeight:600,color:col}}><span style={{width:7,height:7,borderRadius:'50%',background:col}}/>{s.status}</span>; })()}</td>
+                      </tr>
+                    ))}
+                    {(users && (users.results||[]).length===0) && <tr><td colSpan={8} style={{textAlign:'center',color:'var(--muted)'}}>No sessions in this period.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+              <UbPager meta={users} page={uPage} onPage={setUPage}/>
+            </>
+          )}
+
+          {/* ── ENGAGEMENT ── */}
+          {view==='engagement' && eng && (
+            <>
+              <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:16}}>
+                {[
+                  { title:'Avg Engaged', value:ubSecs(eng.avg_active_seconds), desc:'active time / session', icon:Clock, accent:AMBER },
+                  { title:'Total Engaged', value:ubSecs(eng.total_active_seconds), desc:'active time (sum)', icon:Activity, accent:BRAND },
+                  { title:'Sessions', value:ubNum(eng.total_sessions), desc:'in this period', icon:Layers, accent:BRAND },
+                  { title:'Avg Page Views', value:(eng.avg_page_views||0).toLocaleString(), desc:'per session', icon:Eye, accent:CYAN },
+                ].map(c => <StatCard key={c.title} {...c}/>)}
+              </div>
+              <div style={{display:'grid',gap:12,gridTemplateColumns:isMobile?'1fr':'1fr 1fr',marginBottom:16}}>
+                <div className="senda-card overview-chart-card" style={{padding:20}}>
+                  <SectionHeader title="Session engagement" subtitle="Sessions by active-time bucket"/>
+                  <div className="chart-h-responsive" style={{height:chartH}}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={eng.distribution||[]} margin={{top:4,right:8,left:0,bottom:0}}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
+                        <XAxis dataKey="bucket" tick={{fontSize:11,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
+                        <YAxis tick={{fontSize:11,fill:'#94a3b8'}} axisLine={false} tickLine={false} allowDecimals={false}/>
+                        <Tooltip content={<ChartTooltip/>}/>
+                        <Bar dataKey="sessions" name="Sessions" fill={VIOLET} radius={[3,3,0,0]} barSize={28}/>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+                <div className="senda-table-wrap">
+                  <table className="senda-table">
+                    <thead><tr><th>Most engaging features</th><th>Avg engaged</th><th>Sessions</th></tr></thead>
+                    <tbody>
+                      {(eng.by_feature||[]).slice(0,12).map((f,i)=>(<tr key={i}><td style={{fontWeight:600}}>{ubFeat(f.feature)}</td><td>{ubSecs(f.avg_active_seconds)}</td><td>{ubNum(f.sessions)}</td></tr>))}
+                      {(eng.by_feature||[]).length===0 && <tr><td colSpan={3} style={{textAlign:'center',color:'var(--muted)'}}>No data</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ── TRACKING COVERAGE ── */}
+          {view==='coverage' && cov && (
+            <>
+              <div style={{marginBottom:14}}>
+                <UbPills value={covPlatform} onChange={setCovPlatform} options={[
+                  {id:'',label:'All platforms'},{id:'web',label:'Web'},{id:'android',label:'Android'},{id:'ios',label:'iOS'},
+                ]}/>
+              </div>
+              <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:16}}>
+                {[
+                  { title:'Coverage', value:`${cov.coverage_pct}%`, desc:'eligible routes tracked', icon:Target, accent:(cov.coverage_pct>=80?GREEN:cov.coverage_pct>=50?AMBER:RED) },
+                  { title:'Discovered', value:ubNum(cov.total_discovered), desc:'routes registered', icon:Globe, accent:BRAND },
+                  { title:'Tracked', value:ubNum(cov.tracked), desc:'have activity', icon:Activity, accent:GREEN },
+                  { title:'Untracked', value:ubNum(cov.untracked), desc:'eligible, no activity', icon:Eye, accent:AMBER },
+                  { title:'Unclassified', value:ubNum(cov.unclassified), desc:'need review', icon:AlertTriangle, accent:(cov.unclassified>0?ORANGE:GREEN) },
+                  { title:'Excluded', value:ubNum(cov.excluded), desc:'not counted', icon:Layers, accent:'#94a3b8' },
+                ].map(c => <StatCard key={c.title} {...c}/>)}
+              </div>
+
+              <div className="senda-card" style={{padding:'16px 18px',marginBottom:16}}>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:12,fontWeight:600,color:'#64748b',marginBottom:8}}>
+                  <span>Tracking coverage of eligible routes</span><span>{cov.tracked}/{cov.eligible}</span>
+                </div>
+                <div style={{height:12,borderRadius:8,background:'#f1f5f9',overflow:'hidden'}}>
+                  <div style={{height:'100%',width:`${cov.coverage_pct}%`,background:cov.coverage_pct>=80?GREEN:cov.coverage_pct>=50?AMBER:RED,transition:'width .4s'}}/>
+                </div>
+                {cov.unclassified>0 && <div style={{fontSize:11,color:ORANGE,marginTop:8,fontWeight:600}}>⚠ {cov.unclassified} route{cov.unclassified>1?'s':''} need classification — coverage is capped until they're reviewed.</div>}
+              </div>
+
+              {(cov.unclassified_routes||[]).length>0 && (
+                <div className="senda-card" style={{marginBottom:16,overflow:'hidden'}}>
+                  <div style={{padding:'14px 18px 2px'}}><SectionHeader title="Unclassified — review required" subtitle="Discovered routes with no feature assigned — classify them so nothing is hidden"/></div>
+                  <div className="senda-table-wrap">
+                    <table className="senda-table">
+                      <thead><tr><th>Route</th><th>Platform</th><th>Name</th><th>Visits</th><th>First seen</th><th></th></tr></thead>
+                      <tbody>
+                        {cov.unclassified_routes.map((p,i)=>(
+                          <tr key={i}>
+                            <td style={{fontFamily:'monospace',fontSize:11,color:'#64748b'}}>{p.route}</td>
+                            <td>{p.platform}</td>
+                            <td>{p.name||'—'}</td>
+                            <td>{ubNum(p.visit_count)}</td>
+                            <td style={{color:'#94a3b8',fontSize:11,whiteSpace:'nowrap'}}>{ubWhen(p.first_discovered)}</td>
+                            <td style={{textAlign:'right'}}><button className="senda-btn senda-btn-sm" onClick={()=>setClassifyRow(p)} style={{background:ORANGE,color:'#fff',border:'none'}}>Classify</button></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {(cov.untracked_routes||[]).length>0 && (
+                <div className="senda-card" style={{marginBottom:16,overflow:'hidden'}}>
+                  <div style={{padding:'14px 18px 2px'}}><SectionHeader title="Zero-activity pages" subtitle="Classified routes with no visits yet in the registry — kept visible, never hidden"/></div>
+                  <div className="senda-table-wrap">
+                    <table className="senda-table">
+                      <thead><tr><th>Route</th><th>Platform</th><th>Feature</th><th>Subfeature</th></tr></thead>
+                      <tbody>
+                        {cov.untracked_routes.slice(0,100).map((p,i)=>(
+                          <tr key={i}><td style={{fontFamily:'monospace',fontSize:11,color:'#64748b'}}>{p.route}</td><td>{p.platform}</td><td>{ubFeat(p.feature)}</td><td style={{color:'#64748b'}}>{p.subfeature||'—'}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {(cov.excluded_routes||[]).length>0 && (
+                <div className="senda-table-wrap">
+                  <table className="senda-table">
+                    <thead><tr><th>Excluded route</th><th>Platform</th><th>Reason</th></tr></thead>
+                    <tbody>{cov.excluded_routes.map((p,i)=>(<tr key={i}><td style={{fontFamily:'monospace',fontSize:11,color:'#64748b'}}>{p.route}</td><td>{p.platform}</td><td style={{color:'#64748b'}}>{p.exclusion_reason||'—'}</td></tr>))}</tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          )}
+
           {/* ── DEVICES ── */}
           {view==='devices' && dev && (
             <>
@@ -30538,6 +30975,10 @@ function UserBehaviourTab(){
           )}
         </>
       )}
+
+      {pageDetail && <UbPageDrawer data={pageDetail} onClose={()=>setPageDetail(null)}/>}
+      {journey && <UbJourneyDrawer data={journey} onClose={()=>setJourney(null)}/>}
+      {classifyRow && <UbClassifyModal row={classifyRow} onClose={()=>setClassifyRow(null)} onSubmit={submitClassify}/>}
     </div>
   );
 }
