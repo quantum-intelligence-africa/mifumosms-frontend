@@ -18661,6 +18661,27 @@ function VoiceSpeechServicesTab() {
               {saved && <div style={{ fontSize: 12, color: 'var(--success, #16a34a)', marginTop: 8 }}>{saved}</div>}
             </div>
           )}
+          <div className="senda-card" style={{ padding: 14, marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flex: 1 }}>What happened on recent calls</div>
+              <span style={{ fontSize: 12, color: (data.call_server || {}).last_seen ? 'var(--muted)' : 'var(--danger, #dc2626)' }}>
+                {(data.call_server || {}).last_seen
+                  ? `Call server last seen ${new Date(data.call_server.last_seen).toLocaleString()}${data.call_server.started ? `, started ${new Date(data.call_server.started).toLocaleString()}` : ''}${data.call_server.library ? ` (library ${data.call_server.library})` : ''}`
+                  : 'The call server has not reported in since this was added. If a call was just made, it is not running.'}
+              </span>
+            </div>
+            {(data.recent_calls || []).length === 0 && <div style={{ fontSize: 12, color: 'var(--muted)' }}>No calls have reached the call server since this was added. Make a call, then press Refresh.</div>}
+            {(data.recent_calls || []).slice(0, 5).map((c, i) => (
+              <div key={i} style={{ padding: '6px 0', borderTop: i ? '1px solid var(--border)' : 'none' }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{new Date(c.started).toLocaleString()} · call …{c.room}</div>
+                {c.steps.map((st, j) => (
+                  <div key={j} style={{ fontSize: 12, color: /CRASHED|ERROR|NOT READY|NO ASSISTANT|NO VOICE/.test(st.step) ? 'var(--danger, #dc2626)' : 'var(--muted)', paddingLeft: 10 }}>
+                    {st.at} — {st.step}{st.detail ? `: ${st.detail}` : ''}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
           {(data.problems || []).length > 0 && (
             <div className="senda-card" style={{ padding: 14, marginBottom: 12 }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--danger, #dc2626)', marginBottom: 6 }}>Recent speech problems on calls</div>
