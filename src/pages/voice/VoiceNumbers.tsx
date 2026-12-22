@@ -33,6 +33,8 @@ interface VoiceAccount {
   always_record_calls: boolean;
   /** Outgoing-only: when no flow is connected, refuse incoming calls with a short "no connection" message. */
   reject_inbound_without_flow: boolean;
+  /** On the app/assistant line: what happens to a call the number's flow did not route. Agents ring only if this says so. */
+  unrouted_call_action?: "end_call" | "ring_team";
   is_active: boolean;
 }
 
@@ -172,6 +174,20 @@ export default function VoiceNumbers() {
     if (res.success && res.data) {
       setAccounts((prev) => prev.map((a) => (a.id === accountId ? res.data as VoiceAccount : a)));
       toast({ title: checked ? t("voice.numbers.outgoing_only_on_title") : t("voice.numbers.outgoing_only_off_title") });
+    } else {
+      toast({ title: t("voice.numbers.update_failed"), description: res.error || t("common.try_again_desc"), variant: "destructive" });
+    }
+  };
+
+  const handleUnroutedToggle = async (accountId: string, checked: boolean) => {
+    setSavingId(accountId);
+    const res = await voiceApi.patch<VoiceAccount>(`/voice/accounts/${accountId}/`, {
+      unrouted_call_action: checked ? "ring_team" : "end_call",
+    });
+    setSavingId(null);
+    if (res.success && res.data) {
+      setAccounts((prev) => prev.map((a) => (a.id === accountId ? res.data as VoiceAccount : a)));
+      toast({ title: checked ? t("voice.numbers.unrouted_on_title") : t("voice.numbers.unrouted_off_title") });
     } else {
       toast({ title: t("voice.numbers.update_failed"), description: res.error || t("common.try_again_desc"), variant: "destructive" });
     }
@@ -555,6 +571,25 @@ export default function VoiceNumbers() {
                           disabled={savingId === account.id}
                         />
                       </div>
+
+                      {account.livekit_callback && (
+                        <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+                          <Label htmlFor={`unrouted-${account.id}`} className="flex items-start gap-2 text-xs font-normal text-foreground">
+                            <Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                            <span>
+                              <span className="font-medium">{t("voice.numbers.unrouted_title")}</span>
+                              <br />
+                              <span className="text-muted-foreground">{t("voice.numbers.unrouted_desc")}</span>
+                            </span>
+                          </Label>
+                          <Switch
+                            id={`unrouted-${account.id}`}
+                            checked={account.unrouted_call_action === "ring_team"}
+                            onCheckedChange={(checked) => handleUnroutedToggle(account.id, checked)}
+                            disabled={savingId === account.id}
+                          />
+                        </div>
+                      )}
 
                       <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
                         <Label htmlFor={`reject-inbound-${account.id}`} className="flex items-start gap-2 text-xs font-normal text-foreground">
