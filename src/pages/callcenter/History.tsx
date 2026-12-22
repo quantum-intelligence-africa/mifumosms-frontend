@@ -1,9 +1,10 @@
 // Call history for the call center. An agent sees only the calls they handled;
 // a supervisor or admin sees the whole organization's — enforced by the
 // backend, so the filters below only narrow what the server already allows.
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { PageSizeSelect, usePageSize } from "@/components/ui/ListPager";
 import { appLocale } from "@/utils/appLocale";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, ChevronLeft, ChevronRight, NotebookPen, PhoneIncoming, PhoneOutgoing, RefreshCw, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -120,8 +121,7 @@ export default function History() {
   const working = analysisData?.recordings[0]?.analysis?.status;
   useEffect(() => {
     if (!analysisFor || (working !== "pending" && working !== "processing")) return;
-    const id = setInterval(() => void loadAnalysis(analysisFor.id), 5000);
-    return () => clearInterval(id);
+    return visibleInterval(() => void loadAnalysis(analysisFor.id), 5000);
   }, [analysisFor, working, loadAnalysis]);
 
   useEffect(() => {
@@ -137,7 +137,11 @@ export default function History() {
 
   useEffect(() => setPage(1), [direction, team, agent, days, query, outcome, endpoint]);
 
+  const tRef = useRef(t);
+  tRef.current = t;
+  const reqSeqRef = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++reqSeqRef.current;
     setLoading(true);
     setError(null);
     const res = await callCenterApi.calls({
@@ -151,14 +155,15 @@ export default function History() {
       page,
       page_size: pageSize,
     });
+    if (seq !== reqSeqRef.current) return;
     if (res.success && res.data) {
       setRows(res.data.results);
       setCount(res.data.count);
     } else {
-      setError(res.error || t("cc.history.load_failed"));
+      setError(res.error || tRef.current("cc.history.load_failed"));
     }
     setLoading(false);
-  }, [direction, team, agent, days, query, outcome, endpoint, page, pageSize, t]);
+  }, [direction, team, agent, days, query, outcome, endpoint, page, pageSize]);
 
   useEffect(() => {
     void load();

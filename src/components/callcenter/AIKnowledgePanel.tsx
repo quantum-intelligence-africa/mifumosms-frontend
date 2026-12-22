@@ -1,6 +1,7 @@
 // "Knowledge": what the assistant has learned from. Typed text, question-and-answer lists, files and web pages are read by the server,
 // cut into passages and searched during calls. Every figure and status below comes from the server; nothing says "trained" until a source
 // has really been read and indexed, and an upload type is only offered when the server reports it can read it.
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Globe, HelpCircle, Loader2, Plus, RefreshCw, Search, Trash2, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -68,8 +69,7 @@ export function AIKnowledgePanel({ config, canEdit }: Props) {
   const waiting = !!data && data.summary.processing > 0;
   useEffect(() => {
     if (!waiting) return;
-    const timer = setInterval(() => void load(), 3000);
-    return () => clearInterval(timer);
+    return visibleInterval(() => void load(), 3000);
   }, [waiting, load]);
 
   const reset = () => { setTitle(""); setText(""); setUrl(""); setPairs([{ q: "", a: "" }]); if (fileRef.current) fileRef.current.value = ""; };

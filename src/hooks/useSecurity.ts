@@ -1,3 +1,4 @@
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { useState, useEffect, useCallback } from 'react';
 import { logger } from '@/utils/logger';
 import { securityService, SecuritySummary, TwoFactorStatus, SecuritySession, SecurityEvent } from '@/services/SecurityService';
@@ -285,9 +286,7 @@ export const useSecurity = () => {
     loadSecurityData();
 
     // Refresh every 5 minutes
-    const interval = setInterval(loadSecurityData, 5 * 60 * 1000);
-
-    return () => clearInterval(interval);
+    return visibleInterval(loadSecurityData, 5 * 60 * 1000);
   }, [loadSecurityData]);
 
   return {

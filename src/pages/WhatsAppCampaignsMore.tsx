@@ -1,5 +1,6 @@
 // The rest of the WhatsApp campaign screens: analytics, custom fields, guided contact import, limits and cost, schedules, and (SENDA staff) automations.
 // Same rule as the main page: every figure is read from the server's real records; what WhatsApp has not reported is shown as missing, never guessed.
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -134,8 +135,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose: () => 
   useEffect(() => { if (open) { setStep("upload"); setInfo(null); setCheck(null); setMapping({}); setTag(""); setConsent(false); setDuplicates("skip"); } }, [open]);
   useEffect(() => {  // follow a big import running in the background
     if (step !== "done" || !info || info.status !== "running") return;
-    const timer = setInterval(async () => { const r = await waCampaignsApi.importInfo(info.id); if (r.success && r.data) setInfo(r.data.import); }, 2500);
-    return () => clearInterval(timer);
+    return visibleInterval(async () => { const r = await waCampaignsApi.importInfo(info.id); if (r.success && r.data) setInfo(r.data.import); }, 2500);
   }, [step, info]);
 
   const chooseFile = async (file: File | undefined) => {

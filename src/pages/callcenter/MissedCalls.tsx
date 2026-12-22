@@ -1,9 +1,10 @@
 // Missed calls never just disappear: each one is a task with an owner and a follow-up status
 // (new -> pending callback -> called back / scheduled -> contacted / unreachable -> resolved / gave up).
 // Nothing here changes a status by itself: only a person (or a real call outcome recorded elsewhere) does.
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { PageSizeSelect, usePageSize } from "@/components/ui/ListPager";
 import { appLocale } from "@/utils/appLocale";
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertCircle, CalendarClock, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Copy, Download, Mic, MoreHorizontal, NotebookPen, PhoneCall, PhoneMissed, RefreshCw, Repeat, Search, Sparkles, UserCheck, UserPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -129,17 +130,22 @@ export default function MissedCalls() {
     if (res.success && res.data) setSummary(res.data);
   }, []);
 
+  const tRef = useRef(t);
+  tRef.current = t;
+  const reqSeqRef = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++reqSeqRef.current;
     setLoading(true);
     setError(null);
     const res = await fetchPage();
+    if (seq !== reqSeqRef.current) return;
     if (res.success && res.data) {
       setRows(res.data.results);
       setCount(res.data.count);
-    } else setError(res.error || t("cc.missed.load_failed"));
+    } else setError(res.error || tRef.current("cc.missed.load_failed"));
     setLoading(false);
     void loadSummary();
-  }, [fetchPage, loadSummary, t]);
+  }, [fetchPage, loadSummary]);
 
   useEffect(() => {
     void load();
@@ -695,8 +701,7 @@ function VoicemailPanel({ row, vm, playing, current, onListen, canReview, onChan
   const working = ai?.status === "pending" || ai?.status === "processing";
   useEffect(() => {
     if (!working) return;
-    const id = setInterval(onChanged, 5000);
-    return () => clearInterval(id);
+    return visibleInterval(onChanged, 5000);
   }, [working, onChanged]);
 
   return (

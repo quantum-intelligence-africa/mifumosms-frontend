@@ -79,7 +79,7 @@ export default function VoiceCampaigns() {
   useEffect(() => {
     if (pollRef.current) clearInterval(pollRef.current);
     if (sel && ACTIVE.has(sel.status)) {
-      pollRef.current = setInterval(() => { void openCampaign(sel.id); void load(); }, 5000);
+      pollRef.current = setInterval(() => { if (document.hidden) return; void openCampaign(sel.id); void load(); }, 5000);
     }
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, [sel, openCampaign, load]);

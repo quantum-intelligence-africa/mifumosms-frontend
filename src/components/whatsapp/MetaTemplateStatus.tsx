@@ -1,3 +1,4 @@
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
@@ -151,8 +152,7 @@ export function MetaTemplateStatus({ waAccountId }: MetaTemplateStatusProps) {
   );
   useEffect(() => {
     if (!hasPending) return;
-    const id = setInterval(() => void sync(), 30_000);
-    return () => clearInterval(id);
+    return visibleInterval(() => void sync(), 30_000);
   }, [hasPending, sync]);
 
   // ── Counts for the filter chips ───────────────────────────────────────────

@@ -1,6 +1,7 @@
 // The Send section of Team Inbox: start a conversation from an approved WhatsApp template, to one person or to many, with a clear preview of exactly
 // what they will receive. One person is sent straight away (and opens as a chat). Many people go through WhatsApp campaigns, so consent, opt-outs,
 // limits, credits and a delivery report all apply; each message also appears in that person's chat, where replies will arrive.
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCheck, CheckCircle2, ExternalLink, Loader2, MessageSquarePlus, Search, Send, Users } from "lucide-react";
@@ -156,8 +157,7 @@ export function SendPanel({ onOpenThread }: Props) {
   // follow a bulk send
   useEffect(() => {
     if (!running || !["queued", "sending", "scheduled"].includes(running.status)) return;
-    const timer = setInterval(async () => { const r = await waCampaignsApi.get(running.id); if (r.success && r.data) setRunning(r.data.campaign); }, 3000);
-    return () => clearInterval(timer);
+    return visibleInterval(async () => { const r = await waCampaignsApi.get(running.id); if (r.success && r.data) setRunning(r.data.campaign); }, 3000);
   }, [running]);
 
   const singleReady = mode === "single" && !!template && template.supported && check?.valid === true && !check.blocked

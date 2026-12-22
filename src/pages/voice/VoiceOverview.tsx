@@ -65,20 +65,24 @@ export default function VoiceOverview() {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [loading, setLoading] = useState(true);
   const [noAccess, setNoAccess] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     const f = filtersFor(range);
     setLoading(true);
+    setFailed(false);
     Promise.all([callAnalyticsApi.summary(f), callAnalyticsApi.activity(f)])
       .then(([s, a]) => { if (!cancelled) { setSummary(s); setActivity(a); setNoAccess(false); } })
       .catch((e: Error & { status?: number }) => {
         if (cancelled) return;
         if (e.status === 403) setNoAccess(true);           // no reporting entitlement → show the hub instead
+        else setFailed(true);                              // anything else: say so, instead of showing empty figures
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [range]);
+  }, [range, attempt]);
 
   const k = summary?.kpis;
   const totalChange = k?.total_calls.change ?? null;
@@ -123,6 +127,15 @@ export default function VoiceOverview() {
                 ))}
               </div>
             </div>
+
+            {failed && !noAccess && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-foreground">
+                <span>The figures could not be loaded.</span>
+                <button onClick={() => setAttempt((n) => n + 1)} className="h-7 rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-muted">
+                  Try again
+                </button>
+              </div>
+            )}
 
             {noAccess ? (
               // No reporting access: a compact hub to the voice sections.

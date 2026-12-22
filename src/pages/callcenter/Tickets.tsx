@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, Bot, Loader2, PhoneMissed, Plus, RefreshCw, Search, Sparkles, Voicemail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -96,7 +97,11 @@ export default function Tickets() {
   const [form, setForm] = useState({ title: "", description: "", name: "", phone: "", priority: "normal", assign: "none" });
   const [saving, setSaving] = useState(false);
 
+  const tRef = useRef(t);
+  tRef.current = t;
+  const reqSeqRef = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++reqSeqRef.current;
     setLoading(true);
     setError(null);
     const q = query.trim();
@@ -108,11 +113,12 @@ export default function Tickets() {
         ? callCenterApi.missed.list({ page_size: 60, q: q || undefined, ...(filter === "voicemails" ? { voicemail: "true" } : filter === "closed" || filter === "all" || filter === "tickets" ? {} : { status: "attention", group: "caller" }) })
         : Promise.resolve(null),
     ]);
+    if (seq !== reqSeqRef.current) return;
     setTickets(tk && tk.success && tk.data ? tk.data.results : []);
     setMissed(ms && ms.success && ms.data ? ms.data.results : []);
-    if ((tk && !tk.success) || (ms && !ms.success)) setError(t("ai.tk.load_failed"));
+    if ((tk && !tk.success) || (ms && !ms.success)) setError(tRef.current("ai.tk.load_failed"));
     setLoading(false);
-  }, [filter, query, t]);
+  }, [filter, query]);
 
   useEffect(() => {
     const handle = window.setTimeout(() => void load(), 250);
@@ -194,8 +200,7 @@ export default function Tickets() {
   const analysisRunning = missed.some((m) => m.voicemail?.analysis && (m.voicemail.analysis.status === "pending" || m.voicemail.analysis.status === "processing"));
   useEffect(() => {
     if (!analysisRunning) return undefined;
-    const handle = window.setInterval(() => void load(), 6000);
-    return () => window.clearInterval(handle);
+    return visibleInterval(() => void load(), 6000);
   }, [analysisRunning, load]);
 
   const startCreate = (phone = "", callId?: string) => {

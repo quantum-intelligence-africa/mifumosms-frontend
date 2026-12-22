@@ -42,13 +42,21 @@ export default function QuizAdmin({
   const { toast } = useToast();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [config, setConfig] = useState<QuizConfig | null>(null);
   const [newName, setNewName] = useState("Question set");
   const [creating, setCreating] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     const res = await quizApi.listConfigs();
+    if (!res.success) {
+      // A failed load must not look like "no question set yet": that screen offers to create a second one.
+      setLoadError(res.error || "Request failed");
+      setLoading(false);
+      return;
+    }
     const list = rows(res);
     setConfig(list.find((item) => item.id === configuredId) ?? list[0] ?? null);
     setLoading(false);
@@ -91,6 +99,18 @@ export default function QuizAdmin({
 
   if (loading) {
     return shell(<div className="space-y-3"><Skeleton className="h-10 w-72" /><Skeleton className="h-64 w-full" /></div>);
+  }
+
+  if (loadError) {
+    return shell(
+      <Card>
+        <CardContent className="flex flex-col items-start gap-3 p-4">
+          <p className="text-sm font-medium text-foreground">{tr("The questions could not be loaded.", "Maswali hayakuweza kupakiwa.")}</p>
+          <p className="text-sm text-muted-foreground">{loadError}</p>
+          <Button size="sm" variant="outline" onClick={load}>{tr("Try again", "Jaribu tena")}</Button>
+        </CardContent>
+      </Card>,
+    );
   }
 
   if (!config) {

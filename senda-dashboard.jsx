@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { visibleInterval } from './src/hooks/useVisibilityInterval';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -11237,8 +11238,7 @@ function SmsLogsSendaRecords() {
   // Auto-refresh keeps the current page and filters (silent: no spinner).
   useEffect(() => {
     if (!auto) return undefined;
-    const t = setInterval(() => fetchData(true), 30000);
-    return () => clearInterval(t);
+    return visibleInterval(() => fetchData(true), 30000);
   }, [auto, fetchData]);
 
   const clearFilters = () => {
@@ -12503,6 +12503,7 @@ function SmsIntelligenceTab() {
   useEffect(() => {
     if (!fullBacklogActive) return;
     const poll = setInterval(() => {
+      if (document.hidden) return;
       fetchOverview();
       fetchReview();
       // Group/segment/opportunity stats refresh server-side every few chunks
@@ -15851,9 +15852,9 @@ function useAnalysisAlertCount() {
       .then(res => { if (alive && res && res.success && typeof res.data?.open_count === 'number') setCount(res.data.open_count); })
       .catch(() => {});
     load();
-    const timer = setInterval(load, 60000);
+    const stopTimer = visibleInterval(load, 60000);
     window.addEventListener('senda:alerts-changed', load);
-    return () => { alive = false; clearInterval(timer); window.removeEventListener('senda:alerts-changed', load); };
+    return () => { alive = false; stopTimer(); window.removeEventListener('senda:alerts-changed', load); };
   }, []);
   return count;
 }
@@ -17054,7 +17055,7 @@ function VoiceAlertsTab() {
       else showToast?.(errText(res, 'Could not fetch templates.'), 'error');
     }).catch(() => setTplBusy(false));
   };
-  useEffect(() => { load(); loadTemplates(); loadCcOrgs(); const t = setInterval(load, 60000); return () => clearInterval(t); }, []);  // eslint-disable-line
+  useEffect(() => { load(); loadTemplates(); loadCcOrgs(); return visibleInterval(load, 60000); }, []);  // eslint-disable-line
   const saveCfg = () => voiceAdminFetch('/voice/admin/voice-usage/service-alerts/', { method: 'PUT', body: JSON.stringify(cfg) }, onLogout).then(res => {
     if (!res.success) { showToast?.(errText(res, 'Could not save.'), 'error'); return; }
     setData(res.data); setCfg(res.data.settings); showToast?.('Saved.', 'success');
@@ -18428,6 +18429,204 @@ function TranscriptImpactPanel({ cmp, metrics, onRun }) {
 // Admin test bench for an external Swahili ASR (speech-to-text) server. Paste the current model URL + key (the dev tunnel
 // rotates, so these live in the UI, not a redeploy), upload a clip, and see the transcription + how long it took. The key is
 // sent only to our backend, which forwards it to the model — it never reaches the model straight from the browser.
+function VoiceSpeechServicesTab() {
+  const [days, setDays] = useState(7);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [testing, setTesting] = useState(false);
+  const [test, setTest] = useState(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`);
+    if (res.success) setData(res.data); else setError(res.error || 'Speech services could not be loaded.');
+    setLoading(false);
+  }, [days]);
+  useEffect(() => { load(); }, [load]);
+
+  const runTest = async () => {
+    setTesting(true);
+    setTest(null);
+    const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({}) });
+    setTest(res.success ? res.data : { ok: false, detail: res.error || 'The test could not be run.' });
+    setTesting(false);
+    load();
+  };
+
+  const NAMES = { senda: 'SENDA text-to-speech (our own server)', google: 'Google Cloud text-to-speech', endpoint: 'SENDA dedicated server', livekit: 'LiveKit hosted inference', own: 'SENDA own service' };
+  const cell = { padding: '6px 10px', fontSize: 12, borderBottom: '1px solid var(--border)', textAlign: 'left' };
+  const Usage = ({ title, unit, rows }) => {
+    const names = Object.keys(rows || {});
+    return (
+      <div style={{ marginBottom: 18 }}>
+        <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 8px', color: 'var(--text)' }}>{title}</h3>
+        {names.length === 0 ? (
+          <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>No requests in this period.</p>
+        ) : (
+          <div className="senda-card" style={{ padding: 0, overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead><tr>{['Provider', 'Requests', 'Failures', 'Failure rate', 'Avg time', 'Avg first response', unit].map((h) => (
+                <th key={h} style={{ ...cell, color: 'var(--muted)', fontWeight: 600 }}>{h}</th>))}</tr></thead>
+              <tbody>{names.map((n) => { const r = rows[n]; return (
+                <tr key={n}>
+                  <td style={{ ...cell, color: 'var(--text)', fontWeight: 600 }}>{n}</td>
+                  <td style={cell}>{r.requests}</td>
+                  <td style={cell}>{r.failures}</td>
+                  <td style={cell}>{r.failure_rate === null ? '—' : `${r.failure_rate}%`}</td>
+                  <td style={cell}>{r.avg_ms === null ? '—' : `${r.avg_ms} ms`}</td>
+                  <td style={cell}>{r.avg_first_audio_ms === null ? '—' : `${r.avg_first_audio_ms} ms`}</td>
+                  <td style={cell}>{r.units}</td>
+                </tr>); })}</tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    );
+  };
+  const Service = ({ title, name, detail, warn }) => (
+    <div className="senda-card" style={{ padding: 12, flex: '1 1 220px' }}>
+      <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>{title}</div>
+      <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{name}</div>
+      <div style={{ fontSize: 12, color: warn ? 'var(--danger, #dc2626)' : 'var(--muted)', marginTop: 4 }}>{detail}</div>
+    </div>
+  );
+
+  const sp = data?.speaking;
+  return (
+    <div style={{ maxWidth: 1100 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--text)', flex: 1 }}>Speech services</h2>
+        <select className="senda-input" style={{ width: 150 }} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+          <option value={1}>Today</option>
+          <option value={7}>Last 7 days</option>
+          <option value={30}>Last 30 days</option>
+        </select>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={load} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
+      </div>
+      {error && (
+        <div className="senda-card" style={{ padding: 14, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ color: 'var(--danger, #dc2626)', fontSize: 13, flex: 1 }}>{error}</span>
+          <button className="senda-btn senda-btn-sm" onClick={load}>Try again</button>
+        </div>
+      )}
+      {!data && loading && <p style={{ fontSize: 13, color: 'var(--muted)' }}>Loading speech services…</p>}
+      {data && (
+        <>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+            <Service title="The assistant speaks with" name={NAMES[sp.source] || sp.source}
+              warn={!sp.can_speak || sp.uses_livekit_inference}
+              detail={!sp.can_speak ? `Not ready (${sp.not_ready_reason || 'not set up'}) and no fallback is configured: the assistant cannot speak.`
+                : sp.uses_livekit_inference ? (sp.source === 'livekit' ? 'Speech is going to LiveKit hosted inference.'
+                  : `Not ready yet (${sp.not_ready_reason || 'not set up'}), so speech is going to the configured fallback: LiveKit hosted inference.`)
+                : `Ready. Voice: ${sp.voice || 'default'}. Fallback: ${sp.fallback}.`} />
+            <Service title="It listens with" name={NAMES[data.listening.source] || data.listening.source} detail={data.listening.model} />
+            <Service title="It thinks with" name={NAMES[data.thinking.source] || data.thinking.source} detail={data.thinking.model} />
+            <Service title="Speaking at once" name={`${data.usage.tts_concurrent_now} now`} detail={`Peak in this period: ${data.usage.tts_concurrent_peak}`} />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
+            <button className="senda-btn senda-btn-sm" onClick={runTest} disabled={testing}>{testing ? 'Testing…' : 'Test SENDA text-to-speech'}</button>
+            {test && (
+              <span style={{ fontSize: 13, color: test.ok ? 'var(--text)' : 'var(--danger, #dc2626)' }}>
+                {test.ok ? `Worked: ${test.audio_seconds} s of audio in ${test.ms} ms, first sound after ${test.first_audio_ms} ms (${test.voice}).` : (test.detail || 'The test failed.')}
+              </span>
+            )}
+          </div>
+          <Usage title="Text-to-speech requests" unit="Characters" rows={data.usage.tts} />
+          <Usage title="Speech-to-text requests" unit="Audio seconds" rows={data.usage.stt} />
+          <Usage title="Language model requests" unit="Tokens" rows={data.usage.llm} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function VoiceCallHealthTab() {
+  const [days, setDays] = useState(7);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const res = await voiceAdminFetch(`/voice/admin/call-health/?days=${days}`);
+    if (res.success) setData(res.data); else setError(res.error || 'Call health could not be loaded.');
+    setLoading(false);
+  }, [days]);
+  useEffect(() => { load(); }, [load]);
+
+  const show = (v, suffix = '') => (v === null || v === undefined ? '—' : `${v}${suffix}`);
+  const Stat = ({ label, value }) => (
+    <div className="senda-card" style={{ padding: 12, minWidth: 130, flex: '1 1 130px' }}>
+      <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>{value}</div>
+    </div>
+  );
+  const Side = ({ title, d }) => (
+    <div style={{ marginBottom: 18 }}>
+      <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 8px', color: 'var(--text)' }}>{title}</h3>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <Stat label="Calls" value={show(d.total)} />
+        <Stat label="Answered" value={show(d.answered)} />
+        <Stat label="Answer rate" value={show(d.answer_rate, '%')} />
+        <Stat label="Missed" value={show(d.missed)} />
+        <Stat label="Failed" value={show(d.failed)} />
+        <Stat label="Avg time to answer" value={show(d.avg_setup_seconds, ' s')} />
+        <Stat label="Avg talk time" value={show(d.avg_talk_seconds, ' s')} />
+      </div>
+    </div>
+  );
+
+  return (
+    <div style={{ maxWidth: 1100 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--text)', flex: 1 }}>Call health</h2>
+        <select className="senda-input" style={{ width: 150 }} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+          <option value={1}>Last 24 hours</option>
+          <option value={7}>Last 7 days</option>
+          <option value={30}>Last 30 days</option>
+          <option value={90}>Last 90 days</option>
+        </select>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={load} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
+      </div>
+      {error && (
+        <div className="senda-card" style={{ padding: 14, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ color: 'var(--danger, #dc2626)', fontSize: 13, flex: 1 }}>{error}</span>
+          <button className="senda-btn senda-btn-sm" onClick={load}>Try again</button>
+        </div>
+      )}
+      {!data && loading && <p style={{ fontSize: 13, color: 'var(--muted)' }}>Loading call health…</p>}
+      {data && (
+        <>
+          <Side title="Incoming calls" d={data.inbound} />
+          <Side title="Outgoing calls" d={data.outbound} />
+          <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 8px', color: 'var(--text)' }}>Measured by the mobile app</h3>
+          {data.app.calls_measured === 0 ? (
+            <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 18px' }}>No calls have been measured by the app in this period yet.</p>
+          ) : (
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 18 }}>
+              <Stat label="Calls measured" value={show(data.app.calls_measured)} />
+              <Stat label="Median audio connect" value={show(data.app.median_join_ms, ' ms')} />
+              <Stat label="Median time to answer" value={show(data.app.median_answer_ms, ' ms')} />
+              <Stat label="Calls that reconnected" value={show(data.app.calls_that_reconnected)} />
+              <Stat label="Dropped" value={show(data.app.dropped)} />
+              <Stat label="Drop rate" value={show(data.app.drop_rate, '%')} />
+            </div>
+          )}
+          <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 8px', color: 'var(--text)' }}>Phones registered for calls</h3>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Stat label="Active" value={show(data.devices.active)} />
+            <Stat label="Android" value={show(data.devices.android)} />
+            <Stat label="iPhone" value={show(data.devices.ios)} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function VoiceAsrTab() {
   const [url, setUrl] = useState('https://emotions-triangle-ultra-lab.trycloudflare.com');
   const [key, setKey] = useState('');
@@ -18552,7 +18751,7 @@ function VoiceRecordingsTab() {
   useEffect(() => { load(); }, [load]);
   // while copies are being made, or a transcript comparison is running, refresh the list so results appear without a reload
   const waiting = !!data && data.results.some(r => r.status === 'pending' || r.status === 'processing' || r.compare?.status === 'running');
-  useEffect(() => { if (!waiting) return undefined; const t = setInterval(load, 6000); return () => clearInterval(t); }, [waiting, load]);
+  useEffect(() => { if (!waiting) return undefined; return visibleInterval(load, 6000); }, [waiting, load]);
   useEffect(() => { const t = setTimeout(() => { setSearch(q.trim()); setPage(1); }, 350); return () => clearTimeout(t); }, [q]);
 
   const make = (row, force) => {
@@ -18967,7 +19166,7 @@ function RecordingEnhancementCard() {
       if (res.success) { setData(res.data); setError(''); } else setError(res.error || 'Could not load recording enhancement.');
     });
   }, [onLogout]);
-  useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { load(); return visibleInterval(load, 15000); }, [load]);
   const retry = () => {
     setBusy(true);
     voiceAdminFetch('/voice/admin/recording-enhancement/', { method: 'POST', body: JSON.stringify({ action: 'retry_failed' }) }, onLogout).then(res => {
@@ -25228,6 +25427,8 @@ const NAV_GROUPS = [
     ]},
     { label: 'Analytics', items: [
       { id:'voiceasr',       Icon:Sparkles,    label:'ASR Test'         },
+      { id:'voicehealth',    Icon:Sparkles,    label:'Call Health'      },
+      { id:'voicespeech',    Icon:Sparkles,    label:'Speech Services'  },
       { id:'voiceusage',     Icon:BarChart3,   label:'Voice Usage'      },
       { id:'voicealerts',    Icon:AlertTriangle, label:'Call Failure Alerts' },
       { id:'analysisemails', Icon:Mail,        label:'Analysis Emails'  },
@@ -29640,6 +29841,8 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
     calllogs:       <VoiceCallLogsTab/>,
     voicerecordings: <VoiceRecordingsTab/>,
     voiceasr:       <VoiceAsrTab/>,
+    voicehealth:    <VoiceCallHealthTab/>,
+    voicespeech:    <VoiceSpeechServicesTab/>,
     voiceusage:     <VoiceUsageTab/>,
     voicealerts:    <VoiceAlertsTab/>,
     analysisemails: <AnalysisEmailsTab/>,

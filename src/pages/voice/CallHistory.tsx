@@ -4,7 +4,7 @@
 // bar at the bottom of the page.
 import { PageSizeSelect, usePageSize } from "@/components/ui/ListPager";
 import { appLocale } from "@/utils/appLocale";
-import { useCallback, useEffect, useState, Fragment } from "react";
+import { useCallback, useEffect, useRef, useState, Fragment } from "react";
 import { Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, PhoneCall, PhoneIncoming, PhoneOutgoing, PhoneMissed, AlertCircle, RefreshCw, Search, Sparkles } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
@@ -244,9 +244,17 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
     ["all", t("voice.calls.range_all")],
   ];
 
+  const tRef = useRef(t);
+  tRef.current = t;
+  const reqSeqRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
   const fetchCalls = useCallback(
     async (pageNum: number, append: boolean, quiet = false) => {
       // quiet: refresh the rows in place (no loading skeleton, nothing collapses) after an action such as Analyze
+      if (!append) abortRef.current?.abort();
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      const seq = ++reqSeqRef.current;
       if (append) setIsLoadingMore(true);
       else if (!quiet) setIsLoading(true);
       if (!quiet) setError(null);
@@ -258,29 +266,31 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
       if (search) params.set("q", search);
       if (agentId !== "all") params.set("agent", agentId);
       if (sentiment !== "any") params.set("sentiment", sentiment);
-      const res = await voiceApi.get<PaginatedResponse<CallSummary>>(`/voice/calls/?${params}`);
+      const res = await voiceApi.get<PaginatedResponse<CallSummary>>(`/voice/calls/?${params}`, { signal: ctrl.signal });
+      if (seq !== reqSeqRef.current || res.cancelled) return;
       if (res.success && res.data) {
         setCalls((prev) => (append ? [...prev, ...res.data!.results] : res.data!.results));
         setCount(res.data.count);
         setHasNext(Boolean(res.data.next));
         setPage(pageNum);
       } else if (!quiet) {
-        setError(res.error || t("voice.calls.error_loading"));
+        setError(res.error || tRef.current("voice.calls.error_loading"));
       }
       setIsLoading(false);
       setIsLoadingMore(false);
     },
-    [tab, range, search, agentId, sentiment, pageSize, t],
+    [tab, range, search, agentId, sentiment, pageSize],
   );
 
   useEffect(() => {
     fetchCalls(1, false);
+    return () => abortRef.current?.abort();
   }, [fetchCalls]);
 
   // The global dialer (sidebar "Piga simu") announces finished calls so this
-  // list picks them up without a manual refresh.
+  // list picks them up without a manual refresh. Refresh in place so rows stay visible.
   useEffect(() => {
-    const refresh = () => fetchCalls(1, false);
+    const refresh = () => fetchCalls(1, false, true);
     window.addEventListener(CALL_ENDED_EVENT, refresh);
     return () => window.removeEventListener(CALL_ENDED_EVENT, refresh);
   }, [fetchCalls]);

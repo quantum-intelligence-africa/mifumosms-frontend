@@ -34,6 +34,8 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  // Security: Strip console.log/debug and debugger statements in production builds (keep warn/error).
+  ...(mode === "production" ? { esbuild: { pure: ["console.log", "console.debug"], drop: ["debugger"] } } : {}),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

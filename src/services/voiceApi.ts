@@ -25,6 +25,16 @@ const VOICE_API_URL = import.meta.env.DEV
   ? '/voice-api'
   : 'https://voice-app.duckdns.org/api';
 
+const READ_TIMEOUT_MS = 60_000;
+const WRITE_TIMEOUT_MS = 180_000;
+
+export interface VoiceRequestOptions {
+  timeoutMs?: number;
+  signal?: AbortSignal;
+}
+
+export type VoiceApiResponse<T = unknown> = ApiResponse<T> & { cancelled?: boolean };
+
 class VoiceApiClient {
   constructor(private baseURL: string) {}
 
@@ -50,11 +60,30 @@ class VoiceApiClient {
   private async request<T = unknown>(
     endpoint: string,
     options: RequestInit = {},
-    isRetry = false
-  ): Promise<ApiResponse<T>> {
+    isRetry = false,
+    reqOpts: VoiceRequestOptions = {}
+  ): Promise<VoiceApiResponse<T>> {
+    const method = (options.method || 'GET').toUpperCase();
+    const timeoutMs = reqOpts.timeoutMs ?? (method === 'GET' ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS);
+    const controller = new AbortController();
+    let timedOut = false;
+    let cancelled = false;
+    const onOuterAbort = () => {
+      cancelled = true;
+      controller.abort();
+    };
+    if (reqOpts.signal?.aborted) {
+      return { success: false, cancelled: true, error: 'Request cancelled', status: 0 };
+    }
+    reqOpts.signal?.addEventListener('abort', onOuterAbort);
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
     try {
       const response = await fetch(`${this.baseURL}${endpoint}`, {
         ...options,
+        signal: controller.signal,
         headers: {
           ...this.getHeaders(!(options.body instanceof FormData)),
           ...options.headers,
@@ -64,9 +93,11 @@ class VoiceApiClient {
       // On a 401, refresh the shared access token via the core API client and
       // retry the request once before giving up.
       if (response.status === 401 && !isRetry) {
+        clearTimeout(timer);
+        reqOpts.signal?.removeEventListener('abort', onOuterAbort);
         const refreshResult = await apiClient.refreshTokenFromStorage();
         if (refreshResult.success) {
-          return this.request<T>(endpoint, options, true);
+          return this.request<T>(endpoint, options, true, reqOpts);
         }
       }
 
@@ -92,48 +123,61 @@ class VoiceApiClient {
         status: response.status,
       };
     } catch (error) {
+      if (cancelled || (reqOpts.signal?.aborted && error instanceof Error && error.name === 'AbortError')) {
+        return { success: false, cancelled: true, error: 'Request cancelled', status: 0 };
+      }
+      if (timedOut || (error instanceof Error && error.name === 'AbortError')) {
+        return { success: false, error: 'Request timeout - please check your connection', status: 0 };
+      }
       return {
         success: false,
         error: 'Network error: ' + (error instanceof Error ? error.message : 'Unknown error'),
         status: 0,
       };
+    } finally {
+      clearTimeout(timer);
+      reqOpts.signal?.removeEventListener('abort', onOuterAbort);
     }
   }
 
-  async get<T = unknown>(endpoint: string): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, { method: 'GET' });
+  async get<T = unknown>(endpoint: string, reqOpts?: VoiceRequestOptions): Promise<VoiceApiResponse<T>> {
+    return this.request<T>(endpoint, { method: 'GET' }, false, reqOpts);
   }
 
-  async post<T = unknown>(endpoint: string, body?: unknown): Promise<ApiResponse<T>> {
+  async post<T = unknown>(endpoint: string, body?: unknown, reqOpts?: VoiceRequestOptions): Promise<VoiceApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'POST',
       body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
+    }, false, reqOpts);
   }
 
-  async patch<T = unknown>(endpoint: string, body?: unknown): Promise<ApiResponse<T>> {
+  async patch<T = unknown>(endpoint: string, body?: unknown, reqOpts?: VoiceRequestOptions): Promise<VoiceApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'PATCH',
       body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
+    }, false, reqOpts);
   }
 
-  async put<T = unknown>(endpoint: string, body?: unknown): Promise<ApiResponse<T>> {
+  async put<T = unknown>(endpoint: string, body?: unknown, reqOpts?: VoiceRequestOptions): Promise<VoiceApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'PUT',
       body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
+    }, false, reqOpts);
   }
 
-  async delete<T = unknown>(endpoint: string): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, { method: 'DELETE' });
+  async delete<T = unknown>(endpoint: string, reqOpts?: VoiceRequestOptions): Promise<VoiceApiResponse<T>> {
+    return this.request<T>(endpoint, { method: 'DELETE' }, false, reqOpts);
   }
 
   /** POST that answers with audio (the voice preview). Returns the audio as a Blob, or the server's message. */
-  async postAudio(endpoint: string, body: unknown): Promise<{ blob?: Blob; error?: string }> {
+  async postAudio(endpoint: string, body: unknown, reqOpts: VoiceRequestOptions = {}): Promise<{ blob?: Blob; error?: string }> {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, reqOpts.timeoutMs ?? READ_TIMEOUT_MS);
     try {
       const response = await fetch(`${this.baseURL}${endpoint}`, {
         method: 'POST',
+        signal: reqOpts.signal ?? controller.signal,
         headers: this.getHeaders(true),
         body: JSON.stringify(body),
       });
@@ -141,7 +185,10 @@ class VoiceApiClient {
       const data = await response.json().catch(() => null);
       return { error: data?.detail || `Error ${response.status}` };
     } catch (error) {
+      if (timedOut) return { error: 'Request timeout - please check your connection' };
       return { error: 'Network error: ' + (error instanceof Error ? error.message : 'Unknown error') };
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -149,8 +196,8 @@ class VoiceApiClient {
    * its body, which would mangle a File, so uploads go through this
    * instead. `getHeaders` already skips the JSON content-type header for a
    * FormData body, letting the browser set its own multipart boundary. */
-  async postForm<T = unknown>(endpoint: string, form: FormData): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, { method: 'POST', body: form });
+  async postForm<T = unknown>(endpoint: string, form: FormData, reqOpts?: VoiceRequestOptions): Promise<VoiceApiResponse<T>> {
+    return this.request<T>(endpoint, { method: 'POST', body: form }, false, reqOpts);
   }
 }
 

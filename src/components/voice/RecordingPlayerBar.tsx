@@ -2,6 +2,7 @@
 // playing shows up in this bar at the bottom of the screen with the caller,
 // a scrubber and the time — the way a call-centre console does it, rather
 // than a browser <audio> widget squeezed into every row.
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, X, Download, Loader2, PhoneIncoming, PhoneOutgoing, Sparkles, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -158,11 +159,10 @@ export function RecordingPlayerBar({ track, playing, onPlayingChange, onClose }:
   useEffect(() => {
     const id = track?.recordingId;
     if (!id || enh?.compare?.status !== "running") return;
-    const timer = setInterval(async () => {
+    return visibleInterval(async () => {
       const res = await enhancementApi.forRecording(id);
       if (res.success && res.data) setEnh(res.data);
     }, 5000);
-    return () => clearInterval(timer);
   }, [track?.recordingId, enh?.compare?.status]);
 
   const runCompare = async () => {
