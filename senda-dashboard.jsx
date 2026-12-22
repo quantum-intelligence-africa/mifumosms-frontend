@@ -15421,20 +15421,6 @@ function NetProfitTab() {
     number: r.cost_per_phone_number != null ? String(r.cost_per_phone_number) : '',
   });
 
-  const [thinkTest, setThinkTest] = useState(null);
-  const [thinking, setThinking] = useState(false);
-  const usesGoogle = form && (form.source === 'gemini' || form.listen_source === 'gemini' || form.think_source === 'gemini');
-  const allGoogle = () => setForm({ ...form, source: 'gemini', listen_source: 'gemini', think_source: 'gemini' });
-  const runThinkTest = async () => {
-    setThinking(true);
-    setThinkTest(null);
-    const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({
-      provider: 'gemini-think', model: form.gemini_think_model, ...(form.gemini_api_key.trim() ? { gemini_api_key: form.gemini_api_key.trim() } : {}),
-    }) });
-    setThinkTest(res.success ? res.data : { ok: false, detail: res.error || 'The test could not be run.' });
-    setThinking(false);
-  };
-
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -18458,6 +18444,19 @@ function VoiceSpeechServicesTab() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState('');
   const [testWith, setTestWith] = useState('senda');
+  const [thinkTest, setThinkTest] = useState(null);
+  const [thinking, setThinking] = useState(false);
+  const usesGoogle = form && (form.source === 'gemini' || form.listen_source === 'gemini' || form.think_source === 'gemini');
+  const allGoogle = () => setForm({ ...form, source: 'gemini', listen_source: 'gemini', think_source: 'gemini' });
+  const runThinkTest = async () => {
+    setThinking(true);
+    setThinkTest(null);
+    const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({
+      provider: 'gemini-think', model: form.gemini_think_model, ...(form.gemini_api_key.trim() ? { gemini_api_key: form.gemini_api_key.trim() } : {}),
+    }) });
+    setThinkTest(res.success ? res.data : { ok: false, detail: res.error || 'The test could not be run.' });
+    setThinking(false);
+  };
 
   const adopt = (d) => {
     setData(d);
@@ -21505,6 +21504,9 @@ function VoiceProviderNumbers({ row }) {
   );
 }
 
+// The name a new provider gets until the admin types their own (shared by the provider forms below).
+const defaultNameFor = (type) => ({ huggingface: 'Hugging Face', elevenlabs: 'ElevenLabs', openai: 'OpenAI', anthropic: 'Anthropic Claude' }[type] || type);
+
 function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
   const { onLogout, showToast } = React.useContext(AppContext);
   const isNew = !row;
@@ -21955,7 +21957,6 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
   const isNew = !row;
   const [name, setName]                 = useState(row?.name || 'Hugging Face');
   // The name follows the provider type until the admin types their own.
-  const defaultNameFor = (type) => ({ huggingface: 'Hugging Face', elevenlabs: 'ElevenLabs', openai: 'OpenAI', anthropic: 'Anthropic Claude' }[type] || type);
   const [providerType, setProviderType] = useState(row?.provider_type || 'huggingface');
   const [isActive, setIsActive]         = useState(row ? row.is_active : true);
   const [isDefault, setIsDefault]       = useState(row?.is_default || false);
