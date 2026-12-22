@@ -86,6 +86,13 @@ const FEATURE_LABELS: Record<string, [string, string]> = {
   dashboard: ["Dashboard", "Dashibodi"],
   inbox: ["Inbox", "Kikasha"],
   account: ["Account", "Akaunti"],
+  templates: ["Templates", "Violezo"],
+  notifications: ["Notifications", "Arifa"],
+  integrations: ["Integrations & API", "Muunganisho & API"],
+  partner: ["Partners", "Washirika"],
+  website: ["Website", "Tovuti"],
+  auth: ["Sign-in", "Kuingia"],
+  admin: ["Admin", "Msimamizi"],
   other: ["Other", "Nyingine"],
 };
 const featureLabel = (f: string) => {

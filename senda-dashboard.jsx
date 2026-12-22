@@ -30079,7 +30079,10 @@ function WhatsAppTab() {
 const UB_FEATURE_LABELS = {
   dashboard:'Dashboard', sms:'SMS', whatsapp:'WhatsApp', ai_copilot:'AI Assistant',
   inbox:'Inbox', contacts:'Contacts', callcenter:'Call Center', account:'Account',
-  billing:'Billing', voice:'Voice', analytics:'Analytics', other:'Other',
+  billing:'Billing', voice:'Voice', analytics:'Analytics', ivr:'IVR',
+  campaigns:'Campaigns', templates:'Templates', settings:'Settings', team:'Team',
+  notifications:'Notifications', integrations:'Integrations & API', partner:'Partners',
+  website:'Website', auth:'Sign-in', admin:'Admin', other:'Other',
 };
 const UB_PIE = [BRAND, GREEN, AMBER, VIOLET, CYAN, ORANGE, RED];
 function ubFeat(f){ return UB_FEATURE_LABELS[f] || (f ? f.replace(/_/g,' ').replace(/\b\w/g, c=>c.toUpperCase()) : '—'); }
