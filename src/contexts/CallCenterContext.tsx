@@ -25,6 +25,7 @@ import {
   callCenterApi, type AgentStatus, type CallerContext, type TeamCounts, type Workspace,
 } from "@/services/callCenterApi";
 import { voiceApi } from "@/services/voiceApi";
+import { placeLiveKitCall, type LiveKitCall } from "@/services/livekitOutbound";
 import { toast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -207,6 +208,11 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
   const handledTransfers = useRef(new Set<string>());
   // The number typed into the workspace dial pad, until the SDK confirms the call.
   const pendingDialRef = useRef("");
+  // How this number's outgoing calls are dialled. A number on the LiveKit line cannot dial out with the carrier's browser phone
+  // (that dial comes back in on the number's own incoming line), so the server tells us to place the call through LiveKit.
+  const dialRef = useRef<{ via: "provider" | "livekit"; accountId: string | null }>({ via: "provider", accountId: null });
+  const lkCallRef = useRef<LiveKitCall | null>(null);
+  const lkDialingRef = useRef(false);
   activeRef.current = active;
   incomingRef.current = incoming;
   workspaceRef.current = workspace;
@@ -418,13 +424,14 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
         setSoftphoneNote("no_number");
         return;
       }
-      const token = await voiceApi.post<{ token: string }>(`/voice/accounts/${account.id}/webrtc-token/`);
+      const token = await voiceApi.post<{ token: string; dial_via?: "provider" | "livekit" }>(`/voice/accounts/${account.id}/webrtc-token/`);
       if (cancelled) return;
       if (!token.success || !token.data) {
         setSoftphone("error");
         setSoftphoneNote(token.error || "token_failed");
         return;
       }
+      dialRef.current = { via: token.data.dial_via === "livekit" ? "livekit" : "provider", accountId: String(account.id) };
       const { default: Africastalking } = await import("africastalking-client");
       if (cancelled) return;
       const client = new Africastalking.Client(token.data.token);
@@ -515,6 +522,9 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
     };
   }, [enabled, browserMode, refreshWorkspace, softphoneEpoch]);
 
+  // Leaving the app ends a call placed through LiveKit, so the customer is never left connected to an empty room.
+  useEffect(() => () => lkCallRef.current?.end(), []);
+
   const reconnectSoftphone = useCallback(() => setSoftphoneEpoch((n) => n + 1), []);
 
   // Auto-reconnect the browser softphone when it drops, so the agent never has to refresh the page to place a call.
@@ -533,6 +543,10 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
   }, [softphone, softphoneNote, browserMode]);
 
   const sendDtmfKey = (digit: string) => {
+    if (lkCallRef.current) {
+      lkCallRef.current.dtmf(digit);
+      return;
+    }
     try {
       clientRef.current?.dtmf(digit);
     } catch {
@@ -585,6 +599,15 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
   };
 
   const hangup = useCallback(() => {
+    if (lkCallRef.current) {
+      lkCallRef.current.end(); // closes the room for both sides; its onEnded clears the call and opens the wrap-up
+      return;
+    }
+    if (lkDialingRef.current) {
+      setActive(null); // still being placed: the call is ended the moment the server hands it over
+      activeRef.current = null;
+      return;
+    }
     try {
       clientRef.current?.hangup();
     } catch (e) {
@@ -614,6 +637,11 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
   const toggleMute = useCallback(() => {
     const client = clientRef.current;
     const current = activeRef.current;
+    if (current && lkCallRef.current) {
+      lkCallRef.current.setMuted(!current.muted);
+      setActive({ ...current, muted: !current.muted });
+      return;
+    }
     if (!client || !current) return;
     if (current.muted) client.unmuteAudio();
     else client.muteAudio();
@@ -624,6 +652,11 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
   const toggleHold = useCallback(() => {
     const client = clientRef.current;
     const current = activeRef.current;
+    if (current && lkCallRef.current) {
+      lkCallRef.current.setHeld(!current.held);
+      setActive({ ...current, held: !current.held, muted: false });
+      return;
+    }
     if (!client || !current) return;
     if (current.held) client.unhold();
     else client.hold();
@@ -634,6 +667,42 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
   const sendDtmf = useCallback((digit: string) => sendDtmfKey(digit), []);
 
   const placeCall = useCallback((number: string): string | null => {
+    if (dialRef.current.via === "livekit") {
+      if (activeRef.current || lkDialingRef.current || lkCallRef.current) return "already_in_call";
+      lkDialingRef.current = true;
+      pendingDialRef.current = number;
+      setActive({ callId: null, number, name: "", startedAt: Date.now(), direction: "outbound", muted: false, held: false });
+      void placeLiveKitCall(number, dialRef.current.accountId, {
+        onAnswered: () => {
+          const current = activeRef.current;
+          if (current) setActive({ ...current, startedAt: Date.now() });
+        },
+        onEnded: () => {
+          const was = activeRef.current;
+          const call = lkCallRef.current;
+          lkCallRef.current = null;
+          pendingDialRef.current = "";
+          setActive(null);
+          setTransfer(null);
+          window.dispatchEvent(new CustomEvent(CALL_ENDED_EVENT));
+          if (was && call?.callId) setWrapUp({ callId: call.callId, number: was.number, name: was.name });
+          void refreshWorkspace();
+        },
+      }).then((res) => {
+        lkDialingRef.current = false;
+        if (res.call) {
+          lkCallRef.current = res.call;
+          const current = activeRef.current;
+          if (current) setActive({ ...current, callId: res.call.callId, number: res.call.number });
+          else res.call.end(); // hung up while it was still being placed
+          return;
+        }
+        pendingDialRef.current = "";
+        setActive(null);
+        toast({ title: t("cc.missed.call_failed"), description: res.error, variant: "destructive" });
+      });
+      return null;
+    }
     const client = clientRef.current;
     if (!client) return "softphone_unavailable";
     if (activeRef.current) return "already_in_call";
@@ -644,7 +713,7 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       return (e as Error).message;
     }
-  }, []);
+  }, [refreshWorkspace, t]);
 
   const setStatus = useCallback(
     async (status: AgentStatus): Promise<string | null> => {

@@ -27,6 +27,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { placeLiveKitCall, type LiveKitCall } from "@/services/livekitOutbound";
 import { voiceApi } from "@/services/voiceApi";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -155,7 +156,14 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
     t.current = null;
   }, []);
 
+  // A number on the LiveKit line dials out through LiveKit (the server says so with the token): the carrier's browser phone
+  // would only reach the number's own incoming line.
+  const viaLiveKitRef = useRef(false);
+  const lkCallRef = useRef<LiveKitCall | null>(null);
+
   const teardownBrowser = useCallback(() => {
+    lkCallRef.current?.end();
+    lkCallRef.current = null;
     try {
       clientRef.current?.hangup();
     } catch {
@@ -200,6 +208,7 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
         setBrowserNote(res.error || t("voice.place_call.browser_setup_failed"));
         return;
       }
+      viaLiveKitRef.current = (res.data as { dial_via?: string }).dial_via === "livekit";
       const { default: Africastalking } = await import("africastalking-client");
       if (cancelled) return;
       const client = new Africastalking.Client(res.data.token);
@@ -276,6 +285,34 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
   const browserCall = () => {
     if (!clientRef.current || browserState !== "ready") return;
     setError(null);
+    if (viaLiveKitRef.current && account) {
+      setBrowserState("calling");
+      setBrowserNote(t("voice.place_call.calling_number", { number: dialable }));
+      void placeLiveKitCall(dialable, String(account.id), {
+        onAnswered: () => {
+          setBrowserState("in_call");
+          setBrowserNote(t("voice.place_call.connected"));
+          setCallSeconds(0);
+          stopTimer(tickTimer);
+          tickTimer.current = setInterval(() => setCallSeconds((s) => s + 1), 1000);
+        },
+        onEnded: () => {
+          lkCallRef.current = null;
+          stopTimer(tickTimer);
+          setBrowserState("ended");
+          setBrowserNote(t("voice.place_call.hangup_local_note"));
+          onCallEnded?.();
+        },
+      }).then((res) => {
+        if (res.call) {
+          lkCallRef.current = res.call;
+          return;
+        }
+        setBrowserState("error");
+        setBrowserNote(t("voice.place_call.call_start_failed", { message: res.error || "" }));
+      });
+      return;
+    }
     try {
       clientRef.current.call(dialable);
       setBrowserState("calling");
@@ -286,6 +323,10 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
     }
   };
   const browserHangup = () => {
+    if (lkCallRef.current) {
+      lkCallRef.current.end();
+      return;
+    }
     try {
       clientRef.current?.hangup();
     } catch (e) {
@@ -303,6 +344,11 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
     }, 4000);
   };
   const toggleMute = () => {
+    if (lkCallRef.current) {
+      lkCallRef.current.setMuted(!muted);
+      setMuted(!muted);
+      return;
+    }
     if (!clientRef.current) return;
     if (muted) clientRef.current.unmuteAudio();
     else clientRef.current.muteAudio();
