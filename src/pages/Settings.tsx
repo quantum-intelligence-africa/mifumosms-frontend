@@ -80,6 +80,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getToastVariant, getToastTitle } from "@/utils/toastUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiClient, User as UserType } from "@/lib/api";
+import { getAnalyticsOptOut, setAnalyticsOptOut } from "@/lib/behaviourTracker";
 import { useSecurity } from "@/hooks/useSecurity";
 import { generate2FAQRCode, generateRandomSecretKey, QRCodeData } from "@/utils/qrCodeUtils";
 import { SettingsAPI } from "./SettingsAPI";
@@ -279,6 +280,9 @@ const Settings = () => {
   const { avatar: selectedAvatar } = useUserAvatar();
   const { language, setLanguage, t } = useLanguage();
   const { theme: currentTheme, setTheme } = useTheme();
+
+  // First-party behaviour analytics: per-device opt-out (no third-party trackers).
+  const [analyticsOptOut, setAnalyticsOptOutState] = useState<boolean>(() => getAnalyticsOptOut());
 
   // Use the new preferences hook
   const {
@@ -1624,6 +1628,32 @@ const Settings = () => {
                           checked={preferences.marketing_emails}
                           onCheckedChange={(checked) => updateNotifications('marketing', checked)}
                           disabled={preferencesSaving}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Privacy — first-party usage analytics (opt-out, per device) */}
+                    <Separator />
+                    <div className="space-y-3">
+                      <Label className="text-sm">{language === "sw" ? "Faragha" : "Privacy"}</Label>
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5 pr-4">
+                          <Label className="text-sm">
+                            {language === "sw" ? "Shiriki takwimu za matumizi" : "Share usage analytics"}
+                          </Label>
+                          <p className="text-xs text-text-subtle">
+                            {language === "sw"
+                              ? "Hutusaidia kuboresha SENDA. Ni za ndani kabisa — hakuna watoa huduma wa nje, hakuna maudhui ya ujumbe, namba za simu au taarifa nyeti. Unaweza kuzima wakati wowote."
+                              : "Helps us improve SENDA. Fully first-party — no third-party trackers, and never your message content, phone numbers or other sensitive data. You can turn this off anytime."}
+                          </p>
+                        </div>
+                        <Switch
+                          checked={!analyticsOptOut}
+                          onCheckedChange={(checked) => {
+                            const optOut = !checked;
+                            setAnalyticsOptOut(optOut);
+                            setAnalyticsOptOutState(optOut);
+                          }}
                         />
                       </div>
                     </div>

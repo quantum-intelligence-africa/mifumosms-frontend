@@ -355,6 +355,32 @@ export const API_CONFIG = {
 				ACTIVITY: '/behavior/activity/',
 			},
 		},
+		// First-party product analytics (behaviour / activity / interaction heatmap).
+		ANALYTICS: {
+			COLLECT: '/analytics/collect/', // batched ingestion beacon
+			OVERVIEW: '/analytics/overview/',
+			ACTIVE_USERS: '/analytics/active-users/',
+			FEATURES: '/analytics/features/',
+			PAGES: '/analytics/pages/',
+			CLICKS: '/analytics/clicks/',
+			HEATMAP: '/analytics/heatmap/',
+			HEATMAP_REPLAY: '/analytics/heatmap-replay/',
+			FRICTION: '/analytics/friction/',
+			DEVICES: '/analytics/devices/',
+			PERFORMANCE: '/analytics/performance/',
+			FUNNEL: '/analytics/funnel/',
+			LIVE: '/analytics/live/',
+			USERS: '/analytics/users/',
+			ADMIN: {
+				OVERVIEW: '/analytics/admin/overview/',
+				ACTIVE_USERS: '/analytics/admin/active-users/',
+				TENANTS: '/analytics/admin/tenants/',
+				FEATURES: '/analytics/admin/features/',
+				PERFORMANCE: '/analytics/admin/performance/',
+				DEVICES: '/analytics/admin/devices/',
+				LIVE: '/analytics/admin/live/',
+			},
+		},
 		EARLY_ACCESS: {
 			AI_AGENTS: {
 				STATUS: '/early-access/ai-copilots/status/',

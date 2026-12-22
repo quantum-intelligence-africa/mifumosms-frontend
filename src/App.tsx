@@ -18,11 +18,17 @@ import { BrandingProvider, useHostBranding } from "@/contexts/BrandingContext";
 import { ThemeProvider } from "next-themes";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { useGlobalAuthErrorHandler } from "@/hooks/useGlobalAuthErrorHandler";
+import { useBehaviourTracker } from "@/hooks/useBehaviourTracker";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/layout/PullToRefreshIndicator";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PWAManager } from "@/components/pwa/PWAManager";
 import { PendingPaymentReminder } from "@/components/sms/PendingPaymentReminder";
+import { isPreviewMode } from "@/utils/previewMode";
+
+// In the analytics heatmap replay iframe, suppress floating overlays so they
+// don't cover the page the overlay is measuring against.
+const PREVIEW = isPreviewMode();
 
 // Pages are lazily loaded so each route ships as its own chunk. This keeps the
 // initial bundle small — heavy deps (charts, xlsx, pdf) only download when a
@@ -62,6 +68,7 @@ const Contacts = lazy(() => import("./pages/Contacts"));
 const Campaigns = lazy(() => import("./pages/Campaigns"));
 const Templates = lazy(() => import("./pages/Templates"));
 const Analytics = lazy(() => import("./pages/Analytics"));
+const BehaviourAnalytics = lazy(() => import("./pages/BehaviourAnalytics"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 // const NotificationSettings = lazy(() => import("./pages/NotificationSettings"));
@@ -262,6 +269,10 @@ const AppContent = () => {
   // This listens for auth errors across ALL endpoints and redirects to login
   useGlobalAuthErrorHandler();
 
+  // First-party product analytics: page views + clicks + engagement + perf.
+  // Fully self-contained and failure-swallowing; never blocks the app.
+  useBehaviourTracker();
+
   // On an unknown hostname we first learn whether it is a white-label domain, so a customer never
   // sees a flash of the SENDA marketing page before the sign-in screen.
   const { loaded: hostLoaded, unavailable: portalUnavailable } = useHostBranding();
@@ -279,8 +290,8 @@ const AppContent = () => {
         refreshing={pull.refreshing}
         threshold={pull.threshold}
       />
-      <PWAManager />
-      <PendingPaymentReminder />
+      {!PREVIEW && <PWAManager />}
+      {!PREVIEW && <PendingPaymentReminder />}
       <RouteAnimator>
       <Suspense fallback={<RouteFallback />}>
       {!hostLoaded ? <RouteFallback /> : portalUnavailable ? <PortalUnavailable /> : (
@@ -405,6 +416,11 @@ const AppContent = () => {
               <Route path="/analytics" element={
                 <ProtectedRoute>
                   <Analytics />
+                </ProtectedRoute>
+              } />
+              <Route path="/behaviour-analytics" element={
+                <ProtectedRoute>
+                  <BehaviourAnalytics />
                 </ProtectedRoute>
               } />
               <Route path="/settings" element={
@@ -641,11 +657,11 @@ const App = () => (
                   {/* WhatsApp voice calls: polls only for organizations that were given the feature; renders nothing otherwise. */}
                   <WhatsAppCallingProvider>
                     <AppContent />
-                    <CallOverlay />
+                    {!PREVIEW && <CallOverlay />}
                   </WhatsAppCallingProvider>
                 </BrowserRouter>
                 {/* Ringing / active-call / wrap-up UI: above every page, so a call interrupts whatever the agent is doing. */}
-                <CallCenterOverlay />
+                {!PREVIEW && <CallCenterOverlay />}
               </CallCenterProvider>
             </DialerProvider>
           </TooltipProvider>

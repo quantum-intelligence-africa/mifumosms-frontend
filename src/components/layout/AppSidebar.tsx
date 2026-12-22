@@ -34,6 +34,7 @@ import {
   ChevronsRight,
   Search,
   FileText,
+  Activity,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { useBranding } from "@/contexts/BrandingContext";
@@ -59,7 +60,7 @@ import { useFeatures } from "@/hooks/useFeatures";
 import { useServices } from "@/hooks/useServices";
 import { OrganizationSwitcher } from "@/components/layout/OrganizationSwitcher";
 import {
-  canUseCallCenter, getCallCenterRole, hasIvrAccess, hasSmsAccess, isCallCenterAdmin, isCallCenterSupervisor,
+  canUseCallCenter, canManageUsers, getCallCenterRole, hasIvrAccess, hasSmsAccess, isCallCenterAdmin, isCallCenterSupervisor,
 } from "@/utils/roleUtils";
 import { useComingSoonFeatures } from "@/hooks/useComingSoonFeatures";
 import { useUserAvatar } from "@/hooks/useUserAvatar";
@@ -145,7 +146,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
   const { openDialer } = useDialer();
 
   const isMobile = useIsMobile();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { isPartina } = useRoles();
   const { avatar } = useUserAvatar();
   const { isComingSoon } = useComingSoonFeatures();
@@ -252,6 +253,8 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
       label: t("nav.group.analytics"),
       items: [
         ...(services.sms && showAll ? [{ name: t("nav.analytics"), href: "/analytics", icon: BarChart3, modes: ["messaging"] as ProductMode[] }] : []),
+        // User-behaviour analytics: owners/admins only (backend also enforces this).
+        ...(canManageUsers(user) ? [{ name: language === "sw" ? "Tabia za Watumiaji" : "User Behaviour", href: "/behaviour-analytics", icon: Activity }] : []),
         ...(isPartina()
           ? [
               { name: t("nav.partner_insights"), href: "/partner-insights", icon: BarChart3 },

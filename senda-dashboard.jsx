@@ -18429,6 +18429,13 @@ function TranscriptImpactPanel({ cmp, metrics, onRun }) {
 // Admin test bench for an external Swahili ASR (speech-to-text) server. Paste the current model URL + key (the dev tunnel
 // rotates, so these live in the UI, not a redeploy), upload a clip, and see the transcription + how long it took. The key is
 // sent only to our backend, which forwards it to the model — it never reaches the model straight from the browser.
+// What went wrong, as text: the fetch helpers return either a sentence or { code, message }.
+function errorText(e) {
+  if (!e) return '';
+  if (typeof e === 'string') return e;
+  return String(e.message || e.detail || e.code || 'Something went wrong.');
+}
+
 // A call-trace step's time in the viewer's own timezone. The server records steps in UTC: newer rows carry the full moment (ts);
 // older ones only "HH:MM:SS" in UTC, which is placed on the call's own UTC date.
 function stepTime(call, step) {
@@ -18440,7 +18447,9 @@ function VoiceSpeechServicesTab() {
   const [days, setDays] = useState(7);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setErrorText] = useState('');
+  // An expired session comes back as { code, message }, not text: showing that object itself crashed the whole page.
+  const setError = (e) => setErrorText(errorText(e));
   const [testing, setTesting] = useState(false);
   const [test, setTest] = useState(null);
   const [testText, setTestText] = useState('Habari, karibu SENDA. Ninaweza kukusaidia vipi leo?');
@@ -18461,7 +18470,7 @@ function VoiceSpeechServicesTab() {
     const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({
       provider: 'gemini-think', model: form.gemini_think_model, ...(form.gemini_api_key.trim() ? { gemini_api_key: form.gemini_api_key.trim() } : {}),
     }) });
-    setThinkTest(res.success ? res.data : { ok: false, detail: res.error || 'The test could not be run.' });
+    setThinkTest(res.success ? res.data : { ok: false, detail: errorText(res.error) || 'The test could not be run.' });
     setThinking(false);
   };
 
@@ -18481,7 +18490,7 @@ function VoiceSpeechServicesTab() {
     const body = { source: form.source, gemini_voice: form.gemini_voice, gemini_model: form.gemini_model, listen_source: form.listen_source, think_source: form.think_source, gemini_listen_model: form.gemini_listen_model, gemini_think_model: form.gemini_think_model };
     if (form.gemini_api_key.trim()) body.gemini_api_key = form.gemini_api_key.trim();
     const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`, { method: 'POST', body: JSON.stringify(body) });
-    if (res.success) { adopt(res.data); setSaved('Saved. It applies from the next call.'); } else setError(res.error || 'The voice settings could not be saved.');
+    if (res.success) { adopt(res.data); setSaved('Saved. It applies from the next call.'); } else setError(errorText(res.error) || 'The voice settings could not be saved.');
     setSaving(false);
   };
 
@@ -18489,7 +18498,7 @@ function VoiceSpeechServicesTab() {
     if (on && !window.confirm('Turn the LiveKit fallback ON? While SENDA\'s own voice is not ready, speech will go to LiveKit hosted inference and be billed by LiveKit.')) return;
     setSwitching(true);
     const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`, { method: 'POST', body: JSON.stringify({ fallback: on }) });
-    if (res.success) adopt(res.data); else setError(res.error || 'The fallback could not be changed.');
+    if (res.success) adopt(res.data); else setError(errorText(res.error) || 'The fallback could not be changed.');
     setSwitching(false);
   };
 
@@ -18497,7 +18506,7 @@ function VoiceSpeechServicesTab() {
     setLoading(true);
     setError('');
     const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`);
-    if (res.success) adopt(res.data); else setError(res.error || 'Speech services could not be loaded.');
+    if (res.success) adopt(res.data); else setError(errorText(res.error) || 'Speech services could not be loaded.');
     setLoading(false);
   }, [days]);
   useEffect(() => { load(); }, [load]);
@@ -18509,7 +18518,7 @@ function VoiceSpeechServicesTab() {
       text: testText, language: testLang, provider: testWith,
       ...(testWith === 'gemini' && form ? { voice: form.gemini_voice, model: form.gemini_model, ...(form.gemini_api_key.trim() ? { gemini_api_key: form.gemini_api_key.trim() } : {}) } : {}),
     }) });
-    setTest(res.success ? res.data : { ok: false, detail: res.error || 'The test could not be run.' });
+    setTest(res.success ? res.data : { ok: false, detail: errorText(res.error) || 'The test could not be run.' });
     setTesting(false);
   };
 
@@ -18771,7 +18780,7 @@ function VoiceCallHealthTab() {
     setLoading(true);
     setError('');
     const res = await voiceAdminFetch(`/voice/admin/call-health/?days=${days}`);
-    if (res.success) setData(res.data); else setError(res.error || 'Call health could not be loaded.');
+    if (res.success) setData(res.data); else setError(errorText(res.error) || 'Call health could not be loaded.');
     setLoading(false);
   }, [days]);
   useEffect(() => { load(); }, [load]);
@@ -18964,7 +18973,7 @@ function VoiceRecordingsTab() {
     const qs = new URLSearchParams({ status, page: String(page), page_size: '25' });
     if (search) qs.set('q', search);
     return voiceAdminFetch(`/voice/admin/recordings/?${qs}`, {}, onLogout).then(res => {
-      if (res.success) { setData(res.data); setError(''); } else setError(res.error || 'Could not load the recordings.');
+      if (res.success) { setData(res.data); setError(''); } else setError(errorText(res.error) || 'Could not load the recordings.');
     });
   }, [status, page, search, onLogout]);
   useEffect(() => { load(); }, [load]);
@@ -19382,7 +19391,7 @@ function RecordingEnhancementCard() {
   };
   const load = React.useCallback(() => {
     voiceAdminFetch('/voice/admin/recording-enhancement/', {}, onLogout).then(res => {
-      if (res.success) { setData(res.data); setError(''); } else setError(res.error || 'Could not load recording enhancement.');
+      if (res.success) { setData(res.data); setError(''); } else setError(errorText(res.error) || 'Could not load recording enhancement.');
     });
   }, [onLogout]);
   useEffect(() => { load(); return visibleInterval(load, 15000); }, [load]);
@@ -20142,7 +20151,7 @@ function VoiceNumbersTab() {
     voiceAdminFetch('/voice/accounts/admin/all/', {}, onLogout)
       .then(res => {
         if (res.success) { setRows(Array.isArray(res.data) ? res.data : (res.data?.results || [])); return; }
-        setError(res.error || 'Failed to load voice numbers.');
+        setError(errorText(res.error) || 'Failed to load voice numbers.');
       })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
@@ -21478,14 +21487,14 @@ function VoiceProviderNumbers({ row }) {
     const res = await voiceAdminFetch(`/voice/provider-credentials/${row.id}/numbers/`, { method: 'POST', body: JSON.stringify({ phone_numbers: text }) }, onLogout);
     setBusy(false);
     if (res.success) { setNumbers(res.data || []); setText(''); showToast?.('Numbers added.', 'success'); }
-    else setError(res.error || 'Could not add the numbers.');
+    else setError(errorText(res.error) || 'Could not add the numbers.');
   };
   const remove = async (n) => {
     setBusy(true); setError(null);
     const res = await voiceAdminFetch(`/voice/provider-credentials/${row.id}/numbers/${n.id}/`, { method: 'DELETE' }, onLogout);
     setBusy(false);
     if (res.success) setNumbers(prev => prev.filter(x => x.id !== n.id));
-    else setError(res.error || 'Could not remove it.');
+    else setError(errorText(res.error) || 'Could not remove it.');
   };
 
   return (
@@ -21542,7 +21551,7 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
         { method: 'POST', body: JSON.stringify({ name: name.trim(), phone_numbers: numbers }) }, onLogout);
       setSaving(false);
       if (res.success) { showToast?.('Provider added using the server login.', 'success'); onSaved(); }
-      else setError(res.error || 'Failed to save.');
+      else setError(errorText(res.error) || 'Failed to save.');
       return;
     }
 
@@ -21571,7 +21580,7 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
 
     setSaving(false);
     if (res.success) { showToast?.('Voice provider saved.', 'success'); onSaved(); }
-    else setError(res.error || 'Failed to save.');
+    else setError(errorText(res.error) || 'Failed to save.');
   };
 
   return createPortal(
@@ -21689,7 +21698,7 @@ function VoiceProvidersTab() {
     voiceAdminFetch('/voice/provider-credentials/', {}, onLogout)
       .then(res => {
         if (res.success) setRows(res.data?.results || res.data || []);
-        else setError(res.error || 'Failed to load voice providers.');
+        else setError(errorText(res.error) || 'Failed to load voice providers.');
       })
       .finally(() => setLoading(false));
   }, [onLogout]);
@@ -22027,7 +22036,7 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
 
     setSaving(false);
     if (res.success) { showToast?.('AI provider saved.', 'success'); onSaved(); }
-    else setError(res.error || 'Failed to save.');
+    else setError(errorText(res.error) || 'Failed to save.');
   };
 
   return createPortal(
@@ -22170,7 +22179,7 @@ function AnalysisModelsCard() {
 
   const load = useCallback(() => {
     voiceAdminFetch('/audio/models/', {}, onLogout).then(res => {
-      if (res.success) setData(res.data); else setError(res.error || 'Could not load the model list.');
+      if (res.success) setData(res.data); else setError(errorText(res.error) || 'Could not load the model list.');
     });
   }, [onLogout]);
   useEffect(() => { load(); }, [load]);
@@ -22308,7 +22317,7 @@ function AIProvidersTab() {
     voiceAdminFetch('/audio/provider-credentials/', {}, onLogout)
       .then(res => {
         if (res.success) setRows(res.data?.results || res.data || []);
-        else setError(res.error || 'Failed to load AI providers.');
+        else setError(errorText(res.error) || 'Failed to load AI providers.');
       })
       .finally(() => setLoading(false));
   }, [onLogout]);
