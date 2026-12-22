@@ -18464,6 +18464,9 @@ function VoiceSpeechServicesTab() {
   const [thinking, setThinking] = useState(false);
   const usesGoogle = form && (form.source === 'gemini' || form.listen_source === 'gemini' || form.think_source === 'gemini');
   const allGoogle = () => setForm({ ...form, source: 'gemini', listen_source: 'gemini', think_source: 'gemini' });
+  const usesEleven = form && (form.source === 'elevenlabs' || form.listen_source === 'elevenlabs');
+  const usesAzure = form && (form.source === 'azure' || form.listen_source === 'azure');
+  const usesDeepgram = form && (form.source === 'deepgram' || form.listen_source === 'deepgram');
   const runThinkTest = async () => {
     setThinking(true);
     setThinkTest(null);
@@ -18478,9 +18481,12 @@ function VoiceSpeechServicesTab() {
     setData(d);
     const st = d?.settings;
     if (!st) return;
-    setForm({ source: st.source, gemini_api_key: '', gemini_voice: st.gemini_voice, gemini_model: st.gemini_model, listen_source: st.listen_source, think_source: st.think_source, gemini_listen_model: st.gemini_listen_model, gemini_think_model: st.gemini_think_model });
+    setForm({ source: st.source, gemini_api_key: '', gemini_voice: st.gemini_voice, gemini_model: st.gemini_model, listen_source: st.listen_source, think_source: st.think_source, gemini_listen_model: st.gemini_listen_model, gemini_think_model: st.gemini_think_model,
+      elevenlabs_api_key: '', elevenlabs_voice: st.elevenlabs_voice || '', elevenlabs_model: st.elevenlabs_model || '',
+      azure_api_key: '', azure_region: st.azure_region || '', azure_voice: st.azure_voice || '',
+      deepgram_api_key: '', deepgram_voice: st.deepgram_voice || '', deepgram_listen_model: st.deepgram_listen_model || '' });
     setGender((st.gemini_voices.find((v) => v.name === st.gemini_voice) || {}).gender || 'female');
-    setTestWith(st.source === 'gemini' ? 'gemini' : 'senda');
+    setTestWith(['gemini', 'elevenlabs', 'azure', 'deepgram'].includes(st.source) ? st.source : 'senda');
   };
 
   const saveSettings = async () => {
@@ -18489,6 +18495,22 @@ function VoiceSpeechServicesTab() {
     setError('');
     const body = { source: form.source, gemini_voice: form.gemini_voice, gemini_model: form.gemini_model, listen_source: form.listen_source, think_source: form.think_source, gemini_listen_model: form.gemini_listen_model, gemini_think_model: form.gemini_think_model };
     if (form.gemini_api_key.trim()) body.gemini_api_key = form.gemini_api_key.trim();
+    // Only what the page is showing is sent, so a part that was never opened is never changed by accident.
+    if (usesEleven) {
+      body.elevenlabs_voice = form.elevenlabs_voice.trim();
+      body.elevenlabs_model = form.elevenlabs_model;
+      if (form.elevenlabs_api_key.trim()) body.elevenlabs_api_key = form.elevenlabs_api_key.trim();
+    }
+    if (usesAzure) {
+      body.azure_region = form.azure_region.trim();
+      body.azure_voice = form.azure_voice;
+      if (form.azure_api_key.trim()) body.azure_api_key = form.azure_api_key.trim();
+    }
+    if (usesDeepgram) {
+      body.deepgram_voice = form.deepgram_voice;
+      body.deepgram_listen_model = form.deepgram_listen_model;
+      if (form.deepgram_api_key.trim()) body.deepgram_api_key = form.deepgram_api_key.trim();
+    }
     const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`, { method: 'POST', body: JSON.stringify(body) });
     if (res.success) { adopt(res.data); setSaved('Saved. It applies from the next call.'); } else setError(errorText(res.error) || 'The voice settings could not be saved.');
     setSaving(false);
@@ -18517,12 +18539,15 @@ function VoiceSpeechServicesTab() {
     const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({
       text: testText, language: testLang, provider: testWith,
       ...(testWith === 'gemini' && form ? { voice: form.gemini_voice, model: form.gemini_model, ...(form.gemini_api_key.trim() ? { gemini_api_key: form.gemini_api_key.trim() } : {}) } : {}),
+      ...(testWith === 'elevenlabs' && form ? { voice: form.elevenlabs_voice.trim(), model: form.elevenlabs_model, ...(form.elevenlabs_api_key.trim() ? { elevenlabs_api_key: form.elevenlabs_api_key.trim() } : {}) } : {}),
+      ...(testWith === 'deepgram' && form ? { voice: form.deepgram_voice, ...(form.deepgram_api_key.trim() ? { deepgram_api_key: form.deepgram_api_key.trim() } : {}) } : {}),
+      ...(testWith === 'azure' && form ? { voice: form.azure_voice, region: form.azure_region.trim(), ...(form.azure_api_key.trim() ? { azure_api_key: form.azure_api_key.trim() } : {}) } : {}),
     }) });
     setTest(res.success ? res.data : { ok: false, detail: errorText(res.error) || 'The test could not be run.' });
     setTesting(false);
   };
 
-  const NAMES = { gemini: 'Google Gemini (our own Google key)', senda: 'SENDA text-to-speech (our own server)', google: 'Google Cloud text-to-speech', endpoint: 'SENDA dedicated server', livekit: 'LiveKit hosted inference', own: 'SENDA own service' };
+  const NAMES = { deepgram: 'Deepgram (our own Deepgram key)', elevenlabs: 'ElevenLabs (our own ElevenLabs key)', azure: 'Microsoft Azure Speech (our own Azure key)', gemini: 'Google Gemini (our own Google key)', senda: 'SENDA text-to-speech (our own server)', google: 'Google Cloud text-to-speech', endpoint: 'SENDA dedicated server', livekit: 'LiveKit hosted inference', own: 'SENDA own service' };
   const cell = { padding: '6px 10px', fontSize: 12, borderBottom: '1px solid var(--border)', textAlign: 'left' };
   const Usage = ({ title, unit, rows }) => {
     const names = Object.keys(rows || {});
@@ -18588,7 +18613,7 @@ function VoiceSpeechServicesTab() {
                 : sp.uses_livekit_inference ? (sp.source === 'livekit' ? 'Speech is going to LiveKit hosted inference.'
                   : `Not ready yet (${sp.not_ready_reason || 'not set up'}), so speech is going to the configured fallback: LiveKit hosted inference.`)
                 : `Ready. Voice: ${sp.voice || 'default'}. Fallback: ${sp.fallback}.`} />
-            <Service title="It listens with" name={NAMES[data.listening.source] || data.listening.source} detail={data.listening.ready === false ? 'Not ready: check the Google key.' : data.listening.model} warn={data.listening.ready === false} />
+            <Service title="It listens with" name={NAMES[data.listening.source] || data.listening.source} detail={data.listening.ready === false ? 'Not ready: check the key for this service below.' : data.listening.model} warn={data.listening.ready === false} />
             <Service title="It thinks with" name={NAMES[data.thinking.source] || data.thinking.source} detail={data.thinking.ready === false ? 'Not ready: check the Google key and the server client.' : data.thinking.model} warn={data.thinking.ready === false} />
             <Service title="Speaking at once" name={`${data.usage.tts_concurrent_now} now`} detail={`Peak in this period: ${data.usage.tts_concurrent_peak}`} />
           </div>
@@ -18670,8 +18695,74 @@ function VoiceSpeechServicesTab() {
                     </select>
                   </label>
                 </>)}
+                {usesEleven && (
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 260px' }}>ElevenLabs API key {data.settings.elevenlabs_key_from_ai_provider ? '(using the one under AI Provider; type only to use another)' : data.settings.elevenlabs_key_saved ? '(saved; type only to replace it)' : '(not saved yet)'}
+                    <input className="senda-input" type="password" autoComplete="new-password" style={{ width: '100%', marginTop: 4 }} value={form.elevenlabs_api_key}
+                      placeholder={data.settings.elevenlabs_key_saved ? '••••••••••••' : 'Paste the key'} onChange={(e) => setForm({ ...form, elevenlabs_api_key: e.target.value })} />
+                  </label>
+                )}
+                {form.source === 'elevenlabs' && (<>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 220px' }}>ElevenLabs voice
+                    {(data.settings.elevenlabs_voices || []).length > 0 ? (
+                      <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.elevenlabs_voice} onChange={(e) => setForm({ ...form, elevenlabs_voice: e.target.value })}>
+                        <option value="">Ready-made voice</option>
+                        {form.elevenlabs_voice && !data.settings.elevenlabs_voices.some((v) => v.id === form.elevenlabs_voice) && <option value={form.elevenlabs_voice}>{form.elevenlabs_voice}</option>}
+                        {data.settings.elevenlabs_voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                      </select>
+                    ) : (
+                      <input className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.elevenlabs_voice} placeholder="Voice ID from your ElevenLabs library (empty = ready-made voice)"
+                        onChange={(e) => setForm({ ...form, elevenlabs_voice: e.target.value })} />
+                    )}
+                  </label>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 220px' }}>ElevenLabs model
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.elevenlabs_model} onChange={(e) => setForm({ ...form, elevenlabs_model: e.target.value })}>
+                      {(data.settings.elevenlabs_models || []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select>
+                  </label>
+                </>)}
+                {usesAzure && (<>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 260px' }}>Microsoft Azure Speech key {data.settings.azure_key_saved ? '(saved; type only to replace it)' : '(not saved yet)'}
+                    <input className="senda-input" type="password" autoComplete="new-password" style={{ width: '100%', marginTop: 4 }} value={form.azure_api_key}
+                      placeholder={data.settings.azure_key_saved ? '••••••••••••' : 'Paste the key'} onChange={(e) => setForm({ ...form, azure_api_key: e.target.value })} />
+                  </label>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '0 1 200px' }}>Azure region
+                    <input className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.azure_region} placeholder="e.g. southafricanorth"
+                      onChange={(e) => setForm({ ...form, azure_region: e.target.value })} />
+                  </label>
+                </>)}
+                {form.source === 'azure' && (
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 240px' }}>Microsoft voice
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.azure_voice} onChange={(e) => setForm({ ...form, azure_voice: e.target.value })}>
+                      {form.azure_voice && !(data.settings.azure_voices || []).some((v) => v.id === form.azure_voice) && <option value={form.azure_voice}>{form.azure_voice}</option>}
+                      {(data.settings.azure_voices || []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                    </select>
+                  </label>
+                )}
+                {usesDeepgram && (
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 260px' }}>Deepgram API key {data.settings.deepgram_key_saved ? '(saved; type only to replace it)' : '(not saved yet)'}
+                    <input className="senda-input" type="password" autoComplete="new-password" style={{ width: '100%', marginTop: 4 }} value={form.deepgram_api_key}
+                      placeholder={data.settings.deepgram_key_saved ? '••••••••••••' : 'Paste the key'} onChange={(e) => setForm({ ...form, deepgram_api_key: e.target.value })} />
+                  </label>
+                )}
+                {form.listen_source === 'deepgram' && (
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 220px' }}>Deepgram listening model
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.deepgram_listen_model} onChange={(e) => setForm({ ...form, deepgram_listen_model: e.target.value })}>
+                      {(data.settings.deepgram_listen_models || []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </select>
+                  </label>
+                )}
+                {form.source === 'deepgram' && (
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 220px' }}>Deepgram voice
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.deepgram_voice} onChange={(e) => setForm({ ...form, deepgram_voice: e.target.value })}>
+                      {(data.settings.deepgram_voices || []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                    </select>
+                  </label>
+                )}
                 <button className="senda-btn senda-btn-primary" onClick={saveSettings} disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
               </div>
+              {usesDeepgram && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>Deepgram bills this key for what it listens to and speaks. Its voices speak English only, so keep "Speak with" on another service for Swahili calls. If a listening model refuses Swahili, try Whisper Large. It does not think: keep "Think with" on another service.</div>}
+              {usesEleven && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>ElevenLabs bills this key for what it listens to and speaks. It does not think: keep "Think with" on another service.</div>}
+              {usesAzure && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>Microsoft bills this key for what it listens to and speaks. The key and region are on your Speech resource in the Azure portal, under "Keys and Endpoint". It does not think: keep "Think with" on another service.</div>}
               {usesGoogle && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>Google bills this key for what it listens to, thinks and speaks. Use "Speak it" below to hear a voice before saving.</div>}
               {saved && <div style={{ fontSize: 12, color: 'var(--success, #16a34a)', marginTop: 8 }}>{saved}</div>}
             </div>
@@ -18722,13 +18813,16 @@ function VoiceSpeechServicesTab() {
           </div>
           <div className="senda-card" style={{ padding: 14, marginBottom: 18 }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>Test the voice</div>
-            <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>Type a sentence and listen to it here. No call is placed. With Google Gemini it uses the voice and model picked above, even before you save.</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>Type a sentence and listen to it here. No call is placed. With Google Gemini, ElevenLabs, Microsoft or Deepgram it uses the key, voice and model typed above, even before you save.</div>
             <textarea className="senda-input" rows={3} maxLength={300} value={testText} onChange={(e) => setTestText(e.target.value)}
               style={{ width: '100%', resize: 'vertical', marginBottom: 10, height: 'auto', padding: 10 }} placeholder="Type what the assistant should say (up to 300 characters)" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <select className="senda-input" style={{ width: 190 }} value={testWith} onChange={(e) => setTestWith(e.target.value)}>
                 <option value="senda">SENDA's own voice</option>
                 <option value="gemini">Google Gemini</option>
+                <option value="elevenlabs">ElevenLabs</option>
+                <option value="azure">Microsoft Azure Speech</option>
+                <option value="deepgram">Deepgram (English)</option>
               </select>
               <select className="senda-input" style={{ width: 140 }} value={testLang} onChange={(e) => setTestLang(e.target.value)}>
                 <option value="sw">Swahili</option>
