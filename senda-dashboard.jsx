@@ -18708,7 +18708,14 @@ function VoiceSpeechServicesTab() {
                 <div style={{ fontSize: 13, color: 'var(--text)', marginTop: 8 }}>
                   {`${test.audio_seconds} s of audio made in ${test.ms} ms; first sound after ${test.first_audio_ms} ms. Voice: ${test.voice}.`}
                 </div>
-                {test.speed != null && (
+                {test.streamed !== undefined && (
+                  <div style={{ fontSize: 12, marginTop: 4, color: test.first_audio_ms > 2000 ? 'var(--danger, #dc2626)' : 'var(--muted)' }}>
+                    {test.first_audio_ms > 2000 ? `Callers will notice a pause of about ${(test.first_audio_ms / 1000).toFixed(1)} s before each sentence.`
+                      : `Callers hear the first words after about ${(test.first_audio_ms / 1000).toFixed(1)} s.`}
+                    {test.streamed ? ' The audio arrived in pieces as it was made.' : ' Google sent the audio in one piece.'}
+                  </div>
+                )}
+                {test.speed != null && test.streamed === undefined && (
                   <div style={{ fontSize: 12, marginTop: 4, color: test.speed < 1.5 ? 'var(--danger, #dc2626)' : 'var(--muted)' }}>
                     {test.speed < 1 ? `The server makes speech slower than it is spoken (${test.speed}x): callers will hear gaps on long sentences.`
                       : test.speed < 1.5 ? `The server only just keeps up (${test.speed}x real time): several calls at once may hear gaps.`
