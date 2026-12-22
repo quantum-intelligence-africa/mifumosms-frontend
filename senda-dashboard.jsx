@@ -18436,6 +18436,17 @@ function VoiceSpeechServicesTab() {
   const [error, setError] = useState('');
   const [testing, setTesting] = useState(false);
   const [test, setTest] = useState(null);
+  const [testText, setTestText] = useState('Habari, karibu SENDA. Ninaweza kukusaidia vipi leo?');
+  const [testLang, setTestLang] = useState('sw');
+  const [switching, setSwitching] = useState(false);
+
+  const setFallback = async (on) => {
+    if (on && !window.confirm('Turn the LiveKit fallback ON? While SENDA\'s own voice is not ready, speech will go to LiveKit hosted inference and be billed by LiveKit.')) return;
+    setSwitching(true);
+    const res = await voiceAdminFetch(`/voice/admin/speech-services/?days=${days}`, { method: 'POST', body: JSON.stringify({ fallback: on }) });
+    if (res.success) setData(res.data); else setError(res.error || 'The fallback could not be changed.');
+    setSwitching(false);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -18449,7 +18460,7 @@ function VoiceSpeechServicesTab() {
   const runTest = async () => {
     setTesting(true);
     setTest(null);
-    const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({}) });
+    const res = await voiceAdminFetch('/voice/admin/speech-services/test/', { method: 'POST', body: JSON.stringify({ text: testText, language: testLang }) });
     setTest(res.success ? res.data : { ok: false, detail: res.error || 'The test could not be run.' });
     setTesting(false);
     load();
@@ -18525,12 +18536,47 @@ function VoiceSpeechServicesTab() {
             <Service title="It thinks with" name={NAMES[data.thinking.source] || data.thinking.source} detail={data.thinking.model} />
             <Service title="Speaking at once" name={`${data.usage.tts_concurrent_now} now`} detail={`Peak in this period: ${data.usage.tts_concurrent_peak}`} />
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
-            <button className="senda-btn senda-btn-sm" onClick={runTest} disabled={testing}>{testing ? 'Testing…' : 'Test SENDA text-to-speech'}</button>
-            {test && (
-              <span style={{ fontSize: 13, color: test.ok ? 'var(--text)' : 'var(--danger, #dc2626)' }}>
-                {test.ok ? `Worked: ${test.audio_seconds} s of audio in ${test.ms} ms, first sound after ${test.first_audio_ms} ms (${test.voice}).` : (test.detail || 'The test failed.')}
-              </span>
+          <div className="senda-card" style={{ padding: 14, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ flex: '1 1 320px' }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>LiveKit fallback: {sp.fallback_on ? 'ON' : 'OFF'}</div>
+              <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
+                {sp.fallback_on
+                  ? 'While SENDA\'s own voice is not ready, speech goes to LiveKit hosted inference (billed by LiveKit).'
+                  : 'The assistant speaks only with SENDA\'s own voice. If that voice is not ready, the assistant does not start and the call rings the team instead.'}
+              </div>
+            </div>
+            <button className={`senda-btn senda-btn-sm ${sp.fallback_on ? 'senda-btn-primary' : 'senda-btn-ghost'}`} disabled={switching} onClick={() => setFallback(!sp.fallback_on)}>
+              {switching ? 'Saving…' : sp.fallback_on ? 'Turn fallback off' : 'Turn fallback on'}
+            </button>
+          </div>
+          <div className="senda-card" style={{ padding: 14, marginBottom: 18 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>Test the voice</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>Type a sentence, and the server speaks it with SENDA's own voice so you can listen to it here. No call is placed.</div>
+            <textarea className="senda-input" rows={3} maxLength={300} value={testText} onChange={(e) => setTestText(e.target.value)}
+              style={{ width: '100%', resize: 'vertical', marginBottom: 10, height: 'auto', padding: 10 }} placeholder="Type what the assistant should say (up to 300 characters)" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <select className="senda-input" style={{ width: 140 }} value={testLang} onChange={(e) => setTestLang(e.target.value)}>
+                <option value="sw">Swahili</option>
+                <option value="en">English</option>
+              </select>
+              <button className="senda-btn senda-btn-primary" onClick={runTest} disabled={testing || !testText.trim()}>{testing ? 'Speaking…' : 'Speak it'}</button>
+              <span style={{ fontSize: 12, color: 'var(--muted)' }}>{testText.length}/300</span>
+            </div>
+            {test && !test.ok && <div style={{ fontSize: 13, color: 'var(--danger, #dc2626)', marginTop: 10 }}>{test.detail || 'The test failed.'}</div>}
+            {test && test.ok && (
+              <div style={{ marginTop: 12 }}>
+                {test.audio_wav_base64 && <audio controls autoPlay src={`data:audio/wav;base64,${test.audio_wav_base64}`} style={{ width: '100%', maxWidth: 520 }} />}
+                <div style={{ fontSize: 13, color: 'var(--text)', marginTop: 8 }}>
+                  {`${test.audio_seconds} s of audio made in ${test.ms} ms; first sound after ${test.first_audio_ms} ms. Voice: ${test.voice}.`}
+                </div>
+                {test.speed != null && (
+                  <div style={{ fontSize: 12, marginTop: 4, color: test.speed < 1.5 ? 'var(--danger, #dc2626)' : 'var(--muted)' }}>
+                    {test.speed < 1 ? `The server makes speech slower than it is spoken (${test.speed}x): callers will hear gaps on long sentences.`
+                      : test.speed < 1.5 ? `The server only just keeps up (${test.speed}x real time): several calls at once may hear gaps.`
+                      : `The server makes speech ${test.speed}x faster than it is spoken.`}
+                  </div>
+                )}
+              </div>
             )}
           </div>
           <Usage title="Text-to-speech requests" unit="Characters" rows={data.usage.tts} />
