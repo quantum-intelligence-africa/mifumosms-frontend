@@ -18462,7 +18462,7 @@ function VoiceSpeechServicesTab() {
   const [testWith, setTestWith] = useState('senda');
   const [thinkTest, setThinkTest] = useState(null);
   const [thinking, setThinking] = useState(false);
-  const usesGoogle = form && (form.source === 'gemini' || form.listen_source === 'gemini' || form.think_source === 'gemini');
+  const usesGoogle = form && (form.source === 'gemini' || form.listen_source === 'gemini' || form.think_source === 'gemini' || form.quiz_source === 'gemini');
   const allGoogle = () => setForm({ ...form, source: 'gemini', listen_source: 'gemini', think_source: 'gemini' });
   const usesEleven = form && (form.source === 'elevenlabs' || form.listen_source === 'elevenlabs');
   const usesAzure = form && (form.source === 'azure' || form.listen_source === 'azure');
@@ -18484,6 +18484,7 @@ function VoiceSpeechServicesTab() {
     setForm({ source: st.source, gemini_api_key: '', gemini_voice: st.gemini_voice, gemini_model: st.gemini_model, listen_source: st.listen_source, think_source: st.think_source, gemini_listen_model: st.gemini_listen_model, gemini_think_model: st.gemini_think_model,
       elevenlabs_api_key: '', elevenlabs_voice: st.elevenlabs_voice || '', elevenlabs_model: st.elevenlabs_model || '',
       azure_api_key: '', azure_region: st.azure_region || '', azure_voice: st.azure_voice || '',
+      quiz_source: st.quiz_source || '',
       deepgram_api_key: '', deepgram_voice: st.deepgram_voice || '', deepgram_listen_model: st.deepgram_listen_model || '' });
     setGender((st.gemini_voices.find((v) => v.name === st.gemini_voice) || {}).gender || 'female');
     setTestWith(['gemini', 'elevenlabs', 'azure', 'deepgram'].includes(st.source) ? st.source : 'senda');
@@ -18495,6 +18496,7 @@ function VoiceSpeechServicesTab() {
     setError('');
     const body = { source: form.source, gemini_voice: form.gemini_voice, gemini_model: form.gemini_model, listen_source: form.listen_source, think_source: form.think_source, gemini_listen_model: form.gemini_listen_model, gemini_think_model: form.gemini_think_model };
     if (form.gemini_api_key.trim()) body.gemini_api_key = form.gemini_api_key.trim();
+    if (data?.settings?.quiz_sources) body.quiz_source = form.quiz_source;
     // Only what the page is showing is sent, so a part that was never opened is never changed by accident.
     if (usesEleven) {
       body.elevenlabs_voice = form.elevenlabs_voice.trim();
@@ -18654,6 +18656,16 @@ function VoiceSpeechServicesTab() {
                   <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={runThinkTest} disabled={thinking}>{thinking ? 'Asking…' : 'Test thinking'}</button>
                 </>)}
               </div>
+              {data.settings.quiz_sources && (
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: 10 }}>
+                  <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 320px' }}>Mark quiz answers with
+                    <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.quiz_source} onChange={(e) => setForm({ ...form, quiz_source: e.target.value })}>
+                      {data.settings.quiz_sources.map((o) => <option key={o.id || 'auto'} value={o.id}>{o.name}</option>)}
+                    </select>
+                  </label>
+                  <div style={{ fontSize: 12, color: 'var(--muted)', flex: '2 1 320px', paddingBottom: 8 }}>The model that decides whether a caller's quiz answer is right. Pick one whose account has credit; if it fails, another saved key is tried before the caller is asked to repeat.</div>
+                </div>
+              )}
               {form.think_source === 'gemini' && !data.settings.think_client_installed && (
                 <div style={{ fontSize: 12, color: 'var(--danger, #dc2626)', marginBottom: 8 }}>Thinking cannot be saved as Google Gemini yet: the client it needs is not installed on the server.</div>
               )}
