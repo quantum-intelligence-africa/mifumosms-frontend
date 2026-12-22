@@ -18429,6 +18429,13 @@ function TranscriptImpactPanel({ cmp, metrics, onRun }) {
 // Admin test bench for an external Swahili ASR (speech-to-text) server. Paste the current model URL + key (the dev tunnel
 // rotates, so these live in the UI, not a redeploy), upload a clip, and see the transcription + how long it took. The key is
 // sent only to our backend, which forwards it to the model — it never reaches the model straight from the browser.
+// A call-trace step's time in the viewer's own timezone. The server records steps in UTC: newer rows carry the full moment (ts);
+// older ones only "HH:MM:SS" in UTC, which is placed on the call's own UTC date.
+function stepTime(call, step) {
+  const moment = new Date(step.ts || `${String(call.started || '').slice(0, 10)}T${step.at}Z`);
+  return Number.isNaN(moment.getTime()) ? step.at : moment.toLocaleTimeString();
+}
+
 function VoiceSpeechServicesTab() {
   const [days, setDays] = useState(7);
   const [data, setData] = useState(null);
@@ -18675,7 +18682,7 @@ function VoiceSpeechServicesTab() {
                 <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{new Date(c.started).toLocaleString()} · call …{c.room}</div>
                 {c.steps.map((st, j) => (
                   <div key={j} style={{ fontSize: 12, color: /CRASHED|ERROR|NOT READY|NO ASSISTANT|NO VOICE/.test(st.step) ? 'var(--danger, #dc2626)' : 'var(--muted)', paddingLeft: 10 }}>
-                    {st.at} — {st.step}{st.detail ? `: ${st.detail}` : ''}
+                    {stepTime(c, st)} — {st.step}{st.detail ? `: ${st.detail}` : ''}
                   </div>
                 ))}
               </div>
@@ -25600,6 +25607,7 @@ const NAV_GROUPS = [
     { id:'overview',      Icon:BarChart3,    label:'Overview'         },
     { id:'insights',      Icon:Activity,     label:'Insights'         },
     { id:'smsintelligence', Icon:Sparkles,   label:'SMS Intelligence' },
+    { id:'userbehaviour', Icon:TrendingUp,   label:'User Behaviour'   },
   ]},
   { title: 'Customers', items: [
     { id:'users',         Icon:Users,        label:'Users'            },
@@ -29961,6 +29969,436 @@ function WhatsAppTab() {
   );
 }
 
+// ─── User Behaviour (first-party analytics, cross-tenant) ─────────────────────
+// Reads /api/analytics/admin/* (IsPlatformStaff). Platform-wide by default;
+// a tenant can be drilled into with ?tenant=<id>. English-only like the rest of
+// this admin shell. No third-party trackers — all data is our own.
+const UB_FEATURE_LABELS = {
+  dashboard:'Dashboard', sms:'SMS', whatsapp:'WhatsApp', ai_copilot:'AI Assistant',
+  inbox:'Inbox', contacts:'Contacts', callcenter:'Call Center', account:'Account',
+  billing:'Billing', voice:'Voice', analytics:'Analytics', other:'Other',
+};
+const UB_PIE = [BRAND, GREEN, AMBER, VIOLET, CYAN, ORANGE, RED];
+function ubFeat(f){ return UB_FEATURE_LABELS[f] || (f ? f.replace(/_/g,' ').replace(/\b\w/g, c=>c.toUpperCase()) : '—'); }
+function ubSecs(s){ s=Math.max(0, Math.round(s||0)); if(s<60) return `${s}s`; const m=Math.floor(s/60); if(m<60) return `${m}m ${s%60}s`; const h=Math.floor(m/60); return `${h}h ${m%60}m`; }
+function ubPct(v){ return `${Math.round((v||0)*100)}%`; }
+function ubNum(n){ return (n==null?0:n).toLocaleString(); }
+
+function UbPills({ value, onChange, options }){
+  return (
+    <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+      {options.map(o => (
+        <button key={o.id} onClick={()=>onChange(o.id)} style={{
+          height:30, padding:'0 12px', borderRadius:8, border:'1px solid '+(value===o.id?BRAND:'#e2e8f0'),
+          background: value===o.id?BRAND:'#f1f5f9', color: value===o.id?'#fff':'#475569',
+          fontWeight:600, fontSize:12, cursor:'pointer', whiteSpace:'nowrap',
+        }}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+function UbBreakdownPie({ title, rows }){
+  const data = (rows||[]).slice(0,7);
+  const total = data.reduce((a,r)=>a+(r.sessions||0),0);
+  return (
+    <div className="senda-card" style={{padding:20}}>
+      <div style={{fontSize:13,fontWeight:700,color:'var(--text)',marginBottom:10}}>{title}</div>
+      {total===0 ? <div style={{fontSize:12,color:'var(--muted)',padding:'24px 0',textAlign:'center'}}>No data</div> : (
+        <div style={{height:200}}>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={data} dataKey="sessions" nameKey="key" cx="50%" cy="50%" innerRadius={42} outerRadius={70} paddingAngle={2}>
+                {data.map((_,i)=><Cell key={i} fill={UB_PIE[i%UB_PIE.length]}/>)}
+              </Pie>
+              <Tooltip content={<ChartTooltip/>}/>
+              <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:11}}/>
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function UserBehaviourTab(){
+  const { onLogout } = React.useContext(AppContext);
+  const bp = useBreakpoint();
+  const isMobile = bp === 'mobile';
+  const chartH = isMobile ? 190 : bp === 'tablet' ? 220 : 280;
+
+  const [view, setView] = useState('overview');
+  const [range, setRange] = useState('30d');
+  const [tenantMode, setTenantMode] = useState(false);
+  const [tenantId, setTenantId] = useState('');
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [ov, setOv] = useState(null);
+  const [series, setSeries] = useState([]);
+  const [feat, setFeat] = useState([]);
+  const [tenants, setTenants] = useState([]);
+  const [dev, setDev] = useState(null);
+  const [perf, setPerf] = useState(null);
+  const [live, setLive] = useState(null);
+
+  const needsPick = tenantMode && !tenantId;
+
+  const scopeQ = useCallback((base) => {
+    const sep = base.includes('?') ? '&' : '?';
+    return tenantId ? `${base}${sep}tenant=${encodeURIComponent(tenantId)}` : base;
+  }, [tenantId]);
+
+  const fetchLive = useCallback((quiet) => {
+    if (!quiet) { setLoading(true); setError(null); }
+    adminFetch(scopeQ('/api/analytics/admin/live/'), {}, onLogout)
+      .then(r => { if (r.success) setLive(r.data); else if(!quiet) setError(r.error?.message || r.message || 'Failed to load live activity.'); })
+      .catch(e => { if(!quiet) setError(e.message); })
+      .finally(() => { if(!quiet) setLoading(false); });
+  }, [scopeQ, onLogout]);
+
+  const load = useCallback(() => {
+    if (needsPick) { setLoading(false); return; }
+    setLoading(true); setError(null);
+    const rng = `range=${range}`;
+    const fail = (r, msg) => setError(r?.error?.message || r?.message || msg);
+    if (view === 'overview') {
+      Promise.all([
+        adminFetch(scopeQ(`/api/analytics/admin/overview/?${rng}`), {}, onLogout),
+        adminFetch(scopeQ(`/api/analytics/admin/active-users/?${rng}`), {}, onLogout).catch(()=>({success:false})),
+      ]).then(([o, s]) => {
+        if (o.success) setOv(o.data); else fail(o, 'Failed to load overview.');
+        setSeries(s && s.success ? (s.data?.series || []) : []);
+      }).catch(e=>setError(e.message)).finally(()=>setLoading(false));
+    } else if (view === 'features') {
+      const calls = [ adminFetch(scopeQ(`/api/analytics/admin/features/?${rng}`), {}, onLogout) ];
+      if (!tenantId) calls.push(adminFetch(`/api/analytics/admin/tenants/?${rng}`, {}, onLogout).catch(()=>({success:false})));
+      Promise.all(calls).then(([f, t]) => {
+        if (f.success) setFeat(f.data?.features || []); else fail(f, 'Failed to load features.');
+        setTenants(t && t.success ? (t.data?.tenants || []) : []);
+      }).catch(e=>setError(e.message)).finally(()=>setLoading(false));
+    } else if (view === 'devices') {
+      adminFetch(scopeQ(`/api/analytics/admin/devices/?${rng}`), {}, onLogout)
+        .then(d => { if (d.success) setDev(d.data); else fail(d, 'Failed to load devices.'); })
+        .catch(e=>setError(e.message)).finally(()=>setLoading(false));
+    } else if (view === 'performance') {
+      adminFetch(scopeQ(`/api/analytics/admin/performance/?${rng}`), {}, onLogout)
+        .then(p => { if (p.success) setPerf(p.data); else fail(p, 'Failed to load performance.'); })
+        .catch(e=>setError(e.message)).finally(()=>setLoading(false));
+    } else if (view === 'live') {
+      fetchLive(false);
+    }
+  }, [view, range, tenantId, needsPick, scopeQ, onLogout, fetchLive]);
+
+  useEffect(() => { load(); }, [load]);
+
+  // Live view auto-refreshes every 15s without a loading flash.
+  useEffect(() => {
+    if (view !== 'live' || needsPick) return;
+    const id = setInterval(() => fetchLive(true), 15000);
+    return () => clearInterval(id);
+  }, [view, needsPick, fetchLive]);
+
+  const trend = series.map(d => ({ ...d, label: d.date ? d.date.slice(5) : '' }));
+
+  const scopeLabel = tenantId ? 'One tenant' : 'All tenants + anonymous';
+  const refreshBtn = (
+    <button onClick={load} className="senda-btn senda-btn-ghost senda-btn-sm" style={{display:'flex',alignItems:'center',gap:6}}>
+      <RefreshCw size={13} strokeWidth={2.2}/> Refresh
+    </button>
+  );
+
+  return (
+    <div className="senda-fade-in">
+      <SectionHeader
+        title="User Behaviour"
+        subtitle={`First-party activity & engagement analytics — ${scopeLabel}`}
+        actions={refreshBtn}
+      />
+
+      {/* Controls */}
+      <div className="senda-card" style={{padding:'14px 16px',marginBottom:16,display:'flex',gap:14,flexWrap:'wrap',alignItems:'center'}}>
+        <div style={{display:'flex',flexDirection:'column',gap:6}}>
+          <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.08em'}}>Scope</div>
+          <UbPills value={tenantMode?'tenant':'platform'} onChange={(v)=>{ if(v==='platform'){ setTenantMode(false); setTenantId(''); } else { setTenantMode(true); } }}
+            options={[{id:'platform',label:'Platform-wide'},{id:'tenant',label:'Specific tenant'}]}/>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:6}}>
+          <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.08em'}}>Period</div>
+          <UbPills value={range} onChange={setRange}
+            options={[{id:'24h',label:'24h'},{id:'7d',label:'7 days'},{id:'30d',label:'30 days'},{id:'90d',label:'90 days'}]}/>
+        </div>
+        {tenantMode && (
+          <div style={{display:'flex',flexDirection:'column',gap:6,minWidth:260}}>
+            <div style={{fontSize:9,fontWeight:700,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'.08em'}}>Tenant</div>
+            <CcTenantPicker onPick={setTenantId} onLogout={onLogout}/>
+          </div>
+        )}
+      </div>
+
+      {/* Sub-view switcher */}
+      <div style={{marginBottom:16}}>
+        <UbPills value={view} onChange={setView} options={[
+          {id:'overview',label:'Overview'},
+          {id:'features',label:'Features'},
+          {id:'devices',label:'Devices'},
+          {id:'performance',label:'Performance'},
+          {id:'live',label:'Live'},
+        ]}/>
+      </div>
+
+      {error && (
+        <div style={{ padding:'10px 14px', background:'#fef3c7', border:'1px solid #fde68a', borderRadius:10, marginBottom:16, fontSize:13, color:'#92400e', display:'flex', alignItems:'center', gap:8 }}>
+          <AlertTriangle size={14} strokeWidth={2} color='#92400e' style={{flexShrink:0}}/> {error}
+        </div>
+      )}
+
+      {needsPick ? (
+        <div className="senda-card" style={{padding:'40px 20px',textAlign:'center',color:'var(--muted)',fontSize:13}}>
+          Pick a tenant above to see its activity.
+        </div>
+      ) : loading ? (
+        <LoadingState label="Loading behaviour analytics..."/>
+      ) : (
+        <>
+          {/* ── OVERVIEW ── */}
+          {view==='overview' && ov && (
+            <>
+              <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:16}}>
+                {[
+                  { title:'Active Now', value:ubNum(ov.active_users_now), desc:'users in the last 5 min', icon:Activity, accent:GREEN },
+                  { title:'Active Users', value:ubNum(ov.total_users), desc:'in this period', icon:Users, accent:BRAND },
+                  { title:'New Users', value:ubNum(ov.new_users), desc:'first seen this period', icon:UserPlus, accent:CYAN },
+                  { title:'Returning', value:ubNum(ov.returning_users), desc:'seen before', icon:UserCheck, accent:VIOLET },
+                  { title:'Sessions', value:ubNum(ov.total_sessions), desc:'visits', icon:Layers, accent:BRAND },
+                  { title:'Avg Engaged', value:ubSecs(ov.avg_active_seconds), desc:'active time / session', icon:Clock, accent:AMBER },
+                  { title:'Page Views', value:ubNum(ov.total_page_views), desc:'screens viewed', icon:Eye, accent:BRAND },
+                  { title:'Events', value:ubNum(ov.total_events), desc:'tracked actions', icon:Zap, accent:ORANGE },
+                  { title:'Unique Visitors', value:ubNum(ov.unique_visitors), desc:'incl. anonymous', icon:Globe, accent:CYAN },
+                  { title:'Feature Adoption', value:ubPct(ov.feature_adoption), desc:'of the catalogue', icon:Target, accent:GREEN },
+                  { title:'Friction', value:ubNum(ov.failed_interactions), desc:'dead + rage clicks', icon:AlertTriangle, accent:RED },
+                  { title:'Top Feature', value:ubFeat(ov.most_used_feature), desc:'most used', icon:TrendingUp, accent:BRAND },
+                ].map(c => <StatCard key={c.title} {...c}/>)}
+              </div>
+
+              {ov.dau_wau_mau && (
+                <div className="senda-card" style={{padding:'14px 18px',marginBottom:16,display:'flex',gap:28,flexWrap:'wrap'}}>
+                  {[['DAU',ov.dau_wau_mau.dau],['WAU',ov.dau_wau_mau.wau],['MAU',ov.dau_wau_mau.mau]].map(([k,v])=>(
+                    <div key={k}>
+                      <div style={{fontSize:22,fontWeight:700,color:'var(--text)'}}>{ubNum(v)}</div>
+                      <div style={{fontSize:10.5,fontWeight:700,color:'var(--muted)',letterSpacing:'.05em'}}>{k}</div>
+                    </div>
+                  ))}
+                  <div style={{flex:1,minWidth:120,alignSelf:'center',fontSize:11,color:'#94a3b8'}}>
+                    Daily / weekly / monthly active users (distinct, signed-in).
+                  </div>
+                </div>
+              )}
+
+              <div className="senda-card overview-chart-card" style={{padding:20}}>
+                <SectionHeader title="Active users & sessions" subtitle="Daily trend over the selected period"/>
+                <div className="chart-h-responsive" style={{height:chartH}}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={trend} margin={{top:4,right:8,left:0,bottom:0}}>
+                      <defs>
+                        <linearGradient id="ubUsers" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={BRAND} stopOpacity={0.3}/>
+                          <stop offset="95%" stopColor={BRAND} stopOpacity={0.02}/>
+                        </linearGradient>
+                        <linearGradient id="ubVisitors" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={CYAN} stopOpacity={0.25}/>
+                          <stop offset="95%" stopColor={CYAN} stopOpacity={0.02}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
+                      <XAxis dataKey="label" tick={{fontSize:11,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
+                      <YAxis tick={{fontSize:11,fill:'#94a3b8'}} axisLine={false} tickLine={false} allowDecimals={false}/>
+                      <Tooltip content={<ChartTooltip/>}/>
+                      <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:11}}/>
+                      <Area type="monotone" dataKey="active_users" name="Active users" stroke={BRAND} fill="url(#ubUsers)" strokeWidth={2}/>
+                      <Area type="monotone" dataKey="active_visitors" name="Visitors" stroke={CYAN} fill="url(#ubVisitors)" strokeWidth={2}/>
+                      <Line type="monotone" dataKey="sessions" name="Sessions" stroke={AMBER} strokeWidth={2} dot={false}/>
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ── FEATURES ── */}
+          {view==='features' && (
+            <>
+              <div className="senda-card overview-chart-card" style={{padding:20,marginBottom:16}}>
+                <SectionHeader title="Feature usage" subtitle="Tracked actions per feature"/>
+                {feat.length===0 ? <div style={{fontSize:12,color:'var(--muted)',padding:'24px 0',textAlign:'center'}}>No activity in this period.</div> : (
+                  <div className="chart-h-responsive" style={{height:chartH}}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={feat.slice(0,12).map(f=>({...f, name:ubFeat(f.feature)}))} margin={{top:4,right:8,left:0,bottom:0}}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
+                        <XAxis dataKey="name" tick={{fontSize:11,fill:'#94a3b8'}} axisLine={false} tickLine={false} interval={0} angle={isMobile?-30:0} textAnchor={isMobile?'end':'middle'} height={isMobile?60:30}/>
+                        <YAxis tick={{fontSize:11,fill:'#94a3b8'}} axisLine={false} tickLine={false} allowDecimals={false}/>
+                        <Tooltip content={<ChartTooltip/>}/>
+                        <Bar dataKey="total_actions" name="Actions" fill={BRAND} radius={[3,3,0,0]} barSize={22}/>
+                        <Bar dataKey="unique_users" name="Users" fill={`${GREEN}cc`} radius={[3,3,0,0]} barSize={22}/>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </div>
+
+              <div className="senda-table-wrap" style={{marginBottom:16}}>
+                <table className="senda-table">
+                  <thead><tr><th>Feature</th><th>Users</th><th>Visitors</th><th>Visits</th><th>Actions</th><th>Avg engaged</th></tr></thead>
+                  <tbody>
+                    {feat.map(f=>(
+                      <tr key={f.feature}>
+                        <td style={{fontWeight:600}}>{ubFeat(f.feature)}</td>
+                        <td>{ubNum(f.unique_users)}</td>
+                        <td>{ubNum(f.unique_visitors)}</td>
+                        <td>{ubNum(f.total_visits)}</td>
+                        <td>{ubNum(f.total_actions)}</td>
+                        <td>{ubSecs(f.avg_active_seconds)}</td>
+                      </tr>
+                    ))}
+                    {feat.length===0 && <tr><td colSpan={6} style={{textAlign:'center',color:'var(--muted)'}}>No data</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+
+              {!tenantId && (
+                <div className="senda-card overview-chart-card" style={{padding:20}}>
+                  <SectionHeader title="Tenants by active users" subtitle="Top organizations in this period"/>
+                  {tenants.length===0 ? <div style={{fontSize:12,color:'var(--muted)',padding:'24px 0',textAlign:'center'}}>No data</div> : (
+                    <div className="chart-h-responsive" style={{height:chartH}}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart layout="vertical" data={tenants.slice(0,12).map(t=>({...t, name:t.tenant_name||t.tenant_id}))} margin={{top:4,right:16,left:8,bottom:0}}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false}/>
+                          <XAxis type="number" tick={{fontSize:11,fill:'#94a3b8'}} axisLine={false} tickLine={false} allowDecimals={false}/>
+                          <YAxis type="category" dataKey="name" tick={{fontSize:11,fill:'#64748b'}} axisLine={false} tickLine={false} width={isMobile?90:150}/>
+                          <Tooltip content={<ChartTooltip/>}/>
+                          <Bar dataKey="active_users" name="Active users" fill={VIOLET} radius={[0,3,3,0]} barSize={16}/>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ── DEVICES ── */}
+          {view==='devices' && dev && (
+            <>
+              <div style={{display:'grid',gap:12,gridTemplateColumns:isMobile?'1fr':'repeat(auto-fit,minmax(260px,1fr))',marginBottom:16}}>
+                <UbBreakdownPie title="Platform" rows={dev.platform}/>
+                <UbBreakdownPie title="Device type" rows={dev.device_category}/>
+                <UbBreakdownPie title="Browser" rows={dev.browser}/>
+                <UbBreakdownPie title="Operating system" rows={dev.os}/>
+              </div>
+              <div className="senda-card overview-chart-card" style={{padding:20}}>
+                <SectionHeader title="Screen widths" subtitle="Sessions by viewport width (web)"/>
+                <div className="chart-h-responsive" style={{height:chartH}}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={dev.screen_sizes||[]} margin={{top:4,right:8,left:0,bottom:0}}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
+                      <XAxis dataKey="key" tick={{fontSize:11,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
+                      <YAxis tick={{fontSize:11,fill:'#94a3b8'}} axisLine={false} tickLine={false} allowDecimals={false}/>
+                      <Tooltip content={<ChartTooltip/>}/>
+                      <Bar dataKey="sessions" name="Sessions" fill={CYAN} radius={[3,3,0,0]} barSize={28}/>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ── PERFORMANCE ── */}
+          {view==='performance' && perf && (
+            <>
+              <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:16}}>
+                {[
+                  { title:'API Calls', value:ubNum(perf.api_total), desc:'measured', icon:Activity, accent:BRAND },
+                  { title:'API Error Rate', value:ubPct(perf.api_error_rate), desc:`${ubNum(perf.api_failed)} failed`, icon:AlertTriangle, accent:(perf.api_error_rate>0.05?RED:GREEN) },
+                  { title:'JS Errors', value:ubNum(perf.errors_total), desc:'client-side', icon:Zap, accent:(perf.errors_total>0?AMBER:GREEN) },
+                  { title:'Slow Endpoints', value:ubNum((perf.slowest_endpoints||[]).length), desc:'tracked', icon:Clock, accent:VIOLET },
+                ].map(c => <StatCard key={c.title} {...c}/>)}
+              </div>
+
+              <div style={{display:'grid',gap:12,gridTemplateColumns:isMobile?'1fr':'1fr 1fr',marginBottom:16}}>
+                <div className="senda-table-wrap">
+                  <table className="senda-table">
+                    <thead><tr><th>Slowest endpoints</th><th>Avg</th><th>Samples</th><th>Failed</th></tr></thead>
+                    <tbody>
+                      {(perf.slowest_endpoints||[]).map((r,i)=>(
+                        <tr key={i}><td style={{maxWidth:220,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={r.endpoint}>{r.endpoint}</td><td>{ubNum(r.avg_ms)} ms</td><td>{ubNum(r.samples)}</td><td>{ubNum(r.failed)}</td></tr>
+                      ))}
+                      {(perf.slowest_endpoints||[]).length===0 && <tr><td colSpan={4} style={{textAlign:'center',color:'var(--muted)'}}>No data</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="senda-table-wrap">
+                  <table className="senda-table">
+                    <thead><tr><th>Slowest pages</th><th>Avg</th><th>Samples</th></tr></thead>
+                    <tbody>
+                      {(perf.slowest_pages||[]).map((r,i)=>(
+                        <tr key={i}><td style={{maxWidth:220,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={r.path}>{r.path}</td><td>{ubNum(r.avg_ms)} ms</td><td>{ubNum(r.samples)}</td></tr>
+                      ))}
+                      {(perf.slowest_pages||[]).length===0 && <tr><td colSpan={3} style={{textAlign:'center',color:'var(--muted)'}}>No data</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {(perf.errors_by_type||[]).length>0 && (
+                <div className="senda-table-wrap">
+                  <table className="senda-table">
+                    <thead><tr><th>Error type</th><th>Count</th></tr></thead>
+                    <tbody>{perf.errors_by_type.map((r,i)=>(<tr key={i}><td>{r.error_type}</td><td>{ubNum(r.count)}</td></tr>))}</tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ── LIVE ── */}
+          {view==='live' && live && (
+            <>
+              <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:16}}>
+                {[
+                  { title:'Active Sessions', value:ubNum(live.active_sessions), desc:`last ${live.window_minutes||5} min`, icon:Activity, accent:GREEN },
+                  { title:'Active Users', value:ubNum(live.active_users), desc:'signed-in', icon:Users, accent:BRAND },
+                  { title:'Active Visitors', value:ubNum(live.active_visitors), desc:'incl. anonymous', icon:Globe, accent:CYAN },
+                ].map(c => <StatCard key={c.title} {...c}/>)}
+              </div>
+              <div style={{fontSize:11,color:'#94a3b8',marginBottom:8,display:'flex',alignItems:'center',gap:6}}>
+                <span style={{width:8,height:8,borderRadius:'50%',background:GREEN,display:'inline-block'}}/> Auto-refreshing every 15s
+              </div>
+              <div className="senda-table-wrap">
+                <table className="senda-table">
+                  <thead><tr><th>Who</th><th>Role</th><th>Device</th><th>On</th><th>Duration</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {(live.sessions||[]).map(s=>(
+                      <tr key={s.session_id}>
+                        <td style={{fontWeight:600,maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={s.identity}>{s.identity}</td>
+                        <td>{s.role}</td>
+                        <td>{[s.platform, s.device, s.browser].filter(Boolean).join(' · ')||'—'}</td>
+                        <td style={{maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={s.current_path}>{ubFeat(s.last_feature)}{s.current_path?` · ${s.current_path}`:''}</td>
+                        <td>{ubSecs(s.duration_seconds)}</td>
+                        <td>{(()=>{ const col = s.status==='online'?GREEN:s.status==='idle'?AMBER:s.status==='ended'?'#94a3b8':RED; return (<span style={{display:'inline-flex',alignItems:'center',gap:5,fontSize:11,fontWeight:600,color:col}}><span style={{width:7,height:7,borderRadius:'50%',background:col,display:'inline-block'}}/>{s.status}</span>); })()}</td>
+                      </tr>
+                    ))}
+                    {(live.sessions||[]).length===0 && <tr><td colSpan={6} style={{textAlign:'center',color:'var(--muted)'}}>Nobody active right now</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 // Reads the tab id from the URL ("/admin/netprofit" -> "netprofit"); bare
 // "/admin" (or any trailing slash) has no segment, treated as "no tab yet".
 function tabIdFromPath(pathname) {
@@ -30016,6 +30454,7 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
     overview:     <OverviewTab/>,
     insights:     <InsightsTab/>,
     smsintelligence: <SmsIntelligenceTab/>,
+    userbehaviour: <UserBehaviourTab/>,
     engagement:   <EngagementTab/>,
     broadcast:    <BroadcastTab/>,
     smstemplates: <SmsTemplatesTab/>,
