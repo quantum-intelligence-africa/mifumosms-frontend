@@ -445,6 +445,23 @@ async function adminFetch(path, options = {}, onLogout) {
   return res.json();
 }
 
+// ─── Short-lived response cache (sessionStorage): tabs paint instantly from the
+// last fetched copy while a fresh request runs in the background. Cleared when
+// the browser tab closes; entries expire after 5 minutes either way.
+const SWR_PREFIX = 'senda-admin-cache:';
+const SWR_TTL_MS = 5 * 60 * 1000;
+function swrRead(key) {
+  try {
+    const raw = sessionStorage.getItem(SWR_PREFIX + key);
+    if (!raw) return null;
+    const { t, v } = JSON.parse(raw);
+    return (Date.now() - t) <= SWR_TTL_MS ? v : null;
+  } catch { return null; }
+}
+function swrWrite(key, v) {
+  try { sessionStorage.setItem(SWR_PREFIX + key, JSON.stringify({ t: Date.now(), v })); } catch { /* storage full or blocked: skip */ }
+}
+
 // ─── Voice/IVR backend (senda_voice_backend) — a separate Django service from
 // the one `adminFetch` above talks to, sharing only the JWT (Droplet #1 issues
 // and refreshes it; Droplet #2 only verifies), so `voiceAdminFetch` mirrors
@@ -1088,18 +1105,10 @@ function OverviewTab() {
 
   const fetchAll = useCallback(() => {
     const year = new Date().getFullYear();
-    setLoading(true);
-    setError(null);
+    const cacheKey = `overview:${period}:${year}`;
     const optional = (p) => p.catch(() => ({ success:false }));
 
-    // Per docs: /analytics/summary is the ONLY endpoint the overview should call for KPIs +
-    // the 3 monthly series. Pairing it with /users/growth or /revenue/monthly desyncs totals.
-    Promise.all([
-      adminFetch(`/analytics/summary?period=${period}`, {}, onLogout),
-      optional(adminFetch(`/analytics/sms/monthly?year=${year}`, {}, onLogout)),
-      optional(adminFetch(`/analytics/networks/performance?period=current_month`, {}, onLogout)),
-      optional(adminFetch(`/analytics/sms/delivery-rate-trend?year=${year}&ma_window=3`, {}, onLogout)),
-    ]).then(([summary, sms, networks, trend]) => {
+    const apply = ([summary, sms, networks, trend]) => {
       if (summary.success) {
         setStatsData(summary.data?.stats || null);
         const series = summary.data?.series || {};
@@ -1123,6 +1132,23 @@ function OverviewTab() {
         })));
       }
       if (!summary.success) setError(summary.error?.message || summary.message || 'Failed to load summary.');
+    };
+
+    // Paint instantly from the last fetched copy; the fresh numbers replace it when they arrive.
+    const cached = swrRead(cacheKey);
+    if (cached) { apply(cached); setLoading(false); setError(null); }
+    else { setLoading(true); setError(null); }
+
+    // Per docs: /analytics/summary is the ONLY endpoint the overview should call for KPIs +
+    // the 3 monthly series. Pairing it with /users/growth or /revenue/monthly desyncs totals.
+    Promise.all([
+      adminFetch(`/analytics/summary?period=${period}`, {}, onLogout),
+      optional(adminFetch(`/analytics/sms/monthly?year=${year}`, {}, onLogout)),
+      optional(adminFetch(`/analytics/networks/performance?period=current_month`, {}, onLogout)),
+      optional(adminFetch(`/analytics/sms/delivery-rate-trend?year=${year}&ma_window=3`, {}, onLogout)),
+    ]).then((results) => {
+      apply(results);
+      if (results[0]?.success) swrWrite(cacheKey, results);
     }).catch(e => setError(e.message))
       .finally(() => setLoading(false));
   }, [onLogout, period]);
