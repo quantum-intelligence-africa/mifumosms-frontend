@@ -1,6 +1,7 @@
-// Placing a call from the web through LiveKit: the server dials the customer into a fresh room and this tab joins it with its
-// microphone. Used for numbers that sit on the LiveKit line, where the carrier's browser phone cannot dial out (its own dial
-// comes back in on the incoming line and is met by the number's menu).
+// Calls from the web through LiveKit. Outbound: the server dials the customer into a fresh room and this tab joins it with
+// its microphone. Inbound: a LiveKit-line call rang this agent (the socket's incoming_call carried the room), and answering
+// means joining that room — the call server treats any joining "agent-…" participant as the answer and stops the menu.
+// Used for numbers that sit on the LiveKit line, where the carrier's browser phone cannot place or take these calls.
 import { voiceApi } from "./voiceApi";
 
 interface PlaceResponse {
@@ -120,5 +121,84 @@ export async function placeLiveKitCall(
     endOnServer(); // the customer's phone must not keep ringing if this tab could not join
     const message = e instanceof Error ? e.message : "";
     return { error: /permission|notallowed|device/i.test(message) ? "Allow the microphone for this site, then call again." : message || "Could not connect the call." };
+  }
+}
+
+
+interface TokenResponse {
+  url: string;
+  token: string;
+}
+
+/** Answer an incoming LiveKit-line call: join its room with the microphone. The caller is already live, so there is no
+ *  ring-back and no give-up timer; the call ends when the phone caller leaves or this side hangs up. */
+export async function answerLiveKitCall(
+  room: string,
+  callId: string,
+  number: string,
+  handlers: Pick<LiveKitCallHandlers, "onEnded">,
+): Promise<{ call?: LiveKitCall; error?: string }> {
+  const minted = await voiceApi.post<TokenResponse>("/voice/mobile/calls/token/", { room });
+  if (!minted.success || !minted.data) return { error: minted.error || "Could not join the call." };
+  const endOnServer = () => void voiceApi.post("/voice/mobile/calls/end/", { room }).catch(() => undefined);
+
+  const elements: HTMLMediaElement[] = [];
+  let over = false;
+  try {
+    const { Room, RoomEvent, Track } = await import("livekit-client");
+    const lkRoom = new Room({ adaptiveStream: false, dynacast: false });
+
+    const finish = () => {
+      if (over) return;
+      over = true;
+      elements.splice(0).forEach((el) => el.remove());
+      endOnServer(); // the agent leaving ends the call: the room closes and the caller's line is released
+      try {
+        void lkRoom.disconnect();
+      } catch {
+        /* already gone */
+      }
+      handlers.onEnded();
+    };
+
+    lkRoom.on(RoomEvent.TrackSubscribed, (track) => {
+      if (track.kind !== Track.Kind.Audio) return;
+      const el = track.attach();
+      el.style.display = "none";
+      document.body.appendChild(el);
+      elements.push(el);
+    });
+    lkRoom.on(RoomEvent.ParticipantDisconnected, (p) => {
+      if (p.identity.startsWith("sip_")) finish(); // the caller hung up
+    });
+    lkRoom.on(RoomEvent.Disconnected, finish);
+
+    await lkRoom.connect(minted.data.url, minted.data.token);
+    await lkRoom.localParticipant.setMicrophoneEnabled(true);
+
+    return {
+      call: {
+        room,
+        callId,
+        number,
+        end: finish,
+        setMuted: (muted) => void lkRoom.localParticipant.setMicrophoneEnabled(!muted).catch(() => undefined),
+        setHeld: (held) => {
+          void voiceApi.post("/voice/mobile/calls/hold/", { room, on: held }).catch(() => undefined);
+          void lkRoom.localParticipant.setMicrophoneEnabled(!held).catch(() => undefined);
+          elements.forEach((el) => {
+            el.muted = held;
+          });
+        },
+        dtmf: (digit) => {
+          const code = digit in DTMF_CODES ? DTMF_CODES[digit] : Number(digit);
+          if (Number.isNaN(code)) return;
+          void lkRoom.localParticipant.publishDtmf(code, digit).catch(() => undefined);
+        },
+      },
+    };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "";
+    return { error: /permission|notallowed|device/i.test(message) ? "Allow the microphone for this site, then answer again." : message || "Could not join the call." };
   }
 }

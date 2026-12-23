@@ -25,7 +25,7 @@ import {
   callCenterApi, type AgentStatus, type CallerContext, type TeamCounts, type Workspace,
 } from "@/services/callCenterApi";
 import { voiceApi } from "@/services/voiceApi";
-import { placeLiveKitCall, type LiveKitCall } from "@/services/livekitOutbound";
+import { answerLiveKitCall, placeLiveKitCall, type LiveKitCall } from "@/services/livekitOutbound";
 import { toast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -47,6 +47,8 @@ export interface IncomingCall {
   transferNote?: string;
   /** Set when the AI assistant spoke with the caller first: why, a summary and the last exchanges. */
   aiHandoff?: AiHandoffPacket;
+  /** Set for a LiveKit-line call: answering joins this room in the browser (no carrier softphone leg). */
+  lkRoom?: string;
 }
 
 export interface ActiveCall {
@@ -276,7 +278,10 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
           fromNumber: String(d.from_number ?? ""),
           teamName: team?.name ?? "",
           caller: (d.caller as CallerContext) ?? null,
-          ringing: prev?.ringing ?? false,
+          // A LiveKit-line call is answerable the moment the event arrives (the browser joins the room itself);
+          // a carrier call only once its softphone leg is ringing here.
+          ringing: d.lk_room ? true : (prev?.ringing ?? false),
+          lkRoom: d.lk_room ? String(d.lk_room) : undefined,
           audioMode: (d.audio_mode as "browser" | "handset" | "both") ?? "handset",
           transferredFrom: d.transferred_from ? String(d.transferred_from) : undefined,
           transferNote: d.transfer_note ? String(d.transfer_note) : undefined,
@@ -559,6 +564,38 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
   // the call is taken (409) we drop ours. Any other failure still lets the agent answer, so a hiccup
   // in the bookkeeping never leaves a customer unanswered.
   const answer = useCallback(async () => {
+    const lk = incomingRef.current;
+    if (lk?.lkRoom) {
+      // A LiveKit-line call: answering = joining the call's room. The call server takes the first "agent-…" participant
+      // as the answer (it stops the menu and dismisses everyone else's ring), so there is no separate claim request.
+      if (activeRef.current || lkCallRef.current || lkDialingRef.current) return;
+      const inc = lk;
+      setIncoming(null);
+      setActive({ callId: inc.callId, number: inc.fromNumber, name: inc.caller?.name || "", startedAt: Date.now(), direction: "inbound", muted: false, held: false });
+      lkDialingRef.current = true;
+      const res = await answerLiveKitCall(inc.lkRoom, inc.callId || "", inc.fromNumber, {
+        onEnded: () => {
+          const was = activeRef.current;
+          const call = lkCallRef.current;
+          lkCallRef.current = null;
+          setActive(null);
+          setTransfer(null);
+          window.dispatchEvent(new CustomEvent(CALL_ENDED_EVENT));
+          if (was && call?.callId) setWrapUp({ callId: call.callId, number: was.number, name: was.name });
+          void refreshWorkspace();
+        },
+      });
+      lkDialingRef.current = false;
+      if (res.call) {
+        lkCallRef.current = res.call;
+        if (!activeRef.current) res.call.end(); // hung up while it was still connecting
+        return;
+      }
+      setActive(null);
+      activeRef.current = null;
+      toast({ title: t("cc.softphone.answer_failed"), description: res.error, variant: "destructive" });
+      return;
+    }
     const callId = incomingRef.current?.callId;
     if (callId) {
       const res = await callCenterApi.call.answer(callId, "browser");
@@ -580,9 +617,13 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
       console.error("answer() failed", e);
       toast({ title: t("cc.softphone.answer_failed"), description: t("cc.softphone.reason_mic"), variant: "destructive" });
     }
-  }, [t]);
+  }, [t, refreshWorkspace]);
 
   const decline = useCallback(() => {
+    if (incomingRef.current?.lkRoom) {
+      setIncoming(null); // a LiveKit-line ring: this screen steps back; phones and other agents keep ringing
+      return;
+    }
     const callId = incomingRef.current?.callId;
     if (callId) void callCenterApi.call.reject(callId, "browser").catch(() => undefined);
     try {
