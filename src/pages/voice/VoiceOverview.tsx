@@ -1,3 +1,4 @@
+import { StatCard } from "@/components/ui/stat-card";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -44,16 +45,7 @@ const mmss = (s: number | null) => {
 function Kpi({ icon: Icon, label, value, accent = "text-muted-foreground", delta }: {
   icon: typeof Phone; label: string; value: string; accent?: string; delta?: ReactNode;
 }) {
-  return (
-    <div className="rounded-lg border border-border bg-card p-3">
-      <Icon className={`h-4 w-4 ${accent}`} strokeWidth={1.8} />
-      <div className="mt-2 flex items-baseline gap-1.5">
-        <span className="text-xl font-semibold tabular-nums text-foreground">{value}</span>
-        {delta}
-      </div>
-      <p className="mt-0.5 text-[11px] text-muted-foreground">{label}</p>
-    </div>
-  );
+  return <StatCard label={label} value={value} delta={delta} icon={Icon} iconClassName={accent} />;
 }
 
 export default function VoiceOverview() {

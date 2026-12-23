@@ -67,13 +67,13 @@ export function ActiveCallPanel() {
         </div>
         <div className="text-right">
           <p className={cn("font-mono text-xl tabular-nums", active.held ? "text-amber-600" : "text-green-600")}>{formatDuration(elapsed)}</p>
-          {active.held && <p className="text-[11px] font-medium uppercase tracking-wide text-amber-600">{t("cc.call.on_hold")}</p>}
+          {active.held && <p className="text-[11px] font-medium text-amber-600">{t("cc.call.on_hold")}</p>}
         </div>
       </div>
 
       {transfer && (
-        <div className="mt-3 space-y-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm dark:border-violet-900 dark:bg-violet-950">
-          <p className="flex items-center gap-2 font-medium text-violet-900 dark:text-violet-100">
+        <div className="mt-3 space-y-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm dark:border-blue-900 dark:bg-blue-950">
+          <p className="flex items-center gap-2 font-medium text-blue-900 dark:text-blue-100">
             {transfer.stage === "connected" && transfer.conference ? <Users className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
             {transfer.stage === "asking" && t("cc.transfer.stage_asking", { name: transfer.targetName })}
             {transfer.stage === "transferring" && t("cc.transfer.stage_calling", { name: transfer.targetName })}
@@ -82,7 +82,7 @@ export function ActiveCallPanel() {
           </p>
           {onHandset ? (
             // A handset can't be driven by the app: the agent presses the keys on their phone.
-            <p className="text-xs text-violet-900/80 dark:text-violet-100/80">{t("cc.transfer.handset_keys")}</p>
+            <p className="text-xs text-blue-900/80 dark:text-blue-100/80">{t("cc.transfer.handset_keys")}</p>
           ) : (
             transfer.stage !== "asking" && (
               <div className="flex gap-2">

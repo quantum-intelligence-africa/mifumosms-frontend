@@ -165,7 +165,7 @@ const Analytics = () => {
       title: t("pages.analytics.category.audience.title"),
       description: t("pages.analytics.category.audience.desc"),
       icon: Users,
-      color: "bg-purple-500"
+      color: "bg-blue-500"
     },
     {
       // The old "Revenue" section had no data behind it (nothing records revenue). What the system does

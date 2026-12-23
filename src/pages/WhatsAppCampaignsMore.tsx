@@ -1,5 +1,6 @@
 // The rest of the WhatsApp campaign screens: analytics, custom fields, guided contact import, limits and cost, schedules, and (SENDA staff) automations.
 // Same rule as the main page: every figure is read from the server's real records; what WhatsApp has not reported is shown as missing, never guessed.
+import { StatCard } from "@/components/ui/stat-card";
 import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,13 +25,7 @@ const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(appLoca
 const rate = (v: number | null) => (v === null ? "—" : `${v}%`);
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
-  return (
-    <Card><CardContent className="p-3 sm:p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{value}</p>
-      {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
-    </CardContent></Card>
-  );
+  return <StatCard label={label} value={value} hint={hint} />;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------- analytics
@@ -63,7 +58,7 @@ export function AnalyticsPanel() {
         <p className="mb-2 text-sm font-medium">{tr("Messages per day")}</p>
         <div className="h-56 w-full"><ResponsiveContainer width="100%" height="100%"><LineChart data={a.daily} margin={{ left: -20, right: 8, top: 4 }}>
           <CartesianGrid strokeDasharray="3 3" opacity={0.3} /><XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(d: string) => d.slice(5)} minTickGap={24} /><YAxis allowDecimals={false} tick={{ fontSize: 10 }} /><Tooltip /><Legend wrapperStyle={{ fontSize: 12 }} />
-          <Line type="monotone" dataKey="submitted" name={tr("Submitted")} stroke="#2563eb" dot={false} strokeWidth={2} /><Line type="monotone" dataKey="delivered" name={tr("Delivered")} stroke="#16a34a" dot={false} strokeWidth={2} />
+          <Line type="monotone" dataKey="submitted" name={tr("Submitted")} stroke="#0A5CDB" dot={false} strokeWidth={2} /><Line type="monotone" dataKey="delivered" name={tr("Delivered")} stroke="#16a34a" dot={false} strokeWidth={2} />
           <Line type="monotone" dataKey="read" name={tr("Read")} stroke="#9333ea" dot={false} strokeWidth={2} /><Line type="monotone" dataKey="failed" name={tr("Failed")} stroke="#dc2626" dot={false} strokeWidth={2} />
         </LineChart></ResponsiveContainer></div>
       </CardContent></Card>

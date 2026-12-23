@@ -71,8 +71,8 @@ function getTypeStyle(type: string): TypeStyle {
   if (type.includes("template") || type.includes("approval")) {
     return {
       Icon: CheckCircle,
-      iconBg: "bg-violet-100 dark:bg-violet-500/15",
-      iconColor: "text-violet-600 dark:text-violet-400",
+      iconBg: "bg-blue-100 dark:bg-blue-500/15",
+      iconColor: "text-blue-600 dark:text-blue-400",
     };
   }
   return {
@@ -268,20 +268,20 @@ const NotificationsPage = () => {
                       : "notifications.page.bucket_earlier";
                   return (
                     <section key={bucket}>
-                      <p className="px-2.5 pb-1.5 text-[10px] font-bold tracking-wider uppercase text-foreground/45 dark:text-foreground/40">
+                      <p className="px-2.5 pb-1.5 text-[10px] font-bold text-foreground/45 dark:text-foreground/40">
                         {t(bucketLabelKey)}
                       </p>
                       <div className="rounded-2xl bg-card dark:bg-card/95 border border-border/70 dark:border-border/40 overflow-hidden overflow-x-auto">
                         <table className="w-full table-fixed border-collapse text-left">
                           <thead>
                             <tr className="border-b border-border/50 dark:border-border/30">
-                              <th className="w-[52px] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-foreground/45 dark:text-foreground/40">
+                              <th className="w-[52px] px-3 py-2 text-[10px] font-bold text-foreground/45 dark:text-foreground/40">
                                 {t("notifications.page.col_type")}
                               </th>
-                              <th className="px-1 py-2 text-[10px] font-bold uppercase tracking-wider text-foreground/45 dark:text-foreground/40">
+                              <th className="px-1 py-2 text-[10px] font-bold text-foreground/45 dark:text-foreground/40">
                                 {t("notifications.page.col_message")}
                               </th>
-                              <th className="w-20 sm:w-28 whitespace-nowrap px-3 py-2 text-right text-[10px] font-bold uppercase tracking-wider text-foreground/45 dark:text-foreground/40">
+                              <th className="w-20 sm:w-28 whitespace-nowrap px-3 py-2 text-right text-[10px] font-bold text-foreground/45 dark:text-foreground/40">
                                 {t("notifications.page.col_time")}
                               </th>
                             </tr>

@@ -333,7 +333,7 @@ export default function MissedCalls() {
         <Card className="p-3">
           <div className="grid gap-3 md:grid-cols-2">
             <div>
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.missed.by_result")}</p>
+              <p className="mb-1 text-[11px] font-semibold text-muted-foreground">{t("cc.missed.by_result")}</p>
               <div className="flex flex-wrap gap-1.5">
                 {([["missed", "r_missed"], ["voicemail", "r_voicemail"], ["abandoned", "r_abandoned"], ["rejected", "r_rejected"], ["failed", "r_failed"], ["other", "r_other"]] as const)
                   .filter(([k]) => (summary.by_result as Record<string, number>)[k] > 0)
@@ -352,7 +352,7 @@ export default function MissedCalls() {
               </div>
             </div>
             <div>
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.missed.by_age")}</p>
+              <p className="mb-1 text-[11px] font-semibold text-muted-foreground">{t("cc.missed.by_age")}</p>
               <div className="flex flex-wrap gap-1.5">
                 {([["last_day", "age_day"], ["days_1_3", "age_3"], ["days_3_7", "age_7"], ["older", "age_old"]] as const).map(([k, label]) => (
                   <span key={k} className={`rounded-full border px-2.5 py-1 text-xs ${k === "older" && summary.by_age![k] > 0 ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200" : "border-border bg-background"}`}>
@@ -578,7 +578,7 @@ export default function MissedCalls() {
                       <TableRow className="bg-muted/30 hover:bg-muted/30">
                         <TableCell colSpan={6}>
                           <div className="space-y-1.5">
-                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("cc.missed.group_title", { count: r.group.count })}</p>
+                            <p className="text-xs font-medium text-muted-foreground">{t("cc.missed.group_title", { count: r.group.count })}</p>
                             {r.group.records.map((sub) => (
                               <div key={sub.id} className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-background px-3 py-2 text-sm">
                                 <span className="font-mono text-xs text-muted-foreground">{new Date(sub.call_started_at).toLocaleString(appLocale(), { dateStyle: "short", timeStyle: "short" })}</span>
@@ -760,7 +760,7 @@ function VoicemailPanel({ row, vm, playing, current, onListen, canReview, onChan
 
       {row.notes && (
         <div className="rounded-lg border border-border bg-background p-3">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.missed.agent_notes")}</p>
+          <p className="mb-1 text-xs font-semibold text-muted-foreground">{t("cc.missed.agent_notes")}</p>
           <p className="whitespace-pre-wrap text-muted-foreground">{row.notes}</p>
         </div>
       )}

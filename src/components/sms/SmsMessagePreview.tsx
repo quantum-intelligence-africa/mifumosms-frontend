@@ -50,7 +50,7 @@ export function SmsMessagePreview({
 
       <div className="rounded-2xl overflow-hidden shadow-lg border border-border/40 bg-[#ece9e4] dark:bg-[#0b141a]">
         {/* Conversation header — the recipient sees the Sender ID as the name */}
-        <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground px-3 py-2 flex items-center gap-2">
+        <div className="bg-primary text-primary-foreground px-3 py-2 flex items-center gap-2">
           <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 text-[12px] font-bold">
             {avatarLetter}
           </div>

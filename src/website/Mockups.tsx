@@ -38,12 +38,12 @@ function MiniPlayer({ at = 0 }: { at?: number }) {
   const pct = (at / SAMPLE_CALL.durationSec) * 100;
   return (
     <div className="flex items-center gap-3 rounded-xl bg-[#F5F6F8] p-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2563EB] text-white">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0A5CDB] text-white">
         <Play className="ml-0.5 h-4 w-4" fill="currentColor" aria-hidden />
       </span>
       <span className="text-xs tabular-nums text-[#4B5565]">{fmtTime(at)}</span>
       <span className="relative h-1.5 flex-1 rounded-full bg-[#D5DCE8]">
-        <span className="absolute inset-y-0 left-0 rounded-full bg-[#2563EB]" style={{ width: `${pct}%` }} />
+        <span className="absolute inset-y-0 left-0 rounded-full bg-[#0A5CDB]" style={{ width: `${pct}%` }} />
       </span>
       <span className="text-xs tabular-nums text-[#4B5565]">{fmtTime(SAMPLE_CALL.durationSec)}</span>
     </div>
@@ -97,7 +97,7 @@ export function DiscussMock() {
     <DemoFrame title={tr("Discuss the next step", "Jadilini hatua inayofuata")}>
       <div className="grid gap-4 md:grid-cols-2">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5B6575]">{tr("Key details from the call", "Mambo muhimu kutoka kwenye simu")}</p>
+          <p className="mb-2 text-xs font-semibold text-[#5B6575]">{tr("Key details from the call", "Mambo muhimu kutoka kwenye simu")}</p>
           <dl className="space-y-1.5 text-sm">
             {SAMPLE_KEY_DETAILS.map((d) => (
               <div key={d.label} className="flex justify-between gap-3 rounded-lg bg-[#F5F6F8] px-3 py-2">
@@ -109,12 +109,12 @@ export function DiscussMock() {
         </div>
         <div className="space-y-3">
           <div className="rounded-xl border border-[#D6E2FB] bg-[#F4F8FF] p-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">{tr("Recommended next step", "Hatua inayopendekezwa")}</p>
+            <p className="text-xs font-semibold text-[#084BB3]">{tr("Recommended next step", "Hatua inayopendekezwa")}</p>
             <p className="mt-1 text-sm text-[#0B1B3F]">{SAMPLE_CALL.nextStep}</p>
           </div>
           <div className="rounded-xl border border-[#E3E7EE] p-3 text-sm">
             <p className="flex items-center gap-2 font-semibold text-[#0B1B3F]">
-              <MessageSquare className="h-4 w-4 text-[#2563EB]" aria-hidden /> {tr("Team note", "Dokezo la timu")}
+              <MessageSquare className="h-4 w-4 text-[#0A5CDB]" aria-hidden /> {tr("Team note", "Dokezo la timu")}
             </p>
             <p className="mt-1 text-[#3F4A5A]">
               <span className="font-medium text-[#0B1B3F]">{tr("Supervisor (Juma):", "Msimamizi (Juma):")}</span>{" "}
@@ -168,7 +168,7 @@ export function TrendsMock() {
       <div className="flex h-28 items-end gap-2" role="img" aria-label={tr("Calls per day for the last 7 days, peaking at 74 on Wednesday", "Simu kwa siku katika siku 7 zilizopita, zikifika kilele cha 74 Jumatano")}>
         {TREND.map((v, i) => (
           <div key={i} className="flex flex-1 flex-col items-center gap-1">
-            <span className="w-full rounded-t-md bg-[#2563EB]" style={{ height: `${(v / max) * 88}px`, opacity: i === 5 ? 1 : 0.55 }} />
+            <span className="w-full rounded-t-md bg-[#0A5CDB]" style={{ height: `${(v / max) * 88}px`, opacity: i === 5 ? 1 : 0.55 }} />
             <span className="text-[11px] text-[#5B6575]">{days[i]}</span>
           </div>
         ))}
@@ -314,7 +314,7 @@ export function SupervisorDashboardMock() {
                 <td className="px-2 py-2 tabular-nums">{r[1]}</td>
                 <td className="px-2 py-2 tabular-nums">{r[2]}</td>
                 <td className="px-2 py-2 tabular-nums">{r[3]}</td>
-                <td className="px-2 py-2 font-semibold text-[#2563EB]">{tr("Open this agent's calls", "Fungua simu za mhudumu huyu")}</td>
+                <td className="px-2 py-2 font-semibold text-[#0A5CDB]">{tr("Open this agent's calls", "Fungua simu za mhudumu huyu")}</td>
               </tr>
             ))}
           </tbody>

@@ -32,7 +32,7 @@ export function SmsComposerMock() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-lg bg-[#F5F6F8] px-2.5 py-1.5 text-xs text-[#3F4A5A]">{tr("Send: Tomorrow, 06:30", "Tuma: Kesho, 06:30")}</span>
             <span className="rounded-lg bg-[#F5F6F8] px-2.5 py-1.5 text-xs text-[#3F4A5A]">{tr("Cost: 12,480 SMS credits", "Gharama: salio la SMS 12,480")}</span>
-            <span className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white">
+            <span className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[#0A5CDB] px-3 py-1.5 text-xs font-semibold text-white">
               <Send className="h-3.5 w-3.5" aria-hidden /> {tr("Schedule", "Panga")}
             </span>
           </div>
@@ -51,7 +51,7 @@ export function SmsComposerMock() {
 export function SmsReportMock() {
   const { tr } = useSiteLang();
   const rows = [
-    [tr("Delivered", "Zimefika"), 12121, "bg-[#2563EB]"],
+    [tr("Delivered", "Zimefika"), 12121, "bg-[#0A5CDB]"],
     [tr("Pending", "Zinasubiri"), 214, "bg-[#93B4F5]"],
     [tr("Failed", "Zimeshindwa"), 145, "bg-[#D5DCE8]"],
   ] as const;
@@ -126,7 +126,7 @@ export function WaBroadcastMock() {
                   <span className="tabular-nums">{v}%</span>
                 </div>
                 <div className="mt-1 h-1.5 rounded-full bg-[#EEF0F4]">
-                  <div className="h-1.5 rounded-full bg-[#2563EB]" style={{ width: `${v}%` }} />
+                  <div className="h-1.5 rounded-full bg-[#0A5CDB]" style={{ width: `${v}%` }} />
                 </div>
               </div>
             ))}
@@ -141,7 +141,7 @@ export function WaBroadcastMock() {
               <span className="text-[11px]">Ratiba_Desemba.pdf</span>
             </div>
             <p className="mt-1 flex items-center justify-end gap-1 text-[10px] text-[#5B6575]">
-              09:00 <CheckCheck className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden />
+              09:00 <CheckCheck className="h-3.5 w-3.5 text-[#0A5CDB]" aria-hidden />
             </p>
           </div>
           <div className="ml-auto mt-2 w-fit rounded-xl rounded-tr-sm bg-[#D9FDD3] px-2.5 py-1.5 text-xs text-[#0B1B3F]">Nataka viti 2 Ijumaa 🙏</div>
@@ -161,7 +161,7 @@ const THREADS = [
 function ChannelIcon({ ch }: { ch: string }) {
   const { tr } = useSiteLang();
   if (ch === "whatsapp") return <MessageCircle className="h-3.5 w-3.5 text-[#16A34A]" aria-label="WhatsApp" />;
-  if (ch === "voice") return <Phone className="h-3.5 w-3.5 text-[#2563EB]" aria-label={tr("Call", "Simu")} />;
+  if (ch === "voice") return <Phone className="h-3.5 w-3.5 text-[#0A5CDB]" aria-label={tr("Call", "Simu")} />;
   return <MessageSquare className="h-3.5 w-3.5 text-[#7C3AED]" aria-label="SMS" />;
 }
 
@@ -186,7 +186,7 @@ export function TeamInboxMock() {
                   </div>
                   <p className="truncate text-xs text-[#4B5565]">{lang === "sw" && t.lastSw ? t.lastSw : t.last}</p>
                 </div>
-                {t.unread && <span className="rounded-full bg-[#2563EB] px-1.5 text-[10px] font-bold text-white">{t.unread}</span>}
+                {t.unread && <span className="rounded-full bg-[#0A5CDB] px-1.5 text-[10px] font-bold text-white">{t.unread}</span>}
               </li>
             ))}
           </ul>
@@ -200,7 +200,7 @@ export function TeamInboxMock() {
           </div>
           <div className="flex-1 space-y-2 p-3 text-xs">
             <p className="w-fit max-w-[85%] rounded-xl rounded-tl-sm bg-[#F5F6F8] px-2.5 py-1.5 text-[#0B1B3F]">Habari, kuna nafasi Ijumaa kwenda Arusha?</p>
-            <p className="ml-auto w-fit max-w-[85%] rounded-xl rounded-tr-sm bg-[#2563EB] px-2.5 py-1.5 text-white">Ndiyo! Basi la saa 3 asubuhi lina viti. Ungependa vingapi?</p>
+            <p className="ml-auto w-fit max-w-[85%] rounded-xl rounded-tr-sm bg-[#0A5CDB] px-2.5 py-1.5 text-white">Ndiyo! Basi la saa 3 asubuhi lina viti. Ungependa vingapi?</p>
             <p className="w-fit max-w-[85%] rounded-xl rounded-tl-sm bg-[#F5F6F8] px-2.5 py-1.5 text-[#0B1B3F]">Nataka viti 2 Ijumaa 🙏</p>
           </div>
           <div className="border-t border-[#EEF0F4] px-3 py-2 text-xs text-[#8A93A3]">{tr("Reply on WhatsApp…", "Jibu kwa WhatsApp…")}</div>

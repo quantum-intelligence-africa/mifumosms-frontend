@@ -37,9 +37,9 @@ const defaultFeatures = [
     icon: PhoneCall,
     title: "Voice Campaigns",
     desc: "Automated outbound campaigns to your contact lists with scheduling built in.",
-    iconColor: "text-indigo-600 dark:text-indigo-400",
-    iconBg: "bg-indigo-600/10 dark:bg-indigo-400/20",
-    borderAccent: "border-t-indigo-500 dark:border-t-indigo-400",
+    iconColor: "text-blue-600 dark:text-blue-400",
+    iconBg: "bg-blue-600/10 dark:bg-blue-400/20",
+    borderAccent: "border-t-blue-500 dark:border-t-blue-400",
   },
   {
     key: "call_logs",
@@ -191,7 +191,7 @@ export default function VoiceAgents() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-b from-primary/10 via-background to-primary/10 dark:from-primary/15 dark:via-background dark:to-primary/15">
+    <div className="flex h-screen overflow-hidden bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -213,7 +213,7 @@ export default function VoiceAgents() {
             {/* ── Hero Card: Value prop + Waitlist form ────── */}
             <div className="relative bg-card dark:bg-card/95 rounded-2xl border border-border dark:border-border/60 shadow-[0_1px_4px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.3)] overflow-hidden mb-6">
               {/* Top accent line — blue only */}
-              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-500" />
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-blue-600" />
 
               <div className="flex flex-col lg:flex-row">
 
@@ -324,7 +324,7 @@ export default function VoiceAgents() {
 
             {/* ── Feature Preview ──────────────────────────── */}
             <div className="flex items-center gap-3 mb-3">
-              <p className="text-[11px] font-semibold text-foreground/50 dark:text-foreground/40 uppercase tracking-widest whitespace-nowrap">
+              <p className="text-[11px] font-semibold text-foreground/50 dark:text-foreground/40 whitespace-nowrap">
                 {t("voice.copilots.feature_preview_label")}
               </p>
               <div className="flex-1 h-px bg-border dark:bg-border/60" />

@@ -103,7 +103,7 @@ export default function LiveCallCenter() {
         <CardContent className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.board.agents_online")}</p>
+              <p className="mb-1.5 text-[11px] font-semibold text-muted-foreground">{t("cc.board.agents_online")}</p>
               <div className="flex flex-wrap gap-3">
                 <Stat label={t("cc.board.agents_online")} value={snap.agents_online} />
                 <Stat label={t("cc.status.available")} value={snap.by_status.available} tone="text-green-600" />
@@ -112,7 +112,7 @@ export default function LiveCallCenter() {
               </div>
             </div>
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.board.live_calls")}</p>
+              <p className="mb-1.5 text-[11px] font-semibold text-muted-foreground">{t("cc.board.live_calls")}</p>
               <div className="flex flex-wrap gap-3">
                 <Stat label={t("cc.board.calls_waiting")} value={snap.calls_waiting} tone={snap.calls_waiting > 0 ? "text-red-600" : undefined} />
                 <Stat label={t("cc.board.avg_wait")} value={snap.avg_wait_seconds ?? 0} unit="s" />
@@ -122,7 +122,7 @@ export default function LiveCallCenter() {
               </div>
             </div>
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.board.followup_title")}</p>
+              <p className="mb-1.5 text-[11px] font-semibold text-muted-foreground">{t("cc.board.followup_title")}</p>
               <div className="flex flex-wrap gap-3">
                 <Link to="/call-center/missed" className="min-w-[88px] flex-1 rounded-md hover:bg-accent/40" title={t("cc.board.calls_count", { n: snap.open_missed })}>
                   <Stat label={t("cc.board.customers_waiting")} value={snap.open_missed_numbers ?? snap.open_missed} tone={(snap.open_missed_numbers ?? snap.open_missed) > 0 ? "text-red-600" : undefined} />
@@ -148,7 +148,7 @@ export default function LiveCallCenter() {
           {(snap.live_calls.length > 0 || waitingTeams.length > 0) && (
             <div className="grid gap-3 border-t border-border pt-3 md:grid-cols-2">
               <div className="space-y-1.5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.board.live_calls")}</p>
+                <p className="text-xs font-semibold text-muted-foreground">{t("cc.board.live_calls")}</p>
                 {snap.live_calls.length === 0 && <p className="text-sm text-muted-foreground">{t("cc.workspace.no_active_calls")}</p>}
                 {snap.live_calls.map((c) => (
                   <div key={c.id} className="flex items-center justify-between gap-2 text-sm">
@@ -159,7 +159,7 @@ export default function LiveCallCenter() {
                 ))}
               </div>
               <div className="space-y-1.5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.board.teams")}</p>
+                <p className="text-xs font-semibold text-muted-foreground">{t("cc.board.teams")}</p>
                 {waitingTeams.length === 0 && <p className="text-sm text-muted-foreground">{t("cc.board.no_teams")}</p>}
                 {waitingTeams.map((x) => (
                   <div key={x.id} className="flex items-center justify-between gap-2 text-sm">

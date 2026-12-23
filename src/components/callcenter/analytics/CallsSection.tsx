@@ -119,10 +119,10 @@ export function CallsSection({ filters, callFilters, update, aiEnabled }: Props)
                   <TableCell className="whitespace-nowrap font-mono text-xs"><span className="inline-flex items-center gap-1">{c.direction === "inbound" ? <PhoneIncoming className="h-3 w-3 text-blue-600" /> : <PhoneOutgoing className="h-3 w-3 text-violet-600" />}{c.direction === "inbound" ? c.caller : c.destination}</span></TableCell>
                   <TableCell><Badge style={{ background: colorFor(c.outcome), color: "white" }} className="text-[10px]">{t(`an.outcome.${c.outcome}` as "an.outcome.answered")}</Badge>
                     {c.transfers >= 2 && <Badge variant="outline" className="ml-1 text-[10px]">{t("an.transfers_n", { count: c.transfers })}</Badge>}</TableCell>
-                  <TableCell className="text-xs">{c.answered_by || "—"}{c.answered_endpoint && <span className="ml-1 text-[10px] uppercase text-muted-foreground">{c.answered_endpoint}</span>}</TableCell>
+                  <TableCell className="text-xs">{c.answered_by || "—"}{c.answered_endpoint && <span className="ml-1 text-[10px] text-muted-foreground">{c.answered_endpoint}</span>}</TableCell>
                   <TableCell className="text-xs tabular-nums">{fmtSeconds(c.connected_seconds)}</TableCell>
                   <TableCell className="text-xs">{c.ivr_flow?.name ?? "—"}</TableCell>
-                  {aiEnabled && <TableCell className="max-w-[260px] text-xs"><span className="line-clamp-2" title={c.summary ?? ""}>{c.summary ?? <span className="text-muted-foreground">—</span>}</span>{c.summary && <span className="text-[9px] uppercase text-muted-foreground">{t("an.ai_generated")}</span>}</TableCell>}
+                  {aiEnabled && <TableCell className="max-w-[260px] text-xs"><span className="line-clamp-2" title={c.summary ?? ""}>{c.summary ?? <span className="text-muted-foreground">—</span>}</span>{c.summary && <span className="text-[9px] text-muted-foreground">{t("an.ai_generated")}</span>}</TableCell>}
                   {aiEnabled && <TableCell className="text-xs">{c.topic ? t(`an.topic.${c.topic}` as "an.topic.other") : "—"}</TableCell>}
                   <TableCell className="text-xs">{c.resolution ? <span className="capitalize">{c.resolution.replace(/_/g, " ")}{c.disposition ? "" : ""}</span> : "—"}{c.disposition && <span className="block text-[10px] text-muted-foreground">{c.disposition.replace(/_/g, " ")}</span>}</TableCell>
                   <TableCell className="text-xs">{c.followups_open > 0 ? <Badge variant="destructive" className="text-[10px]">{t("an.followup_open", { count: c.followups_open })}</Badge> : c.callback_open ? <Badge variant="destructive" className="text-[10px]">{t("an.callback_open")}</Badge> : "—"}</TableCell>
@@ -243,7 +243,7 @@ function CallDrawer({ id, onClose, aiEnabled }: { id: string | null; onClose: ()
         <SheetHeader><SheetTitle>{t("an.call_details")}</SheetTitle><SheetDescription>{id}</SheetDescription></SheetHeader>
         <div className="mt-4 space-y-5 text-sm">
           <section className="space-y-2 rounded-md border border-border p-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("an.followup_new")}</p>
+            <p className="text-xs font-semibold text-muted-foreground">{t("an.followup_new")}</p>
             <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} placeholder={t("an.followup_placeholder")} className="h-8 text-xs" />
             <div className="flex flex-wrap gap-2">
               <Select value={assignee || "__none__"} onValueChange={(v) => setAssignee(v === "__none__" ? "" : v)}>
@@ -257,7 +257,7 @@ function CallDrawer({ id, onClose, aiEnabled }: { id: string | null; onClose: ()
 
           {recording && (
             <section className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("an.recording")}</p>
+              <p className="text-xs font-semibold text-muted-foreground">{t("an.recording")}</p>
               <audio controls preload="none" src={recording.storage_path} className="h-9 w-full" />
             </section>
           )}
@@ -269,7 +269,7 @@ function CallDrawer({ id, onClose, aiEnabled }: { id: string | null; onClose: ()
           )}
 
           <section>
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("an.routing_events")}</p>
+            <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{t("an.routing_events")}</p>
             {!timeline ? <Skeleton className="h-24" /> : timeline.events.length === 0 ? <p className="text-xs text-muted-foreground">{t("cc.history.timeline_empty")}</p> : (
               <ol className="space-y-1">
                 {timeline.events.map((e) => (

@@ -165,7 +165,7 @@ export default function BookDemo() {
       <SitePage title={tr("Demo request received — SENDA", "Ombi la onyesho limepokelewa — SENDA")}>
         <section className="bg-white" aria-labelledby="done-title">
           <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 lg:py-24">
-            <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EAF1FF] text-[#2563EB]">
+            <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EAF1FF] text-[#0A5CDB]">
               <Check className="h-10 w-10" strokeWidth={2.5} aria-hidden />
             </span>
             <h1 id="done-title" className="mt-6 text-4xl font-extrabold tracking-tight text-[#0B1B3F] sm:text-5xl">
@@ -191,7 +191,7 @@ export default function BookDemo() {
                   {prepare.map(({ icon: Icon, title, body }, i) => (
                     <Reveal key={title} delay={i * 80}>
                       <div className="flex h-full gap-4 rounded-2xl border border-[#E3E7EE] bg-white p-5">
-                        <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#2563EB]">
+                        <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
                           <Icon className="h-6 w-6" aria-hidden />
                         </span>
                         <div>
@@ -347,7 +347,7 @@ export default function BookDemo() {
               type="submit"
               disabled={state === "sending"}
               className={cn(
-                "mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3.5 text-base font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-70",
+                "mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0A5CDB] px-5 py-3.5 text-base font-semibold text-white hover:bg-[#084BB3] disabled:opacity-70",
                 focusRing,
               )}
             >

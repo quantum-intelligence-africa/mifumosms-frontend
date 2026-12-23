@@ -1,5 +1,6 @@
 // WhatsApp campaigns: overview, campaign list, a step-by-step wizard, a live detail view, and the opt-out list. Every number shown here comes from the
 // server's real recipient rows; anything WhatsApp has not reported is shown as "waiting for report" or "unavailable", never guessed.
+import { StatCard } from "@/components/ui/stat-card";
 import { PageFrame } from "@/components/callcenter/PageFrame";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,13 +53,7 @@ function StatusBadge({ status }: { status: CampaignStatus }) {
 }
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
-  return (
-    <Card><CardContent className="p-3 sm:p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{value}</p>
-      {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
-    </CardContent></Card>
-  );
+  return <StatCard label={label} value={value} hint={hint} />;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------- wizard

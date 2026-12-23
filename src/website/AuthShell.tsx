@@ -18,14 +18,14 @@ export const authInputClass = cn(
 );
 export const authLabelClass = "text-sm font-semibold text-[#0B1B3F]";
 export const authPrimaryBtnClass = cn(
-  "h-auto w-full rounded-xl bg-[#2563EB] py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-60",
+  "h-auto w-full rounded-xl bg-[#0A5CDB] py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#084BB3] disabled:opacity-60",
   focusRing,
 );
 export const authSecondaryBtnClass = cn(
   "h-auto w-full rounded-xl border border-[#D5DCE8] bg-white py-3 text-[15px] font-semibold text-[#0B1B3F] transition-colors hover:bg-[#F5F6F8] hover:text-[#0B1B3F]",
   focusRing,
 );
-export const authLinkClass = cn("font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline rounded", focusRing);
+export const authLinkClass = cn("font-semibold text-[#0A5CDB] hover:text-[#084BB3] hover:underline rounded", focusRing);
 
 function DefaultAside() {
   return (
@@ -47,11 +47,11 @@ function SupportContact({ compact, top }: { compact?: boolean; top?: boolean }) 
   const { tr } = useSiteLang();
   const links = (
     <span className="whitespace-nowrap">
-      <a href="tel:+255615229007" className={cn("font-semibold text-[#2563EB] hover:underline rounded", focusRing)}>
+      <a href="tel:+255615229007" className={cn("font-semibold text-[#0A5CDB] hover:underline rounded", focusRing)}>
         +255 615 229 007
       </a>
       {" · "}
-      <a href="https://wa.me/255615229007" target="_blank" rel="noreferrer" className={cn("font-semibold text-[#2563EB] hover:underline rounded", focusRing)}>
+      <a href="https://wa.me/255615229007" target="_blank" rel="noreferrer" className={cn("font-semibold text-[#0A5CDB] hover:underline rounded", focusRing)}>
         WhatsApp
       </a>
     </span>
@@ -59,14 +59,14 @@ function SupportContact({ compact, top }: { compact?: boolean; top?: boolean }) 
   if (compact) {
     return (
       <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-sm text-[#4B5565] lg:hidden">
-        <Phone className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+        <Phone className="h-4 w-4 text-[#0A5CDB]" aria-hidden="true" />
         {tr("Need help?", "Unahitaji msaada?")} {links}
       </p>
     );
   }
   return (
     <div className={cn("flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5", top ? "mb-8" : "mt-8")}>
-      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#EFF4FF] text-[#2563EB]">
+      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#EFF4FF] text-[#0A5CDB]">
         <Phone className="h-5 w-5" aria-hidden="true" />
       </span>
       <p className="text-sm text-[#0B1B3F]">

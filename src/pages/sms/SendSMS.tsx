@@ -1219,9 +1219,9 @@ const SendSMS = () => {
 
   // Page background tints to match the active mode color — gradient at top AND bottom.
   const modeBgClass = {
-    single: "bg-gradient-to-b from-primary/10 via-background to-primary/10 dark:from-primary/15 dark:via-background dark:to-primary/15",
-    bulk: "bg-gradient-to-b from-amber-500/10 via-background to-amber-500/10 dark:from-amber-500/15 dark:via-background dark:to-amber-500/15",
-    segment: "bg-gradient-to-b from-emerald-500/10 via-background to-emerald-500/10 dark:from-emerald-500/15 dark:via-background dark:to-emerald-500/15",
+    single: " bg-background",
+    bulk: " bg-background",
+    segment: " bg-background",
   }[mode];
 
   return (
@@ -1723,7 +1723,7 @@ const SendSMS = () => {
               <div className="flex-1 min-w-0">
                 {recipientCount > 0 && message ? (
                   <>
-                    <p className="text-[10.5px] font-bold tracking-wider uppercase text-foreground/55 leading-none">
+                    <p className="text-[10.5px] font-bold text-foreground/55 leading-none">
                       {language === "sw" ? "Jumla ya SMS" : "Total SMS"}
                     </p>
                     <p className="text-[18px] font-bold text-foreground leading-tight tabular-nums mt-0.5">
@@ -1745,7 +1745,7 @@ const SendSMS = () => {
                   </>
                 ) : (
                   <>
-                    <p className="text-[10.5px] font-bold tracking-wider uppercase text-foreground/55 leading-none">
+                    <p className="text-[10.5px] font-bold text-foreground/55 leading-none">
                       {language === "sw" ? "Wapokeaji" : "Recipients"}
                     </p>
                     <p className="text-[14px] font-semibold text-foreground/75 leading-tight mt-1">
@@ -1831,7 +1831,7 @@ function Section({
   return (
     <section className="p-3 sm:p-4">
       <div className="flex items-end justify-between gap-2 mb-2">
-        <h2 className="text-[11px] font-bold tracking-wider uppercase text-foreground/60 dark:text-foreground/50">
+        <h2 className="text-[11px] font-bold text-foreground/60 dark:text-foreground/50">
           {title}
         </h2>
         {subtitle && (

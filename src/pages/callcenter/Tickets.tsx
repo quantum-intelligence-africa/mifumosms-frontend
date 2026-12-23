@@ -288,7 +288,7 @@ export default function Tickets() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <thead className="border-b border-border text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2">{t("ai.tk.col_who")}</th>
                     <th className="px-3 py-2">{t("ai.tk.col_what")}</th>
@@ -392,7 +392,7 @@ export default function Tickets() {
                       }
                       return (
                         <div className="space-y-2">
-                          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("ai.tk.a_title")}</p>
+                          <p className="text-xs font-medium text-muted-foreground">{t("ai.tk.a_title")}</p>
                           {ins.summary && <div><p className="text-xs text-muted-foreground">{t("ai.tk.a_summary")}</p><p>{ins.summary}</p></div>}
                           {ins.wants && <div><p className="text-xs text-muted-foreground">{t("ai.tk.a_wants")}</p><p>{ins.wants}</p></div>}
                           {ins.next && <div><p className="text-xs text-muted-foreground">{t("ai.tk.a_next")}</p><p className="font-medium">{ins.next}</p></div>}
@@ -444,14 +444,14 @@ export default function Tickets() {
                 </div>
 
                 <section>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("ai.tk.contact")}</p>
+                  <p className="text-xs font-medium text-muted-foreground">{t("ai.tk.contact")}</p>
                   <p>{[detail.contact_name, detail.contact_phone, detail.contact_email].filter(Boolean).join(" · ") || "—"}</p>
                   {detail.preferred_callback_note && <p className="text-muted-foreground">{t("ai.tk.callback_note")}: {detail.preferred_callback_note}</p>}
                 </section>
 
                 {detail.description && (
                   <section>
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("ai.tk.description")}</p>
+                    <p className="text-xs font-medium text-muted-foreground">{t("ai.tk.description")}</p>
                     <p className="whitespace-pre-wrap">{detail.description}</p>
                   </section>
                 )}
@@ -491,7 +491,7 @@ export default function Tickets() {
                 </section>
 
                 <section>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("ai.tk.emails")}</p>
+                  <p className="text-xs font-medium text-muted-foreground">{t("ai.tk.emails")}</p>
                   {(detail.notifications ?? []).length === 0 ? (
                     <p className="text-muted-foreground">{t("ai.tk.email_none")}</p>
                   ) : (

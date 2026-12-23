@@ -20,7 +20,7 @@ export const OUTCOME_COLORS: Record<string, string> = {
   failed: "#f97316",
   in_progress: "#0ea5e9",
   unresolved: "#d97706",
-  incoming: "#2563eb",
+  incoming: "#0A5CDB",
   outgoing: "#7c3aed",
 };
 

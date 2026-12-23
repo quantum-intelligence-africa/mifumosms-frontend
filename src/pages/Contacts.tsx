@@ -1552,7 +1552,7 @@ if (error) {
 }
 
 return (
-  <div className="flex h-screen overflow-hidden bg-gradient-to-b from-primary/10 via-background to-primary/10 dark:from-primary/15 dark:via-background dark:to-primary/15">
+  <div className="flex h-screen overflow-hidden bg-background">
     <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
     <div className="flex-1 flex flex-col overflow-hidden min-w-0">
@@ -1982,7 +1982,7 @@ disabled={isBulkActionLoading}
       </div>
     ) : (
       <>
-        <p className="px-2.5 mb-2 text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+        <p className="px-2.5 mb-2 text-[11px] font-bold text-foreground/55">
           {t("pg.Contacts.0347")} {filteredContacts.length}
         </p>
         <div className="rounded-2xl border border-border dark:border-border/60 bg-card dark:bg-card overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)]">

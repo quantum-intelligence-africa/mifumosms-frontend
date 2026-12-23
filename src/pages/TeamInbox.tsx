@@ -595,7 +595,7 @@ const TeamInbox = () => {
               <div className="h-1 rounded bg-[#00a884] transition-all" style={{ width: `${m.progress}%` }} />
             </div>
           )}
-          {m.kind === "template" && <p className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-[#667781] dark:text-[#8696a0]">{T.templateTag}{m.template ? ` · ${m.template}` : ""}</p>}
+          {m.kind === "template" && <p className="mb-0.5 text-[11px] font-medium text-[#667781] dark:text-[#8696a0]">{T.templateTag}{m.template ? ` · ${m.template}` : ""}</p>}
           {showText && <p className={`whitespace-pre-wrap break-words ${big ? "text-4xl leading-tight" : ""}`}>{big ? m.text : linkify(m.text)}</p>}
           <p className={`mt-0.5 flex items-center justify-end gap-1 text-[11px] ${meta}`}>
             {clock(m.created_at)} {mine && <Ticks status={m.status} />}

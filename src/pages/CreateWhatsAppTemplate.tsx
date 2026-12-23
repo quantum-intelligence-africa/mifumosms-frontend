@@ -317,7 +317,7 @@ export default function CreateWhatsAppTemplate() {
   const hasPreviewableContent = !!body.trim() || !!headerText.trim() || buttons.length > 0;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-b from-emerald-500/5 via-background to-emerald-500/5 dark:from-emerald-500/10 dark:via-background dark:to-emerald-500/10">
+    <div className="flex h-screen overflow-hidden bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
@@ -604,7 +604,7 @@ export default function CreateWhatsAppTemplate() {
 
                   {placeholderCount > 0 && (
                     <div className="space-y-1.5 pt-2">
-                      <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{t("whatsapp.create_template_page.sample_values_heading")}</p>
+                      <p className="text-[11px] font-semibold text-muted-foreground">{t("whatsapp.create_template_page.sample_values_heading")}</p>
                       {bodyExamples.map((val, idx) => (
                         <div key={idx} className="flex items-center gap-2">
                           <span className="text-[12px] font-mono text-muted-foreground w-12">{`{{${idx + 1}}}`}</span>
@@ -940,7 +940,7 @@ function WhatsAppChatPreview({
         <>
           <div className="rounded-2xl overflow-hidden shadow-lg border border-border/40 bg-[#e5ddd5] dark:bg-[#0b141a]">
             {/* Chat header — business name + online */}
-            <div className="bg-gradient-to-r from-[#075e54] to-[#128c7e] dark:from-[#005c4b] dark:to-[#003e35] text-white px-3 py-2 flex items-center justify-between">
+            <div className="bg-[#075e54] dark:bg-[#005c4b] text-white px-3 py-2 flex items-center justify-between">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[11px] opacity-90 tabular-nums">{formatNow()}</span>
                 <div className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0">
@@ -1027,10 +1027,10 @@ function WhatsAppChatPreview({
 
           {/* Language + Category chips under the bubble */}
           <div className="flex items-center justify-center gap-2 pt-1">
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-[10.5px] font-bold text-muted-foreground">
               {language}
             </span>
-            <span className="text-[10.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#25D366]/15 text-[#1ebe5d]">
+            <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-[#25D366]/15 text-[#1ebe5d]">
               {category}
             </span>
           </div>

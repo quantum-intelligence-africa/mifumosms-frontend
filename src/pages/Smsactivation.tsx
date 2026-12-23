@@ -448,7 +448,7 @@ const Smsactivation = () => {
     return (
       <div className="absolute inset-0 overflow-hidden bg-blue-grad has-image height-auto main-section has-bg-blue">
         {/* Light blue gradient background - almost white at top, slightly darker blue towards bottom */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-blue-50/80 to-blue-100/60">
+        <div className="absolute inset-0 bg-white">
           {/* Subtle abstract patterns overlay - positioned on right side like Textmagic */}
           <div className="absolute inset-0 opacity-20">
             <div className="absolute top-0 right-0 w-full h-full">
@@ -457,7 +457,7 @@ const Smsactivation = () => {
                   <linearGradient id="patternGradientSmsactivation" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.08" />
                     <stop offset="50%" stopColor="#3b82f6" stopOpacity="0.12" />
-                    <stop offset="100%" stopColor="#2563eb" stopOpacity="0.08" />
+                    <stop offset="100%" stopColor="#0A5CDB" stopOpacity="0.08" />
                   </linearGradient>
                 </defs>
                 {/* Wavy/fluid patterns - more subtle */}

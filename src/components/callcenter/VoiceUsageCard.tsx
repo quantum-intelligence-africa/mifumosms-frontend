@@ -152,7 +152,7 @@ export function VoiceUsageCard() {
             <p className="mb-1 text-sm font-medium">{t(ccKey("cc.usage.recent"))}</p>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase text-muted-foreground">
+                <tr className="text-left text-xs text-muted-foreground">
                   <th className="py-1 pr-3">{t(ccKey("cc.usage.col_time"))}</th>
                   <th className="py-1 pr-3">{t(ccKey("cc.usage.col_dir"))}</th>
                   <th className="py-1 pr-3">{t(ccKey("cc.usage.col_length"))}</th>

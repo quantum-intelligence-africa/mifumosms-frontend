@@ -534,7 +534,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
               return (
                 <Collapsible key={sec.id} open={open} onOpenChange={(v) => setOpenGroups((prev) => ({ ...prev, [key]: v }))} className="mt-3">
                   <CollapsibleTrigger asChild>
-                    <button className="mb-1 flex w-full items-center justify-between rounded-md px-3 py-1 text-left text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground">
+                    <button className="mb-1 flex w-full items-center justify-between rounded-md px-3 py-1 text-left text-[10.5px] font-semibold text-muted-foreground hover:text-foreground">
                       {sec.label}
                       <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} strokeWidth={2} />
                     </button>

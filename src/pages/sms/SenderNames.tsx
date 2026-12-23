@@ -231,7 +231,7 @@ const SenderNames = () => {
       case "approved": return <Check className="w-4 h-4 text-green-600" />;
       case "active": return <Check className="w-4 h-4 text-green-600" />;
       case "pending": return <Clock className="w-4 h-4 text-blue-600" />;
-      case "verifying": return <Clock className="w-4 h-4 text-purple-600" />;
+      case "verifying": return <Clock className="w-4 h-4 text-blue-600" />;
       case "rejected": return <X className="w-4 h-4 text-red-600" />;
       case "suspended": return <Ban className="w-4 h-4 text-red-600" />;
       case "requires_changes": return <AlertTriangle className="w-4 h-4 text-amber-600" />;
@@ -264,9 +264,9 @@ const SenderNames = () => {
       },
       verifying: {
         label: "Verifying",
-        bgColor: "bg-purple-50",
-        textColor: "text-purple-700",
-        borderColor: "border-purple-200"
+        bgColor: "bg-blue-50",
+        textColor: "text-blue-700",
+        borderColor: "border-blue-200"
       },
       rejected: {
         label: "Rejected",
@@ -1375,7 +1375,7 @@ const SenderNames = () => {
   const statsRejected = stats?.rejected_requests || safeSenderNames.filter(s => s.status === 'rejected').length || 0;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-b from-primary/10 via-background to-primary/10 dark:from-primary/15 dark:via-background dark:to-primary/15">
+    <div className="flex h-screen overflow-hidden bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
@@ -1470,7 +1470,7 @@ const SenderNames = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className={[
-                        "text-[10.5px] font-bold tracking-wider uppercase leading-none",
+                        "text-[10.5px] font-bold leading-none",
                         canRequestDefaultSender?.() ? "text-primary" : "text-emerald-600 dark:text-emerald-400",
                       ].join(" ")}>
                         {t("pg.SenderNames.0551")}
@@ -1710,7 +1710,7 @@ const SenderNames = () => {
                 </div>
               ) : (
                 <>
-                  <p className="px-2.5 mb-2 text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+                  <p className="px-2.5 mb-2 text-[11px] font-bold text-foreground/55">
                     {t("pg.SenderNames.0578")} {paginatedSenderNames.length}
                   </p>
                   <div className="space-y-3">
@@ -1755,7 +1755,7 @@ const SenderNames = () => {
                                       {t("pg.SenderNames.0579")}
                                     </span>
                                   ) : (
-                                    <span className={`text-[10px] font-bold tracking-wider uppercase ${tone.eyebrow}`}>
+                                    <span className={`text-[10px] font-bold ${tone.eyebrow}`}>
                                       {t("pg.SenderNames.0580")}
                                     </span>
                                   )}
@@ -1876,7 +1876,7 @@ const SenderNames = () => {
             }}>
               <DialogContent className="max-w-[95vw] sm:max-w-md md:max-w-lg max-h-[92vh] flex flex-col overflow-hidden p-0 rounded-2xl border-border/60 bg-card">
                 {/* Hero header — full design, smaller text */}
-                <div className="relative overflow-hidden border-b border-border/60 dark:border-border/40 bg-gradient-to-br from-primary/8 via-card to-card dark:from-primary/15 dark:via-card dark:to-card px-4 pt-3.5 pb-3 flex-shrink-0">
+                <div className="relative overflow-hidden border-b border-border/60 dark:border-border/40 bg-primary/8 dark:bg-primary/15 px-4 pt-3.5 pb-3 flex-shrink-0">
                   <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-primary/15 dark:bg-primary/20 blur-2xl pointer-events-none" />
                   <div className="relative">
                     <div className="flex items-start gap-2.5">
@@ -1910,7 +1910,7 @@ const SenderNames = () => {
                   {/* Sender ID + Phone */}
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <Label className="text-[10px] font-bold tracking-wider uppercase text-foreground/55 dark:text-foreground/50">
+                      <Label className="text-[10px] font-bold text-foreground/55 dark:text-foreground/50">
                         {t("pg.SenderNames.0580")}
                       </Label>
                       <Input
@@ -1926,7 +1926,7 @@ const SenderNames = () => {
                     </div>
 
                     <div>
-                      <Label className="text-[10px] font-bold tracking-wider uppercase text-foreground/55 dark:text-foreground/50">
+                      <Label className="text-[10px] font-bold text-foreground/55 dark:text-foreground/50">
                         {t("pg.Settings.0077")}
                       </Label>
                       <Input
@@ -1966,7 +1966,7 @@ const SenderNames = () => {
                   {/* Sample Content */}
                   <div>
                     <div className="flex items-center justify-between">
-                      <Label className="text-[10px] font-bold tracking-wider uppercase text-foreground/55 dark:text-foreground/50">
+                      <Label className="text-[10px] font-bold text-foreground/55 dark:text-foreground/50">
                         {t("pg.SenderNames.0594")}
                       </Label>
                       <span className={`text-[10px] tabular-nums leading-tight ${sampleContent.length >= 160 ? "text-amber-600 dark:text-amber-400 font-semibold" : "text-foreground/55"}`}>
@@ -1996,13 +1996,13 @@ const SenderNames = () => {
 
                   {/* KYC Documents */}
                   <div>
-                    <Label className="text-[10px] font-bold tracking-wider uppercase text-foreground/55 dark:text-foreground/50">
+                    <Label className="text-[10px] font-bold text-foreground/55 dark:text-foreground/50">
                       {t("pg.SenderNames.0597")} <span className="text-foreground/40 font-medium normal-case ml-1">{t("pg.SenderNames.0598")}</span>
                     </Label>
 
                     {/* Required docs hint */}
                     <div className="mt-1 rounded-lg bg-primary/[0.04] dark:bg-primary/10 border border-primary/15 dark:border-primary/25 px-2.5 py-1.5">
-                      <p className="text-[9.5px] font-bold tracking-wider uppercase text-primary mb-0.5">
+                      <p className="text-[9.5px] font-bold text-primary mb-0.5">
                         {t("pg.SenderNames.0599")}
                       </p>
                       <ul className="text-[10.5px] text-foreground/70 dark:text-foreground/65 leading-snug space-y-0">
@@ -2335,13 +2335,13 @@ const SenderNames = () => {
                 <div className="space-y-3 sm:space-y-4">
                   {/* Status Visual - Compact */}
                   <div className="flex justify-center py-2 sm:py-3">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-amber-100 to-amber-50 flex items-center justify-center animate-pulse shadow-sm">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-amber-100 flex items-center justify-center animate-pulse shadow-sm">
                       <Clock className="w-6 h-6 sm:w-7 sm:h-7 text-amber-600" />
                     </div>
                   </div>
 
                   {/* Status Message Card */}
-                  <Card className="bg-gradient-to-br from-amber-50 to-amber-25 border border-amber-200 p-3 sm:p-4 space-y-3">
+                  <Card className="bg-amber-50 border border-amber-200 p-3 sm:p-4 space-y-3">
                     <p className="text-xs sm:text-sm text-amber-900 leading-relaxed">
                       {t('sender_names.payment.instruction')}
                     </p>
@@ -2661,7 +2661,7 @@ const SenderNames = () => {
 
                     {/* Auto-Cancel Warning for Awaiting Payment */}
                     {selectedSender.status === "awaiting_payment" && (
-                      <Card className="p-3 sm:p-4 bg-gradient-to-br from-orange-50 to-orange-25 border border-orange-200">
+                      <Card className="p-3 sm:p-4 bg-orange-50 border border-orange-200">
                         <div className="space-y-3">
                           <div className="flex items-start gap-3">
                             <AlertTriangle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
@@ -2696,7 +2696,7 @@ const SenderNames = () => {
 
                     {/* Changes Required Alert */}
                     {selectedSender.status === "requires_changes" && selectedSender.change_details && (
-                      <Card className="p-3 sm:p-4 bg-gradient-to-br from-amber-50 to-amber-25 border border-amber-200">
+                      <Card className="p-3 sm:p-4 bg-amber-50 border border-amber-200">
                         <div className="space-y-3">
                           <div className="flex items-start gap-3">
                             <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -2877,7 +2877,7 @@ function statusTone(status: string): SenderCardTone {
     case "active":
       return {
         border: "border-emerald-500/30 dark:border-emerald-500/40",
-        strip: "bg-gradient-to-r from-emerald-400 via-emerald-500 to-emerald-600",
+        strip: " bg-emerald-400",
         glow: "bg-emerald-500/30",
         iconBg: "bg-emerald-500/10 dark:bg-emerald-500/15",
         iconColor: "text-emerald-600 dark:text-emerald-400",
@@ -2888,7 +2888,7 @@ function statusTone(status: string): SenderCardTone {
     case "suspended":
       return {
         border: "border-destructive/30 dark:border-destructive/40",
-        strip: "bg-gradient-to-r from-rose-400 via-rose-500 to-rose-600",
+        strip: " bg-rose-400",
         glow: "bg-destructive/30",
         iconBg: "bg-destructive/10 dark:bg-destructive/15",
         iconColor: "text-destructive",
@@ -2900,7 +2900,7 @@ function statusTone(status: string): SenderCardTone {
     case "awaiting_payment":
       return {
         border: "border-amber-500/30 dark:border-amber-500/40",
-        strip: "bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600",
+        strip: " bg-amber-400",
         glow: "bg-amber-500/30",
         iconBg: "bg-amber-500/10 dark:bg-amber-500/15",
         iconColor: "text-amber-600 dark:text-amber-400",
@@ -2910,7 +2910,7 @@ function statusTone(status: string): SenderCardTone {
     default:
       return {
         border: "border-border dark:border-border/60",
-        strip: "bg-gradient-to-r from-primary/60 via-primary to-primary/60",
+        strip: " bg-primary/60",
         glow: "bg-primary/25",
         iconBg: "bg-primary/10 dark:bg-primary/15",
         iconColor: "text-primary",
@@ -2924,7 +2924,7 @@ function statusTone(status: string): SenderCardTone {
 function DetailRow({ label, value, clamp = false }: { label: string; value: string; clamp?: boolean }) {
   return (
     <div className="flex items-start justify-between gap-3 py-2.5">
-      <span className="text-[11.5px] font-semibold tracking-wide uppercase text-foreground/50 dark:text-foreground/45 flex-shrink-0 pt-0.5">
+      <span className="text-[11.5px] font-semibold text-foreground/50 dark:text-foreground/45 flex-shrink-0 pt-0.5">
         {label}
       </span>
       <span className={`text-[13px] font-medium text-foreground/85 text-right ${clamp ? "line-clamp-2" : "truncate"} min-w-0`}>
@@ -2961,7 +2961,7 @@ function StatCard({
         <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${toneClass.iconBg}`}>
           <Icon className={`w-[16px] h-[16px] ${toneClass.iconColor}`} strokeWidth={2.2} />
         </div>
-        <span className="text-[11px] font-bold tracking-wider uppercase text-foreground/55 dark:text-foreground/50 line-clamp-1">
+        <span className="text-[11px] font-bold text-foreground/55 dark:text-foreground/50 line-clamp-1">
           {label}
         </span>
       </div>

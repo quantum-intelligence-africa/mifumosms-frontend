@@ -1,6 +1,7 @@
 // The numbers an agent cares about, laid out so they can be read at a glance: today's results, the last week, and the latest
 // calls with what the AI made of each. Everything shown is this agent's own work; a figure with no data behind it says so
 // instead of showing a zero.
+import { StatCard } from "@/components/ui/stat-card";
 import { appLocale } from "@/utils/appLocale";
 import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
@@ -20,18 +21,9 @@ const WeekChart = lazy(() => import("./WeekChart"));
 function Kpi({ icon: Icon, tone, value, label, hint, hintTone }: {
   icon: typeof Phone; tone: string; value: string | number; label: string; hint?: string; hintTone?: string;
 }) {
-  return (
-    <Card>
-      <CardContent className="flex items-start gap-3 p-4">
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tone}`}><Icon className="h-5 w-5" /></div>
-        <div className="min-w-0">
-          <p className="text-2xl font-bold leading-none tabular-nums text-foreground">{value}</p>
-          <p className="mt-1 text-xs font-medium text-muted-foreground">{label}</p>
-          {hint && <p className={`mt-1 text-[11px] ${hintTone ?? "text-muted-foreground"}`}>{hint}</p>}
-        </div>
-      </CardContent>
-    </Card>
-  );
+  // Only the text colour of the old tinted tile is kept: the icon sits plainly beside the label.
+  const iconTone = tone.split(" ").filter((c) => /^(dark:)?text-/.test(c)).join(" ");
+  return <StatCard label={label} value={value} hint={hint} hintClassName={hintTone} icon={Icon} iconClassName={iconTone} />;
 }
 
 const SENTIMENT_TONE: Record<string, string> = {
@@ -75,7 +67,7 @@ export function AgentHome({ workspace }: { workspace: Workspace }) {
         <Kpi icon={PhoneMissed} tone="bg-red-50 text-red-600 dark:bg-red-950" value={today.missed} label={t("cc.workspace.missed")}
           hint={perf.follow_ups_open > 0 ? t("cc.workspace.follow_ups", { count: perf.follow_ups_open }) : t("cc.workspace.follow_ups_none")}
           hintTone={perf.follow_ups_open > 0 ? "font-medium text-red-600" : undefined} />
-        <Kpi icon={Clock} tone="bg-violet-50 text-violet-600 dark:bg-violet-950"
+        <Kpi icon={Clock} tone="bg-blue-50 text-blue-600 dark:bg-blue-950"
           value={perf.avg_talk_seconds === null ? "—" : formatDuration(perf.avg_talk_seconds)} label={t("cc.workspace.avg_talk")}
           hint={perf.avg_talk_seconds === null ? t("cc.workspace.avg_talk_none") : undefined} />
       </div>
@@ -120,7 +112,7 @@ export function AgentHome({ workspace }: { workspace: Workspace }) {
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-mono text-sm font-medium text-foreground">{c.number}</span>
-                    {c.direction === "inbound" ? <PhoneIncoming className="h-3.5 w-3.5 text-blue-600" /> : <PhoneOutgoing className="h-3.5 w-3.5 text-violet-600" />}
+                    {c.direction === "inbound" ? <PhoneIncoming className="h-3.5 w-3.5 text-blue-600" /> : <PhoneOutgoing className="h-3.5 w-3.5 text-blue-600" />}
                     {c.outcome && <Badge variant={outcomeTone(c.outcome)} className="text-[10px]">{t(`cc.history.outcome_${c.outcome}` as never)}</Badge>}
                     {ai?.sentiment && SENTIMENT_TONE[ai.sentiment] && (
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${SENTIMENT_TONE[ai.sentiment]}`}>{t(`cc.workspace.sentiment_${ai.sentiment}` as never)}</span>

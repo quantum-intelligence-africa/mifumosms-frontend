@@ -121,7 +121,7 @@ export function AgentsSection({ filters, drillDown }: { filters: AnalyticsFilter
               <BarChart data={chart} margin={{ left: -12, right: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-20} height={48} /><YAxis yAxisId="l" tick={{ fontSize: 11 }} unit="%" domain={[0, 100]} /><YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} unit="s" />
-                <Tooltip /><Bar yAxisId="l" dataKey="rate" name={t("an.col_answer_rate")} fill="#2563eb" /><Bar yAxisId="r" dataKey="handle" name={t("an.col_handle")} fill="#7c3aed" />
+                <Tooltip /><Bar yAxisId="l" dataKey="rate" name={t("an.col_answer_rate")} fill="#0A5CDB" /><Bar yAxisId="r" dataKey="handle" name={t("an.col_handle")} fill="#7c3aed" />
               </BarChart></ResponsiveContainer></div>
           </Panel>
         </div>

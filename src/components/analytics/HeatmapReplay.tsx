@@ -34,7 +34,7 @@ function heatGradient(): Uint8ClampedArray {
   if (!g) return new Uint8ClampedArray(1024);
   const lg = g.createLinearGradient(0, 0, 0, 256);
   lg.addColorStop(0.0, "rgba(0,0,255,0)");
-  lg.addColorStop(0.2, "#1d4ed8");
+  lg.addColorStop(0.2, "#084BB3");
   lg.addColorStop(0.45, "#06b6d4");
   lg.addColorStop(0.65, "#22c55e");
   lg.addColorStop(0.85, "#eab308");
@@ -91,7 +91,7 @@ function paintDots(canvas: HTMLCanvasElement, pts: Pt[]) {
   for (const p of pts) {
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.rage ? 6 : 4, 0, Math.PI * 2);
-    ctx.fillStyle = p.rage ? "rgba(239,68,68,.8)" : p.dead ? "rgba(249,115,22,.8)" : "rgba(37,99,235,.6)";
+    ctx.fillStyle = p.rage ? "rgba(239,68,68,.8)" : p.dead ? "rgba(249,115,22,.8)" : "rgba(10,92,219,.6)";
     ctx.fill();
   }
 }

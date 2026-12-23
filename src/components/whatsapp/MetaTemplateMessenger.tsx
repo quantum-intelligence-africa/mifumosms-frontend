@@ -529,7 +529,7 @@ export function MetaTemplateMessenger({ waAccountId }: MetaTemplateMessengerProp
       {/* Header row + sync */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+          <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             {t("whatsapp.template_messenger.header_title")}
           </Label>
@@ -587,7 +587,7 @@ export function MetaTemplateMessenger({ waAccountId }: MetaTemplateMessengerProp
           <div className="space-y-4">
             {/* Template selector */}
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+              <Label className="text-[11px] font-bold text-foreground/55">
                 {t("whatsapp.template_messenger.template_label")}
               </Label>
               <div className="relative">
@@ -629,7 +629,7 @@ export function MetaTemplateMessenger({ waAccountId }: MetaTemplateMessengerProp
                           </Badge>
                         </div>
                         <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                          <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5 uppercase">
+                          <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5">
                             {t.language || "—"}
                           </Badge>
                           <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5">
@@ -654,7 +654,7 @@ export function MetaTemplateMessenger({ waAccountId }: MetaTemplateMessengerProp
                     contains and exactly which variables it needs. */}
                 <div className="rounded-xl border border-border/60 bg-muted/20 p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+                    <span className="text-[11px] font-bold text-foreground/55">
                       {t("whatsapp.template_messenger.content_label")}
                     </span>
                     <Badge variant="secondary" className="text-[10px] h-4 px-1.5">
@@ -705,7 +705,7 @@ export function MetaTemplateMessenger({ waAccountId }: MetaTemplateMessengerProp
 
                 {/* Recipient + contact auto-fill */}
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+                  <Label className="text-[11px] font-bold text-foreground/55">
                     {t("whatsapp.template_messenger.recipient_label")}
                   </Label>
                   <div className="flex gap-2">
@@ -787,7 +787,7 @@ export function MetaTemplateMessenger({ waAccountId }: MetaTemplateMessengerProp
                 {/* Media header */}
                 {mediaHeader && (
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+                    <Label className="text-[11px] font-bold text-foreground/55">
                       {mediaFormat} {t("whatsapp.template_messenger.header_media_label")}{" "}
                       <span className="text-destructive font-normal">{t("whatsapp.common.required_suffix")}</span>
                     </Label>
@@ -859,7 +859,7 @@ export function MetaTemplateMessenger({ waAccountId }: MetaTemplateMessengerProp
                 {/* Parameter inputs */}
                 {paramFields.length > 0 ? (
                   <div className="space-y-2">
-                    <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+                    <Label className="text-[11px] font-bold text-foreground/55">
                       {t("whatsapp.template_messenger.parameters_label", { count: paramFields.length })}
                     </Label>
                     {paramFields.map((f) => {
@@ -916,7 +916,7 @@ export function MetaTemplateMessenger({ waAccountId }: MetaTemplateMessengerProp
 
           {/* ── Right: WhatsApp preview + validation + send ──────────────── */}
           <div className="space-y-4">
-            <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+            <Label className="text-[11px] font-bold text-foreground/55">
               {t("whatsapp.common.preview")}
             </Label>
 
@@ -1000,7 +1000,7 @@ export function MetaTemplateMessenger({ waAccountId }: MetaTemplateMessengerProp
             {/* Validation checklist */}
             {selected && (
               <div className="rounded-xl border border-border/60 p-3 space-y-1.5">
-                <p className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+                <p className="text-[11px] font-bold text-foreground/55">
                   {t("whatsapp.template_messenger.validation_label")}
                 </p>
                 {validation.ok ? (

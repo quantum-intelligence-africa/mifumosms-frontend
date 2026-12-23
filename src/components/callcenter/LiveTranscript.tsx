@@ -69,7 +69,7 @@ export function LiveTranscript({ callId }: { callId: string | null }) {
   return (
     <section className="mt-3 rounded-lg border border-border bg-background" aria-label={t("cc.live.title")}>
       <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.live.title")}</p>
+        <p className="text-xs font-semibold text-muted-foreground">{t("cc.live.title")}</p>
         {note && (
           <p className={cn("text-[11px]", status === "unavailable" || status === "error" ? "text-red-600" : "text-amber-600")} title={message || undefined}>
             {note}

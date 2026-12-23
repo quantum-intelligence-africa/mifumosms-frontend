@@ -36,7 +36,7 @@ export function OrganizationSwitcher({ className = "" }: { className?: string })
     <span className="flex min-w-0 items-center gap-2 text-left">
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><Building2 className="h-4 w-4" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{T.label}</span>
+        <span className="block text-[10px] font-medium text-muted-foreground">{T.label}</span>
         <span className="block truncate text-[13px] font-semibold leading-tight" title={name}>{name}</span>
       </span>
       {several && <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}

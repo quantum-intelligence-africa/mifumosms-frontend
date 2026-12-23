@@ -124,7 +124,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
             >
               <Avatar className="h-10 w-10 ring-2 ring-border mr-2.5 shadow-sm">
                 <AvatarImage src={avatar} alt={user?.full_name || user?.first_name} className="object-cover" />
-                <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary-light text-primary-foreground">
+                <AvatarFallback className="text-sm font-semibold bg-primary text-primary-foreground">
                   {user ? getInitials(user.full_name || `${user.first_name} ${user.last_name}`) : "U"}
                 </AvatarFallback>
               </Avatar>
@@ -138,7 +138,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
               <div className="flex items-center gap-3">
                 <Avatar className="h-14 w-14 ring-2 ring-border shadow-sm">
                   <AvatarImage src={avatar} alt={user?.full_name || user?.first_name} className="object-cover" />
-                  <AvatarFallback className="text-base font-bold bg-gradient-to-br from-primary to-primary-light text-primary-foreground">
+                  <AvatarFallback className="text-base font-bold bg-primary text-primary-foreground">
                     {user ? getInitials(user.full_name || `${user.first_name} ${user.last_name}`) : "U"}
                   </AvatarFallback>
                 </Avatar>

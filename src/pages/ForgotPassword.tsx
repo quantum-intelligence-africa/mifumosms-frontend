@@ -237,7 +237,7 @@ const ForgotPassword = () => {
               />
               <div className="space-y-1 text-xs text-[#4B5565]">
                 <p>{t("auth.forgot_password.phone_hint")}</p>
-                <p className="font-medium text-[#2563EB]">📱 {t("auth.forgot_password.phone_formats_hint")}</p>
+                <p className="font-medium text-[#0A5CDB]">📱 {t("auth.forgot_password.phone_formats_hint")}</p>
               </div>
             </div>
 
@@ -408,7 +408,7 @@ const ForgotPassword = () => {
       <ul className="mt-8 space-y-4">
         {asideBullets[step].map((item) => (
           <li key={item} className="flex items-start gap-3 text-[15px] leading-relaxed text-[#4B5565]">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-white">
+            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#0A5CDB] text-white">
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span>{item}</span>

@@ -123,7 +123,7 @@ function VoiceAndIvr() {
         {pillars.map(({ icon: Icon, title, body, items }, i) => (
           <Reveal key={title} delay={i * 80}>
             <div className="h-full rounded-2xl border border-[#E3E7EE] p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#2563EB]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
               <h3 className="mt-5 text-xl font-semibold text-[#0B1B3F]">{title}</h3>
@@ -131,7 +131,7 @@ function VoiceAndIvr() {
               <ul className="mt-4 space-y-2 text-sm text-[#3F4A5A]">
                 {items.map((x) => (
                   <li key={x} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2563EB]" aria-hidden /> {x}
+                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden /> {x}
                   </li>
                 ))}
               </ul>
@@ -142,7 +142,7 @@ function VoiceAndIvr() {
       <p className="mt-6 text-sm text-[#5B6575]">
         <Tag tone="grey">{tr("Plan features vary", "Huduma hutofautiana kwa mpango")}</Tag>{" "}
         <span className="ml-2">{tr("Some features depend on your plan. See ", "Baadhi ya huduma hutegemea mpango wako. Tazama ")}</span>
-        <a href="/pricing#calls" className="font-semibold text-[#2563EB] underline">
+        <a href="/pricing#calls" className="font-semibold text-[#0A5CDB] underline">
           {tr("Call Center plans", "mipango ya Kituo cha Simu")}
         </a>
         .
@@ -175,14 +175,14 @@ export default function Product() {
               <a
                 key={id}
                 href={`#${id}`}
-                className={cn("inline-flex items-center gap-2 rounded-full border border-[#E3E7EE] px-4 py-2 text-sm font-semibold text-[#0B1B3F] hover:border-[#2563EB] hover:text-[#2563EB]", focusRing)}
+                className={cn("inline-flex items-center gap-2 rounded-full border border-[#E3E7EE] px-4 py-2 text-sm font-semibold text-[#0B1B3F] hover:border-[#0A5CDB] hover:text-[#0A5CDB]", focusRing)}
               >
-                <Icon className="h-4 w-4 text-[#2563EB]" aria-hidden /> {title}
+                <Icon className="h-4 w-4 text-[#0A5CDB]" aria-hidden /> {title}
               </a>
             ))}
             <a
               href="#walkthrough"
-              className={cn("inline-flex items-center gap-2 rounded-full bg-[#EAF1FF] px-4 py-2 text-sm font-semibold text-[#1D4ED8] hover:bg-[#DCE7FF]", focusRing)}
+              className={cn("inline-flex items-center gap-2 rounded-full bg-[#EAF1FF] px-4 py-2 text-sm font-semibold text-[#084BB3] hover:bg-[#DCE7FF]", focusRing)}
             >
               {tr("Dashboard walkthrough", "Ziara ya dashibodi")} <ArrowRight className="h-4 w-4" aria-hidden />
             </a>
@@ -197,7 +197,7 @@ export default function Product() {
         <Section key={id} id={id} grey={i % 2 === 1} labelledBy={`${id}-title`}>
           <div className={cn("grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center", i % 2 === 1 && "lg:[&>*:first-child]:order-2")}>
             <Reveal>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#2563EB]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
               <h2 id={`${id}-title`} className="mt-5 text-3xl font-bold tracking-tight text-[#0B1B3F]">
@@ -205,7 +205,7 @@ export default function Product() {
               </h2>
               <p className="mt-3 text-lg leading-relaxed text-[#4B5565]">{body}</p>
               <div className="mt-6 flex flex-wrap gap-4">
-                <a href="#walkthrough" className={cn("inline-flex items-center gap-1.5 font-semibold text-[#2563EB] hover:underline", focusRing)}>
+                <a href="#walkthrough" className={cn("inline-flex items-center gap-1.5 font-semibold text-[#0A5CDB] hover:underline", focusRing)}>
                   {tr("See it in the walkthrough", "Iona kwenye ziara ya dashibodi")} <ArrowRight className="h-4 w-4" aria-hidden />
                 </a>
                 <Link to={`/book-demo?source=product-${id}`} className={cn("inline-flex items-center gap-1.5 font-semibold text-[#0B1B3F] hover:underline", focusRing)}>

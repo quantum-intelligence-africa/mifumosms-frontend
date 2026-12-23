@@ -108,7 +108,7 @@ export function VoicePicker({ value, onChange, sampleText, allowDefault = true }
             {allowDefault && <SelectItem value={DEFAULT_VALUE}>{t("voice.picker.default")}</SelectItem>}
             {groups.map(({ key, heading, list }) => (
               <div key={key}>
-                <div className="px-2 py-1 text-[10px] font-semibold uppercase text-muted-foreground">{heading}</div>
+                <div className="px-2 py-1 text-[10px] font-semibold text-muted-foreground">{heading}</div>
                 {list.map((v) => (
                   <SelectItem key={v.id} value={v.id}>
                     {name(v)}

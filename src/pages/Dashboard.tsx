@@ -54,7 +54,7 @@ function Card({ children, className = "" }: { children: React.ReactNode; classNa
 function Divider({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-4 pt-2">
-      <span className="text-xs sm:text-sm font-bold tracking-[0.08em] uppercase text-foreground/70 dark:text-foreground/60 whitespace-nowrap">
+      <span className="text-xs sm:text-sm font-bold text-foreground/70 dark:text-foreground/60 whitespace-nowrap">
         {label}
       </span>
       <div className="flex-1 h-0.5 bg-gradient-to-r from-border via-border/50 to-transparent dark:from-border/40 dark:via-border/20 dark:to-transparent" />
@@ -317,8 +317,8 @@ const Dashboard = () => {
     value: voiceStats.activeNumbers.toLocaleString(appLocale()),
     description: t("dashboard.metric.connected_phone_numbers"),
     icon: Phone,
-    accentBg: "bg-indigo-50",
-    accentText: "text-indigo-600",
+    accentBg: "bg-blue-50",
+    accentText: "text-blue-600",
   };
 
   const allMetricCards: MetricProps[] = [

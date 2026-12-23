@@ -283,7 +283,7 @@ export function PeakHours({ filters, drillDown }: { filters: AnalyticsFilters; d
                       <button key={hr} type="button" disabled={!total} onClick={() => drillDown({ filter: "missed" })}
                         title={t("an.peak_cell", { day, hour: String(hr).padStart(2, "0"), total, missed })}
                         className={`h-5 rounded-sm ${flagged ? "ring-1 ring-red-500" : ""}`}
-                        style={{ background: total ? `rgba(37,99,235,${0.12 + 0.88 * (total / max)})` : "hsl(var(--muted))" }} aria-label={`${day} ${hr}:00 ${total}`} />
+                        style={{ background: total ? `rgba(10,92,219,${0.12 + 0.88 * (total / max)})` : "hsl(var(--muted))" }} aria-label={`${day} ${hr}:00 ${total}`} />
                     );
                   })}
                 </div>

@@ -246,7 +246,7 @@ export function ApiSandbox() {
     <Card id="integration-sandbox" className="glass border border-teal-200/60 dark:border-teal-800/60">
       <CardContent className="p-3 sm:p-4 space-y-4">
         <div className="space-y-1.5">
-          <p className="text-xs uppercase tracking-wide text-teal-700 dark:text-teal-300 font-semibold">{t("integration.sandbox.live_sandbox")}</p>
+          <p className="text-xs text-teal-700 dark:text-teal-300 font-semibold">{t("integration.sandbox.live_sandbox")}</p>
           <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
             <Sparkles className="w-4.5 h-4.5 text-teal-600 dark:text-teal-400" />
             {t("integration.sandbox.title")}
@@ -258,7 +258,7 @@ export function ApiSandbox() {
 
         {/* Key management */}
         <div className="rounded-xl border border-border-subtle/80 bg-muted/30 p-3 sm:p-4 space-y-2.5">
-          <Label className="text-[11px] font-bold uppercase tracking-wide text-foreground/60 flex items-center gap-1.5">
+          <Label className="text-[11px] font-bold text-foreground/60 flex items-center gap-1.5">
             <KeyRound className="w-3.5 h-3.5" />
             {t("integration.sandbox.api_key")}
           </Label>
@@ -327,7 +327,7 @@ export function ApiSandbox() {
           {/* Balance */}
           <TabsContent value="balance" className="mt-3 space-y-2">
             <div className="flex items-center gap-2">
-              <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${methodClass("GET")}`}>
+              <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold ${methodClass("GET")}`}>
                 GET
               </span>
               <code className="text-xs font-semibold">{API_CONFIG.ENDPOINTS.INTEGRATION.SMS.BALANCE}</code>
@@ -339,7 +339,7 @@ export function ApiSandbox() {
           {/* Status */}
           <TabsContent value="status" className="mt-3 space-y-2">
             <div className="flex items-center gap-2">
-              <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${methodClass("GET")}`}>
+              <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold ${methodClass("GET")}`}>
                 GET
               </span>
               <code className="text-xs font-semibold">/api/integration/v1/sms/status/&#123;message_id&#125;/</code>
@@ -359,7 +359,7 @@ export function ApiSandbox() {
           {/* Send SMS */}
           <TabsContent value="send" className="mt-3 space-y-2.5">
             <div className="flex items-center gap-2">
-              <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${methodClass("POST")}`}>
+              <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold ${methodClass("POST")}`}>
                 POST
               </span>
               <code className="text-xs font-semibold">{API_CONFIG.ENDPOINTS.INTEGRATION.SMS.SEND}</code>
@@ -412,7 +412,7 @@ export function ApiSandbox() {
           <TabsContent value="sender" className="mt-3 space-y-4">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${methodClass("GET")}`}>
+                <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold ${methodClass("GET")}`}>
                   GET
                 </span>
                 <code className="text-xs font-semibold">{API_CONFIG.ENDPOINTS.INTEGRATION.SENDER_ID.AVAILABLE}</code>
@@ -423,7 +423,7 @@ export function ApiSandbox() {
 
             <div className="space-y-2 pt-1 border-t border-border-subtle/70">
               <div className="flex items-center gap-2 pt-3">
-                <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${methodClass("POST")}`}>
+                <span className={`inline-flex items-center justify-center min-w-[46px] px-2 py-0.5 rounded-md text-[10px] font-extrabold ${methodClass("POST")}`}>
                   POST
                 </span>
                 <code className="text-xs font-semibold">{API_CONFIG.ENDPOINTS.INTEGRATION.SENDER_ID.REQUEST}</code>

@@ -161,7 +161,7 @@ function TableHead({ children }: { children: React.ReactNode }) {
 
 function Th({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <th className={`px-3 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap ${className}`}>
+    <th className={`px-3 py-2.5 text-left text-[11px] font-semibold text-muted-foreground whitespace-nowrap ${className}`}>
       {children}
     </th>
   );
@@ -303,7 +303,7 @@ function MediaPollFields({
     <Card className="bg-gray-50/60 dark:bg-gray-900/40 border-dashed">
       <CardContent className="p-3 space-y-3">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+          <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5" />
             {requiredHeaderFormat ? (
               <>
@@ -506,7 +506,7 @@ function MediaPollFields({
                       <span className="inline-flex items-center gap-2">
                         <span className="font-medium">{p.title}</span>
                         {!p.is_active && (
-                          <span className="text-[9px] uppercase tracking-wide text-muted-foreground">
+                          <span className="text-[9px] text-muted-foreground">
                             {t("whatsapp.cloud.media.poll_closed")}
                           </span>
                         )}
@@ -956,7 +956,7 @@ function SingleSendTab({
       <div className="space-y-4 min-w-0">
       {/* Message type */}
       <div className="space-y-1.5">
-        <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.message_type")}</Label>
+        <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.message_type")}</Label>
         <div className="h-9 flex items-center px-3 rounded-md border border-border bg-muted/40 text-sm text-foreground">
           {t("whatsapp.cloud.approved_template")}
         </div>
@@ -969,7 +969,7 @@ function SingleSendTab({
       {msgType === "text" ? (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+            <Label className="text-xs font-semibold text-foreground">
               {t("whatsapp.cloud.message_label")} {mediaPoll.state.mediaMode !== "none" && <span className="text-[10px] font-normal text-muted-foreground">({t("whatsapp.cloud.caption")})</span>}
             </Label>
             <span className="text-[11px] text-muted-foreground tabular-nums">{t("whatsapp.cloud.chars_count", { count: text.length })}</span>
@@ -986,7 +986,7 @@ function SingleSendTab({
         <div className="space-y-3">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.approved_template")}</Label>
+              <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.approved_template")}</Label>
               <button
                 type="button"
                 onClick={() => { setMetaTpls([]); setMetaTplName(""); }}
@@ -1011,7 +1011,7 @@ function SingleSendTab({
                 <SelectContent>
                   {metaTpls.map((tpl) => (
                     <SelectItem key={tpl.id} value={tpl.name}>
-                      {tpl.name} <span className="opacity-60 text-[11px] uppercase ml-1">({(tpl.language as string) || "—"})</span>
+                      {tpl.name} <span className="opacity-60 text-[11px] ml-1">({(tpl.language as string) || "—"})</span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -1027,7 +1027,7 @@ function SingleSendTab({
           {/* Per-recipient parameter mapping — each {{n}} resolves from a contact field. */}
           {selectedMetaTpl && metaBodyTokens.length > 0 && (
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.parameters")}</Label>
+              <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.parameters")}</Label>
               <p className="text-[11px] text-muted-foreground">
                 {t("whatsapp.cloud.parameters_hint")}
               </p>
@@ -1183,7 +1183,7 @@ function SingleSendTab({
       {/* Contact table */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.contacts_label")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.contacts_label")}</Label>
           <div className="flex items-center gap-1.5">
             <span className="text-[11px] text-muted-foreground">{t("whatsapp.cloud.per_page")}</span>
             <Select value={String(audiencePageSize)} onValueChange={v => { setAudiencePageSize(Number(v)); setAudiencePage(1); }}>
@@ -1807,7 +1807,7 @@ function BulkSendTab({
     <div className="space-y-4 p-1">
       {/* Message type — Text vs Approved template */}
       <div className="space-y-1.5">
-        <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.message_type")}</Label>
+        <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.message_type")}</Label>
         <div className="h-9 flex items-center px-3 rounded-md border border-border bg-muted/40 text-sm text-foreground">
           {t("whatsapp.cloud.approved_template")}
         </div>
@@ -1819,7 +1819,7 @@ function BulkSendTab({
       {msgType === "text" ? (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+            <Label className="text-xs font-semibold text-foreground">
               {t("whatsapp.cloud.message_label")} {mediaPoll.state.mediaMode !== "none" && <span className="text-[10px] font-normal text-muted-foreground">({t("whatsapp.cloud.caption")})</span>}
             </Label>
             <span className="text-[11px] text-muted-foreground tabular-nums">{t("whatsapp.cloud.chars_count", { count: text.length })}</span>
@@ -1830,7 +1830,7 @@ function BulkSendTab({
         <div className="space-y-3">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.approved_template")}</Label>
+              <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.approved_template")}</Label>
               <button
                 type="button"
                 onClick={() => { setMetaTpls([]); setMetaTplName(""); }}
@@ -1855,7 +1855,7 @@ function BulkSendTab({
                 <SelectContent>
                   {metaTpls.map((tpl) => (
                     <SelectItem key={tpl.id} value={tpl.name}>
-                      {tpl.name} <span className="opacity-60 text-[11px] uppercase ml-1">({(tpl.language as string) || "—"})</span>
+                      {tpl.name} <span className="opacity-60 text-[11px] ml-1">({(tpl.language as string) || "—"})</span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -1871,7 +1871,7 @@ function BulkSendTab({
           {/* Per-receiver parameter mapping — each {{n}} resolves from a contact field. */}
           {selectedMetaTpl && metaBodyTokens.length > 0 && (
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.parameters_per_receiver")}</Label>
+              <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.parameters_per_receiver")}</Label>
               <p className="text-[11px] text-muted-foreground">
                 {t("whatsapp.cloud.parameters_per_receiver_hint")}
               </p>
@@ -1968,14 +1968,14 @@ function BulkSendTab({
           reads as a distinct mode rather than just another radio option. */}
       <div className="flex flex-wrap items-end gap-4">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.delay_ms")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.delay_ms")}</Label>
           <div className="flex items-center gap-2">
             <Input type="number" min={0} max={2000} value={delayMs} onChange={(e) => setDelayMs(Number(e.target.value))} className="w-20 h-9 text-sm border-border" />
             <span className="text-[11px] text-muted-foreground">{t("whatsapp.cloud.default_80")}</span>
           </div>
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.send_to")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.send_to")}</Label>
           <div className="flex items-center gap-3">
             <label className="flex items-center gap-1.5 text-xs cursor-pointer">
               <input type="radio" name="bulkSendMode" value="selected" checked={sendMode === "selected"} onChange={() => setSendMode("selected")} className="w-3.5 h-3.5 accent-[#25D366]" />
@@ -2119,7 +2119,7 @@ function BulkSendTab({
             {groupContacts.length > 0 && (
               <div className="pt-2 border-t border-border/40">
                 <div className="flex items-center justify-between mb-2">
-                  <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+                  <Label className="text-[11px] font-bold text-foreground/55">
                     {t("whatsapp.cloud.preview")}
                   </Label>
                   {groupPhones.length > 500 && (
@@ -2165,7 +2165,7 @@ function BulkSendTab({
             </span>
           )}
           {lastBulkMeta.poll_id && (
-            <span className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-400 font-semibold">
+            <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-400 font-semibold">
               {t("whatsapp.cloud.poll_attached")}
             </span>
           )}
@@ -2176,7 +2176,7 @@ function BulkSendTab({
       <div className={`space-y-2 ${sendMode === "group" ? "hidden" : ""}`}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.contacts_label")}</Label>
+            <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.contacts_label")}</Label>
             {checked.size > 0 && (
               <div className="flex items-center gap-1.5">
                 <button onClick={clearChecked} className="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground transition-colors">
@@ -2339,7 +2339,7 @@ function ByCategoryTab({ waAccountId }: { waAccountId: string }) {
     <div className="space-y-4 p-1">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.segment")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.segment")}</Label>
           <Select value={category} onValueChange={(v) => setCategory(v as Category)}>
             <SelectTrigger className="h-9 text-sm border-border"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -2352,18 +2352,18 @@ function ByCategoryTab({ waAccountId }: { waAccountId: string }) {
 
         {category === "inactive paid users" && (
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.inactivity_days")}</Label>
+            <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.inactivity_days")}</Label>
             <Input type="number" min={1} value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-24 h-9 text-sm border-border" />
           </div>
         )}
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.tenant_id")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.tenant_id")}</Label>
           <Input type="text" placeholder={t("whatsapp.cloud.uuid_optional")} value={tenantId} onChange={(e) => setTenantId(e.target.value)} className="h-9 text-sm border-border" />
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.per_page_label")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.per_page_label")}</Label>
           <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
             <SelectTrigger className="h-9 text-sm border-border"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -2423,13 +2423,13 @@ function ByCategoryTab({ waAccountId }: { waAccountId: string }) {
       <div className="border-t border-border pt-4 space-y-3">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.message_label")}</Label>
+            <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.message_label")}</Label>
             <span className="text-[11px] text-muted-foreground tabular-nums">{t("whatsapp.cloud.chars_count", { count: text.length })}</span>
           </div>
           <Textarea placeholder={t("whatsapp.cloud.segment_message_placeholder")} value={text} onChange={(e) => setText(e.target.value)} rows={3} className="text-sm resize-none border-border" />
         </div>
         <div className="flex items-center gap-2">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.delay_ms")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.delay_ms")}</Label>
           <Input type="number" min={0} max={2000} value={delayMs} onChange={(e) => setDelayMs(Number(e.target.value))} className="w-20 h-9 text-sm border-border" />
           <span className="text-[11px] text-muted-foreground">{t("whatsapp.cloud.default_80_max_2000")}</span>
         </div>
@@ -2490,7 +2490,7 @@ function ByUserIdsTab({ waAccountId }: { waAccountId: string }) {
     <div className="space-y-4 p-1">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.input_mode")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.input_mode")}</Label>
           <Select value={mode} onValueChange={(v) => setMode(v as "user_ids" | "phone_numbers")}>
             <SelectTrigger className="h-9 text-sm border-border"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -2500,11 +2500,11 @@ function ByUserIdsTab({ waAccountId }: { waAccountId: string }) {
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.tenant_id")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.tenant_id")}</Label>
           <Input type="text" placeholder={t("whatsapp.cloud.uuid_optional")} value={tenantId} onChange={(e) => setTenantId(e.target.value)} className="h-9 text-sm border-border" />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.per_page_label")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.per_page_label")}</Label>
           <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
             <SelectTrigger className="h-9 text-sm border-border"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -2521,7 +2521,7 @@ function ByUserIdsTab({ waAccountId }: { waAccountId: string }) {
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {mode === "phone_numbers" ? t("whatsapp.cloud.phone_numbers") : t("whatsapp.cloud.contact_uuids")}
           </Label>
           {ids.split(/[\n,]+/).filter(s => s.trim()).length > 0 && (
@@ -2585,7 +2585,7 @@ function ByUserIdsTab({ waAccountId }: { waAccountId: string }) {
       <div className="border-t border-border pt-4 space-y-3">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.message_label")}</Label>
+            <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.message_label")}</Label>
             <span className="text-[11px] text-muted-foreground tabular-nums">{t("whatsapp.cloud.chars_count", { count: text.length })}</span>
           </div>
           <Textarea placeholder={t("whatsapp.cloud.your_message_placeholder")} value={text} onChange={(e) => setText(e.target.value)} rows={3} className="text-sm resize-none border-border" />
@@ -2668,22 +2668,22 @@ function ByDateRangeTab({ waAccountId }: { waAccountId: string }) {
   return (
     <div className="space-y-4 p-1">
       <div>
-        <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.registration_date_range")}</Label>
+        <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.registration_date_range")}</Label>
         <p className="text-[11px] text-muted-foreground mt-0.5">{t("whatsapp.cloud.registration_date_range_hint")}</p>
       </div>
 
       {/* Filters + Load Contacts in one row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 items-end">
         <div className="space-y-1.5">
-          <Label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{t("whatsapp.cloud.from")}</Label>
+          <Label className="text-[11px] font-medium text-muted-foreground">{t("whatsapp.cloud.from")}</Label>
           <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="h-9 text-sm border-border" />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{t("whatsapp.cloud.to")}</Label>
+          <Label className="text-[11px] font-medium text-muted-foreground">{t("whatsapp.cloud.to")}</Label>
           <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-9 text-sm border-border" />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide opacity-0 select-none">{t("whatsapp.cloud.table.action")}</Label>
+          <Label className="text-[11px] font-medium text-muted-foreground opacity-0 select-none">{t("whatsapp.cloud.table.action")}</Label>
           <div className="flex items-center gap-2">
             <Button onClick={() => load(1)} disabled={isLoading || (!startDate && !endDate)} variant="outline" className="gap-2 h-9 w-full sm:w-auto">
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
@@ -2693,7 +2693,7 @@ function ByDateRangeTab({ waAccountId }: { waAccountId: string }) {
           </div>
         </div>
         <div className="space-y-1.5 hidden lg:block">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.per_page_label")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.per_page_label")}</Label>
           <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
             <SelectTrigger className="h-9 text-sm border-border"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -2715,7 +2715,7 @@ function ByDateRangeTab({ waAccountId }: { waAccountId: string }) {
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.contacts_label")}</Label>
+              <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.contacts_label")}</Label>
               {checked.size > 0 && (
                 <div className="flex items-center gap-1.5">
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#25D366] bg-green-50 dark:bg-green-950/30 border border-green-200 rounded-full px-2 py-0.5">
@@ -2801,7 +2801,7 @@ function ByDateRangeTab({ waAccountId }: { waAccountId: string }) {
       {/* Message */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.message_label")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.message_label")}</Label>
           <span className="text-[11px] text-muted-foreground tabular-nums">{t("whatsapp.cloud.chars_count", { count: text.length })}</span>
         </div>
         <Textarea placeholder={t("whatsapp.cloud.date_range_message_placeholder")} value={text} onChange={(e) => setText(e.target.value)} rows={3} className="text-sm resize-none border-border" />
@@ -2810,7 +2810,7 @@ function ByDateRangeTab({ waAccountId }: { waAccountId: string }) {
       {/* Delay + Send mode */}
       <div className="flex flex-wrap items-end gap-4">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.delay_ms")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.delay_ms")}</Label>
           <div className="flex items-center gap-2">
             <Input type="number" min={0} max={2000} value={delayMs} onChange={(e) => setDelayMs(Number(e.target.value))} className="w-20 h-9 text-sm border-border" />
             <span className="text-[11px] text-muted-foreground">{t("whatsapp.cloud.default_80")}</span>
@@ -2818,7 +2818,7 @@ function ByDateRangeTab({ waAccountId }: { waAccountId: string }) {
         </div>
         {users.length > 0 && (
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.send_to")}</Label>
+            <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.send_to")}</Label>
             <div className="flex items-center gap-3">
               <label className="flex items-center gap-1.5 text-xs cursor-pointer">
                 <input type="radio" name="sendModeDate" value="selected" checked={sendMode === "selected"} onChange={() => setSendMode("selected")} className="w-3.5 h-3.5 accent-[#25D366]" />
@@ -2911,7 +2911,7 @@ function AudienceTab({ waAccountId }: { waAccountId: string }) {
     <div className="space-y-4 p-1">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.filter")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.filter")}</Label>
           <Select value={queryType} onValueChange={(v) => setQueryType(v as typeof queryType)}>
             <SelectTrigger className="h-9 text-sm border-border"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -2925,7 +2925,7 @@ function AudienceTab({ waAccountId }: { waAccountId: string }) {
 
         {queryType === "by_category" && (
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.segment")}</Label>
+            <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.segment")}</Label>
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger className="h-9 text-sm border-border"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -2938,7 +2938,7 @@ function AudienceTab({ waAccountId }: { waAccountId: string }) {
         )}
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.per_page_label")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.per_page_label")}</Label>
           <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}>
             <SelectTrigger className="h-9 text-sm border-border"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -2955,14 +2955,14 @@ function AudienceTab({ waAccountId }: { waAccountId: string }) {
 
       {queryType === "by_category" && category === "inactive paid users" && (
         <div className="flex items-center gap-2">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.inactivity_days")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.inactivity_days")}</Label>
           <Input type="number" min={1} value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-20 h-9 text-sm border-border" />
         </div>
       )}
 
       {queryType === "by_user_ids" && (
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.contact_uuids")}</Label>
+          <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.contact_uuids")}</Label>
           <Input placeholder={t("pg.WhatsAppCloud.0830")} value={userIds} onChange={(e) => setUserIds(e.target.value)} className="h-9 text-sm border-border" />
           <p className="text-[11px] text-muted-foreground">{t("whatsapp.cloud.comma_separated")}</p>
         </div>
@@ -2971,11 +2971,11 @@ function AudienceTab({ waAccountId }: { waAccountId: string }) {
       {queryType === "by_date_range" && (
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{t("whatsapp.cloud.from")}</Label>
+            <Label className="text-[11px] font-medium text-muted-foreground">{t("whatsapp.cloud.from")}</Label>
             <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="h-9 text-sm border-border" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{t("whatsapp.cloud.to")}</Label>
+            <Label className="text-[11px] font-medium text-muted-foreground">{t("whatsapp.cloud.to")}</Label>
             <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-9 text-sm border-border" />
           </div>
         </div>
@@ -3050,7 +3050,7 @@ function TemplatesTab({ waAccountId }: { waAccountId: string }) {
           Lives above the sub-tabs so it's reachable from every mode. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {t("whatsapp.cloud.templates_title")}
           </Label>
           <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -3217,7 +3217,7 @@ function MetaTemplateBrowser({
         <div className="px-3 pb-3 pt-1 space-y-3 border-t border-border/40">
           <div className="flex flex-wrap items-end gap-2">
             <div className="space-y-1">
-              <Label className="text-[10.5px] font-bold tracking-wider uppercase text-foreground/55">{t("status")}</Label>
+              <Label className="text-[10.5px] font-bold text-foreground/55">{t("status")}</Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="h-8 text-[12px] w-36 border-border"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -3250,7 +3250,7 @@ function MetaTemplateBrowser({
                 >
                   <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                     <span className="font-mono font-semibold truncate">{tpl.name}</span>
-                    <Badge variant="secondary" className="text-[10px] uppercase">{tpl.language || "—"}</Badge>
+                    <Badge variant="secondary" className="text-[10px]">{tpl.language || "—"}</Badge>
                     <Badge variant="secondary" className="text-[10px]">{tpl.status}</Badge>
                     <Badge variant="secondary" className="text-[10px]">{tpl.category || "—"}</Badge>
                   </div>
@@ -3441,7 +3441,7 @@ function PollResultsTab() {
       {/* Your polls — click to load results without typing the name. */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {t("whatsapp.cloud.your_polls")}
           </Label>
           <button
@@ -3551,7 +3551,7 @@ function PollResultsTab() {
 
       {/* Lookup row */}
       <div className="space-y-1.5">
-        <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.poll_name_or_id")}</Label>
+        <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.poll_name_or_id")}</Label>
         <div className="flex flex-wrap gap-2">
           <Input
             placeholder={t("whatsapp.cloud.poll_name_or_id_placeholder")}
@@ -3671,7 +3671,7 @@ function PollResultsTab() {
 
           {/* Response list */}
           <div className="space-y-2">
-            <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.individual_responses")}</Label>
+            <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.individual_responses")}</Label>
             <TableWrap>
               <table className="w-full table-fixed">
                 <TableHead>
@@ -4184,7 +4184,7 @@ function BulkImageSendTab({
       {/* Your jobs — past bulk-image sends, click any row to load its detail. */}
       <div className="space-y-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {t("whatsapp.cloud.your_jobs")}
           </Label>
           <button
@@ -4250,7 +4250,7 @@ function BulkImageSendTab({
                   <div className="flex items-center gap-2">
                     <Badge
                       variant="outline"
-                      className={`text-[9.5px] uppercase font-semibold py-0 ${statusColor[j.job_status] ?? ""}`}
+                      className={`text-[9.5px] font-semibold py-0 ${statusColor[j.job_status] ?? ""}`}
                     >
                       {jobStatusLabel[j.job_status] ?? j.job_status}
                     </Badge>
@@ -4296,7 +4296,7 @@ function BulkImageSendTab({
 
       {/* Image upload */}
       <div className="space-y-2">
-        <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+        <Label className="text-xs font-semibold text-foreground">
           {t("whatsapp.cloud.images")}
         </Label>
         <div
@@ -4375,7 +4375,7 @@ function BulkImageSendTab({
       {/* Auto-match summary — only rendered once at least one image is selected. */}
       {files.length > 0 && (
         <div className="space-y-2">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {t("whatsapp.cloud.matched_contacts")}
           </Label>
           {contactsLoading && addressBook.length === 0 ? (
@@ -4498,7 +4498,7 @@ function BulkImageSendTab({
       {/* Contact rows */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {t("whatsapp.cloud.contacts_count", { count: contacts.length })}
           </Label>
           <button
@@ -4557,7 +4557,7 @@ function BulkImageSendTab({
 
       {/* Send mode — template only (plain image + caption is disabled by policy). */}
       <div className="space-y-1.5">
-        <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+        <Label className="text-xs font-semibold text-foreground">
           {t("whatsapp.cloud.send_as")}
         </Label>
         <div className="inline-flex rounded-xl border bg-muted/40 p-0.5 text-[12px]">
@@ -4573,7 +4573,7 @@ function BulkImageSendTab({
       {sendMode === "image" ? (
         /* Caption (image mode only) */
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {t("whatsapp.cloud.caption_optional")}
           </Label>
           <Textarea
@@ -4591,7 +4591,7 @@ function BulkImageSendTab({
       ) : (
         /* Template picker (template mode) */
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {t("whatsapp.cloud.template_image_header")}
           </Label>
           {tplLoading ? (
@@ -4717,7 +4717,7 @@ function BulkImageSendTab({
               </div>
               <Badge
                 variant="outline"
-                className={`text-[10.5px] uppercase font-semibold ${statusColor[job.job_status] ?? ""}`}
+                className={`text-[10.5px] font-semibold ${statusColor[job.job_status] ?? ""}`}
               >
                 {jobStatusLabel[job.job_status] ?? job.job_status}
               </Badge>
@@ -4860,7 +4860,7 @@ function Stat({
       : "text-foreground";
   return (
     <div className="rounded-lg border border-border bg-card/50 px-2 py-1.5">
-      <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+      <p className="text-[10px] text-muted-foreground">
         {label}
       </p>
       <p className={`text-sm font-bold tabular-nums ${color}`}>{value}</p>
@@ -5022,7 +5022,7 @@ function TemplateRepliesTab({ waAccountId }: { waAccountId: string }) {
       {/* Template picker + actions */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {t("whatsapp.cloud.template_label")}
           </Label>
           <button
@@ -5113,7 +5113,7 @@ function TemplateRepliesTab({ waAccountId }: { waAccountId: string }) {
       {/* Responder list */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">
+          <Label className="text-xs font-semibold text-foreground">
             {t("whatsapp.cloud.responders")}{" "}
             <span className="text-foreground/40 font-normal normal-case">
               ({data?.responses.total ?? 0}{buttonFilter ? ` · ${buttonFilter}` : ""})
@@ -5202,7 +5202,7 @@ interface Tab {
 const TABS: Tab[] = [
   { id: "single",      label: "Single Send",    description: "Send a message to one recipient",        icon: Send,       color: "bg-[#25D366]" },
   { id: "bulk",        label: "Bulk Send",       description: "Broadcast personalized image templates",  icon: Users,      color: "bg-blue-500" },
-  { id: "pollresults", label: "Poll Results",    description: "View RSVP & poll responses by name",     icon: BarChart3,  color: "bg-purple-500" },
+  { id: "pollresults", label: "Poll Results",    description: "View RSVP & poll responses by name",     icon: BarChart3,  color: "bg-blue-500" },
   { id: "replies",     label: "Replies",         description: "Template quick-reply RSVPs (who's coming)", icon: ClipboardCheck, color: "bg-teal-500" },
 ];
 
@@ -5302,16 +5302,16 @@ export default function WhatsAppCloud() {
 
   // Page background tints to match the active mode (matches Send SMS pattern).
   const modeBgClass = {
-    single: "bg-gradient-to-b from-emerald-500/10 via-background to-emerald-500/10 dark:from-emerald-500/15 dark:via-background dark:to-emerald-500/15",
-    bulk: "bg-gradient-to-b from-blue-500/10 via-background to-blue-500/10 dark:from-blue-500/15 dark:via-background dark:to-blue-500/15",
-    pollresults: "bg-gradient-to-b from-purple-500/10 via-background to-purple-500/10 dark:from-purple-500/15 dark:via-background dark:to-purple-500/15",
-    replies: "bg-gradient-to-b from-teal-500/10 via-background to-teal-500/10 dark:from-teal-500/15 dark:via-background dark:to-teal-500/15",
-    templates: "bg-gradient-to-b from-amber-500/10 via-background to-amber-500/10 dark:from-amber-500/15 dark:via-background dark:to-amber-500/15",
+    single: " bg-background",
+    bulk: " bg-background",
+    pollresults: " bg-background",
+    replies: " bg-background",
+    templates: " bg-background",
     // Fallbacks for inactive TABS (audience/category/etc.) — keep emerald.
-    category: "bg-gradient-to-b from-emerald-500/10 via-background to-emerald-500/10 dark:from-emerald-500/15 dark:via-background dark:to-emerald-500/15",
-    userids: "bg-gradient-to-b from-emerald-500/10 via-background to-emerald-500/10 dark:from-emerald-500/15 dark:via-background dark:to-emerald-500/15",
-    daterange: "bg-gradient-to-b from-emerald-500/10 via-background to-emerald-500/10 dark:from-emerald-500/15 dark:via-background dark:to-emerald-500/15",
-    audience: "bg-gradient-to-b from-emerald-500/10 via-background to-emerald-500/10 dark:from-emerald-500/15 dark:via-background dark:to-emerald-500/15",
+    category: " bg-background",
+    userids: " bg-background",
+    daterange: " bg-background",
+    audience: " bg-background",
   }[mode];
 
   return (
@@ -5372,7 +5372,7 @@ export default function WhatsAppCloud() {
             {!loadingAccount && !waAccountId && (
               <Card className="border border-border shadow-sm">
                 <CardContent className="p-3 space-y-2">
-                  <Label className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("whatsapp.cloud.account_id_label")}</Label>
+                  <Label className="text-xs font-semibold text-foreground">{t("whatsapp.cloud.account_id_label")}</Label>
                   <p className="text-[11px] text-muted-foreground">{t("whatsapp.cloud.account_id_hint")}</p>
                   <Input
                     placeholder={t("pg.WhatsAppCloud.0846")}
@@ -5413,7 +5413,7 @@ export default function WhatsAppCloud() {
                   key: "pollresults" as const,
                   icon: BarChart3,
                   label: t("whatsapp.cloud.tab_polls"),
-                  activeClass: "bg-purple-500 text-white shadow-[0_2px_8px_rgba(168,85,247,0.35)]",
+                  activeClass: "bg-blue-500 text-white shadow-[0_2px_8px_rgba(168,85,247,0.35)]",
                 },
                 {
                   key: "replies" as const,

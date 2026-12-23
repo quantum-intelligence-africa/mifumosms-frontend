@@ -45,7 +45,7 @@ function IncomingScreen() {
   const name = inc.caller?.name || "";
   const number = inc.fromNumber || "";
   return (
-    <div className="flex h-[100dvh] flex-col items-center justify-between bg-gradient-to-b from-gray-900 to-gray-800 px-6 py-16 text-white">
+    <div className="flex h-[100dvh] flex-col items-center justify-between bg-gray-900 px-6 py-16 text-white">
       <div className="flex flex-col items-center gap-5 pt-10">
         <div className="flex h-28 w-28 items-center justify-center rounded-full bg-white/15 text-4xl font-semibold">
           {initials(name, number)}
@@ -82,7 +82,7 @@ function InCallScreen() {
   const [pad, setPad] = useState(false);
 
   return (
-    <div className="flex h-[100dvh] flex-col items-center justify-between bg-gradient-to-b from-gray-900 to-gray-800 px-6 py-12 text-white">
+    <div className="flex h-[100dvh] flex-col items-center justify-between bg-gray-900 px-6 py-12 text-white">
       {/* Who + how long */}
       <div className="flex flex-col items-center gap-4 pt-6">
         <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white/15 text-3xl font-semibold">

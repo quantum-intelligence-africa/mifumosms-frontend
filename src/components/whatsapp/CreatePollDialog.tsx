@@ -123,7 +123,7 @@ export function CreatePollDialog({ open, onOpenChange, onCreated }: CreatePollDi
         {createdPoll ? (
           <div className="p-4 sm:p-5 space-y-3">
             <div className="rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30 dark:border-emerald-500/40 px-3.5 py-3">
-              <p className="text-[11px] font-bold tracking-wider uppercase text-emerald-700 dark:text-emerald-400">
+              <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                 {t("whatsapp.poll_dialog.poll_id_label")}
               </p>
               <div className="mt-1.5 flex items-center gap-2">
@@ -153,7 +153,7 @@ export function CreatePollDialog({ open, onOpenChange, onCreated }: CreatePollDi
             </div>
 
             <div className="rounded-xl border border-border/60 dark:border-border/40 bg-muted/30 dark:bg-muted/15 p-3 space-y-1.5">
-              <p className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.common.preview")}</p>
+              <p className="text-[11px] font-bold text-foreground/55">{t("whatsapp.common.preview")}</p>
               <p className="text-[13px] font-semibold text-foreground leading-tight">{createdPoll.question}</p>
               <div className="flex flex-wrap gap-1.5 pt-1.5">
                 {createdPoll.options.map((o) => (
@@ -170,7 +170,7 @@ export function CreatePollDialog({ open, onOpenChange, onCreated }: CreatePollDi
         ) : (
           <div className="p-4 sm:p-5 space-y-3">
             <div>
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+              <Label className="text-[11px] font-bold text-foreground/55">
                 {t("whatsapp.poll_dialog.internal_title_label")}
               </Label>
               <Input
@@ -186,7 +186,7 @@ export function CreatePollDialog({ open, onOpenChange, onCreated }: CreatePollDi
 
             <div>
               <div className="flex items-center justify-between">
-                <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+                <Label className="text-[11px] font-bold text-foreground/55">
                   {t("whatsapp.poll_dialog.question_label")}
                 </Label>
                 <span
@@ -209,7 +209,7 @@ export function CreatePollDialog({ open, onOpenChange, onCreated }: CreatePollDi
             </div>
 
             <div>
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+              <Label className="text-[11px] font-bold text-foreground/55">
                 {t("whatsapp.poll_dialog.options_label")}
               </Label>
               <p className="text-[11px] text-foreground/55 mt-1 leading-tight">

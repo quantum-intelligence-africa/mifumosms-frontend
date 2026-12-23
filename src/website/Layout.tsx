@@ -10,7 +10,7 @@ import { HelpCallButton } from "@/components/landing/HelpCallButton";
  * the marketing site uses white and #F5F6F8 surfaces regardless of the app theme. */
 
 export const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A5CDB] focus-visible:ring-offset-2";
 
 export function ButtonLink({
   to,
@@ -41,8 +41,8 @@ export function btnClass(variant: "primary" | "secondary" = "primary") {
     "inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold transition-colors",
     focusRing,
     variant === "primary"
-      ? "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
-      : "border border-[#2563EB] bg-white text-[#2563EB] hover:bg-[#EFF4FF]",
+      ? "bg-[#0A5CDB] text-white hover:bg-[#084BB3]"
+      : "border border-[#0A5CDB] bg-white text-[#0A5CDB] hover:bg-[#EFF4FF]",
   );
 }
 
@@ -85,7 +85,7 @@ export function Lead({ children, className }: { children: ReactNode; className?:
 /** Text + colour status label (never colour alone). */
 export function Tag({ children, tone = "blue" }: { children: ReactNode; tone?: "blue" | "grey" | "amber" | "green" }) {
   const tones = {
-    blue: "bg-[#EAF1FF] text-[#1D4ED8]",
+    blue: "bg-[#EAF1FF] text-[#084BB3]",
     grey: "bg-[#EEF0F4] text-[#3F4A5A]",
     amber: "bg-[#FFF4DB] text-[#8A5300]",
     green: "bg-[#E6F6EC] text-[#166534]",
@@ -171,12 +171,12 @@ export function SiteFooter() {
                       href={l.to}
                       target={l.to.startsWith("http") ? "_blank" : undefined}
                       rel={l.to.startsWith("http") ? "noreferrer" : undefined}
-                      className={cn("rounded text-sm text-[#4B5565] hover:text-[#2563EB]", focusRing)}
+                      className={cn("rounded text-sm text-[#4B5565] hover:text-[#0A5CDB]", focusRing)}
                     >
                       {l.label}
                     </a>
                   ) : (
-                    <Link to={l.to} className={cn("rounded text-sm text-[#4B5565] hover:text-[#2563EB]", focusRing)}>
+                    <Link to={l.to} className={cn("rounded text-sm text-[#4B5565] hover:text-[#0A5CDB]", focusRing)}>
                       {l.label}
                     </Link>
                   )}

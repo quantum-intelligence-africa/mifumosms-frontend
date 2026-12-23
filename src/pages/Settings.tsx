@@ -589,14 +589,14 @@ const Settings = () => {
       title: language === "sw" ? "API na Webhooks" : "API & Webhooks",
       description: language === "sw" ? "API keys na mipangilio ya webhook" : "API keys and webhook configurations",
       icon: Key,
-      color: "bg-purple-500"
+      color: "bg-blue-500"
     },
     {
       id: "team",
       title: language === "sw" ? "Timu" : "Team",
       description: language === "sw" ? "Dhibiti wanatimu na ruhusa" : "Manage team members and permissions",
       icon: Users,
-      color: "bg-indigo-500"
+      color: "bg-blue-500"
     },
     {
       id: "billing",
@@ -1960,7 +1960,7 @@ const Settings = () => {
 
                       <div className="p-3 rounded-lg bg-gradient-surface border border-border-subtle">
                         <div className="flex items-center gap-2 mb-2">
-                          <div className="w-6 h-6 bg-purple-500 rounded flex items-center justify-center">
+                          <div className="w-6 h-6 bg-blue-500 rounded flex items-center justify-center">
                             <span className="text-white text-xs font-bold">M</span>
                           </div>
                           <span className="font-medium text-sm">Microsoft Authenticator</span>
@@ -2878,7 +2878,7 @@ const Settings = () => {
                     ) : null}
                     {waGhalaInfo.webhookUrl ? (
                       <div>
-                        <p className="text-[10px] font-medium text-text-subtle uppercase tracking-wide">{t("pages.ai_agents.whatsapp.ghala_webhook_label" as any)}</p>
+                        <p className="text-[10px] font-medium text-text-subtle">{t("pages.ai_agents.whatsapp.ghala_webhook_label" as any)}</p>
                         <div className="flex items-center gap-1.5">
                           <p className="text-xs text-text-subtle break-all flex-1">{waGhalaInfo.webhookUrl}</p>
                           <button
@@ -3271,7 +3271,7 @@ const Settings = () => {
                       </button>
 
                       {/* iOS-style grouped category list (excluding profile — handled above) */}
-                      <p className="px-3 pb-1.5 text-[10px] font-bold tracking-wider uppercase text-foreground/45 dark:text-foreground/40">
+                      <p className="px-3 pb-1.5 text-[10px] font-bold text-foreground/45 dark:text-foreground/40">
                         {t("pg.Settings.0200")}
                       </p>
                       <div className="rounded-2xl bg-card dark:bg-card/95 border border-border/70 dark:border-border/40 overflow-hidden">

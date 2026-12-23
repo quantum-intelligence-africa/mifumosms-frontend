@@ -57,7 +57,7 @@ export function ImageMatchReview({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-foreground/60">
+        <p className="text-[11px] font-bold text-foreground/60">
           {t("whatsapp.image_match.title")}
         </p>
         <span className="text-[10.5px] text-muted-foreground">

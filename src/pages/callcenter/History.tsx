@@ -302,7 +302,7 @@ export default function History() {
                       <TableCell className="text-sm">
                         {c.answered_by?.name || c.agent_name || c.agent?.name || "—"}
                         {c.answered_endpoint && (
-                          <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase text-muted-foreground">
+                          <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
                             {t(`cc.history.endpoint_${c.answered_endpoint}` as const)}
                           </span>
                         )}
@@ -374,7 +374,7 @@ export default function History() {
             <div className="max-h-96 space-y-4 overflow-y-auto text-sm">
               {timeline.attempts.length > 0 && (
                 <section>
-                  <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.history.attempts")}</h4>
+                  <h4 className="mb-1.5 text-xs font-semibold text-muted-foreground">{t("cc.history.attempts")}</h4>
                   <ul className="space-y-1">
                     {timeline.attempts.map((a) => (
                       <li key={a.id} className="flex items-center justify-between gap-2 rounded border border-border px-2.5 py-1.5">
@@ -386,7 +386,7 @@ export default function History() {
                 </section>
               )}
               <section>
-                <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("cc.history.events")}</h4>
+                <h4 className="mb-1.5 text-xs font-semibold text-muted-foreground">{t("cc.history.events")}</h4>
                 <ol className="space-y-1">
                   {timeline.events.map((e) => (
                     <li key={e.id} className="flex gap-3">

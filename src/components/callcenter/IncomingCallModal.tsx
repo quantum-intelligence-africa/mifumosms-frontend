@@ -43,7 +43,7 @@ export function IncomingCallModal() {
           <div className="mb-1 flex h-16 w-16 animate-pulse items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-950">
             <PhoneIncoming className="h-8 w-8" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t("cc.incoming.title")}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t("cc.incoming.title")}</p>
           <DialogTitle className="text-2xl">{known ? caller!.name : t("cc.incoming.unknown_caller")}</DialogTitle>
           <DialogDescription className="font-mono text-base text-foreground">{number}</DialogDescription>
           {incoming.teamName && (
@@ -52,9 +52,9 @@ export function IncomingCallModal() {
         </DialogHeader>
 
         {incoming.transferredFrom && (
-          <div className="rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900 dark:border-violet-900 dark:bg-violet-950 dark:text-violet-100">
+          <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-100">
             <p className="font-medium">{t("cc.incoming.transferred_from", { name: incoming.transferredFrom })}</p>
-            {incoming.transferNote && <p className="mt-0.5 text-violet-800/90 dark:text-violet-200/90">“{incoming.transferNote}”</p>}
+            {incoming.transferNote && <p className="mt-0.5 text-blue-800/90 dark:text-blue-200/90">“{incoming.transferNote}”</p>}
           </div>
         )}
 

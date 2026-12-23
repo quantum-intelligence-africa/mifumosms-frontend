@@ -73,7 +73,7 @@ export function Partners() {
               >
                 <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#0B1B3F]">
                   {tr("Your business next", "Biashara yako inafuata")}
-                  <ArrowRight className="h-4 w-4 text-[#2563EB] transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  <ArrowRight className="h-4 w-4 text-[#0A5CDB] transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </span>
               </Link>
             </li>

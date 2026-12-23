@@ -157,7 +157,7 @@ export function CreateTemplateDialog({
         <div className="p-4 sm:p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.name_label")}</Label>
+              <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.name_label")}</Label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -170,7 +170,7 @@ export function CreateTemplateDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.language_label")}</Label>
+              <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.language_label")}</Label>
               <Select value={language} onValueChange={(v) => setLanguage(v as "en" | "sw")}>
                 <SelectTrigger className="h-10 rounded-xl text-[13px]"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -182,7 +182,7 @@ export function CreateTemplateDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.category_label")}</Label>
+            <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.category_label")}</Label>
             <Input
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -192,7 +192,7 @@ export function CreateTemplateDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.common.body")}</Label>
+            <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.common.body")}</Label>
             <Textarea
               ref={bodyRef}
               value={bodyText}
@@ -203,7 +203,7 @@ export function CreateTemplateDialog({
             />
             {variables.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
-                <span className="text-[10.5px] font-bold tracking-wider uppercase text-foreground/55 mr-1 mt-0.5">
+                <span className="text-[10.5px] font-bold text-foreground/55 mr-1 mt-0.5">
                   {t("whatsapp.local_template.insert_label")}
                 </span>
                 {variables.map((v) => (
@@ -222,7 +222,7 @@ export function CreateTemplateDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+            <Label className="text-[11px] font-bold text-foreground/55">
               {t("whatsapp.local_template.description_label")} <span className="opacity-60 font-normal">{t("whatsapp.common.optional_suffix")}</span>
             </Label>
             <Input
@@ -372,7 +372,7 @@ export function EditTemplateDialog({ template, onOpenChange, onEdited }: EditTem
         <div className="p-4 sm:p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.name_label")}</Label>
+              <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.name_label")}</Label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -380,7 +380,7 @@ export function EditTemplateDialog({ template, onOpenChange, onEdited }: EditTem
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.language_label")}</Label>
+              <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.language_label")}</Label>
               <Select value={language} onValueChange={(v) => setLanguage(v as "en" | "sw")}>
                 <SelectTrigger className="h-10 rounded-xl text-[13px]"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -392,7 +392,7 @@ export function EditTemplateDialog({ template, onOpenChange, onEdited }: EditTem
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.category_label")}</Label>
+            <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.category_label")}</Label>
             <Input
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -401,7 +401,7 @@ export function EditTemplateDialog({ template, onOpenChange, onEdited }: EditTem
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.common.body")}</Label>
+            <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.common.body")}</Label>
             <Textarea
               ref={bodyRef}
               value={bodyText}
@@ -411,7 +411,7 @@ export function EditTemplateDialog({ template, onOpenChange, onEdited }: EditTem
             />
             {variables.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
-                <span className="text-[10.5px] font-bold tracking-wider uppercase text-foreground/55 mr-1 mt-0.5">
+                <span className="text-[10.5px] font-bold text-foreground/55 mr-1 mt-0.5">
                   {t("whatsapp.local_template.insert_label")}
                 </span>
                 {variables.map((v) => (
@@ -430,7 +430,7 @@ export function EditTemplateDialog({ template, onOpenChange, onEdited }: EditTem
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+            <Label className="text-[11px] font-bold text-foreground/55">
               {t("whatsapp.local_template.description_label")} <span className="opacity-60 font-normal">{t("whatsapp.common.optional_suffix")}</span>
             </Label>
             <Input
@@ -532,7 +532,7 @@ export function DeleteTemplateDialog({
           {template && (
             <div className="rounded-xl border border-border/60 bg-muted/30 p-3 text-[12px] flex items-center gap-2 flex-wrap">
               <Badge variant="secondary">{template.name}</Badge>
-              <Badge variant="secondary" className="text-[11px] uppercase">{template.language || "—"}</Badge>
+              <Badge variant="secondary" className="text-[11px]">{template.language || "—"}</Badge>
               <Badge variant="secondary" className="text-[11px]">{template.category || "—"}</Badge>
             </div>
           )}
@@ -685,7 +685,7 @@ export function SendFromTemplateDialog({
             <div className="rounded-xl border border-border/60 bg-muted/30 p-3 space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="secondary">{template.name}</Badge>
-                <Badge variant="secondary" className="text-[11px] uppercase">{template.language || "—"}</Badge>
+                <Badge variant="secondary" className="text-[11px]">{template.language || "—"}</Badge>
                 <Badge variant="secondary" className="text-[11px]">{template.category || "—"}</Badge>
               </div>
               {template.body_text && (
@@ -697,7 +697,7 @@ export function SendFromTemplateDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+            <Label className="text-[11px] font-bold text-foreground/55">
               {t("whatsapp.local_template.recipients_label")} <span className="opacity-60 font-normal">{t("whatsapp.local_template.recipients_hint_suffix")}</span>
             </Label>
             <Textarea
@@ -715,7 +715,7 @@ export function SendFromTemplateDialog({
 
           {requiredKeys.length > 0 && (
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+              <Label className="text-[11px] font-bold text-foreground/55">
                 {t("whatsapp.local_template.variables_label")}
               </Label>
               <p className="text-[11px] text-foreground/55">
@@ -741,7 +741,7 @@ export function SendFromTemplateDialog({
 
           {autofillKeys.length > 0 && (
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+              <Label className="text-[11px] font-bold text-foreground/55">
                 {t("whatsapp.local_template.autofill_overrides_label")} <span className="opacity-60 font-normal">{t("whatsapp.common.optional_suffix")}</span>
               </Label>
               <p className="text-[11px] text-foreground/55">
@@ -766,7 +766,7 @@ export function SendFromTemplateDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+            <Label className="text-[11px] font-bold text-foreground/55">
               {t("whatsapp.local_template.delay_label")} <span className="opacity-60 font-normal">{t("whatsapp.local_template.delay_hint_suffix")}</span>
             </Label>
             <Input

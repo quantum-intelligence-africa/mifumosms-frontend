@@ -169,10 +169,10 @@ export function GettingStarted({
   return (
     <div className="space-y-3">
       {/* Welcome + progress */}
-      <header className="rounded-2xl border border-primary/20 dark:border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card dark:from-primary/15 dark:via-card dark:to-card shadow-sm p-3 sm:p-4">
+      <header className="rounded-2xl border border-primary/20 dark:border-primary/30 bg-primary/10 dark:bg-primary/15 shadow-sm p-3 sm:p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold tracking-wider uppercase text-primary">
+            <p className="text-[11px] font-bold text-primary">
               {firstName ? t("dashboard.getting_started.welcome_named", { name: firstName }) : t("dashboard.getting_started.welcome")}
             </p>
             <h2 className="text-[16px] sm:text-lg font-bold text-foreground leading-tight mt-0.5">
@@ -247,7 +247,7 @@ export function GettingStarted({
       <section className="rounded-2xl border border-border dark:border-border/60 bg-card dark:bg-card shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)] overflow-hidden">
         {/* Step header */}
         <div className="px-4 sm:px-5 pt-3 pb-2.5 border-b border-border/60 dark:border-border/30">
-          <div className="flex items-center gap-2 text-[10.5px] font-bold tracking-wider uppercase">
+          <div className="flex items-center gap-2 text-[10.5px] font-bold">
             <span className="text-primary">
               {t("dashboard.getting_started.step_of", { current: currentIndex + 1, total: totalSteps })}
             </span>
@@ -479,7 +479,7 @@ function SenderIdBody({ navigate }: { navigate: (path: string) => void }) {
   return (
     <div className="space-y-2.5">
       <div className="rounded-xl bg-primary/[0.04] dark:bg-primary/10 border border-primary/15 dark:border-primary/25 p-3">
-        <h4 className="text-[12px] font-bold tracking-wider uppercase text-primary mb-1.5">
+        <h4 className="text-[12px] font-bold text-primary mb-1.5">
           {t("dashboard.getting_started.why_matters_title")}
         </h4>
         <ul className="text-[12px] text-foreground/70 dark:text-foreground/65 leading-snug space-y-1">

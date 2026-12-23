@@ -375,7 +375,7 @@ const PertinaIntegrationContent = () => {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-b from-primary/10 via-background to-primary/10 dark:from-primary/15 dark:via-background dark:to-primary/15">
+    <div className="flex h-screen overflow-hidden bg-background">
       <AppSidebar isOpen={!isMobile || sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
@@ -417,7 +417,7 @@ const PertinaIntegrationContent = () => {
                   {partnerEndpoints.map((endpoint) => (
                     <div key={endpoint.path} className="p-3 sm:p-4 rounded-lg border border-border-subtle bg-muted/20 space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <Badge variant="outline" className="text-[10px] uppercase">
+                        <Badge variant="outline" className="text-[10px]">
                           {endpoint.method}
                         </Badge>
                         <span className="text-[11px] text-foreground/80 flex-1 break-all">{endpoint.path}</span>
@@ -432,7 +432,7 @@ const PertinaIntegrationContent = () => {
                         </ul>
                       )}
                       <div>
-                        <p className="text-[11px] font-semibold uppercase text-foreground/80 mb-1">
+                        <p className="text-[11px] font-semibold text-foreground/80 mb-1">
                           {language === "sw" ? "Jibu la Mfano" : "Sample response"}
                         </p>
                         <pre className="text-[10px] font-mono whitespace-pre-wrap bg-background p-2 rounded-md border border-border-subtle overflow-auto">{endpoint.response}</pre>

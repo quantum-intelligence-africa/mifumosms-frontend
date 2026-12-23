@@ -149,7 +149,7 @@ export function WhatsAppMessagePreview({
         <>
           <div className="rounded-2xl overflow-hidden shadow-lg border border-border/40 bg-[#e5ddd5] dark:bg-[#0b141a]">
             {/* Chat header */}
-            <div className="bg-gradient-to-r from-[#075e54] to-[#128c7e] dark:from-[#005c4b] dark:to-[#003e35] text-white px-3 py-2 flex items-center gap-2">
+            <div className="bg-[#075e54] dark:bg-[#005c4b] text-white px-3 py-2 flex items-center gap-2">
               <div className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0">
                 <WhatsAppIcon className="w-3.5 h-3.5 text-white" />
               </div>

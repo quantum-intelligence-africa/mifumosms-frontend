@@ -186,7 +186,7 @@ export function MetaTemplateStatus({ waAccountId }: MetaTemplateStatusProps) {
       {/* Header row + sync */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+          <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-amber-500" />
             {t("whatsapp.template_status.header_title")}
           </Label>
@@ -298,7 +298,7 @@ export function MetaTemplateStatus({ waAccountId }: MetaTemplateStatusProps) {
                     <span className="font-mono font-semibold text-[12.5px] truncate">
                       {t.name}
                     </span>
-                    <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5 uppercase">
+                    <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5">
                       {t.language || "—"}
                     </Badge>
                     <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5">

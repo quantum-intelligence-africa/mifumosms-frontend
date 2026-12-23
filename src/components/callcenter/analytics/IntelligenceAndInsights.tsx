@@ -64,7 +64,7 @@ export function IntelligenceSection({ filters, drillDown, enabled }: { filters: 
           </p>
           <div className="grid gap-3 lg:grid-cols-2">
             <Panel title={t("an.topics_title")} hint={t("an.topics_hint")} empty={!d.topics?.length} emptyText={t("an.topics_empty")}>
-              <ShareBars rows={d.topics ?? []} color="#2563eb" onPick={(r) => drillDown({ topic: r.key })} labelOf={(k, f) => (t(`an.topic.${k}` as "an.topic.other") === `an.topic.${k}` ? f : t(`an.topic.${k}` as "an.topic.other"))} />
+              <ShareBars rows={d.topics ?? []} color="#0A5CDB" onPick={(r) => drillDown({ topic: r.key })} labelOf={(k, f) => (t(`an.topic.${k}` as "an.topic.other") === `an.topic.${k}` ? f : t(`an.topic.${k}` as "an.topic.other"))} />
             </Panel>
             <Panel title={t("an.intents_title")} hint={t("an.intents_hint")} empty={!d.intents?.length} emptyText={t("an.topics_empty")}>
               <ShareBars rows={d.intents ?? []} color="#7c3aed" onPick={(r) => drillDown({ intent: r.key })} labelOf={(k, f) => (t(`an.intent.${k}` as "an.intent.other") === `an.intent.${k}` ? f : t(`an.intent.${k}` as "an.intent.other"))} />

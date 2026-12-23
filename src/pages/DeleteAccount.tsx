@@ -69,7 +69,7 @@ const DeleteAccount = () => {
 
           <div className="mb-10">
             <a href={mailto}>
-              <Button className="bg-[#2563EB] hover:bg-[#1d4fd7] text-white px-6 py-3 text-lg">
+              <Button className="bg-[#0A5CDB] hover:bg-[#1d4fd7] text-white px-6 py-3 text-lg">
                 Request account deletion
               </Button>
             </a>

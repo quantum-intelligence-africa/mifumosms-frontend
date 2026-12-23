@@ -18,6 +18,11 @@ export default {
       minHeight: { screen: ["100vh", "100dvh"] },
       maxHeight: { screen: ["100vh", "100dvh"] },
       colors: {
+        // SENDA blue. 600 is the brand colour (#0A5CDB), so every "blue" utility in the app stays on brand.
+        blue: {
+          50: "#EEF4FF", 100: "#DCE8FF", 200: "#B9D0FF", 300: "#8AB0FA", 400: "#4F86F0", 500: "#1F6AE6",
+          600: "#0A5CDB", 700: "#084BB3", 800: "#0A3E8F", 900: "#0C3472", 950: "#081F47",
+        },
         border: "hsl(var(--border))",
         "border-subtle": "hsl(var(--border-subtle))",
         "border-hover": "hsl(var(--border-hover))",
@@ -92,6 +97,10 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        // Large corners are capped: panels read as work surfaces, not as soft cards.
+        xl: "0.625rem",
+        "2xl": "0.75rem",
+        "3xl": "0.875rem",
       },
       keyframes: {
         "accordion-down": {

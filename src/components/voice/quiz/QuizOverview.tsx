@@ -1,3 +1,4 @@
+import { StatCard } from "@/components/ui/stat-card";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,15 +7,7 @@ import { quizApi, type QuizDashboard } from "@/services/quizApi";
 import { useTr } from "@/components/voice/quiz/tr";
 
 function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="text-2xl font-bold text-foreground">{value}</div>
-        <div className="mt-1 text-xs font-medium text-foreground/70">{label}</div>
-        {hint && <div className="mt-0.5 text-[11px] text-muted-foreground">{hint}</div>}
-      </CardContent>
-    </Card>
-  );
+  return <StatCard label={label} value={value} hint={hint} />;
 }
 
 export function QuizOverview() {

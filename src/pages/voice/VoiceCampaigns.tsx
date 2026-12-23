@@ -361,7 +361,7 @@ export default function VoiceCampaigns() {
 
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead><tr className="text-left text-xs uppercase text-muted-foreground">
+                  <thead><tr className="text-left text-xs text-muted-foreground">
                     <th className="py-1 pr-3">Phone</th><th className="py-1 pr-3">Name</th><th className="py-1 pr-3">Status</th><th className="py-1 pr-3">Outcome</th><th className="py-1">Played</th>
                   </tr></thead>
                   <tbody>

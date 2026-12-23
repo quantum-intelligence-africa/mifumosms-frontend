@@ -29,7 +29,7 @@ function Waveform({ progress }: { progress: number }) {
       {bars.map((h, i) => (
         <span
           key={i}
-          className={cn("w-[3px] flex-shrink-0 rounded-full", i / bars.length <= progress ? "bg-[#2563EB]" : "bg-[#C9D3E3]")}
+          className={cn("w-[3px] flex-shrink-0 rounded-full", i / bars.length <= progress ? "bg-[#0A5CDB]" : "bg-[#C9D3E3]")}
           style={{ height: `${Math.round(h * 100)}%` }}
         />
       ))}
@@ -45,7 +45,7 @@ function PlayButton({ size = "lg" }: { size?: "lg" | "md" }) {
       role="img"
       aria-label={tr("Sample call", "Simu ya mfano")}
       className={cn(
-        "flex flex-shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-lg shadow-[#2563EB]/25",
+        "flex flex-shrink-0 items-center justify-center rounded-full bg-[#0A5CDB] text-white shadow-lg shadow-[#0A5CDB]/25",
         size === "lg" ? "h-14 w-14" : "h-11 w-11",
       )}
     >
@@ -79,7 +79,7 @@ function Transcript({ p }: { p: Playback }) {
             <span
               className={cn(
                 "h-fit flex-shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold",
-                l.who === "customer" ? "bg-[#EEF0F4] text-[#3F4A5A]" : "bg-[#EAF1FF] text-[#1D4ED8]",
+                l.who === "customer" ? "bg-[#EEF0F4] text-[#3F4A5A]" : "bg-[#EAF1FF] text-[#084BB3]",
               )}
             >
               {speaker(l.who, lang)}
@@ -106,7 +106,7 @@ function Transcript({ p }: { p: Playback }) {
               className={cn(
                 "-mb-px border-b-2 px-3 py-3 text-sm font-semibold",
                 focusRing,
-                sideBySide || tab === k ? "border-[#2563EB] text-[#2563EB]" : "border-transparent text-[#4B5565] hover:text-[#0B1B3F]",
+                sideBySide || tab === k ? "border-[#0A5CDB] text-[#0A5CDB]" : "border-transparent text-[#4B5565] hover:text-[#0B1B3F]",
               )}
             >
               {k === "sw" ? tr("Transcript (Kiswahili)", "Maandishi (Kiswahili)") : tr("Translation (English)", "Tafsiri (Kiingereza)")}
@@ -120,7 +120,7 @@ function Transcript({ p }: { p: Playback }) {
             type="checkbox"
             checked={sideBySide}
             onChange={(e) => setSideBySide(e.target.checked)}
-            className={cn("h-4 w-4 accent-[#2563EB]", focusRing)}
+            className={cn("h-4 w-4 accent-[#0A5CDB]", focusRing)}
           />
         </label>
       </div>
@@ -160,7 +160,7 @@ export function SampleCallCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#2563EB]">
+          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
             <AudioLines className="h-6 w-6" aria-hidden />
           </span>
           <div>
@@ -195,7 +195,7 @@ export function SampleCallCard({
         <div className="mt-4 space-y-4">
           <Transcript p={p} />
           <div className="flex items-start gap-3 rounded-2xl border border-[#D6E2FB] bg-[#F4F8FF] p-4">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#2563EB]" aria-hidden />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
             <div>
               <p className="font-semibold text-[#0B1B3F]">{tr("Recommended next step", "Hatua inayopendekezwa")}</p>
               <p className="text-sm text-[#3F4A5A]">{SAMPLE_CALL.nextStep}</p>
@@ -205,7 +205,7 @@ export function SampleCallCard({
       ) : (
         <>
           <div className="mt-5 flex items-start gap-3 border-t border-[#E3E7EE] pt-5">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#2563EB]" aria-hidden />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
             <div>
               <p className="font-semibold text-[#0B1B3F]">{tr("Recommended next step", "Hatua inayopendekezwa")}</p>
               <p className="text-sm text-[#3F4A5A]">{SAMPLE_CALL.nextStep}</p>
@@ -214,7 +214,7 @@ export function SampleCallCard({
           <button
             type="button"
             onClick={onExpand}
-            className={cn("mt-4 text-sm font-semibold text-[#2563EB] hover:underline", focusRing)}
+            className={cn("mt-4 text-sm font-semibold text-[#0A5CDB] hover:underline", focusRing)}
           >
             {tr("Open transcript and translation", "Fungua maandishi na tafsiri")}
           </button>

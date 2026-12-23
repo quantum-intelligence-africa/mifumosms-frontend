@@ -48,15 +48,15 @@ type EndpointProps = {
 const Endpoint = ({ id, method, path, description, request, response }: EndpointProps) => (
   <article
     id={id}
-    className="group relative overflow-hidden rounded-2xl border border-border-subtle/80 bg-gradient-to-b from-card to-card/80 backdrop-blur-sm p-4 sm:p-5 shadow-sm hover:shadow-lg hover:border-primary/20 transition-smooth"
+    className="group relative overflow-hidden rounded-2xl border border-border-subtle/80 bg-card backdrop-blur-sm p-4 sm:p-5 shadow-sm hover:shadow-lg hover:border-primary/20 transition-smooth"
   >
-    <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-r from-primary/8 via-transparent to-violet-500/8 opacity-70" />
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-r from-primary/8 via-transparent to-blue-500/8 opacity-70" />
 
     <div className="relative">
       <div className="rounded-xl border border-border-subtle/70 bg-muted/30 px-2.5 py-2 sm:px-3 sm:py-2.5">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <span
-            className={`inline-flex items-center justify-center min-w-[46px] px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide leading-none shadow-sm ring-1 ring-black/10 dark:ring-white/10 ${methodClass(method)}`}
+            className={`inline-flex items-center justify-center min-w-[46px] px-2.5 py-1 rounded-md text-[10px] font-extrabold leading-none shadow-sm ring-1 ring-black/10 dark:ring-white/10 ${methodClass(method)}`}
           >
             {method}
           </span>
@@ -69,7 +69,7 @@ const Endpoint = ({ id, method, path, description, request, response }: Endpoint
 
     {request && (
       <div className="mt-4 space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-foreground/70">Request</p>
+        <p className="text-[11px] font-semibold text-foreground/70">Request</p>
         <div className="relative">
           <pre className="text-xs bg-muted/50 border border-border-subtle/80 rounded-xl p-3 pr-9 overflow-auto scrollbar-premium whitespace-pre-wrap shadow-inner">
             {request}
@@ -81,7 +81,7 @@ const Endpoint = ({ id, method, path, description, request, response }: Endpoint
 
     {response && (
       <details className="group mt-4 space-y-1.5">
-        <summary className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-foreground/70 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+        <summary className="flex items-center gap-1 text-[11px] font-semibold text-foreground/70 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
           <ChevronRight className="w-3 h-3 flex-shrink-0 transition-transform duration-150 group-open:rotate-90" strokeWidth={2.5} />
           Sample Response
         </summary>
@@ -108,7 +108,7 @@ const IntegrationGuide = () => {
   }, []);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-b from-primary/10 via-background to-primary/10 dark:from-primary/15 dark:via-background dark:to-primary/15">
+    <div className="flex h-screen overflow-hidden bg-background">
       <AppSidebar isOpen={!isMobile || sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
@@ -117,7 +117,7 @@ const IntegrationGuide = () => {
           <div className="max-w-[1600px] mx-auto w-full space-y-3 sm:space-y-3.5">
             <Card className="glass border border-border-subtle overflow-hidden">
               <CardContent className="p-0">
-                <div className="p-3 sm:p-4 lg:p-5 bg-gradient-to-br from-primary/10 via-background to-violet-500/10">
+                <div className="p-3 sm:p-4 lg:p-5 bg-background">
                   <h1 className="font-heading text-lg sm:text-xl lg:text-2xl font-bold tracking-tight">
                     External Integration API Reference
                   </h1>
@@ -126,15 +126,15 @@ const IntegrationGuide = () => {
                   </p>
                   <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div className="rounded-lg border border-border-subtle bg-card/70 px-3 py-2">
-                      <p className="text-[11px] uppercase tracking-wide text-foreground/65">Base URL</p>
+                      <p className="text-[11px] text-foreground/65">Base URL</p>
                       <code className="text-xs break-all">https://mifumosms.mifumolabs.com</code>
                     </div>
                     <div className="rounded-lg border border-border-subtle bg-card/70 px-3 py-2">
-                      <p className="text-[11px] uppercase tracking-wide text-foreground/65">External Prefix</p>
+                      <p className="text-[11px] text-foreground/65">External Prefix</p>
                       <code className="text-xs break-all">/api/integration/v1/</code>
                     </div>
                     <div className="rounded-lg border border-border-subtle bg-card/70 px-3 py-2">
-                      <p className="text-[11px] uppercase tracking-wide text-foreground/65">Auth Header</p>
+                      <p className="text-[11px] text-foreground/65">Auth Header</p>
                       <code className="text-xs break-all">Authorization: Bearer mif_your_api_key_here</code>
                     </div>
                   </div>
@@ -148,14 +148,14 @@ const IntegrationGuide = () => {
               <aside className="lg:col-span-3">
                 <Card className="glass border border-border-subtle lg:sticky lg:top-4">
                   <CardContent className="p-3 space-y-2.5">
-                    <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/75">On This Page</h2>
+                    <h2 className="text-sm font-semibold text-foreground/75">On This Page</h2>
                     <a href="#integration-sandbox" className="group flex items-center justify-between rounded-md border border-teal-200/60 dark:border-teal-800/60 bg-teal-500/5 px-2.5 py-1.5 text-foreground font-medium hover:bg-primary/10 hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-fast text-sm">
                       <span>✦ Live Sandbox</span>
                       <span className="text-xs text-foreground/45 group-hover:text-primary/80">↗</span>
                     </a>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3 text-sm">
                       <div className="space-y-1.5 min-w-0">
-                        <p className="text-[11px] uppercase tracking-wide text-blue-700 dark:text-blue-300 font-bold pt-1 break-words">Normal</p>
+                        <p className="text-[11px] text-blue-700 dark:text-blue-300 font-bold pt-1 break-words">Normal</p>
                         <a href="#integration-normal" className="group flex items-center justify-between rounded-md border border-blue-200/60 dark:border-blue-800/60 bg-blue-500/5 px-2.5 py-1.5 text-foreground font-medium hover:bg-primary/10 hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-fast">
                           <span>Overview</span>
                           <span className="text-xs text-foreground/45 group-hover:text-primary/80">↗</span>
@@ -178,8 +178,8 @@ const IntegrationGuide = () => {
                         </a>
                       </div>
                       <div className="space-y-1.5 min-w-0">
-                        <p className="text-[11px] uppercase tracking-wide text-violet-700 dark:text-violet-300 font-bold pt-1 break-words">Partner</p>
-                        <a href="#integration-partina" className="group flex items-center justify-between rounded-md border border-violet-200/60 dark:border-violet-800/60 bg-violet-500/5 px-2.5 py-1.5 text-foreground font-medium hover:bg-primary/10 hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-fast">
+                        <p className="text-[11px] text-blue-700 dark:text-blue-300 font-bold pt-1 break-words">Partner</p>
+                        <a href="#integration-partina" className="group flex items-center justify-between rounded-md border border-blue-200/60 dark:border-blue-800/60 bg-blue-500/5 px-2.5 py-1.5 text-foreground font-medium hover:bg-primary/10 hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-fast">
                           <span>Overview</span>
                           <span className="text-xs text-foreground/45 group-hover:text-primary/80">↗</span>
                         </a>
@@ -193,8 +193,8 @@ const IntegrationGuide = () => {
                         </a>
                       </div>
                       <div className="space-y-1.5 min-w-0">
-                        <p className="text-[11px] uppercase tracking-wide text-indigo-700 dark:text-indigo-300 font-bold pt-1 break-words">AI & Voice</p>
-                        <a href="#integration-copilots" className="group flex items-center justify-between rounded-md border border-indigo-200/60 dark:border-indigo-800/60 bg-indigo-500/5 px-2.5 py-1.5 text-foreground font-medium hover:bg-primary/10 hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-fast">
+                        <p className="text-[11px] text-blue-700 dark:text-blue-300 font-bold pt-1 break-words">AI & Voice</p>
+                        <a href="#integration-copilots" className="group flex items-center justify-between rounded-md border border-blue-200/60 dark:border-blue-800/60 bg-blue-500/5 px-2.5 py-1.5 text-foreground font-medium hover:bg-primary/10 hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-fast">
                           <span>AI Copilots</span>
                           <span className="text-xs text-foreground/45 group-hover:text-primary/80">↗</span>
                         </a>
@@ -212,7 +212,7 @@ const IntegrationGuide = () => {
                 <Card id="integration-normal" className="glass border border-blue-200/60 dark:border-blue-800/60">
                   <CardContent className="p-3 sm:p-4 space-y-3">
                     <div className="space-y-1.5">
-                      <p className="text-xs uppercase tracking-wide text-blue-700 dark:text-blue-300 font-semibold">Section 1</p>
+                      <p className="text-xs text-blue-700 dark:text-blue-300 font-semibold">Section 1</p>
                       <h2 className="text-lg sm:text-xl font-semibold">External User Integration (v1)</h2>
                       <p className="text-sm text-foreground/80">
                         For standard external users sending on their own account. All requests require{" "}
@@ -223,7 +223,7 @@ const IntegrationGuide = () => {
 
                     {/* Response format */}
                     <div className="rounded-xl border border-border-subtle/80 bg-muted/30 p-4 space-y-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-foreground/60">Standard Response Envelope</p>
+                      <p className="text-[11px] font-bold text-foreground/60">Standard Response Envelope</p>
                       <div className="relative">
                         <pre className="text-xs bg-zinc-900 text-zinc-100 rounded-xl p-3 pr-9 overflow-auto whitespace-pre-wrap border border-zinc-700/60">{`{
   "success": true,
@@ -243,7 +243,7 @@ const IntegrationGuide = () => {
 
                     {/* Auth errors */}
                     <div className="rounded-xl border border-rose-200/70 dark:border-rose-800/60 bg-rose-50/50 dark:bg-rose-950/20 p-4 space-y-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-rose-700 dark:text-rose-400">Authentication Errors (401)</p>
+                      <p className="text-[11px] font-bold text-rose-700 dark:text-rose-400">Authentication Errors (401)</p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {[
                           ["AUTHENTICATION_REQUIRED", "Missing Authorization header"],
@@ -341,7 +341,7 @@ const IntegrationGuide = () => {
 
                     {/* Error codes */}
                     <div className="rounded-xl border border-amber-200/70 dark:border-amber-800/60 bg-amber-50/50 dark:bg-amber-950/20 p-4 space-y-2 mt-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">Other Error Codes to Handle</p>
+                      <p className="text-[11px] font-bold text-amber-700 dark:text-amber-400">Other Error Codes to Handle</p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {[
                           ["MISSING_MESSAGE (400)", "message field is required"],
@@ -369,10 +369,10 @@ const IntegrationGuide = () => {
                   </CardContent>
                 </Card>
 
-                <Card id="integration-partina" className="glass border border-violet-200/60 dark:border-violet-800/60">
+                <Card id="integration-partina" className="glass border border-blue-200/60 dark:border-blue-800/60">
                   <CardContent className="p-3 sm:p-4 space-y-3">
                     <div className="space-y-1.5">
-                      <p className="text-xs uppercase tracking-wide text-violet-700 dark:text-violet-300 font-semibold">Section 2</p>
+                      <p className="text-xs text-blue-700 dark:text-blue-300 font-semibold">Section 2</p>
                       <h2 className="text-lg sm:text-xl font-semibold">Partner and whitelabel integration</h2>
                       <p className="text-sm text-foreground/80">
                         Parent/reseller flow for provisioning child tenants, funding accounts, and sending messages on behalf of clients.
@@ -1075,10 +1075,10 @@ const IntegrationGuide = () => {
                 </Card>
 
                 {/* ── AI & Voice Copilots ─────────────────────── */}
-                <Card id="integration-copilots" className="glass border border-indigo-200/60 dark:border-indigo-800/60">
+                <Card id="integration-copilots" className="glass border border-blue-200/60 dark:border-blue-800/60">
                   <CardContent className="p-3 sm:p-4 space-y-3">
                     <div className="space-y-1.5">
-                      <p className="text-xs uppercase tracking-wide text-indigo-700 dark:text-indigo-300 font-semibold">Section 3</p>
+                      <p className="text-xs text-blue-700 dark:text-blue-300 font-semibold">Section 3</p>
                       <h2 className="text-lg sm:text-xl font-semibold">AI Copilots & Voice Copilots</h2>
                       <p className="text-sm text-foreground/80">
                         Early access features. All endpoints require <code>Authorization: Bearer &lt;access_token&gt;</code>. The waitlist endpoint also accepts unauthenticated requests with a KYC file.

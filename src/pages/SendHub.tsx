@@ -63,7 +63,7 @@ const SendHub = () => {
   const { t } = useLanguage();
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-background via-background to-primary/5 dark:from-background dark:via-background dark:to-primary/10 overflow-hidden">
+    <div className="flex h-screen bg-background overflow-hidden">
       <div className="flex-shrink-0 h-full bg-card dark:bg-background border-r border-border dark:border-border/60">
         <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       </div>

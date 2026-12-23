@@ -575,7 +575,7 @@ export const PALETTE_NODE_TYPES: IvrNodeType[] = [
 // gets a visually distinct dot — and matching edge color — per branch,
 // instead of every case reading as the same undifferentiated blue.
 const CASE_PALETTE: Array<{ dotClass: string; textClass: string; color: string }> = [
-  { dotClass: "bg-blue-500 border-blue-600", textClass: "text-blue-600", color: "#2563eb" },
+  { dotClass: "bg-blue-500 border-blue-600", textClass: "text-blue-600", color: "#0A5CDB" },
   { dotClass: "bg-violet-500 border-violet-600", textClass: "text-violet-600", color: "#7c3aed" },
   { dotClass: "bg-cyan-500 border-cyan-600", textClass: "text-cyan-600", color: "#0891b2" },
   { dotClass: "bg-pink-500 border-pink-600", textClass: "text-pink-600", color: "#db2777" },

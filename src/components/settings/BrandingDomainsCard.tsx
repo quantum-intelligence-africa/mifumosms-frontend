@@ -24,7 +24,7 @@ const WIDGETS: { key: string; label: string }[] = [
 ];
 
 const COLOR_FIELDS: { key: "primary" | "sidebar"; label: string; fallback: string }[] = [
-  { key: "primary", label: "Primary color", fallback: "#2563eb" },
+  { key: "primary", label: "Primary color", fallback: "#0A5CDB" },
   { key: "sidebar", label: "Sidebar color", fallback: "#ffffff" },
 ];
 
@@ -195,7 +195,7 @@ export function BrandingDomainsCard() {
               <div className="flex items-center gap-2">
                 {draft.logo_url && <img src={draft.logo_url} alt="" className="h-8 w-auto object-contain" />}
                 <span className="text-sm font-semibold">{draft.display_name || t("pg.BrandingDomainsCard.0496")}</span>
-                <span className="ml-auto rounded px-2 py-1 text-xs text-white" style={{ background: draft.colors.primary ?? "#2563eb" }}>{t("pg.BrandingDomainsCard.0226")}</span>
+                <span className="ml-auto rounded px-2 py-1 text-xs text-white" style={{ background: draft.colors.primary ?? "#0A5CDB" }}>{t("pg.BrandingDomainsCard.0226")}</span>
               </div>
             </div>
 

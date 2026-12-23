@@ -88,7 +88,7 @@ export function MobileHomeHero({ metricCards }: MobileHomeHeroProps) {
           >
             <Avatar className="h-14 w-14 ring-2 ring-white/30 shadow-md">
               <AvatarImage src={avatar} alt={fullName} className="object-cover" />
-              <AvatarFallback className="text-base font-bold bg-gradient-to-br from-white/95 to-white/80 text-primary">
+              <AvatarFallback className="text-base font-bold bg-white/95 text-primary">
                 {getInitials(fullName)}
               </AvatarFallback>
             </Avatar>

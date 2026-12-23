@@ -20,7 +20,7 @@ export function SummaryLines({ summary }: { summary: HandoffSummary }) {
     <dl className="space-y-1.5 text-sm">
       {shown.map(([key, label]) => (
         <div key={key}>
-          <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t(aiKey(label))}</dt>
+          <dt className="text-xs font-medium text-muted-foreground">{t(aiKey(label))}</dt>
           <dd className="text-foreground">{summary[key]}</dd>
         </div>
       ))}
@@ -48,7 +48,7 @@ export function AiHandoffCard({ packet }: { packet: AiHandoffPacket }) {
       {hasSummary ? <SummaryLines summary={packet.summary} /> : <p className="text-xs text-sky-800 dark:text-sky-200">{t("ai.hc.pending")}</p>}
       {packet.last_turns.length > 0 && (
         <div className="space-y-1 border-t border-sky-200 pt-2 dark:border-sky-900">
-          <p className="text-xs font-medium uppercase tracking-wide text-sky-800 dark:text-sky-200">{t("ai.hc.recent")}</p>
+          <p className="text-xs font-medium text-sky-800 dark:text-sky-200">{t("ai.hc.recent")}</p>
           {packet.last_turns.slice(-3).map((turn, i) => (
             <p key={i} className="line-clamp-2 text-xs">
               <span className="font-medium">{turn.role === "user" ? t("ai.hc.caller") : t("ai.hc.assistant")}: </span>

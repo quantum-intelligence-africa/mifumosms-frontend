@@ -326,7 +326,7 @@ const Login = () => {
               id="remember"
               checked={formData.rememberMe}
               onCheckedChange={(checked) => handleInputChange("rememberMe", checked as boolean)}
-              className="h-4 w-4 rounded border-[#D5DCE8] data-[state=checked]:border-[#2563EB] data-[state=checked]:bg-[#2563EB]"
+              className="h-4 w-4 rounded border-[#D5DCE8] data-[state=checked]:border-[#0A5CDB] data-[state=checked]:bg-[#0A5CDB]"
             />
             <Label htmlFor="remember" className="text-sm text-[#4B5565]">
               {t("auth.common.remember_me")}

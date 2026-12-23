@@ -94,7 +94,7 @@ function CallCenterPlans() {
               <div
                 className={cn(
                   "relative flex w-full flex-col rounded-2xl border bg-white p-5",
-                  p.recommended ? "border-2 border-[#2563EB] shadow-lg shadow-[#2563EB]/10" : "border-[#E3E7EE]",
+                  p.recommended ? "border-2 border-[#0A5CDB] shadow-lg shadow-[#0A5CDB]/10" : "border-[#E3E7EE]",
                 )}
               >
                 {p.recommended && (
@@ -119,18 +119,18 @@ function CallCenterPlans() {
                   )}
                 </div>
                 <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-[#0B1B3F]">
-                  <Users className="h-4 w-4 text-[#2563EB]" aria-hidden /> {p.agents}
+                  <Users className="h-4 w-4 text-[#0A5CDB]" aria-hidden /> {p.agents}
                 </p>
                 <ul className="mt-3 flex-1 space-y-2 text-sm text-[#3F4A5A]">
                   {p.features.map((f) => (
                     <li key={f} className="flex gap-2">
-                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2563EB]" aria-hidden />
+                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
                       {f}
                     </li>
                   ))}
                 </ul>
                 <p className="mt-4 flex items-center gap-2 border-t border-[#EEF0F4] pt-3 text-xs text-[#4B5565]">
-                  <Headphones className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden /> {p.support}
+                  <Headphones className="h-3.5 w-3.5 text-[#0A5CDB]" aria-hidden /> {p.support}
                 </p>
                 <ButtonLink
                   to={`/book-demo?plan=${p.key}&source=pricing`}
@@ -149,7 +149,7 @@ function CallCenterPlans() {
         <div className="grid gap-6 rounded-2xl border border-[#E3E7EE] bg-[#F5F6F8] p-6 md:grid-cols-[1fr_1.4fr] md:items-center">
           <div>
             <h3 className="flex items-center gap-2 text-lg font-semibold text-[#0B1B3F]">
-              <Rocket className="h-5 w-5 text-[#2563EB]" aria-hidden /> {tr("One-time onboarding fee", "Ada ya kuanza (mara moja)")}
+              <Rocket className="h-5 w-5 text-[#0A5CDB]" aria-hidden /> {tr("One-time onboarding fee", "Ada ya kuanza (mara moja)")}
             </h3>
             <p className="mt-1 text-2xl font-bold text-[#0B1B3F]">
               {ONBOARDING_FEE.amount !== null ? fmtTZS(ONBOARDING_FEE.amount) : tr("Amount to be confirmed", "Kiasi kitathibitishwa")}
@@ -158,7 +158,7 @@ function CallCenterPlans() {
           <ul className="grid gap-2 text-sm text-[#3F4A5A] sm:grid-cols-3">
             {ONBOARDING_FEE.covers.map((c) => (
               <li key={c} className="flex gap-2 rounded-xl bg-white p-3">
-                <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2563EB]" aria-hidden />
+                <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
                 {c}
               </li>
             ))}
@@ -302,7 +302,7 @@ export default function Pricing() {
             target="_blank"
             rel="noreferrer"
             className={cn(
-              "inline-flex items-center justify-center gap-2 rounded-xl border border-[#2563EB] bg-white px-5 py-3 text-[15px] font-semibold text-[#2563EB] hover:bg-[#EFF4FF]",
+              "inline-flex items-center justify-center gap-2 rounded-xl border border-[#0A5CDB] bg-white px-5 py-3 text-[15px] font-semibold text-[#0A5CDB] hover:bg-[#EFF4FF]",
               focusRing,
             )}
           >

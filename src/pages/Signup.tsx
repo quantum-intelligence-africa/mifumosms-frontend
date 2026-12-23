@@ -413,7 +413,7 @@ const Signup = () => {
               <Select onValueChange={(value) => handleInputChange("referralSource", value)}>
                 <SelectTrigger
                   id="referralSource"
-                  className="h-auto w-full rounded-xl border border-[#D5DCE8] bg-white px-3.5 py-3 text-[15px] text-[#0B1B3F] focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2"
+                  className="h-auto w-full rounded-xl border border-[#D5DCE8] bg-white px-3.5 py-3 text-[15px] text-[#0B1B3F] focus:ring-2 focus:ring-[#0A5CDB] focus:ring-offset-2"
                 >
                   <SelectValue placeholder={t("auth.signup.select_placeholder")} />
                 </SelectTrigger>
@@ -480,7 +480,7 @@ const Signup = () => {
             <Checkbox
               id="terms"
               required
-              className="mt-0.5 rounded-md border-[#D5DCE8] data-[state=checked]:border-[#2563EB] data-[state=checked]:bg-[#2563EB]"
+              className="mt-0.5 rounded-md border-[#D5DCE8] data-[state=checked]:border-[#0A5CDB] data-[state=checked]:bg-[#0A5CDB]"
             />
             <label htmlFor="terms" className="text-sm leading-snug text-[#4B5565]">
               {t("auth.signup.agree_prefix")}{" "}

@@ -297,7 +297,7 @@ export function MobileOverflowMenu({ open, onClose }: MobileOverflowMenuProps) {
         <div className="flex-1 overflow-y-auto px-3 pb-2">
           {sections.map((section) => (
             <div key={section.title} className="mt-1.5 first:mt-0.5">
-              <p className="px-2.5 pb-0.5 text-[9.5px] font-bold tracking-wider uppercase text-foreground/45 dark:text-foreground/40">
+              <p className="px-2.5 pb-0.5 text-[9.5px] font-bold text-foreground/45 dark:text-foreground/40">
                 {section.title}
               </p>
               <div className="rounded-xl bg-muted/40 dark:bg-muted/20 border border-border/50 dark:border-border/30 overflow-hidden">

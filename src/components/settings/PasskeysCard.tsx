@@ -230,7 +230,7 @@ export function PasskeysCard() {
         )}
 
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-text-subtle">{t("pk.events")}</p>
+          <p className="mb-1 text-xs font-semibold text-text-subtle">{t("pk.events")}</p>
           {events.length === 0 ? (
             <p className="text-xs text-text-subtle">{t("pk.no_events")}</p>
           ) : (

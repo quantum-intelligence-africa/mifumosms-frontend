@@ -141,7 +141,7 @@ const CHUNK_RELOAD_KEY = "senda_chunk_reload_attempted";
 // Always light, whatever the theme: a dark flash between pages looked broken.
 const RouteFallback = () => (
   <div className="fixed inset-0 flex items-center justify-center bg-white">
-    <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#D5DAE3] border-t-[#2563EB]" />
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#D5DAE3] border-t-[#0A5CDB]" />
   </div>
 );
 

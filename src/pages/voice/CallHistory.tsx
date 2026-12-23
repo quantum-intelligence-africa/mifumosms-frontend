@@ -690,9 +690,9 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                 {!call.agent && call.missed_for ? (
                                   <div className="max-w-[14rem]" title={[...call.missed_for.agents, call.missed_for.team].filter(Boolean).join(", ")}>
                                     {call.group && call.group.answered > 0 ? (
-                                      <p className="text-[11px] font-medium uppercase tracking-wide text-green-600">{t("cc.calls.answered_later")}</p>
+                                      <p className="text-[11px] font-medium text-green-600">{t("cc.calls.answered_later")}</p>
                                     ) : (
-                                      <p className="text-[11px] font-medium uppercase tracking-wide text-destructive">{t("cc.calls.missed_at")}</p>
+                                      <p className="text-[11px] font-medium text-destructive">{t("cc.calls.missed_at")}</p>
                                     )}
                                     <p className="truncate text-sm text-foreground">{call.missed_for.agents.length ? call.missed_for.agents.join(", ") : call.missed_for.team}</p>
                                     {call.missed_for.agents.length > 0 && call.missed_for.team && !call.missed_for.agents.includes(call.missed_for.team) && (
@@ -702,7 +702,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                 ) : call.campaign && !(call.agent?.name || call.answered_by?.name || call.agent_name) ? (
                                   // Outbound campaign calls have no human agent — show the campaign instead of a blank "—".
                                   <div className="max-w-[14rem]" title={call.campaign.name}>
-                                    <p className="text-[11px] font-medium uppercase tracking-wide text-violet-600">{t("voice.calls.campaign")}</p>
+                                    <p className="text-[11px] font-medium text-blue-600">{t("voice.calls.campaign")}</p>
                                     <p className="truncate text-sm text-foreground">{call.campaign.name}</p>
                                   </div>
                                 ) : (
@@ -796,7 +796,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                 <TableCell colSpan={9} className="bg-muted/30 p-4">
                                   {call.group && (
                                     <div className="mb-4 space-y-1.5">
-                                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                      <p className="text-xs font-medium text-muted-foreground">
                                         {t("voice.calls.group_title", { total: call.group.count, answered: call.group.answered })}
                                       </p>
                                       {call.group.calls.map((sub) => {
@@ -848,7 +848,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                   {detail && (
                                     <div className="grid gap-4 lg:grid-cols-2">
                                       <div className="space-y-2">
-                                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("voice.calls.details")}</p>
+                                        <p className="text-xs font-medium text-muted-foreground">{t("voice.calls.details")}</p>
                                         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                                           <dt className="text-muted-foreground">{t("voice.calls.from")}</dt>
                                           <dd className="font-mono text-foreground">{detail.from_number || "—"}</dd>
@@ -910,7 +910,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                             list only additional ones here, for the rare multi-recording call. */}
                                         {detail.recordings.length > 1 && (
                                           <div className="space-y-1.5 pt-2">
-                                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                            <p className="text-xs font-medium text-muted-foreground">
                                               {t("voice.calls.other_recordings")}
                                             </p>
                                             {detail.recordings.slice(1).map((r) => (
@@ -937,7 +937,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                       </div>
 
                                       <div className="space-y-1">
-                                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("voice.calls.journey")}</p>
+                                        <p className="text-xs font-medium text-muted-foreground">{t("voice.calls.journey")}</p>
                                         {detail.execution_log.length > 0 ? (
                                           <ol className="max-h-56 space-y-1 overflow-y-auto rounded-md bg-background p-2">
                                             {detail.execution_log.map((entry, i) => (

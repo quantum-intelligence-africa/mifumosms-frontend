@@ -95,8 +95,8 @@ export default function WhatsApp() {
               <Reveal delay={i * 80} className="h-full">
                 <div className="h-full rounded-2xl border border-[#E3E7EE] bg-white p-6">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white">{i + 1}</span>
-                    <Icon className="h-5 w-5 text-[#2563EB]" aria-hidden />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A5CDB] text-sm font-bold text-white">{i + 1}</span>
+                    <Icon className="h-5 w-5 text-[#0A5CDB]" aria-hidden />
                   </div>
                   <h3 className="mt-4 text-lg font-semibold text-[#0B1B3F]">{title}</h3>
                   <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
@@ -115,7 +115,7 @@ export default function WhatsApp() {
           {rich.map(({ icon: Icon, title, body }, i) => (
             <Reveal key={title} delay={i * 80}>
               <div className="h-full rounded-2xl border border-[#E3E7EE] p-6">
-                <Icon className="h-7 w-7 text-[#2563EB]" aria-hidden />
+                <Icon className="h-7 w-7 text-[#0A5CDB]" aria-hidden />
                 <h3 className="mt-4 font-semibold text-[#0B1B3F]">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#4B5565]">{body}</p>
               </div>
@@ -130,11 +130,11 @@ export default function WhatsApp() {
             <H2 id="wa-inbox-title">{tr("Every reply reaches the right person", "Kila jibu linamfikia mtu sahihi")}</H2>
             <ul className="mt-6 space-y-3 text-[#3F4A5A]">
               <li className="flex gap-3">
-                <Users className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#2563EB]" aria-hidden />{" "}
+                <Users className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#0A5CDB]" aria-hidden />{" "}
                 {tr("One inbox for the whole team, with role-based access.", "Kikasha kimoja kwa timu nzima, chenye ruhusa kulingana na wadhifa.")}
               </li>
               <li className="flex gap-3">
-                <Bot className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#2563EB]" aria-hidden />{" "}
+                <Bot className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#0A5CDB]" aria-hidden />{" "}
                 {tr(
                   "An AI agent can answer routine questions from your knowledge base and hand the chat to a person when needed.",
                   "Msaidizi wa AI anaweza kujibu maswali ya kawaida kutoka kwenye hazina yako ya maarifa na kumkabidhi mtu mazungumzo inapohitajika.",

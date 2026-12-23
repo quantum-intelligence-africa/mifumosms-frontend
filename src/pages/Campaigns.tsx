@@ -714,7 +714,7 @@ const Campaigns = () => {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-b from-primary/10 via-background to-primary/10 dark:from-primary/15 dark:via-background dark:to-primary/15">
+    <div className="flex h-screen overflow-hidden bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
@@ -772,7 +772,7 @@ const Campaigns = () => {
                   <div className="w-6 h-6 rounded-md bg-primary/10 dark:bg-primary/15 flex items-center justify-center mb-1.5">
                     <Send className="w-[14px] h-[14px] text-primary" strokeWidth={2.2} />
                   </div>
-                  <p className="text-[10px] font-bold tracking-wider uppercase text-foreground/55 dark:text-foreground/50 leading-none">
+                  <p className="text-[10px] font-bold text-foreground/55 dark:text-foreground/50 leading-none">
                     {language === "sw" ? "Jumla" : "Total"}
                   </p>
                   <p className="mt-1 text-[16px] font-semibold text-foreground tabular-nums leading-none">{summary.summary.total_campaigns}</p>
@@ -782,7 +782,7 @@ const Campaigns = () => {
                   <div className="w-6 h-6 rounded-md bg-emerald-100 dark:bg-emerald-500/15 flex items-center justify-center mb-1.5">
                     <Play className="w-[14px] h-[14px] text-emerald-600 dark:text-emerald-400" strokeWidth={2.2} />
                   </div>
-                  <p className="text-[10px] font-bold tracking-wider uppercase text-foreground/55 dark:text-foreground/50 leading-none">
+                  <p className="text-[10px] font-bold text-foreground/55 dark:text-foreground/50 leading-none">
                     {language === "sw" ? "Hai" : "Active"}
                   </p>
                   <p className="mt-1 text-[16px] font-semibold text-foreground tabular-nums leading-none">{summary.summary.active_campaigns}</p>
@@ -792,7 +792,7 @@ const Campaigns = () => {
                   <div className="w-6 h-6 rounded-md bg-amber-100 dark:bg-amber-500/15 flex items-center justify-center mb-1.5">
                     <Users className="w-[14px] h-[14px] text-amber-600 dark:text-amber-400" strokeWidth={2.2} />
                   </div>
-                  <p className="text-[10px] font-bold tracking-wider uppercase text-foreground/55 dark:text-foreground/50 leading-none">
+                  <p className="text-[10px] font-bold text-foreground/55 dark:text-foreground/50 leading-none">
                     {language === "sw" ? "Wapokeaji" : "Recipients"}
                   </p>
                   <p className="mt-1 text-[16px] font-semibold text-foreground tabular-nums leading-none">{summary.summary.total_recipients.toLocaleString(appLocale())}</p>

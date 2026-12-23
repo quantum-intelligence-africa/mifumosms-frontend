@@ -81,7 +81,7 @@ function Hero() {
               {tr("Book a demo", "Omba onyesho")}
             </ButtonLink>
           </div>
-          <button type="button" onClick={hearSample} className={cn("mt-5 inline-flex items-center gap-2 font-semibold text-[#2563EB] hover:underline", focusRing)}>
+          <button type="button" onClick={hearSample} className={cn("mt-5 inline-flex items-center gap-2 font-semibold text-[#0A5CDB] hover:underline", focusRing)}>
             <Play className="h-4 w-4" fill="currentColor" aria-hidden /> {tr("Hear a sample call", "Sikiliza simu ya mfano")}
           </button>
         </div>
@@ -144,7 +144,7 @@ function ProductsOverview() {
                   focusRing,
                 )}
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#2563EB]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
                   <Icon className="h-6 w-6" aria-hidden />
                 </span>
                 <h3 className="mt-5 text-xl font-semibold text-[#0B1B3F]">{p.name}</h3>
@@ -152,13 +152,13 @@ function ProductsOverview() {
                 <ul className="mt-4 flex-1 space-y-2 text-sm text-[#3F4A5A]">
                   {p.points.map((pt) => (
                     <li key={pt} className="flex gap-2">
-                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2563EB]" aria-hidden /> {pt}
+                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden /> {pt}
                     </li>
                   ))}
                 </ul>
                 <div className="mt-6 flex items-center justify-between border-t border-[#EEF0F4] pt-4">
                   <span className="text-sm font-semibold text-[#0B1B3F]">{p.from}</span>
-                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#2563EB]">
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#0A5CDB]">
                     {tr("Learn more", "Soma zaidi")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </span>
                 </div>
@@ -187,7 +187,7 @@ function SharedInbox() {
           <ul className="mt-6 grid gap-2 text-[#3F4A5A] sm:grid-cols-2">
             {points.map((x) => (
               <li key={x} className="flex gap-2">
-                <Check className="mt-1 h-4 w-4 flex-shrink-0 text-[#2563EB]" aria-hidden /> {x}
+                <Check className="mt-1 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden /> {x}
               </li>
             ))}
           </ul>
@@ -325,7 +325,7 @@ export function CustomerStory() {
             {rows.map(({ icon: Icon, title, body }, i) => (
               <li key={title}>
                 <Reveal delay={i * 80} className="flex gap-4 rounded-2xl border border-[#E3E7EE] bg-white p-5">
-                  <Icon className="mt-0.5 h-6 w-6 flex-shrink-0 text-[#2563EB]" aria-hidden />
+                  <Icon className="mt-0.5 h-6 w-6 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
                   <div>
                     <h3 className="font-semibold text-[#0B1B3F]">{title}</h3>
                     <p className="mt-1 leading-relaxed text-[#4B5565]">{body}</p>
@@ -334,7 +334,7 @@ export function CustomerStory() {
               </li>
             ))}
           </ul>
-          <Link to="/use-cases/transport" className={cn("mt-6 inline-flex items-center gap-1.5 font-semibold text-[#2563EB] hover:underline", focusRing)}>
+          <Link to="/use-cases/transport" className={cn("mt-6 inline-flex items-center gap-1.5 font-semibold text-[#0A5CDB] hover:underline", focusRing)}>
             {tr("See the transport use case", "Ona mfano wa usafirishaji")} <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
@@ -392,7 +392,7 @@ export function CallToFollowUp() {
               {tr("Owner", "Mhusika")}: {SAMPLE_CALL.agent} · {tr("Bookings team", "Timu ya uhifadhi")}
             </p>
             <div className="mt-4 rounded-xl border border-[#D6E2FB] bg-[#F4F8FF] p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">{tr("Staff response (SMS)", "Jibu la mhudumu (SMS)")}</p>
+              <p className="text-xs font-semibold text-[#084BB3]">{tr("Staff response (SMS)", "Jibu la mhudumu (SMS)")}</p>
               <p className="mt-1.5 text-[15px] text-[#0B1B3F]">
                 “Habari! Hiki ni kiungo cha kuhifadhi viti 3 kwenye basi la saa tatu asubuhi kwenda Arusha. Asante — Safari Bora Coaches.”
               </p>
@@ -413,9 +413,9 @@ export function CallToFollowUp() {
 function StepHead({ n, icon: Icon, title }: { n: number; icon: typeof PhoneCall; title: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white">{n}</span>
+      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A5CDB] text-sm font-bold text-white">{n}</span>
       <h3 className="flex items-center gap-2 text-lg font-semibold text-[#0B1B3F]">
-        <Icon className="h-5 w-5 text-[#2563EB]" aria-hidden /> {title}
+        <Icon className="h-5 w-5 text-[#0A5CDB]" aria-hidden /> {title}
       </h3>
     </div>
   );
@@ -458,22 +458,22 @@ export function HowItWorks() {
         {stages.map(({ icon: Icon, title, body }, i) => (
           <li key={title}>
             <Reveal delay={i * 80} className="relative h-full rounded-2xl border border-[#E3E7EE] bg-white p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#2563EB]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
-              <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-[#5B6575]">
+              <p className="mt-5 text-xs font-semibold text-[#5B6575]">
                 {tr("Step", "Hatua")} {i + 1}
               </p>
               <h3 className="mt-1 text-xl font-semibold text-[#0B1B3F]">{title}</h3>
               <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
               {i < stages.length - 1 && (
-                <ArrowRight className="absolute -right-4 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 rounded-full bg-[#F5F6F8] text-[#2563EB] md:block" aria-hidden />
+                <ArrowRight className="absolute -right-4 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 rounded-full bg-[#F5F6F8] text-[#0A5CDB] md:block" aria-hidden />
               )}
             </Reveal>
           </li>
         ))}
       </ol>
-      <Link to="/products/call-center" className={cn("mt-8 inline-flex items-center gap-1.5 font-semibold text-[#2563EB] hover:underline", focusRing)}>
+      <Link to="/products/call-center" className={cn("mt-8 inline-flex items-center gap-1.5 font-semibold text-[#0A5CDB] hover:underline", focusRing)}>
         {tr("Explore the Call Center", "Gundua Kituo cha Simu")} <ArrowRight className="h-4 w-4" aria-hidden />
       </Link>
     </Section>
@@ -507,7 +507,7 @@ export function TeamReview() {
               className={cn(
                 "rounded-xl px-4 py-3 text-[15px] font-semibold transition-colors",
                 focusRing,
-                active === t.key ? "bg-[#2563EB] text-white" : "border border-[#E3E7EE] bg-white text-[#0B1B3F] hover:bg-[#F5F6F8]",
+                active === t.key ? "bg-[#0A5CDB] text-white" : "border border-[#E3E7EE] bg-white text-[#0B1B3F] hover:bg-[#F5F6F8]",
               )}
             >
               {t.label}
@@ -565,15 +565,15 @@ export function TrustAndSupport() {
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {cards.map(({ icon: Icon, title, body, link }, i) => (
           <Reveal key={title} delay={i * 80} className="flex flex-col rounded-2xl border border-[#E3E7EE] bg-white p-6">
-            <Icon className="h-8 w-8 text-[#2563EB]" aria-hidden />
+            <Icon className="h-8 w-8 text-[#0A5CDB]" aria-hidden />
             <h3 className="mt-5 text-xl font-semibold text-[#0B1B3F]">{title}</h3>
             <p className="mt-2 flex-1 leading-relaxed text-[#4B5565]">{body}</p>
             {link.external ? (
-              <a href={link.to} target="_blank" rel="noreferrer" className={cn("mt-5 inline-flex items-center gap-1.5 font-semibold text-[#2563EB] hover:underline", focusRing)}>
+              <a href={link.to} target="_blank" rel="noreferrer" className={cn("mt-5 inline-flex items-center gap-1.5 font-semibold text-[#0A5CDB] hover:underline", focusRing)}>
                 {link.label} <ArrowRight className="h-4 w-4" aria-hidden />
               </a>
             ) : (
-              <Link to={link.to} className={cn("mt-5 inline-flex items-center gap-1.5 font-semibold text-[#2563EB] hover:underline", focusRing)}>
+              <Link to={link.to} className={cn("mt-5 inline-flex items-center gap-1.5 font-semibold text-[#0A5CDB] hover:underline", focusRing)}>
                 {link.label} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             )}
@@ -581,7 +581,7 @@ export function TrustAndSupport() {
         ))}
       </div>
       <p className="mt-6 flex items-center gap-2 text-sm text-[#5B6575]">
-        <ShieldCheck className="h-4 w-4 text-[#2563EB]" aria-hidden />{" "}
+        <ShieldCheck className="h-4 w-4 text-[#0A5CDB]" aria-hidden />{" "}
         {tr(
           "SENDA is built and supported in Tanzania.",
           "SENDA imejengwa na inahudumiwa nchini Tanzania.",
@@ -597,7 +597,7 @@ export function DemoInvitation({ source = "home" }: { source?: string }) {
     <Section labelledBy="invite-title">
       <Reveal>
         <div className="rounded-3xl border border-[#E3E7EE] bg-[#F5F6F8] px-6 py-12 text-center sm:px-12">
-          <span className="mx-auto mt-4 block h-1 w-12 rounded-full bg-[#2563EB]" aria-hidden />
+          <span className="mx-auto mt-4 block h-1 w-12 rounded-full bg-[#0A5CDB]" aria-hidden />
           <H2 id="invite-title" className="mt-6">
             {tr("See how SENDA fits your team.", "Ona jinsi SENDA inavyoifaa timu yako.")}
           </H2>
@@ -629,7 +629,7 @@ export function Faqs({ items, title }: { items?: { q: string; a: string }[]; tit
           {list.map((f, i) => {
             const isOpen = open === i;
             return (
-              <div key={f.q} className={cn("rounded-2xl border bg-white", isOpen ? "border-[#2563EB]" : "border-[#E3E7EE]")}>
+              <div key={f.q} className={cn("rounded-2xl border bg-white", isOpen ? "border-[#0A5CDB]" : "border-[#E3E7EE]")}>
                 <h3>
                   <button
                     type="button"
@@ -639,7 +639,7 @@ export function Faqs({ items, title }: { items?: { q: string; a: string }[]; tit
                     className={cn("flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-[17px] font-semibold text-[#0B1B3F]", focusRing)}
                   >
                     {f.q}
-                    <ChevronDown className={cn("h-5 w-5 flex-shrink-0 text-[#2563EB] transition-transform", isOpen && "rotate-180")} aria-hidden />
+                    <ChevronDown className={cn("h-5 w-5 flex-shrink-0 text-[#0A5CDB] transition-transform", isOpen && "rotate-180")} aria-hidden />
                   </button>
                 </h3>
                 <div id={`faq-${i}`} hidden={!isOpen} className="px-5 pb-5 leading-relaxed text-[#4B5565]">

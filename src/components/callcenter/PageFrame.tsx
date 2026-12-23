@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/page-header";
 import { useState, type ReactNode } from "react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
@@ -22,13 +23,7 @@ export function PageFrame({ title, subtitle, actions, children, width = "max-w-[
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4">
           <div className={cn("mx-auto space-y-3.5", width)}>
-            <header className="flex flex-wrap items-end justify-between gap-3">
-              <div className="min-w-0">
-                <h1 className="text-xl font-bold tracking-tight text-foreground">{title}</h1>
-                {subtitle && <p className="mt-0.5 text-sm text-foreground/60">{subtitle}</p>}
-              </div>
-              {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-            </header>
+            <PageHeader title={title} subtitle={subtitle} actions={actions} />
             {children}
           </div>
         </main>

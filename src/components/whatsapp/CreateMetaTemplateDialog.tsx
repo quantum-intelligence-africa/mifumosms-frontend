@@ -277,7 +277,7 @@ export function CreateMetaTemplateDialog({
           <div className="p-4 sm:p-5 space-y-3 overflow-y-auto">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.name_label")}</Label>
+                <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.name_label")}</Label>
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_"))}
@@ -289,7 +289,7 @@ export function CreateMetaTemplateDialog({
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.language_label")}</Label>
+                <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.language_label")}</Label>
                 <Select value={language} onValueChange={setLanguage}>
                   <SelectTrigger className="h-10 rounded-xl text-[13px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -302,7 +302,7 @@ export function CreateMetaTemplateDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.category_label")}</Label>
+              <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.category_label")}</Label>
               <Select value={category} onValueChange={(v) => setCategory(v as WATemplateCategory)}>
                 <SelectTrigger className="h-10 rounded-xl text-[13px]"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -316,7 +316,7 @@ export function CreateMetaTemplateDialog({
             {/* HEADER */}
             <div className="space-y-1.5 rounded-lg border border-border/60 p-3 bg-muted/20">
               <div className="flex items-center justify-between">
-                <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.meta_template_dialog.header_label")}</Label>
+                <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.meta_template_dialog.header_label")}</Label>
                 <Select value={headerType} onValueChange={(v) => setHeaderType(v as WASimpleHeaderType)}>
                   <SelectTrigger className="h-8 w-32 text-[12px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -404,7 +404,7 @@ export function CreateMetaTemplateDialog({
             {/* BODY */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.common.body")}</Label>
+                <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.common.body")}</Label>
                 <span className="text-[10.5px] text-muted-foreground tabular-nums">
                   {body.length}/1024 · {t("whatsapp.meta_template_dialog.placeholder_count", { count: placeholderCount })}
                 </span>
@@ -439,7 +439,7 @@ export function CreateMetaTemplateDialog({
             {/* FOOTER */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.common.footer_optional")}</Label>
+                <Label className="text-[11px] font-bold text-foreground/55">{t("whatsapp.common.footer_optional")}</Label>
                 <span className="text-[10.5px] text-muted-foreground tabular-nums">{footer.length}/60</span>
               </div>
               <Input
@@ -453,7 +453,7 @@ export function CreateMetaTemplateDialog({
             {/* BUTTONS */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-[11px] font-bold tracking-wider uppercase text-foreground/55">
+                <Label className="text-[11px] font-bold text-foreground/55">
                   {t("whatsapp.meta_template_dialog.buttons_label")}
                 </Label>
                 {buttons.length < 3 && (
@@ -534,7 +534,7 @@ export function CreateMetaTemplateDialog({
           {/* RIGHT — WhatsApp-style bubble preview */}
           <div className="hidden md:flex md:flex-col border-l border-border/60 bg-muted/30 dark:bg-muted/15">
             <div className="px-3 py-2 border-b border-border/40 flex items-center justify-between">
-              <span className="text-[10.5px] font-bold tracking-wider uppercase text-foreground/55">{t("whatsapp.common.preview")}</span>
+              <span className="text-[10.5px] font-bold text-foreground/55">{t("whatsapp.common.preview")}</span>
               {previewLoading && <Loader2 className="w-3 h-3 animate-spin text-muted-foreground" />}
             </div>
             <div className="flex-1 overflow-y-auto p-3">

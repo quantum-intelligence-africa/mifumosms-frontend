@@ -18,7 +18,7 @@ export function TierCards({ tiers, unit, ctaTo, ctaLabel }: { tiers: Tier[]; uni
             <div
               className={cn(
                 "relative flex w-full flex-col rounded-2xl border bg-white p-6",
-                t.popular ? "border-2 border-[#2563EB] shadow-lg shadow-[#2563EB]/10" : "border-[#E3E7EE]",
+                t.popular ? "border-2 border-[#0A5CDB] shadow-lg shadow-[#0A5CDB]/10" : "border-[#E3E7EE]",
               )}
             >
               {t.popular && (
@@ -36,7 +36,7 @@ export function TierCards({ tiers, unit, ctaTo, ctaLabel }: { tiers: Tier[]; uni
               <ul className="mt-5 flex-1 space-y-2 text-sm text-[#3F4A5A]">
                 {t.features.map((f) => (
                   <li key={f} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2563EB]" aria-hidden /> {f}
+                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden /> {f}
                   </li>
                 ))}
               </ul>
@@ -77,7 +77,7 @@ export function SmsCalculator() {
           onChange={(e) => setCredits(e.target.value.replace(/\D/g, "").slice(0, 8))}
           placeholder={tr("e.g. 50,000", "mfano 50,000")}
           aria-describedby="sms-credits-hint"
-          className="mt-4 w-full rounded-xl border border-[#D5DCE8] px-4 py-3 text-lg tabular-nums text-[#0B1B3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          className="mt-4 w-full rounded-xl border border-[#D5DCE8] px-4 py-3 text-lg tabular-nums text-[#0B1B3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A5CDB]"
         />
         <p id="sms-credits-hint" className={cn("mt-2 text-sm", below ? "text-[#B42318]" : "text-[#5B6575]")}>
           {tr("Minimum purchase:", "Kiwango cha chini cha ununuzi:")} {tr(`${SMS_MIN_CREDITS.toLocaleString("en-US")} SMS`, `SMS ${SMS_MIN_CREDITS.toLocaleString("en-US")}`)}.
@@ -185,7 +185,7 @@ export default function BulkSms() {
           {features.map(({ icon: Icon, title, body }, i) => (
             <Reveal key={title} delay={(i % 3) * 80}>
               <div className="h-full rounded-2xl border border-[#E3E7EE] bg-white p-6">
-                <Icon className="h-7 w-7 text-[#2563EB]" aria-hidden />
+                <Icon className="h-7 w-7 text-[#0A5CDB]" aria-hidden />
                 <h3 className="mt-4 text-lg font-semibold text-[#0B1B3F]">{title}</h3>
                 <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
               </div>
@@ -221,7 +221,7 @@ export default function BulkSms() {
           <div className="flex flex-col gap-6 rounded-3xl border border-[#E3E7EE] p-6 sm:p-10 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 id="sms-api-title" className="flex items-center gap-3 text-2xl font-bold text-[#0B1B3F]">
-                <Code2 className="h-6 w-6 text-[#2563EB]" aria-hidden /> {tr("Send from your own system", "Tuma kutoka kwenye mfumo wako")}
+                <Code2 className="h-6 w-6 text-[#0A5CDB]" aria-hidden /> {tr("Send from your own system", "Tuma kutoka kwenye mfumo wako")}
               </h2>
               <p className="mt-2 max-w-xl text-[#4B5565]">
                 {tr(

@@ -227,16 +227,16 @@ const PertinaInsights = () => {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-b from-primary/10 via-background to-primary/10 dark:from-primary/15 dark:via-background dark:to-primary/15">
+    <div className="flex h-screen overflow-hidden bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar px-3 sm:px-5 pt-3 sm:pt-4 pb-6 text-sm">
           <div className="max-w-[1600px] mx-auto w-full space-y-3.5">
-            <div className="rounded-3xl border border-border bg-gradient-to-br from-primary/20 to-primary/5 p-4 shadow-xl shadow-primary/20 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="rounded-3xl border border-border bg-primary/20 p-4 shadow-xl shadow-primary/20 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+                <p className="text-xs font-semibold text-primary">
                   {language === "sw" ? "Maarifa ya Mshirika" : "Partner Insights"}
                 </p>
                 <h1 className="font-heading text-base sm:text-lg font-bold text-foreground">
@@ -300,16 +300,16 @@ const PertinaInsights = () => {
               {tenantBalance ? (
                 <div className="space-y-4">
                   <div className="grid gap-4 md:grid-cols-3">
-                    <div className="rounded-2xl bg-gradient-to-br from-emerald-500/15 to-emerald-500/5 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-foreground/70">Current balance</p>
+                    <div className="rounded-2xl bg-emerald-500/15 p-4">
+                      <p className="text-xs font-semibold text-foreground/70">Current balance</p>
                       <p className="text-3xl font-bold text-foreground">{tenantBalance.current_balance.toLocaleString(appLocale())}</p>
                     </div>
-                    <div className="rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-foreground/70">Unused credits</p>
+                    <div className="rounded-2xl bg-primary/15 p-4">
+                      <p className="text-xs font-semibold text-foreground/70">Unused credits</p>
                       <p className="text-3xl font-bold text-foreground">{tenantBalance.unused_credits.toLocaleString(appLocale())}</p>
                     </div>
-                    <div className="rounded-2xl bg-gradient-to-br from-muted/10 to-muted/5 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-foreground/70">Total purchased</p>
+                    <div className="rounded-2xl bg-muted/10 p-4">
+                      <p className="text-xs font-semibold text-foreground/70">Total purchased</p>
                       <p className="text-2xl font-bold text-foreground">{tenantBalance.total_purchased.toLocaleString(appLocale())}</p>
                     </div>
                   </div>
@@ -357,19 +357,19 @@ const PertinaInsights = () => {
                 <div className="space-y-3.5">
                   <div className="grid gap-4 md:grid-cols-3">
                     <div className="rounded-2xl bg-background/80 p-4 text-center">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         {language === "sw" ? "Jumla ya tenants" : "Total tenants"}
                       </p>
                       <p className="text-3xl font-bold text-foreground">{allBalance.summary.total_tenants}</p>
                     </div>
                     <div className="rounded-2xl bg-background/80 p-4 text-center">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         {language === "sw" ? "Jumla ya salio" : "Total credits"}
                       </p>
                       <p className="text-3xl font-bold text-foreground">{allBalance.summary.total_credits.toLocaleString(appLocale())}</p>
                     </div>
                     <div className="rounded-2xl bg-background/80 p-4 text-center">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         {language === "sw" ? "Salio lisilotumika" : "Total unused"}
                       </p>
                       <p className="text-3xl font-bold text-foreground">{allBalance.summary.total_unused.toLocaleString(appLocale())}</p>
@@ -420,7 +420,7 @@ const PertinaInsights = () => {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <div className="flex gap-2">
-                    <label className="text-xs uppercase tracking-wide text-muted-foreground">Start</label>
+                    <label className="text-xs text-muted-foreground">Start</label>
                     <input
                       type="date"
                       value={singleFilters.startDate}
@@ -431,7 +431,7 @@ const PertinaInsights = () => {
                     />
                   </div>
                   <div className="flex gap-2">
-                    <label className="text-xs uppercase tracking-wide text-muted-foreground">End</label>
+                    <label className="text-xs text-muted-foreground">End</label>
                     <input
                       type="date"
                       value={singleFilters.endDate}
@@ -459,22 +459,22 @@ const PertinaInsights = () => {
                 <div className="space-y-4">
                   <div className="grid gap-4 md:grid-cols-3">
                     <div className="rounded-2xl bg-background/80 p-4">
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide">Total credits</p>
+                      <p className="text-xs text-muted-foreground">Total credits</p>
                       <p className="text-2xl font-semibold text-foreground">{tenantUsage.total_credits.toLocaleString(appLocale())}</p>
                     </div>
                     <div className="rounded-2xl bg-background/80 p-4">
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide">Used</p>
+                      <p className="text-xs text-muted-foreground">Used</p>
                       <p className="text-2xl font-semibold text-foreground">{tenantUsage.used_credits.toLocaleString(appLocale())}</p>
                     </div>
                     <div className="rounded-2xl bg-background/80 p-4">
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide">Unused</p>
+                      <p className="text-xs text-muted-foreground">Unused</p>
                       <p className="text-2xl font-semibold text-foreground">{tenantUsage.unused_credits.toLocaleString(appLocale())}</p>
                     </div>
                   </div>
 
                   <div className="rounded-2xl border border-border/70 bg-background/60 overflow-auto">
                     <table className="w-full text-sm text-left text-foreground">
-                      <thead className="bg-background/80 text-xs uppercase tracking-wide text-muted-foreground">
+                      <thead className="bg-background/80 text-xs text-muted-foreground">
                         <tr>
                           <th className="px-4 py-3">User</th>
                           <th className="px-4 py-3">Email</th>
@@ -527,7 +527,7 @@ const PertinaInsights = () => {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <div className="flex gap-2">
-                    <label className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <label className="text-xs text-muted-foreground">
                       {language === "sw" ? "Kuanzia" : "Start"}
                     </label>
                     <input
@@ -540,7 +540,7 @@ const PertinaInsights = () => {
                     />
                   </div>
                   <div className="flex gap-2">
-                    <label className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <label className="text-xs text-muted-foreground">
                       {language === "sw" ? "Mpaka" : "End"}
                     </label>
                     <input
@@ -570,7 +570,7 @@ const PertinaInsights = () => {
                 <div className="space-y-3">
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-2xl bg-background/80 p-4 text-center">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      <p className="text-xs font-semibold text-muted-foreground">
                         {language === "sw" ? "Tenants waliorejesha" : "Tenants reported"}
                       </p>
                       <p className="text-2xl font-bold text-foreground">{allUsage.total_tenants}</p>
@@ -578,7 +578,7 @@ const PertinaInsights = () => {
                     {aggregatedUsageSummary ? (
                       <>
                         <div className="rounded-2xl bg-background/80 p-4 text-center">
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                          <p className="text-xs font-semibold text-muted-foreground">
                             {language === "sw" ? "Rekodi za matumizi" : "Usage records"}
                           </p>
                           <p className="text-2xl font-bold text-foreground">
@@ -586,7 +586,7 @@ const PertinaInsights = () => {
                           </p>
                         </div>
                         <div className="rounded-2xl bg-background/80 p-4 text-center">
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                          <p className="text-xs font-semibold text-muted-foreground">
                             {language === "sw" ? "Wastani salio/mtumiaji" : "Avg credits/user"}
                           </p>
                           <p className="text-2xl font-bold text-foreground">
@@ -596,7 +596,7 @@ const PertinaInsights = () => {
                           </p>
                         </div>
                         <div className="rounded-2xl bg-background/80 p-4 text-center">
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                          <p className="text-xs font-semibold text-muted-foreground">
                             {language === "sw" ? "Watumiaji waliorekodiwa" : "Users tracked"}
                           </p>
                           <p className="text-2xl font-bold text-foreground">

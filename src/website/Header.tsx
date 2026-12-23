@@ -145,7 +145,7 @@ Authorization: Bearer mif_…
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(120%_120%_at_0%_0%,#DCE8FF_0%,#EEF3FF_40%,#F7F1FB_75%,#FDF2F4_100%)]">
       <span className="absolute -left-6 top-8 h-20 w-20 rounded-full bg-[radial-gradient(circle_at_30%_30%,#FFD2B8,#F97316)] opacity-80" />
       <span className="absolute -right-4 bottom-6 h-16 w-16 rounded-full bg-[radial-gradient(circle_at_30%_30%,#B8F5E6,#14B8A6)] opacity-80" />
-      <span className="relative flex h-32 w-32 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#BFD7FF,#2563EB)] shadow-xl shadow-[#2563EB]/30">
+      <span className="relative flex h-32 w-32 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#BFD7FF,#0A5CDB)] shadow-xl shadow-[#0A5CDB]/30">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#0B1B3F]">
           <Phone className="h-5 w-5" fill="currentColor" aria-hidden />
         </span>
@@ -235,7 +235,7 @@ export function SiteHeader() {
     cn(
       "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[16px] font-medium transition-colors duration-200 xl:px-4 xl:text-[17px]",
       focusRing,
-      isOpen ? (on ? "text-[#0B1B3F]" : "text-[#8A93A3] hover:text-[#0B1B3F]") : current ? "text-[#1D4ED8]" : "text-[#0B1B3F] hover:bg-[#F1F4F9]",
+      isOpen ? (on ? "text-[#0B1B3F]" : "text-[#8A93A3] hover:text-[#0B1B3F]") : current ? "text-[#084BB3]" : "text-[#0B1B3F] hover:bg-[#F1F4F9]",
     );
 
   return (

@@ -141,8 +141,8 @@ export default function Developers() {
             <li key={title}>
               <Reveal delay={i * 80} className="h-full rounded-2xl border border-[#E3E7EE] p-6">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white">{i + 1}</span>
-                  <Icon className="h-5 w-5 text-[#2563EB]" aria-hidden />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A5CDB] text-sm font-bold text-white">{i + 1}</span>
+                  <Icon className="h-5 w-5 text-[#0A5CDB]" aria-hidden />
                 </div>
                 <h3 className="mt-4 text-lg font-semibold text-[#0B1B3F]">{title}</h3>
                 <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
@@ -159,7 +159,7 @@ export default function Developers() {
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {features.map(({ icon: Icon, title, body }, i) => (
             <Reveal key={title} delay={i * 80} className="rounded-2xl border border-[#E3E7EE] bg-white p-6">
-              <Icon className="h-7 w-7 text-[#2563EB]" aria-hidden />
+              <Icon className="h-7 w-7 text-[#0A5CDB]" aria-hidden />
               <h3 className="mt-4 font-semibold text-[#0B1B3F]">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-[#4B5565]">{body}</p>
             </Reveal>
@@ -174,7 +174,7 @@ export default function Developers() {
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {pillars.map(({ icon: Icon, title, body }, i) => (
             <Reveal key={title} delay={i * 80} className="rounded-2xl border border-[#E3E7EE] p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#2563EB]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
                 <Icon className="h-6 w-6" aria-hidden />
               </span>
               <h3 className="mt-5 text-xl font-semibold text-[#0B1B3F]">{title}</h3>
@@ -183,7 +183,7 @@ export default function Developers() {
           ))}
         </div>
         <Reveal className="mt-10">
-          <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className={cn("inline-flex items-center gap-2 font-semibold text-[#2563EB] hover:underline", focusRing)}>
+          <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className={cn("inline-flex items-center gap-2 font-semibold text-[#0A5CDB] hover:underline", focusRing)}>
             <BookOpen className="h-4 w-4" aria-hidden /> {tr("Open the full API documentation", "Fungua nyaraka kamili za API")}
           </a>
         </Reveal>
