@@ -621,7 +621,10 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
 
   const decline = useCallback(() => {
     if (incomingRef.current?.lkRoom) {
-      setIncoming(null); // a LiveKit-line ring: this screen steps back; phones and other agents keep ringing
+      // A LiveKit-line ring: this screen steps back; phones and other agents keep ringing. The server still needs to
+      // know — once EVERY rung agent has declined, it stops the caller's ring-back early instead of running out the clock.
+      void voiceApi.post("/voice/mobile/calls/decline/", { room: incomingRef.current.lkRoom }).catch(() => undefined);
+      setIncoming(null);
       return;
     }
     const callId = incomingRef.current?.callId;
