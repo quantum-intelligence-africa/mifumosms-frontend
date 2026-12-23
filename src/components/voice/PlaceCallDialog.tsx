@@ -140,6 +140,8 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
   const [browserNote, setBrowserNote] = useState<string>("");
   const [muted, setMuted] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
+  // Digits sent to the far side during the call (IVR menus: "press 1 for ..."), shown so the agent sees they went through.
+  const [dtmfSent, setDtmfSent] = useState("");
   const tickTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   // Africa's Talking's SDK sometimes never fires its own "hangup" event back
   // (seen in production: the button click does nothing, forever, with no
@@ -175,6 +177,7 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
     hangupAckTimer.current = null;
     setCallSeconds(0);
     setMuted(false);
+    setDtmfSent("");
     setBrowserState("idle");
     setBrowserNote("");
   }, [stopTimer]);
@@ -285,6 +288,7 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
   const browserCall = () => {
     if (!clientRef.current || browserState !== "ready") return;
     setError(null);
+    setDtmfSent("");
     if (viaLiveKitRef.current && account) {
       setBrowserState("calling");
       setBrowserNote(t("voice.place_call.calling_number", { number: dialable }));
@@ -360,6 +364,17 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
     setBrowserNote(t("voice.place_call.ready_to_call", { number: account?.phone_number ?? "" }));
     setCallSeconds(0);
     setMuted(false);
+    setDtmfSent("");
+  };
+
+  /** Send a keypad tone to the far side mid-call — how an IVR menu ("press 1 for ...") is answered.
+   *  Works on both transports: LiveKit publishes SIP DTMF; the carrier softphone has its own dtmf(). */
+  const sendDtmf = (key: string) => {
+    if (lkCallRef.current) lkCallRef.current.dtmf(key);
+    else {
+      try { clientRef.current?.dtmf(key); } catch { return; }
+    }
+    setDtmfSent((s) => (s + key).slice(-24));
   };
 
   // ---- phone-bridge mode actions
@@ -451,12 +466,35 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
         )}
 
         {inBrowserCall ? (
-          <div className="flex flex-col items-center gap-1 rounded-lg border border-border bg-card py-5">
-            <p className="font-mono text-2xl tracking-wider text-foreground">{dialable}</p>
-            <p className={cn("text-xs", browserState === "in_call" ? "text-green-600" : "text-amber-600")}>
-              {browserState === "in_call" ? t("voice.place_call.in_call_label", { duration: formatDuration(callSeconds) }) : t("voice.place_call.calling_label")}
-            </p>
-          </div>
+          <>
+            <div className="flex flex-col items-center gap-1 rounded-lg border border-border bg-card py-5">
+              <p className="font-mono text-2xl tracking-wider text-foreground">{dialable}</p>
+              <p className={cn("text-xs", browserState === "in_call" ? "text-green-600" : "text-amber-600")}>
+                {browserState === "in_call" ? t("voice.place_call.in_call_label", { duration: formatDuration(callSeconds) }) : t("voice.place_call.calling_label")}
+              </p>
+              {dtmfSent && (
+                <p className="font-mono text-xs text-muted-foreground">{t("voice.place_call.keypad_sent", { digits: dtmfSent })}</p>
+              )}
+            </div>
+            {browserState === "in_call" && (
+              <div className="space-y-1.5">
+                <p className="text-center text-[11px] text-muted-foreground">{t("voice.place_call.keypad_hint")}</p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {KEYS.map(([key]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => sendDtmf(key)}
+                      aria-label={t("voice.place_call.keypad_key_aria", { key })}
+                      className="flex h-10 items-center justify-center rounded-lg border border-border bg-card font-mono text-lg text-foreground transition-colors hover:bg-accent active:bg-accent/80"
+                    >
+                      {key}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         ) : (
           <>
             <Input
