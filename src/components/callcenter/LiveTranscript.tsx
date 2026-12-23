@@ -1,56 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
-import { useCallCenter } from "@/contexts/CallCenterContext";
 import { formatDuration } from "./callUtils";
-import { mergeLine, type TranscriptLine } from "./liveTranscriptLogic";
+import { useLiveTranscript } from "./useLiveTranscript";
 
-// Live transcript for the call in progress. The server sends `live_transcript` events through the existing call-center socket:
-//   partial  - the utterance so far; it can still change, so it is shown faded and in italics
-//   final    - the utterance as it was finally heard; it is never replaced by a later partial
+// Live transcript for the call in progress (compact form, inside the floating call panel).
+// The state itself lives in useLiveTranscript, shared with the full talking screen.
 // Nothing appears (and the panel stays hidden) until the first event arrives, so a call whose audio is not being transcribed looks exactly as before.
 
-type Status = "loading" | "ready" | "unavailable" | "overloaded" | "error";
-
 export function LiveTranscript({ callId }: { callId: string | null }) {
-  const { subscribe } = useCallCenter();
   const { t } = useLanguage();
-  const [lines, setLines] = useState<TranscriptLine[]>([]);
-  const [status, setStatus] = useState<Status | null>(null);
-  const [message, setMessage] = useState("");
+  const { lines, status, message } = useLiveTranscript(callId);
   const endRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    setLines([]);
-    setStatus(null);
-    setMessage("");
-  }, [callId]);
-
-  useEffect(() => {
-    if (!callId) return;
-    return subscribe((evt) => {
-      const d = evt.data as Record<string, unknown>;
-      if (String(d.call_id ?? "") !== callId) return;
-      if (evt.event === "live_transcript_status") {
-        setStatus(String(d.state) as Status);
-        setMessage(typeof d.message === "string" ? d.message : "");
-        return;
-      }
-      if (evt.event !== "live_transcript") return;
-      const incoming: TranscriptLine = {
-        id: String(d.segment_id ?? ""),
-        speaker: String(d.speaker ?? "customer"),
-        text: String(d.text ?? ""),
-        final: d.is_final === true,
-        start: Number(d.start ?? 0),
-        sequence: Number(d.sequence ?? 0),
-        unclear: d.low_confidence === true,
-      };
-      if (!incoming.id || !incoming.text) return;
-      setStatus((s) => (s === "loading" || s === null ? "ready" : s));
-      setLines((prev) => mergeLine(prev, incoming));
-    });
-  }, [callId, subscribe]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });

@@ -202,6 +202,22 @@ export const ccEn = {
   "cc.call.note_placeholder": "Type a note about this call…",
   "cc.call.save_note": "Save note",
   "cc.call.note_saved": "Note saved",
+
+  // ── full-screen talking experience ───────────────────────────────────────
+  "cc.talking.live": "Live call",
+  "cc.talking.connected": "Connected",
+  "cc.talking.connecting": "Calling…",
+  "cc.talking.reconnecting": "Reconnecting…",
+  "cc.talking.on_hold": "On hold",
+  "cc.talking.muted_note": "Your microphone is muted",
+  "cc.talking.customer_speaking": "Listening…",
+  "cc.talking.you_speaking": "You are speaking…",
+  "cc.talking.line_open": "The line is open — speak naturally",
+  "cc.talking.minimize": "Minimize",
+  "cc.talking.expand": "Full screen",
+  "cc.talking.conversation": "Conversation",
+  "cc.talking.keypad_sent": "Sent: {{digits}}",
+
   "cc.live.title": "Live transcript",
   "cc.live.customer": "Customer",
   "cc.live.agent": "Agent",

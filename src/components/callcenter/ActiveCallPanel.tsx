@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRightLeft, Grid3x3, Loader2, LogOut, Mic, MicOff, NotebookPen, Pause, PhoneOff, Play, Undo2, Users } from "lucide-react";
+import { ArrowRightLeft, Grid3x3, Loader2, LogOut, Maximize2, Mic, MicOff, NotebookPen, Pause, PhoneOff, Play, Undo2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
@@ -17,7 +17,7 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
  * Floating call controls: stays put while the agent navigates, so they can
  * look up a customer or read a note mid-call without losing the call.
  */
-export function ActiveCallPanel() {
+export function ActiveCallPanel({ onExpand }: { onExpand?: () => void } = {}) {
   const { active, transfer, workspace, hangup, toggleMute, toggleHold, sendDtmf, transferComplete, transferCancel } = useCallCenter();
   const onHandset = workspace?.agent.audio_mode === "handset";
   const { t } = useLanguage();
@@ -65,9 +65,16 @@ export function ActiveCallPanel() {
           <p className="truncate text-base font-semibold text-foreground">{active.name || t("cc.incoming.unknown_caller")}</p>
           <p className="font-mono text-sm text-muted-foreground">{active.number}</p>
         </div>
-        <div className="text-right">
-          <p className={cn("font-mono text-xl tabular-nums", active.held ? "text-amber-600" : "text-green-600")}>{formatDuration(elapsed)}</p>
-          {active.held && <p className="text-[11px] font-medium text-amber-600">{t("cc.call.on_hold")}</p>}
+        <div className="flex items-start gap-1">
+          <div className="text-right">
+            <p className={cn("font-mono text-xl tabular-nums", active.held ? "text-amber-600" : "text-green-600")}>{formatDuration(elapsed)}</p>
+            {active.held && <p className="text-[11px] font-medium text-amber-600">{t("cc.call.on_hold")}</p>}
+          </div>
+          {onExpand && (
+            <Button variant="ghost" size="icon" onClick={onExpand} aria-label={t("cc.talking.expand")} className="h-7 w-7 shrink-0">
+              <Maximize2 className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
 

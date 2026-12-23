@@ -21,11 +21,15 @@ export interface LiveKitCall {
   setMuted: (muted: boolean) => void;
   setHeld: (held: boolean) => void;
   dtmf: (digit: string) => void;
+  /** The real audio of the call, for level visualization only — never a second audio pipeline. */
+  audioTracks: () => { local: MediaStreamTrack | null; remote: MediaStreamTrack[] };
 }
 
 export interface LiveKitCallHandlers {
   onAnswered: () => void;
   onEnded: () => void;
+  /** The room lost its connection and LiveKit is re-establishing it (true), or recovered (false). */
+  onReconnecting?: (reconnecting: boolean) => void;
 }
 
 const DTMF_CODES: Record<string, number> = { "*": 10, "#": 11 };
@@ -85,6 +89,8 @@ export async function placeLiveKitCall(
     room.on(RoomEvent.ParticipantDisconnected, (p) => {
       if (isPhone(p.identity)) finish(); // the customer hung up, was busy, or did not answer
     });
+    room.on(RoomEvent.Reconnecting, () => handlers.onReconnecting?.(true));
+    room.on(RoomEvent.Reconnected, () => handlers.onReconnecting?.(false));
     room.on(RoomEvent.Disconnected, finish);
 
     await room.connect(data.url, data.token);
@@ -115,6 +121,13 @@ export async function placeLiveKitCall(
           if (Number.isNaN(code)) return;
           void room.localParticipant.publishDtmf(code, digit).catch(() => undefined);
         },
+        audioTracks: () => ({
+          local: room.localParticipant.getTrackPublication(Track.Source.Microphone)?.track?.mediaStreamTrack ?? null,
+          remote: [...room.remoteParticipants.values()]
+            .flatMap((p) => [...p.audioTrackPublications.values()])
+            .map((pub) => pub.track?.mediaStreamTrack)
+            .filter((t): t is MediaStreamTrack => !!t),
+        }),
       },
     };
   } catch (e) {
@@ -136,7 +149,7 @@ export async function answerLiveKitCall(
   room: string,
   callId: string,
   number: string,
-  handlers: Pick<LiveKitCallHandlers, "onEnded">,
+  handlers: Pick<LiveKitCallHandlers, "onEnded" | "onReconnecting">,
 ): Promise<{ call?: LiveKitCall; error?: string }> {
   const minted = await voiceApi.post<TokenResponse>("/voice/mobile/calls/token/", { room });
   if (!minted.success || !minted.data) return { error: minted.error || "Could not join the call." };
@@ -171,6 +184,8 @@ export async function answerLiveKitCall(
     lkRoom.on(RoomEvent.ParticipantDisconnected, (p) => {
       if (p.identity.startsWith("sip_")) finish(); // the caller hung up
     });
+    lkRoom.on(RoomEvent.Reconnecting, () => handlers.onReconnecting?.(true));
+    lkRoom.on(RoomEvent.Reconnected, () => handlers.onReconnecting?.(false));
     lkRoom.on(RoomEvent.Disconnected, finish);
 
     await lkRoom.connect(minted.data.url, minted.data.token);
@@ -195,6 +210,13 @@ export async function answerLiveKitCall(
           if (Number.isNaN(code)) return;
           void lkRoom.localParticipant.publishDtmf(code, digit).catch(() => undefined);
         },
+        audioTracks: () => ({
+          local: lkRoom.localParticipant.getTrackPublication(Track.Source.Microphone)?.track?.mediaStreamTrack ?? null,
+          remote: [...lkRoom.remoteParticipants.values()]
+            .flatMap((p) => [...p.audioTrackPublications.values()])
+            .map((pub) => pub.track?.mediaStreamTrack)
+            .filter((t): t is MediaStreamTrack => !!t),
+        }),
       },
     };
   } catch (e) {

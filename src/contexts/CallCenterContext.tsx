@@ -59,6 +59,10 @@ export interface ActiveCall {
   direction: "inbound" | "outbound";
   muted: boolean;
   held: boolean;
+  /** False while an outbound call is still ringing the customer; true once both sides are live. */
+  answered: boolean;
+  /** The audio connection dropped and is being re-established (LiveKit line only). */
+  reconnecting: boolean;
 }
 
 export interface WrapUp {
@@ -113,6 +117,8 @@ interface CallCenterContextValue {
   toggleHold: () => void;
   sendDtmf: (digit: string) => void;
   placeCall: (number: string) => string | null;
+  /** The live call's real audio tracks, for level visualization (LiveKit line; null on the carrier softphone). */
+  getCallAudio: () => { local: MediaStreamTrack | null; remote: MediaStreamTrack[] } | null;
   dismissWrapUp: () => void;
   /** Subscribe to every socket event (the supervisor board uses this). Returns an unsubscribe. */
   subscribe: (listener: (e: CallCenterEvent) => void) => () => void;
@@ -498,6 +504,8 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
           direction: inc ? "inbound" : "outbound",
           muted: false,
           held: false,
+          answered: true,
+          reconnecting: false,
         });
         setIncoming(null);
       });
@@ -571,9 +579,13 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
       if (activeRef.current || lkCallRef.current || lkDialingRef.current) return;
       const inc = lk;
       setIncoming(null);
-      setActive({ callId: inc.callId, number: inc.fromNumber, name: inc.caller?.name || "", startedAt: Date.now(), direction: "inbound", muted: false, held: false });
+      setActive({ callId: inc.callId, number: inc.fromNumber, name: inc.caller?.name || "", startedAt: Date.now(), direction: "inbound", muted: false, held: false, answered: true, reconnecting: false });
       lkDialingRef.current = true;
       const res = await answerLiveKitCall(inc.lkRoom, inc.callId || "", inc.fromNumber, {
+        onReconnecting: (r) => {
+          const current = activeRef.current;
+          if (current) setActive({ ...current, reconnecting: r });
+        },
         onEnded: () => {
           const was = activeRef.current;
           const call = lkCallRef.current;
@@ -710,16 +722,22 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
 
   const sendDtmf = useCallback((digit: string) => sendDtmfKey(digit), []);
 
+  const getCallAudio = useCallback(() => lkCallRef.current?.audioTracks() ?? null, []);
+
   const placeCall = useCallback((number: string): string | null => {
     if (dialRef.current.via === "livekit") {
       if (activeRef.current || lkDialingRef.current || lkCallRef.current) return "already_in_call";
       lkDialingRef.current = true;
       pendingDialRef.current = number;
-      setActive({ callId: null, number, name: "", startedAt: Date.now(), direction: "outbound", muted: false, held: false });
+      setActive({ callId: null, number, name: "", startedAt: Date.now(), direction: "outbound", muted: false, held: false, answered: false, reconnecting: false });
       void placeLiveKitCall(number, dialRef.current.accountId, {
         onAnswered: () => {
           const current = activeRef.current;
-          if (current) setActive({ ...current, startedAt: Date.now() });
+          if (current) setActive({ ...current, startedAt: Date.now(), answered: true });
+        },
+        onReconnecting: (r) => {
+          const current = activeRef.current;
+          if (current) setActive({ ...current, reconnecting: r });
         },
         onEnded: () => {
           const was = activeRef.current;
@@ -807,13 +825,14 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
       toggleHold,
       sendDtmf,
       placeCall,
+      getCallAudio,
       dismissWrapUp,
       subscribe,
     }),
     [
       enabled, isAgent, workspaceReady, workspace, refreshWorkspace, socketState, softphone, softphoneNote, reconnectSoftphone, setStatus,
       incoming, active, transfer, transferComplete, transferCancel, wrapUp, answer, decline, hangup, toggleMute, toggleHold,
-      sendDtmf, placeCall,
+      sendDtmf, placeCall, getCallAudio,
       dismissWrapUp, subscribe,
     ],
   );

@@ -192,6 +192,22 @@ export const ccSw: Record<keyof typeof ccEn, string> = {
   "cc.call.note_placeholder": "Andika dokezo kuhusu simu hii…",
   "cc.call.save_note": "Hifadhi dokezo",
   "cc.call.note_saved": "Dokezo limehifadhiwa",
+
+  // ── skrini ya mazungumzo ya moja kwa moja ───────────────────────────────
+  "cc.talking.live": "Simu inaendelea",
+  "cc.talking.connected": "Imeunganishwa",
+  "cc.talking.connecting": "Inaita…",
+  "cc.talking.reconnecting": "Inaunganisha tena…",
+  "cc.talking.on_hold": "Imeshikiliwa",
+  "cc.talking.muted_note": "Kipaza sauti chako kimezimwa",
+  "cc.talking.customer_speaking": "Inasikiliza…",
+  "cc.talking.you_speaking": "Unaongea…",
+  "cc.talking.line_open": "Mstari uko wazi — ongea kawaida",
+  "cc.talking.minimize": "Punguza",
+  "cc.talking.expand": "Skrini nzima",
+  "cc.talking.conversation": "Mazungumzo",
+  "cc.talking.keypad_sent": "Zimetumwa: {{digits}}",
+
   "cc.live.title": "Maandishi ya moja kwa moja",
   "cc.live.customer": "Mteja",
   "cc.live.agent": "Wakala",
