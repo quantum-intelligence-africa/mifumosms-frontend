@@ -237,7 +237,7 @@ const ForgotPassword = () => {
               />
               <div className="space-y-1 text-xs text-[#4B5565]">
                 <p>{t("auth.forgot_password.phone_hint")}</p>
-                <p className="font-medium text-[#0A5CDB]">📱 {t("auth.forgot_password.phone_formats_hint")}</p>
+                <p className="font-medium text-[#0A5CDB]">{t("auth.forgot_password.phone_formats_hint")}</p>
               </div>
             </div>
 

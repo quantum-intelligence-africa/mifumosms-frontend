@@ -395,7 +395,7 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
     let flipped = false;
     const titleTimer = setInterval(() => {
       flipped = !flipped;
-      document.title = flipped ? "📞 Incoming call — SENDA" : originalTitle;
+      document.title = flipped ? "Incoming call — SENDA" : originalTitle;
     }, 1000);
     return () => {
       stopTone();

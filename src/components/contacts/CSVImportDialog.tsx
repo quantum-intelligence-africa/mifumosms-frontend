@@ -52,8 +52,8 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
     skipped: number;
     total_processed: number;
     errors: Array<{
-      row?: number;
-      contact?: CreateContactRequest;
+      row?: number | string;
+      contact?: CreateContactRequest | string;
       error: string;
     }>;
   } | null>(null);
@@ -457,7 +457,7 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                     <ul className="list-disc list-inside space-y-0.5 sm:space-y-1 text-xs max-h-32 sm:max-h-40 overflow-y-auto">
                       {parseResult.errors.map((error, index) => {
                         // Handle different error formats
-                        const errorStr = typeof error === 'string' ? error : error.error || String(error);
+                        const errorStr = typeof error === 'string' ? error : (error as { error?: string }).error || String(error);
                         return (
                           <li key={index} className="break-words">
                             {errorStr}

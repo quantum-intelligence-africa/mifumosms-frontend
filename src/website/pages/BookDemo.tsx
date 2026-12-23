@@ -191,9 +191,6 @@ export default function BookDemo() {
                   {prepare.map(({ icon: Icon, title, body }, i) => (
                     <Reveal key={title} delay={i * 80}>
                       <div className="flex h-full gap-4 rounded-2xl border border-[#E3E7EE] bg-white p-5">
-                        <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
-                          <Icon className="h-6 w-6" aria-hidden />
-                        </span>
                         <div>
                           <h3 className="font-semibold text-[#0B1B3F]">{title}</h3>
                           <p className="mt-1 text-sm leading-relaxed text-[#4B5565]">{body}</p>

@@ -315,9 +315,7 @@ export function MobileOverflowMenu({ open, onClose }: MobileOverflowMenuProps) {
                         "text-foreground dark:text-foreground",
                       ].join(" ")}
                     >
-                      <div className="w-7 h-7 rounded-lg bg-primary/10 dark:bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">
-                        <Icon className="w-[15px] h-[15px]" strokeWidth={2} />
-                      </div>
+                      <Icon className="w-[15px] h-[15px]" strokeWidth={2} />
                       <span className="flex-1 text-[13px] font-medium tracking-tight truncate">
                         {item.label}
                       </span>

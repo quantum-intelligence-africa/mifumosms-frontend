@@ -150,7 +150,7 @@ const Smsactivation = () => {
       const result = await verifySMS(phoneForVerify, cleanedToken);
 
       if (result.success) {
-        // ✅ Code is correct - NOW redirect to dashboard
+        // Code is correct - NOW redirect to dashboard
         setActivationStatus("success");
 
         // Clear pending activation flags
@@ -177,7 +177,7 @@ const Smsactivation = () => {
           navigate("/dashboard", { replace: true });
         }, 1500);
       } else {
-        // ❌ Code is wrong - STAY on verification form, show error
+        // Code is wrong - STAY on verification form, show error
         setActivationStatus("error");
         const errorMsg = result.error || t("auth.sms_activation.verification_failed_default_sms");
         setErrorMessage(errorMsg);
@@ -191,7 +191,7 @@ const Smsactivation = () => {
         setIsLoading(false);
       }
     } catch (error) {
-      // ❌ Error occurred - STAY on verification form
+      // Error occurred - STAY on verification form
       setActivationStatus("error");
       const errorMsg = error instanceof Error ? error.message : t("auth.common.generic_error");
       setErrorMessage(errorMsg);

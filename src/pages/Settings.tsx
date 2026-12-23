@@ -806,8 +806,8 @@ const Settings = () => {
       });
       if (response.success && response.data) {
         setNewlyCreatedKey({
-          api_key: response.data.key,
-          secret_key: response.data.key // API returns single key, not separate secret
+          api_key: response.data.api_key,
+          secret_key: response.data.secret_key,
         });
         setCreatedKeyDialogMode('created');
         setShowCreatedKeyDialog(true);
@@ -2303,7 +2303,7 @@ const Settings = () => {
                 <div className="space-y-3">
                   <div className="p-4 rounded-lg bg-yellow-50 border border-yellow-200">
                     <p className="text-xs text-yellow-800 font-medium">
-                      ⚠️ These codes will not be shown again. Save them now!
+                      These codes will not be shown again. Save them now!
                     </p>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -2329,7 +2329,7 @@ const Settings = () => {
       case "api":
         return (
           <SettingsAPI
-            apiSettings={apiSettings}
+            apiSettings={apiSettings as unknown as Parameters<typeof SettingsAPI>[0]["apiSettings"]}
             isLoading={isLoading}
             showApiKeyDialog={showApiKeyDialog}
             setShowApiKeyDialog={setShowApiKeyDialog}
@@ -2405,7 +2405,7 @@ const Settings = () => {
                         >
                           {member.status_display || member.status}
                           {member.status === 'pending' && (
-                            <span className="ml-1 animate-pulse">⏳</span>
+                            <span className="ml-1 animate-pulse"></span>
                           )}
                         </Badge>
                         {member.status === "pending" && (

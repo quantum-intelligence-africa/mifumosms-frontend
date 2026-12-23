@@ -110,7 +110,7 @@ export default function Developers() {
   return (
     <SitePage title={tr("Developers — SENDA API", "Wasanidi — SENDA API")}>
       <section className="bg-white px-3 pb-4 pt-4 sm:px-5 sm:pb-6" aria-labelledby="dev-title">
-        <div className="mx-auto max-w-[1320px] overflow-hidden rounded-[32px] bg-[radial-gradient(120%_120%_at_0%_0%,#DCE8FF_0%,#EEF3FF_35%,#F7F1FB_70%,#FDF2F4_100%)]">
+        <div className="mx-auto max-w-[1320px] overflow-hidden rounded-2xl bg-[#EEF3FB]">
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:py-20">
             <div className="min-w-0">
               <h1 id="dev-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B1B3F] sm:text-5xl">
@@ -174,10 +174,7 @@ export default function Developers() {
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {pillars.map(({ icon: Icon, title, body }, i) => (
             <Reveal key={title} delay={i * 80} className="rounded-2xl border border-[#E3E7EE] p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
-                <Icon className="h-6 w-6" aria-hidden />
-              </span>
-              <h3 className="mt-5 text-xl font-semibold text-[#0B1B3F]">{title}</h3>
+              <h3 className="text-xl font-semibold text-[#0B1B3F]">{title}</h3>
               <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
             </Reveal>
           ))}

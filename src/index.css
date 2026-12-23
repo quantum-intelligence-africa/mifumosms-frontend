@@ -479,11 +479,8 @@ All colors MUST be HSL for consistency and theming.
     /* Card surfaces. Historically glassmorphism; now near-opaque, calm cards.
        Class names kept so existing call sites don't change. */
     .glass {
-        background: hsl(var(--card-glass));
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        border: 1px solid hsl(var(--border-subtle));
-        box-shadow: var(--shadow-xs);
+        background: hsl(var(--card));
+        border: 1px solid hsl(var(--border));
     }
 
     .glass-subtle {

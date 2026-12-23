@@ -133,7 +133,7 @@ export default function AISettings() {
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-2.5">
                     <div className="flex items-start gap-3">
-                      <Sparkles className="mt-0.5 h-5 w-5 text-primary" />
+
                       <div>
                         <CardTitle className="text-base">{t("nav.ai_call_intelligence")}</CardTitle>
                         <CardDescription className="mt-1">

@@ -65,7 +65,7 @@ export function AiFlowDialog({ open, onOpenChange, hasContent, onApply }: Props)
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) reset(); }}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" />{t("cc.aiflow.title")}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">{t("cc.aiflow.title")}</DialogTitle>
           <DialogDescription>{t("cc.aiflow.desc")}</DialogDescription>
         </DialogHeader>
 
@@ -136,7 +136,7 @@ export function AiFlowDialog({ open, onOpenChange, hasContent, onApply }: Props)
             </>
           ) : (
             <Button onClick={generate} disabled={busy || prompt.trim().length < 8} className="gap-1.5">
-              {busy ? <><Loader2 className="h-4 w-4 animate-spin" />{t("cc.aiflow.working")}</> : <><Sparkles className="h-4 w-4" />{t("cc.aiflow.generate")}</>}
+              {busy ? <><Loader2 className="h-4 w-4 animate-spin" />{t("cc.aiflow.working")}</> : <>{t("cc.aiflow.generate")}</>}
             </Button>
           )}
         </DialogFooter>

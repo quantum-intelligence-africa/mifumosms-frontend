@@ -248,7 +248,7 @@ export function ApiSandbox() {
         <div className="space-y-1.5">
           <p className="text-xs text-teal-700 dark:text-teal-300 font-semibold">{t("integration.sandbox.live_sandbox")}</p>
           <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
-            <Sparkles className="w-4.5 h-4.5 text-teal-600 dark:text-teal-400" />
+
             {t("integration.sandbox.title")}
           </h2>
           <p className="text-sm text-foreground/80">

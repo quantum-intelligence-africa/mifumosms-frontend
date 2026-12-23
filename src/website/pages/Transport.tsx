@@ -92,10 +92,7 @@ export default function Transport() {
           {needs.map(({ icon: Icon, title, body }, i) => (
             <Reveal key={title} delay={i * 80}>
               <div className="h-full rounded-2xl border border-[#E3E7EE] bg-white p-6">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
-                  <Icon className="h-6 w-6" aria-hidden />
-                </span>
-                <h3 className="mt-5 text-xl font-semibold text-[#0B1B3F]">{title}</h3>
+                <h3 className="text-xl font-semibold text-[#0B1B3F]">{title}</h3>
                 <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
               </div>
             </Reveal>

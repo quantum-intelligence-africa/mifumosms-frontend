@@ -281,28 +281,28 @@ export function MetaTemplateStatus({ waAccountId }: MetaTemplateStatusProps) {
         </div>
       ) : (
         <div className="space-y-2.5">
-          {visible.map((t) => {
-            const ds = normalizeStatus(t.status);
+          {visible.map((tpl) => {
+            const ds = normalizeStatus(tpl.status);
             const meta = STATUS_META[ds];
             const { Icon } = meta;
-            const reason = prettyReason(t.rejected_reason);
-            const header = headerSummaryOf(t);
-            const body = bodyTextOf(t);
+            const reason = prettyReason(tpl.rejected_reason);
+            const header = headerSummaryOf(tpl);
+            const body = bodyTextOf(tpl);
             return (
               <div
-                key={`${t.id}-${t.language}`}
+                key={`${tpl.id}-${tpl.language}`}
                 className="rounded-xl border border-border/60 bg-card p-3 space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
                     <span className="font-mono font-semibold text-[12.5px] truncate">
-                      {t.name}
+                      {tpl.name}
                     </span>
                     <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5">
-                      {t.language || "—"}
+                      {tpl.language || "—"}
                     </Badge>
                     <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5">
-                      {t.category || "—"}
+                      {tpl.category || "—"}
                     </Badge>
                   </div>
                   <Badge className={`text-[9.5px] h-5 px-2 gap-1 shrink-0 ${meta.badge}`}>

@@ -62,9 +62,7 @@ export const SMSBalanceCard: React.FC<SMSBalanceCardProps> = ({ compact = false 
         <CardContent className="p-3 sm:p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-              </div>
+              <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
               <div>
                 {isLoading ? (
                   <>

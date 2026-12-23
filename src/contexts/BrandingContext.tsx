@@ -107,7 +107,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
   const [cachedHost] = useState(() => (isStockHost(hostname) ? null : readHostCache(hostname)));
   const [hostBrand, setHostBrand] = useState<Brand>((cachedHost as Brand | null) ?? STOCK);
   const [hostLoaded, setHostLoaded] = useState(() => isStockHost(hostname) || cachedHost !== null);
-  const [hostUnavailable, setHostUnavailable] = useState(() => !!cachedHost && !cachedHost.branded && !!cachedHost.unavailable);
+  const [hostUnavailable, setHostUnavailable] = useState(() => !!cachedHost && !cachedHost.branded && !!(cachedHost as { unavailable?: boolean }).unavailable);
   const [userBrand, setUserBrand] = useState<Brand | null>(null);
   const [preview, setPreview] = useState<BrandingConfig | null>(null);
 
@@ -120,7 +120,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       if (!live) return;
       writeHostCache(hostname, b);
       setHostBrand(b);
-      setHostUnavailable(!b.branded && !!b.unavailable);
+      setHostUnavailable(!b.branded && !!(b as { unavailable?: boolean }).unavailable);
       setHostLoaded(true);
     });
     return () => { live = false; };

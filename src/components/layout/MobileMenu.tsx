@@ -114,9 +114,7 @@ const MobileMenu = ({ isOpen, onClose, topOffset = 60, scrollToSection }: Mobile
                               onClick={() => handleNavClick(anchor)}
                               className="w-full flex items-center gap-3 py-2.5 px-2 rounded-lg hover:bg-muted/40 touch-manipulation"
                             >
-                              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
-                                <Icon className="h-4 w-4" />
-                              </span>
+                              <Icon className="h-4 w-4" />
                               <span className="text-sm font-medium text-foreground dark:text-foreground">
                                 {language === "sw" ? labelSw : label}
                               </span>

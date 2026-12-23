@@ -385,7 +385,7 @@ export default function Tickets() {
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-muted-foreground">{job?.status === "failed" ? t("ai.tk.a_failed") : t("ai.tk.a_none")}</p>
                             <Button size="sm" disabled={analysing} onClick={() => void analyse([missedOpen.call])}>
-                              <Sparkles className="mr-1.5 h-3.5 w-3.5" />{t("ai.tk.a_run")}
+{t("ai.tk.a_run")}
                             </Button>
                           </div>
                         );

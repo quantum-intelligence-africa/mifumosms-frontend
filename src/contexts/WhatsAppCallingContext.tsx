@@ -140,9 +140,9 @@ export function WhatsAppCallingProvider({ children }: { children: ReactNode }) {
       if (audioRef.current) { audioRef.current.srcObject = e.streams[0] ?? new MediaStream([e.track]); void audioRef.current.play().catch(() => { /* needs a click: the Answer click already counts */ }); }
     };
     pc.onconnectionstatechange = () => {
-      const state = pc.connectionState as MediaState;
+      const state = pc.connectionState;
       if (pcRef.current !== pc) return;
-      patch({ media: state === "closed" ? "new" : state });
+      patch({ media: state === "closed" ? "new" : (state as MediaState) });
     };
     return pc;
   }, [patch]);

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Bell, Check, Trash2, RefreshCw, Settings, ExternalLink } from 'lucide-react';
+import { Bell, Check, Trash2, RefreshCw, Settings, ExternalLink, CreditCard, Megaphone, Wallet, Lock, AlertTriangle, Info, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -72,25 +72,17 @@ const NotificationDropdown = ({ className }: NotificationDropdownProps) => {
   };
 
   const getTypeIcon = (type: string) => {
+    const cls = "h-4 w-4 text-muted-foreground";
     switch (type) {
-      case 'sms_credit':
-        return '💳';
-      case 'campaign':
-        return '📢';
-      case 'billing':
-        return '💰';
-      case 'security':
-        return '🔒';
-      case 'system':
-        return '⚙️';
-      case 'error':
-        return '❌';
-      case 'warning':
-        return '⚠️';
-      case 'info':
-        return 'ℹ️';
-      default:
-        return '📢';
+      case 'sms_credit': return <CreditCard className={cls} />;
+      case 'campaign': return <Megaphone className={cls} />;
+      case 'billing': return <Wallet className={cls} />;
+      case 'security': return <Lock className={cls} />;
+      case 'system': return <Settings className={cls} />;
+      case 'error': return <XCircle className="h-4 w-4 text-destructive" />;
+      case 'warning': return <AlertTriangle className="h-4 w-4 text-warning" />;
+      case 'info': return <Info className={cls} />;
+      default: return <Bell className={cls} />;
     }
   };
 
@@ -168,7 +160,7 @@ const NotificationDropdown = ({ className }: NotificationDropdownProps) => {
                     onClick={() => handleNotificationClick(notification)}
                   >
                     <div className="flex items-start gap-3">
-                      <div className="text-lg flex-shrink-0">
+                      <div className="mt-0.5 flex-shrink-0">
                         {getTypeIcon(notification.notification_type)}
                       </div>
 

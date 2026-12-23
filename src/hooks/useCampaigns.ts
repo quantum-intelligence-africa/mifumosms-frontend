@@ -427,7 +427,7 @@ export const useCampaigns = () => {
           const { name, recipients, timestamp } = JSON.parse(createdSuccessData);
           if (Date.now() - timestamp < 10000) {
             toast({
-              title: "🎉 Campaign created successfully!",
+              title: "Campaign created successfully!",
               description: `Campaign "${name}" has been created with ${recipients} recipients.`,
               duration: 5000,
             });
@@ -446,7 +446,7 @@ export const useCampaigns = () => {
           const { name, timestamp } = JSON.parse(updatedSuccessData);
           if (Date.now() - timestamp < 10000) {
             toast({
-              title: "✅ Campaign updated successfully!",
+              title: "Campaign updated successfully!",
               description: `Campaign "${name}" has been updated.`,
               duration: 5000,
             });
@@ -465,7 +465,7 @@ export const useCampaigns = () => {
           const { name, timestamp } = JSON.parse(startedSuccessData);
           if (Date.now() - timestamp < 10000) {
             toast({
-              title: "🚀 Campaign started successfully!",
+              title: "Campaign started successfully!",
               description: `Campaign "${name}" is now running.`,
               duration: 5000,
             });
@@ -503,7 +503,7 @@ export const useCampaigns = () => {
           const { name, timestamp } = JSON.parse(cancelledSuccessData);
           if (Date.now() - timestamp < 10000) {
             toast({
-              title: "❌ Campaign cancelled successfully!",
+              title: "Campaign cancelled successfully!",
               description: `Campaign "${name}" has been cancelled.`,
               duration: 5000,
             });

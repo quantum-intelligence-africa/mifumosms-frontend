@@ -396,9 +396,7 @@ function EmptyState({ hasFilter, onClear }: EmptyStateProps) {
   const { t } = useLanguage();
   return (
     <div className="rounded-2xl bg-card dark:bg-card/95 border border-border/70 dark:border-border/40 p-8 text-center">
-      <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-        <Bell className="w-7 h-7" strokeWidth={1.8} />
-      </div>
+      <Bell className="w-7 h-7" strokeWidth={1.8} />
       <h3 className="text-[15px] font-semibold text-foreground dark:text-foreground">
         {hasFilter ? t("notifications.page.no_matches_title") : t("notifications.page.all_caught_up_title")}
       </h3>

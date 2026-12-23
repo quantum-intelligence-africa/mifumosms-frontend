@@ -593,10 +593,17 @@ body{font-family:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,san
 .badge-orange{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;}
 .badge-cyan{background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;}
 
-.senda-nav-item{display:flex;align-items:center;gap:9px;padding:6px 14px;min-height:40px;border-radius:7px;cursor:pointer;transition:background .12s,color .12s;color:var(--muted);font-size:12.5px;font-weight:500;border:none;border-left:4px solid transparent;background:transparent;width:100%;text-align:left;white-space:nowrap;}
+.senda-stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0;}
+.senda-stat-label{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.senda-stat-value{margin-top:6px;font-family:'Schibsted Grotesk','Instrument Sans',system-ui,sans-serif;font-size:24px;font-weight:600;line-height:1.1;letter-spacing:-.01em;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.senda-stat-desc{margin-top:4px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* A group of figures is one ruled panel, like a ledger, not a wall of separate cards. */
+.senda-stat-grid{gap:0!important;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+.senda-stat-grid > .senda-stat{border:none;border-radius:0;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line);}
+.senda-nav-item{display:flex;align-items:center;gap:9px;padding:5px 12px;min-height:34px;border-radius:6px;cursor:pointer;transition:background .12s,color .12s;color:var(--muted);font-size:13px;font-weight:500;border:none;background:transparent;width:100%;text-align:left;white-space:nowrap;}
 .senda-nav-item:hover{background:var(--tint);color:var(--text);}
-.senda-nav-item.active{background:var(--blue);color:#fff;font-weight:600;border-left-color:var(--accent);}
-.senda-nav-item.active:hover{background:var(--blue);color:#fff;}
+.senda-nav-item.active{background:var(--tint);color:var(--text);font-weight:700;}
+.senda-nav-item.active:hover{background:var(--tint);color:var(--text);}
 .senda-nav-icon{width:17px;height:17px;flex-shrink:0;}
 .senda-ops-link{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;color:var(--text);transition:background .15s,border-color .15s,box-shadow .15s;}
 .senda-ops-link:hover{background:var(--tint);border-color:#cbd5e1;box-shadow:0 2px 8px rgba(31,47,77,.06);}
@@ -621,23 +628,15 @@ body{font-family:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,san
     overflow-y:hidden;
     -webkit-overflow-scrolling:touch;
     scroll-snap-type:x mandatory;
-    gap:10px!important;
-    padding-bottom:6px;
+    gap:0!important;
     /* Edge fade hint that more content is to the right */
     mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 24px),transparent 100%);
     -webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 24px),transparent 100%);
   }
   .senda-stat-grid::-webkit-scrollbar{height:4px;}
   .senda-stat-grid::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px;}
-  .senda-stat-grid > .senda-card{
-    flex:0 0 auto!important;
-    width:170px!important;
-    scroll-snap-align:start;
-    padding:12px 12px!important;
-  }
-  .senda-stat-grid > .senda-card > div:first-child{width:32px!important;height:32px!important;border-radius:9px!important;margin-bottom:8px!important;}
-  .senda-stat-grid > .senda-card > div:nth-child(2){font-size:22px!important;}
-  .senda-stat-grid > .senda-card > div:nth-child(3){font-size:9px!important;}
+  .senda-stat-grid > .senda-stat{flex:0 0 auto!important;width:160px!important;scroll-snap-align:start;padding:12px!important;}
+  .senda-stat-grid .senda-stat-value{font-size:20px;}
   /* Chart and table cards: lighter padding on phones */
   .chart-h-responsive{height:180px!important;}
   .senda-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
@@ -773,34 +772,24 @@ function Spinner({ size=20, color='#fff' }) {
 }
 
 // ─── StatCard ─────────────────────────────────────────────────────────────────
-function StatCard({ title, value, desc, icon: Icon, accent, sparkline, sparkKey = 'count' }) {
+function StatCard({ title, value, desc, sparkline, sparkKey = 'count' }) {
   // Per /analytics/summary docs: tiles only carry value/label/description.
   // Trends come from the 12-month `series.*` arrays — pass them as `sparkline` to
   // render a small inline area chart at the bottom of the tile.
   const hasSpark = Array.isArray(sparkline) && sparkline.length > 1
     && sparkline.some(d => Number(d?.[sparkKey] || 0) > 0);
-  const sparkId = `spark-${(title || 'k').replace(/[^a-z0-9]/gi, '')}`;
+  // A figure, not a card: the label says what it is, the number is the content. No icon and no colour per tile:
+  // twelve differently coloured icons told the reader nothing the labels did not already say.
   return (
-    <div className="senda-card" style={{padding:'16px 18px',transition:'border-color .15s,box-shadow .15s',cursor:'default'}}>
-      <div style={{width:40,height:40,borderRadius:11,background:`${accent}14`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginBottom:12}}>
-        {Icon ? <Icon size={19} style={{width:19,height:19,color:accent}} strokeWidth={2.2}/> : null}
-      </div>
-      <div style={{fontSize:26,fontWeight:600,color:'var(--text)',letterSpacing:'-.5px',lineHeight:1.05}}>{value}</div>
-      <div style={{marginTop:6,fontSize:12,fontWeight:600,color:'var(--muted)'}}>{title}</div>
-      {desc && (
-        <div style={{marginTop:4,fontSize:12,color:'#64748b',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{desc}</div>
-      )}
+    <div className="senda-stat">
+      <div className="senda-stat-label">{title}</div>
+      <div className="senda-stat-value">{value}</div>
+      {desc && <div className="senda-stat-desc" title={typeof desc === 'string' ? desc : undefined}>{desc}</div>}
       {hasSpark && (
-        <div style={{height:32,marginTop:8,marginLeft:-6,marginRight:-6}}>
+        <div style={{height:28,marginTop:8}}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={sparkline} margin={{top:2,right:2,left:2,bottom:0}}>
-              <defs>
-                <linearGradient id={sparkId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%"   stopColor={accent} stopOpacity={0.45}/>
-                  <stop offset="100%" stopColor={accent} stopOpacity={0.02}/>
-                </linearGradient>
-              </defs>
-              <Area type="monotone" dataKey={sparkKey} stroke={accent} strokeWidth={1.5} fill={`url(#${sparkId})`} dot={false} isAnimationActive={false}/>
+            <AreaChart data={sparkline} margin={{top:2,right:0,left:0,bottom:0}}>
+              <Area type="monotone" dataKey={sparkKey} stroke={BRAND} strokeWidth={1.5} fill="none" dot={false} isAnimationActive={false}/>
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -1597,11 +1586,8 @@ function TransactionsTab() {
           { label:'Manual Total',       value: fmtTzs(totals.manual_total),                                                                accent: ORANGE,  Icon: AlertTriangle  },
           { label:'Automated Total',    value: fmtTzs(totals.automated_total),                                                             accent: BRAND,   Icon: Zap            },
         ].map(c => (
-          <div key={c.label} className="senda-card" style={{padding:'14px 16px',borderLeft:`3px solid ${c.accent}`}}>
+          <div key={c.label} className="senda-card" style={{padding:'14px 16px'}}>
             <div style={{display:'flex',gap:10,alignItems:'center'}}>
-              <div style={{width:36,height:36,borderRadius:10,background:`${c.accent}18`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                <c.Icon size={17} strokeWidth={2.2} color={c.accent}/>
-              </div>
               <div style={{minWidth:0}}>
                 <div style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.3px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.value}</div>
                 <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:3}}>{c.label}</div>
@@ -2449,7 +2435,7 @@ function SenderIdsTab() {
         </div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
           {Object.entries(STATUS_META).map(([k,v])=>(
-            <div key={k} className="senda-card" style={{padding:'10px 12px',cursor:'pointer',borderLeft:`3px solid ${v.color}`,transition:'transform .15s'}}
+            <div key={k} className="senda-card" style={{padding:'10px 12px',cursor:'pointer',transition:'transform .15s'}}
               onClick={()=>setFilter(k)}
               onMouseEnter={e=>e.currentTarget.style.transform='translateY(-1px)'}
               onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
@@ -2832,11 +2818,6 @@ function TextifySenderNameModal({ onClose, onSaved, editing }) {
           maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
 
         <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
-          <div style={{width:42,height:42,borderRadius:12,flexShrink:0,
-            background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:'0 1px 3px rgba(16,24,40,.14)',
-            display:'flex',alignItems:'center',justifyContent:'center'}}>
-            <Send size={19} strokeWidth={2.3} color="#fff"/>
-          </div>
           <div style={{flex:1,minWidth:0}}>
             <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit sender name' : 'Request sender name'}</h3>
             <p style={{fontSize:12,color:'#64748b',marginTop:1}}>{editing ? 'Updates this name directly on Textify' : 'Submits a new name request to Textify'}</p>
@@ -4841,7 +4822,7 @@ function LoginActivityTab() {
           { label:'Active · Last 30 d',  value: recencySummary.active_last_30_days,     color: CYAN   },
           { label:'Inactive · 30+ d',    value: recencySummary.inactive_30_days_or_more,color: ORANGE },
         ].map(k => (
-          <div key={k.label} className="senda-card" style={{padding:'14px 16px',borderLeft:`3px solid ${k.color}`}}>
+          <div key={k.label} className="senda-card" style={{padding:'14px 16px'}}>
             <div style={{fontSize:22,fontWeight:700,color:'#0f172a',letterSpacing:'-.4px',lineHeight:1}}>
               {k.value != null ? Number(k.value).toLocaleString() : '—'}
             </div>
@@ -5381,7 +5362,7 @@ function PackagesTab() {
       title={onClick ? (isOpen ? 'Click to collapse details' : 'Click to see purchases for this package') : undefined}
       style={{
         padding: 18,
-        borderTop: `3px solid ${accent}`,
+       
         position: 'relative',
         opacity: p.active === false ? 0.55 : 1,
         cursor: onClick ? 'pointer' : 'default',
@@ -5484,7 +5465,7 @@ function PackagesTab() {
             accent: CYAN,
           },
         ].map(k => (
-          <div key={k.label} className="senda-card" style={{padding:'14px 16px',borderLeft:`3px solid ${k.accent}`}}>
+          <div key={k.label} className="senda-card" style={{padding:'14px 16px'}}>
             <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{k.value}</div>
             <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:3}}>{k.label}</div>
           </div>
@@ -5495,12 +5476,9 @@ function PackagesTab() {
       <div className="senda-card" style={{
         display:'flex', alignItems:'center', justifyContent:'space-between', gap:14, flexWrap:'wrap',
         padding:'14px 18px', marginBottom:20,
-        borderLeft:`3px solid ${CYAN}`,
+       
       }}>
         <div style={{display:'flex',alignItems:'center',gap:14,minWidth:0}}>
-          <div style={{width:42,height:42,borderRadius:11,background:`${CYAN}18`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-            <Tag size={20} strokeWidth={2.2} color={CYAN}/>
-          </div>
           <div style={{minWidth:0}}>
             <div style={{fontSize:13,fontWeight:700,color:'#0f172a',letterSpacing:'.01em'}}>Sender ID Registration Fee</div>
             <div style={{fontSize:12,color:'#64748b',marginTop:2,lineHeight:1.4}}>
@@ -5686,7 +5664,7 @@ function PackagesTab() {
               { label:'Avg Deal Size',     value: compactNumber(custAvg) + ' TZS',            accent: BRAND   },
               { label:'Largest Deal',      value: compactNumber(custMax) + ' TZS',            accent: ORANGE  },
             ].map(k=>(
-              <div key={k.label} className="senda-card" style={{padding:'16px 18px',borderTop:`3px solid ${k.accent}`}}>
+              <div key={k.label} className="senda-card" style={{padding:'16px 18px'}}>
                 <div style={{fontSize:22,fontWeight:700,color:'#0f172a',letterSpacing:'-.5px'}}>{k.value}</div>
                 <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:4}}>{k.label}</div>
               </div>
@@ -5753,7 +5731,7 @@ function PackagesTab() {
               { label:'Revenue (TZS)',     value: compactNumber(senderRev),                      accent: CYAN   },
               { label:'Current Fee',       value: senderFee?.amount != null ? `${Number(senderFee.amount).toLocaleString()} ${senderFee.currency||'TZS'}` : '—', accent: CYAN   },
             ].map(k=>(
-              <div key={k.label} className="senda-card" style={{padding:'16px 18px',borderTop:`3px solid ${k.accent}`}}>
+              <div key={k.label} className="senda-card" style={{padding:'16px 18px'}}>
                 <div style={{fontSize:22,fontWeight:700,color:'#0f172a',letterSpacing:'-.5px'}}>{k.value}</div>
                 <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:4}}>{k.label}</div>
               </div>
@@ -5865,7 +5843,7 @@ function PackageDetailPanel({ pkg, transactions, accent, onClose }) {
   const buyers    = new Set(rows.map(t => t.user_id || t.user_email).filter(Boolean)).size;
 
   const KPI = ({ label, value, color = '#0f172a' }) => (
-    <div style={{padding:'10px 12px', background:'#fff', borderRadius:8, borderLeft:`3px solid ${color}`, boxShadow:'0 1px 2px rgba(15,23,42,.04)'}}>
+    <div style={{padding:'10px 12px', background:'#fff', borderRadius:8, boxShadow:'0 1px 2px rgba(15,23,42,.04)'}}>
       <div style={{fontSize:18, fontWeight:700, color}}>{value}</div>
       <div style={{fontSize:12, fontWeight:700, color:'#64748b', marginTop:3}}>{label}</div>
     </div>
@@ -5875,9 +5853,9 @@ function PackageDetailPanel({ pkg, transactions, accent, onClose }) {
     <div
       style={{
         marginTop:14,
-        background: `linear-gradient(180deg, ${accent}0C 0%, transparent 100%), #f8fafc`,
+        background: '#f8fafc',
         border:`1px solid ${accent}33`,
-        borderTop:`3px solid ${accent}`,
+       
         borderRadius:12,
         overflow:'hidden',
         animation:'pkgPanelDown .22s ease-out',
@@ -6802,9 +6780,6 @@ function PartnersTab() {
         ].map(x=>(
           <div key={x.l} className="senda-card" style={{padding:'12px 14px'}}>
             <div style={{display:'flex',gap:8,alignItems:'center'}}>
-              <div style={{width:32,height:32,borderRadius:8,background:`${x.c}18`,display:'flex',alignItems:'center',justifyContent:'center'}}>
-                <x.Icon size={16} strokeWidth={2.2} color={x.c} />
-              </div>
               <div>
                 <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{x.v}</div>
                 <div style={{fontSize:12,color:'#64748b',fontWeight:700}}>{x.l}</div>
@@ -7768,11 +7743,6 @@ function UserFormModal({ user, onClose, onSaved }) {
           maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
 
         <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
-          <div style={{width:42,height:42,borderRadius:12,flexShrink:0,
-            background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:'0 1px 3px rgba(16,24,40,.14)',
-            display:'flex',alignItems:'center',justifyContent:'center'}}>
-            <UserPlus size={19} strokeWidth={2.3} color="#fff"/>
-          </div>
           <div style={{flex:1,minWidth:0}}>
             <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit user' : 'Add user'}</h3>
             <p style={{fontSize:12,color:'#64748b',marginTop:1}}>{editing ? `Editing ${user.id}` : 'Create a new account'}</p>
@@ -8534,11 +8504,6 @@ function PushBroadcastModal({ onClose, onSent, editing }) {
 
         {/* Header */}
         <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
-          <div style={{width:42,height:42,borderRadius:12,flexShrink:0,
-            background:`linear-gradient(135deg,${BRAND},${BRAND2})`,boxShadow:'0 1px 3px rgba(16,24,40,.14)',
-            display:'flex',alignItems:'center',justifyContent:'center'}}>
-            <Bell size={19} strokeWidth={2.3} color="#fff"/>
-          </div>
           <div style={{flex:1,minWidth:0}}>
             <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit schedule' : 'New push'}</h3>
             <p style={{fontSize:12,color:'#64748b',marginTop:1}}>{subtitle}</p>
@@ -9000,9 +8965,6 @@ function DefaultWhatsAppCredentials() {
   return (
     <div className="senda-card" style={{ padding: 22, marginBottom: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }} onClick={() => setOpen(o => !o)}>
-        <div style={{ width: 36, height: 36, borderRadius: 10, background: '#ecfdf5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <MessageSquare size={16} strokeWidth={2} color={GREEN} />
-        </div>
         <div style={{ flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <h3 style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', margin: 0 }}>Platform Default WhatsApp Credentials</h3>
@@ -9285,9 +9247,6 @@ function SenderApprovalSmsSettings() {
         <div>
           <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
           <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Sender Approval SMS</h3>
-        </div>
-        <div style={{width:36,height:36,borderRadius:10,background:'#eff6ff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          <Bell size={16} strokeWidth={2} color={BRAND}/>
         </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
@@ -10409,7 +10368,7 @@ function SmsBySenderSummary() {
               {auditPanel}
               {bLoading ? <LoadingState/> : bError ? <ErrorState message={bError} onRetry={refreshBatches}/> :
                batches.length === 0 ? (
-                 <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No failed batches for this sender. 🎉</div>
+                 <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No failed batches for this sender.</div>
                ) : batches.map(b => (
                 <div key={b.message_id} className="senda-card" style={{padding:14,marginBottom:12,...(selected.has(b.message_id) ? {outline:`2px solid ${BRAND}`} : {})}}>
                   <div style={{display:'flex',justifyContent:'space-between',gap:10,marginBottom:8,flexWrap:'wrap'}}>
@@ -10813,7 +10772,7 @@ function SmsBySenderTab() {
                     <div style={{marginTop:8,fontSize:12,color:'#b91c1c'}}>Provider code: <b style={{fontFamily:'monospace'}}>{detail.error_code}</b></div>
                   ) : null}
                   {detail.hint ? (
-                    <div style={{marginTop:8,paddingTop:8,borderTop:'1px dashed #fecaca',fontSize:12.5,color:'#92400e'}}>💡 {detail.hint}</div>
+                    <div style={{marginTop:8,paddingTop:8,borderTop:'1px dashed #fecaca',fontSize:12.5,color:'#92400e'}}>{detail.hint}</div>
                   ) : null}
                 </div>
               ) : detail.status === 'failed' ? (
@@ -12787,7 +12746,7 @@ function SmsIntelligenceTab() {
                   <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={()=>viewSegmentClients(s)} style={{ height:28, fontSize:12 }}>View Clients</button>
                 </div>
                 {s.opportunity_title && (
-                  <div style={{ marginTop:10, fontSize:12, color:BRAND, fontWeight:600 }}>💡 {s.opportunity_title}</div>
+                  <div style={{ marginTop:10, fontSize:12, color:BRAND, fontWeight:600 }}>{s.opportunity_title}</div>
                 )}
               </div>
             ))}
@@ -13113,9 +13072,6 @@ function LowCreditWarningSettings() {
           <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
           <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Low SMS Credit Warning</h3>
         </div>
-        <div style={{width:36,height:36,borderRadius:10,background:'#fef2f2',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          <AlertTriangle size={16} strokeWidth={2} color={RED}/>
-        </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
         Warn <strong>any tenant</strong> — direct customers and partner/white-label clients alike —
@@ -13423,9 +13379,6 @@ function PendingPaymentReminderSettingsCard() {
           <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
           <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Pending Payment Reminder</h3>
         </div>
-        <div style={{width:36,height:36,borderRadius:10,background:'#eff6ff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          <CreditCard size={16} strokeWidth={2} color={BRAND}/>
-        </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
         Sent (SMS, from the platform's <strong>SENDA</strong> sender ID) to a customer who started a
@@ -13630,9 +13583,6 @@ function SenderIdNudgeSettingsCard() {
         <div>
           <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
           <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Register Sender ID Nudge</h3>
-        </div>
-        <div style={{width:36,height:36,borderRadius:10,background:'#ecfeff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          <Tag size={16} strokeWidth={2} color={CYAN}/>
         </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
@@ -13971,9 +13921,6 @@ function FreeCreditExpirySettings() {
           <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
           <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Free Credit Expiry</h3>
         </div>
-        <div style={{width:36,height:36,borderRadius:10,background:'#eff6ff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          <Gift size={16} strokeWidth={2} color={BRAND}/>
-        </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
         Direct customers get a one-time 200-credit free SMS grant, but only once they have
@@ -14204,7 +14151,6 @@ function FreePoolDialog({ partner, onClose, onDone }) {
     <div onClick={onClose} style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'24px 16px',overflowY:'auto'}}>
       <div onClick={e=>e.stopPropagation()} className="senda-fade-up" style={{width:'100%',maxWidth:440,margin:'auto',background:'#fff',borderRadius:12,boxShadow:'0 24px 70px rgba(15,23,42,.28)',overflow:'hidden'}}>
         <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0'}}>
-          <div style={{width:42,height:42,borderRadius:12,background:`linear-gradient(135deg,${BRAND},${BRAND2})`,display:'flex',alignItems:'center',justifyContent:'center'}}><Gift size={19} color="#fff"/></div>
           <div style={{flex:1,minWidth:0}}>
             <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a'}}>Free SMS pool</h3>
             <p style={{fontSize:12,color:'#64748b',marginTop:1}}>{partner.name}</p>
@@ -22618,9 +22564,6 @@ function OperationsTab() {
                 <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>{l.kind}</p>
                 <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>{l.title}</h3>
               </div>
-              <div style={{width:36,height:36,borderRadius:10,background:'#eff6ff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                <Globe size={16} strokeWidth={2} color={BRAND}/>
-              </div>
             </div>
             <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:0,flex:1}}>{l.desc}</p>
             <div style={{borderTop:'1px solid #f1f5f9',paddingTop:12}}>
@@ -24053,9 +23996,6 @@ function SmsBroadcastTab() {
             {/* Nothing to show yet: say what this side is for instead of leaving it blank */}
             {!progress && !stats && (
               <div className="senda-card" style={{ padding:'28px 24px', background:'#fff', border:'1.5px dashed #dbe3ee' }}>
-                <div style={{ width:44, height:44, borderRadius:12, background:`${BRAND}12`, display:'flex', alignItems:'center', justifyContent:'center', marginBottom:14 }}>
-                  <Users size={22} color={BRAND} strokeWidth={2}/>
-                </div>
                 <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a', margin:0 }}>Who will receive this?</h3>
                 <p style={{ fontSize:13, color:'#64748b', margin:'6px 0 16px', lineHeight:1.55 }}>
                   Choose your audience and write the message, then click <b>Preview recipients</b>. You will see here:
@@ -24076,7 +24016,7 @@ function SmsBroadcastTab() {
                 </div>
                 <div style={{ height:10, borderRadius:99, background:'#e2e8f0', overflow:'hidden' }}>
                   <div style={{ width:`${progress.progress_pct||0}%`, height:'100%', borderRadius:99,
-                    background:`linear-gradient(90deg,${BRAND},${BRAND2})`, transition:'width .4s' }}/>
+                    background:BRAND, transition:'width .4s' }}/>
                 </div>
                 <div style={{ fontSize:12, color:'#64748b', marginTop:6 }}>
                   {progress.processed||0} / {progress.total_planned||0} processed ({progress.progress_pct||0}%)
@@ -25860,10 +25800,8 @@ function Sidebar({ active, setActive, onLogout, mode }) {
       onClick={()=>setActive(n.id)}
       title={collapsed?n.label:''}
       style={{justifyContent:collapsed?'center':'flex-start'}}>
-      {/* MBT nav icon tile: 24×24. Transparent at rest (keeps the white sidebar crisp); turns white with a dark glyph when active. */}
-      <span style={{width:24,height:24,borderRadius:6,flexShrink:0,display:'inline-flex',alignItems:'center',justifyContent:'center',background:isActive?'#fff':'transparent'}}>
-        <n.Icon size={14} strokeWidth={2.2} color={isActive?'var(--blue)':'var(--muted)'} />
-      </span>
+      {/* Words carry the navigation. Icons appear only when the sidebar is collapsed and there is no room for words. */}
+      {collapsed && <n.Icon size={17} strokeWidth={1.8} color={isActive?'var(--accent)':'var(--muted)'} aria-hidden="true" />}
       {!collapsed && <span>{n.label}</span>}
       {n.id === 'analysisalerts' && alertCount > 0 && (
         <span title={`${alertCount} open alert(s)`} style={{marginLeft:collapsed?0:'auto',background:'var(--red)',color:'#fff',fontSize:12,fontWeight:700,borderRadius:999,padding:'1px 6px',minWidth:16,textAlign:'center'}}>{alertCount}</span>
@@ -25888,19 +25826,16 @@ function Sidebar({ active, setActive, onLogout, mode }) {
       width:w, flexShrink:0, height:'100vh', position:'sticky', top:0,
       background:'#fff', borderRight:'1px solid #e2e8f0',
       display:'flex', flexDirection:'column', transition:'width .25s ease',
-      boxShadow:'1px 0 4px rgba(0,0,0,.04)', overflow:'hidden', zIndex:100,
+      overflow:'hidden', zIndex:100,
     }}>
       {/* Logo */}
       <div style={{height:64, display:'flex', alignItems:'center', justifyContent:collapsed?'center':'flex-start',
         padding:collapsed?'0':'0 16px', borderBottom:'1px solid #f1f5f9', flexShrink:0}}>
-        <div style={{width:36,height:36,borderRadius:10,background:`linear-gradient(135deg,${BRAND},${BRAND2})`,
-          display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          <Mail size={18} strokeWidth={2.4} color="#fff" />
-        </div>
+        <img src="/favicon.svg" alt="" width={30} height={30} style={{flexShrink:0,display:'block'}}/>
         {!collapsed && (
           <div style={{marginLeft:10}}>
             <div style={{fontSize:17,fontWeight:800,color:'#0f172a',letterSpacing:'-.3px'}}>SENDA</div>
-            <div style={{fontSize:12,color:'#64748b',fontWeight:600}}>Admin Portal</div>
+            <div style={{fontSize:12,color:'#64748b',fontWeight:500}}>Admin</div>
           </div>
         )}
       </div>
@@ -25914,7 +25849,7 @@ function Sidebar({ active, setActive, onLogout, mode }) {
             {navState.hits.map(n => (
               <button key={n.id} className={`senda-nav-item${active===n.id?' active':''}`} onClick={() => { setActive(n.id); navState.setQuery(''); }}
                 style={{justifyContent:'flex-start'}}>
-                <n.Icon className="senda-nav-icon" strokeWidth={2.2} /><span>{n.label}</span>
+                <span>{n.label}</span>
               </button>
             ))}
           </div>
@@ -25937,9 +25872,9 @@ function Sidebar({ active, setActive, onLogout, mode }) {
       <div style={{padding:'10px 8px',borderTop:'1px solid #f1f5f9',flexShrink:0}}>
         <button className="senda-nav-item" onClick={onLogout}
           title={collapsed?'Logout':''}
-          style={{justifyContent:collapsed?'center':'flex-start',color:RED,width:'100%'}}>
-          <LogOut className="senda-nav-icon" strokeWidth={2.2} />
-          {!collapsed && <span>Logout</span>}
+          style={{justifyContent:collapsed?'center':'flex-start',width:'100%'}}>
+          {collapsed && <LogOut className="senda-nav-icon" strokeWidth={1.8} />}
+          {!collapsed && <span>Sign out</span>}
         </button>
       </div>
     </aside>
@@ -26017,9 +25952,6 @@ function LeftDrawerNav({ open, onClose, active, setActive, onLogout, adminInfo }
         {/* brand row */}
         <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 16px', borderBottom:'1px solid #e2e8f0', flexShrink:0}}>
           <div style={{display:'flex', alignItems:'center', gap:10, minWidth:0}}>
-            <div style={{width:34, height:34, borderRadius:9, background:`linear-gradient(135deg,${BRAND},${BRAND2})`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0}}>
-              <Mail size={17} strokeWidth={2.4} color="#fff"/>
-            </div>
             <div style={{minWidth:0}}>
               <div style={{fontSize:13, fontWeight:700, color:'#0f172a', letterSpacing:'.02em', lineHeight:1}}>SENDA</div>
               <div style={{fontSize:12, color:'#64748b', marginTop:3}}>Admin Portal</div>
@@ -26035,7 +25967,7 @@ function LeftDrawerNav({ open, onClose, active, setActive, onLogout, adminInfo }
         {/* admin info */}
         {adminInfo && (
           <div style={{padding:'12px 16px', borderBottom:'1px solid #e2e8f0', display:'flex', alignItems:'center', gap:10, flexShrink:0}}>
-            <div style={{width:34, height:34, borderRadius:'50%', background:`linear-gradient(135deg,${BRAND},${BRAND2})`, display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:700, fontSize:13, flexShrink:0}}>
+            <div style={{width:34, height:34, borderRadius:'50%', background:BRAND, display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:700, fontSize:13, flexShrink:0}}>
               {(adminInfo.name || 'A').charAt(0).toUpperCase()}
             </div>
             <div style={{minWidth:0}}>
@@ -27548,11 +27480,8 @@ function InsightsTab() {
   if (loading) return <LoadingState label="Loading insights…"/>;
 
   const KPI = ({ Icon, label, value, sub, color }) => (
-    <div className="senda-card" style={{padding:'14px 16px',borderTop:`3px solid ${color}`,minHeight:88}}>
+    <div className="senda-card" style={{padding:'14px 16px',minHeight:88}}>
       <div style={{display:'flex',gap:10,alignItems:'flex-start'}}>
-        <div style={{width:34,height:34,borderRadius:9,background:`${color}18`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-          <Icon size={17} strokeWidth={2.2} color={color}/>
-        </div>
         <div style={{minWidth:0,flex:1}}>
           <div style={{fontSize:12,fontWeight:700,color:'#64748b',lineHeight:1.2,marginBottom:4}}>{label}</div>
           <div style={{fontSize:20,fontWeight:700,color:'#0f172a',lineHeight:1,letterSpacing:'-.5px'}}>{value}</div>
@@ -28896,7 +28825,7 @@ function ApprovedSendersView() {
           { label:'Paid · This month', d: paySummary?.this_month },
           { label:'Paid · All time',   d: paySummary?.all_time },
         ].map(c => (
-          <div key={c.label} className="senda-card" style={{padding:'14px 16px',borderLeft:`3px solid ${GREEN}`}}>
+          <div key={c.label} className="senda-card" style={{padding:'14px 16px'}}>
             <div style={{fontSize:19,fontWeight:700,color: (c.d?.amount||0) > 0 ? '#0f172a' : '#94a3b8'}}>
               {Number(c.d?.amount || 0).toLocaleString()}
               <span style={{fontSize:12,fontWeight:600,color:'#64748b',marginLeft:4}}>TZS</span>
@@ -28918,7 +28847,7 @@ function ApprovedSendersView() {
           { label:'Not paid',     value: summaryCards.not_paid,            color: '#64748b' },
           { label:'Pending / Attempted', value: summaryCards.pending_or_attempted, color: AMBER },
         ].map(k => (
-          <div key={k.label} className="senda-card" style={{padding:'14px 16px',borderLeft:`3px solid ${k.color}`}}>
+          <div key={k.label} className="senda-card" style={{padding:'14px 16px'}}>
             <div style={{fontSize:20,fontWeight:700,color:'#0f172a'}}>{Number(k.value || 0).toLocaleString()}</div>
             <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:3}}>{k.label}</div>
           </div>
@@ -29125,10 +29054,6 @@ function MessageComposerModal({ recipients, onClose, onSent }) {
           boxShadow:'0 24px 70px rgba(15,23,42,.28)',display:'flex',flexDirection:'column',maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
         {/* Header */}
         <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
-          <div style={{width:42,height:42,borderRadius:12,flexShrink:0,background:`linear-gradient(135deg,${BRAND},${BRAND2})`,
-            boxShadow:'0 1px 3px rgba(16,24,40,.14)',display:'flex',alignItems:'center',justifyContent:'center'}}>
-            <Send size={18} strokeWidth={2.3} color="#fff"/>
-          </div>
           <div style={{flex:1,minWidth:0}}>
             <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>Message {recipients.length} user{recipients.length>1?'s':''}</h3>
             <p style={{fontSize:12,color:'#64748b',marginTop:1}}>{withPhone} with phone · {withEmail} with email</p>
@@ -31120,12 +31045,8 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
             )}
             <div style={{minWidth:0}}>
               <h2 style={{fontSize:isMobile?14:16,fontWeight:700,color:'#0f172a',lineHeight:1, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}}>
-                <span style={{display:'inline-flex',alignItems:'center',gap:8}}>
-                  {tabLabel?.Icon ? <tabLabel.Icon size={18} strokeWidth={2.2} color={BRAND} /> : null}
-                  <span>{tabLabel?.label}</span>
-                </span>
+                {tabLabel?.label}
               </h2>
-              {!isMobile && <p style={{fontSize:12,color:'#64748b',marginTop:1}}>SENDA Admin Portal</p>}
             </div>
           </div>
           <div style={{display:'flex',alignItems:'center',gap:isMobile?8:12}}>
@@ -31135,7 +31056,7 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
                 <div style={{fontSize:12,color:'#64748b'}}>{adminInfo?.email || ''}</div>
               </div>
             )}
-            <div style={{width:36,height:36,borderRadius:'50%',background:`linear-gradient(135deg,${BRAND},${BRAND2})`,display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:14,flexShrink:0}}>A</div>
+            <div style={{width:36,height:36,borderRadius:'50%',background:BRAND,display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:700,fontSize:14,flexShrink:0}}>A</div>
             {isMobile && (
               <button className="senda-btn senda-btn-sm senda-btn-danger" onClick={onLogout} style={{padding:'0 10px',height:32}}>
                 <LogOut size={16} strokeWidth={2.2} />

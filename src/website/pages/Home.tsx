@@ -64,7 +64,7 @@ function Hero() {
   return (
     <section className="bg-white px-3 pb-4 pt-4 sm:px-5 sm:pb-6" aria-labelledby="hero-title">
       {/* Same soft gradient as the Call Center panel, as a rounded hero canvas. */}
-      <div className="relative mx-auto max-w-[1320px] overflow-hidden rounded-[32px] bg-[radial-gradient(120%_120%_at_0%_0%,#DCE8FF_0%,#EEF3FF_35%,#F7F1FB_70%,#FDF2F4_100%)]">
+      <div className="relative mx-auto max-w-[1320px] overflow-hidden rounded-2xl bg-[#EEF3FB]">
       <div className="relative mx-auto flex max-w-6xl flex-col items-center px-4 pb-14 pt-12 text-center sm:px-6 lg:pb-20 lg:pt-16">
         <div className="min-w-0">
           {/* Two lines on desktop: one sentence per line. */}
@@ -126,46 +126,31 @@ function Hero() {
 function ProductsOverview() {
   const { tr } = useSiteLang();
   const { PRODUCTS } = useContent();
-  const icons = { sms: MessageSquare, whatsapp: MessageCircle, calls: PhoneCall };
   return (
     <Section grey labelledBy="products-title">
       <Reveal>
         <H2 id="products-title">{tr("Everything your customers use to reach you", "Kila njia wateja wanayotumia kukufikia")}</H2>
       </Reveal>
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
-        {PRODUCTS.map((p, i) => {
-          const Icon = icons[p.key];
-          return (
-            <Reveal key={p.key} delay={i * 80} className="flex">
-              <Link
-                to={p.to}
-                className={cn(
-                  "group flex w-full flex-col rounded-2xl border border-[#E3E7EE] bg-white p-6 transition-shadow hover:shadow-lg hover:shadow-[#0B1B3F]/[0.06]",
-                  focusRing,
-                )}
-              >
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
-                  <Icon className="h-6 w-6" aria-hidden />
+      <div className="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3">
+        {PRODUCTS.map((p, i) => (
+          <Reveal key={p.key} delay={i * 80} className="flex">
+            <Link to={p.to} className={cn("group flex w-full flex-col border-t-2 border-[#0B1B3F] pt-5", focusRing)}>
+              <h3 className="text-2xl font-semibold tracking-tight text-[#0B1B3F] group-hover:text-[#0A5CDB]">{p.name}</h3>
+              <p className="mt-2 leading-relaxed text-[#4B5565]">{p.tagline}</p>
+              <ul className="mt-5 flex-1 divide-y divide-[#E3E7EE] border-y border-[#E3E7EE] text-sm text-[#3F4A5A]">
+                {p.points.map((pt) => (
+                  <li key={pt} className="py-2.5">{pt}</li>
+                ))}
+              </ul>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <span className="text-sm font-semibold text-[#0B1B3F]">{p.from}</span>
+                <span className="inline-flex items-center rounded-lg border border-[#0A5CDB] bg-white px-4 py-2 text-sm font-semibold text-[#0A5CDB] transition-colors group-hover:bg-[#0A5CDB] group-hover:text-white">
+                  {tr("Learn more", "Soma zaidi")}
                 </span>
-                <h3 className="mt-5 text-xl font-semibold text-[#0B1B3F]">{p.name}</h3>
-                <p className="mt-2 leading-relaxed text-[#4B5565]">{p.tagline}</p>
-                <ul className="mt-4 flex-1 space-y-2 text-sm text-[#3F4A5A]">
-                  {p.points.map((pt) => (
-                    <li key={pt} className="flex gap-2">
-                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden /> {pt}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-6 flex items-center justify-between border-t border-[#EEF0F4] pt-4">
-                  <span className="text-sm font-semibold text-[#0B1B3F]">{p.from}</span>
-                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#0A5CDB]">
-                    {tr("Learn more", "Soma zaidi")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-          );
-        })}
+              </div>
+            </Link>
+          </Reveal>
+        ))}
       </div>
     </Section>
   );
@@ -207,7 +192,7 @@ function CallCenterPanel() {
     <section className="bg-white" aria-labelledby="cc-panel-title">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <Reveal>
-          <div className="rounded-[32px] bg-[radial-gradient(120%_120%_at_0%_0%,#DCE8FF_0%,#EEF3FF_35%,#F7F1FB_70%,#FDF2F4_100%)] px-6 py-14 text-center sm:px-12 sm:py-20">
+          <div className="rounded-2xl bg-[#EEF3FB] px-6 py-14 text-center sm:px-12 sm:py-20">
             <h2 id="cc-panel-title" className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-[#0B1B3F] sm:text-5xl">
               {tr("Give every customer call a clear next step.", "Kila simu ya mteja ipate hatua inayofuata iliyo wazi.")}
             </h2>
@@ -221,7 +206,7 @@ function CallCenterPanel() {
               <Link
                 to="/products/call-center"
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full bg-[#0B1B3F] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#16295A]",
+                  "inline-flex items-center gap-2 rounded-lg bg-[#0B1B3F] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#16295A]",
                   focusRing,
                 )}
               >
@@ -230,7 +215,7 @@ function CallCenterPanel() {
               <Link
                 to="/#sample-call"
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full border border-[#D5DCE8] bg-white px-6 py-3 font-semibold text-[#0B1B3F] transition-colors hover:bg-[#F5F6F8]",
+                  "inline-flex items-center gap-2 rounded-lg border border-[#D5DCE8] bg-white px-6 py-3 font-semibold text-[#0B1B3F] transition-colors hover:bg-[#F5F6F8]",
                   focusRing,
                 )}
               >
@@ -413,10 +398,8 @@ export function CallToFollowUp() {
 function StepHead({ n, icon: Icon, title }: { n: number; icon: typeof PhoneCall; title: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A5CDB] text-sm font-bold text-white">{n}</span>
-      <h3 className="flex items-center gap-2 text-lg font-semibold text-[#0B1B3F]">
-        <Icon className="h-5 w-5 text-[#0A5CDB]" aria-hidden /> {title}
-      </h3>
+      <span className="font-heading text-2xl font-semibold leading-none tabular-nums text-[#0A5CDB]">{n}</span>
+      <h3 className="text-lg font-semibold text-[#0B1B3F]">{title}</h3>
     </div>
   );
 }
@@ -454,21 +437,15 @@ export function HowItWorks() {
       <Reveal>
         <H2 id="how-title">{tr("From your phone line to your team in three steps", "Kutoka namba yako ya simu hadi kwa timu yako kwa hatua tatu")}</H2>
       </Reveal>
-      <ol className="mt-10 grid gap-5 md:grid-cols-3">
-        {stages.map(({ icon: Icon, title, body }, i) => (
+      <ol className="mt-10 grid gap-x-10 gap-y-8 border-t border-[#C9D3E3] md:grid-cols-3">
+        {stages.map(({ title, body }, i) => (
           <li key={title}>
-            <Reveal delay={i * 80} className="relative h-full rounded-2xl border border-[#E3E7EE] bg-white p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
-                <Icon className="h-6 w-6" aria-hidden />
-              </span>
-              <p className="mt-5 text-xs font-semibold text-[#5B6575]">
-                {tr("Step", "Hatua")} {i + 1}
-              </p>
-              <h3 className="mt-1 text-xl font-semibold text-[#0B1B3F]">{title}</h3>
+            <Reveal delay={i * 80} className="pt-5">
+              <p className="font-heading text-4xl font-semibold leading-none tabular-nums text-[#0A5CDB]" aria-hidden>{i + 1}</p>
+              <h3 className="mt-4 text-xl font-semibold text-[#0B1B3F]">
+                <span className="sr-only">{tr("Step", "Hatua")} {i + 1}: </span>{title}
+              </h3>
               <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
-              {i < stages.length - 1 && (
-                <ArrowRight className="absolute -right-4 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 rounded-full bg-[#F5F6F8] text-[#0A5CDB] md:block" aria-hidden />
-              )}
             </Reveal>
           </li>
         ))}
@@ -597,8 +574,7 @@ export function DemoInvitation({ source = "home" }: { source?: string }) {
     <Section labelledBy="invite-title">
       <Reveal>
         <div className="rounded-3xl border border-[#E3E7EE] bg-[#F5F6F8] px-6 py-12 text-center sm:px-12">
-          <span className="mx-auto mt-4 block h-1 w-12 rounded-full bg-[#0A5CDB]" aria-hidden />
-          <H2 id="invite-title" className="mt-6">
+          <H2 id="invite-title">
             {tr("See how SENDA fits your team.", "Ona jinsi SENDA inavyoifaa timu yako.")}
           </H2>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

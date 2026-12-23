@@ -1496,9 +1496,7 @@ export default function AIAgents() {
               <div className="flex flex-col lg:flex-row">
                 <div className="flex-1 px-3 sm:px-5 pt-3.5 sm:pt-6 pb-3.5 sm:pb-5 lg:py-6 lg:pr-0">
                   <div className="flex items-center gap-2.5 mb-5">
-                    <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40 flex items-center justify-center">
-                      <Bot className="w-[18px] h-[18px] text-primary" strokeWidth={1.8} />
-                    </div>
+                    <Bot className="w-[18px] h-[18px] text-primary" strokeWidth={1.8} />
                     <Badge className="bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary border border-primary/30 dark:border-primary/40 hover:bg-primary/10 dark:hover:bg-primary/20 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
                       {t("pages.ai_agents.hero.badge_early_access" as any)}
                     </Badge>
@@ -1662,9 +1660,7 @@ export default function AIAgents() {
                   <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                        <div className="w-7 h-7 rounded-xl bg-emerald-600/10 dark:bg-emerald-400/20 border border-emerald-200 dark:border-emerald-400/40 flex items-center justify-center flex-shrink-0">
-                          <BrainCircuit className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={1.8} />
-                        </div>
+                        <BrainCircuit className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={1.8} />
                         <Badge className="bg-emerald-600/10 dark:bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/40 hover:bg-emerald-600/15 dark:hover:bg-emerald-400/25 text-[9px] font-semibold px-1.5 py-0.5 rounded-full">
                           {t("pages.ai_agents.builder.badge_rapid_ai_builder" as any)}
                         </Badge>
@@ -1831,7 +1827,7 @@ export default function AIAgents() {
                             >
                               {isAiGenerating
                                 ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />{t("pages.ai_agents.wizard.generate.generating" as any)}</>
-                                : <><Wand2 className="w-4 h-4" />{aiGenerateSuccess ? t("pages.ai_agents.wizard.generate.regenerate" as any) : t("pages.ai_agents.wizard.generate.generate_copilot" as any)}</>}
+                                : <>{aiGenerateSuccess ? t("pages.ai_agents.wizard.generate.regenerate" as any) : t("pages.ai_agents.wizard.generate.generate_copilot" as any)}</>}
                             </Button>
                             <Button
                               type="button"
@@ -2414,9 +2410,7 @@ export default function AIAgents() {
                           {/* Agent Creation */}
                           <div className="rounded-xl bg-muted/30 dark:bg-muted/15 p-3">
                             <div className="flex items-center gap-2 mb-2">
-                              <div className="w-7 h-7 rounded-lg bg-blue-600/10 dark:bg-blue-400/20 flex items-center justify-center flex-shrink-0">
-                                <Bot className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" strokeWidth={1.8} />
-                              </div>
+                              <Bot className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" strokeWidth={1.8} />
                               <div>
                                 <p className="text-[9px] sm:text-[10px] font-bold text-foreground dark:text-foreground">{t("pages.ai_agents.setup.copilot_creation.title" as any)}</p>
                                 <p className="text-[8px] sm:text-[9px] text-foreground/60 dark:text-foreground/50">{t("pages.ai_agents.setup.copilot_creation.subtitle" as any)}</p>
@@ -2455,9 +2449,7 @@ export default function AIAgents() {
                           {agentSetup.channel.toLowerCase() === "whatsapp" ? (
                             <div className="rounded-xl bg-emerald-50/40 dark:bg-emerald-900/10 p-3">
                               <div className="flex items-center gap-2 mb-3">
-                                <div className="w-7 h-7 rounded-lg bg-emerald-600/10 dark:bg-emerald-400/20 flex items-center justify-center flex-shrink-0">
-                                  <MessageCircle className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={2} />
-                                </div>
+                                <MessageCircle className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={2} />
                                 <div>
                                   <p className="text-[9px] sm:text-[10px] font-bold text-foreground dark:text-foreground">{t("pages.ai_agents.whatsapp.title" as any)}</p>
                                   <p className="text-[8px] sm:text-[9px] text-foreground/60 dark:text-foreground/50">{waProvider === "ghala" ? t("pages.ai_agents.whatsapp.step_ghala" as any) : t("pages.ai_agents.whatsapp.step_meta_cloud_api" as any)}</p>
@@ -2662,9 +2654,7 @@ export default function AIAgents() {
 
                           {/* Template Overview */}
                           <div className="rounded-2xl border border-border dark:border-border/60 p-3 bg-blue-600/5 dark:bg-blue-400/10">                            <div className="flex items-center gap-2 mb-2">
-                              <div className="w-7 h-7 rounded-lg bg-blue-600/10 dark:bg-blue-400/20 flex items-center justify-center flex-shrink-0">
-                                <ChevronRight className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" strokeWidth={2} />
-                              </div>
+                              <ChevronRight className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" strokeWidth={2} />
                               <div>
                                 <p className="text-[9px] sm:text-[10px] font-bold text-foreground dark:text-foreground">{t("pages.ai_agents.setup.template_overview.title" as any)}</p>
                                 <p className="text-[8px] sm:text-[9px] text-foreground/60 dark:text-foreground/50">{t("pages.ai_agents.setup.template_overview.subtitle" as any)}</p>
@@ -2895,9 +2885,7 @@ export default function AIAgents() {
                             {/* Flow Contract — hidden from regular users (dev-only) */}
                             <div className="hidden rounded-xl bg-muted/30 dark:bg-muted/15 p-3">
                               <div className="flex items-center gap-2 mb-2">
-                                <div className="w-7 h-7 rounded-lg bg-blue-600/10 dark:bg-blue-400/20 flex items-center justify-center flex-shrink-0">
-                                  <Code className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" strokeWidth={1.8} />
-                                </div>
+                                <Code className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" strokeWidth={1.8} />
                                 <div>
                                   <p className="text-[9px] sm:text-[10px] font-bold text-foreground dark:text-foreground">{t("pg.AIAgents.0933")}</p>
                                   <p className="text-[8px] sm:text-[9px] text-foreground/60 dark:text-foreground/50">{t("pg.AIAgents.0934")}</p>
@@ -2913,9 +2901,7 @@ export default function AIAgents() {
                             {/* Validation */}
                             <div className="rounded-xl bg-muted/30 dark:bg-muted/15 p-3">
                               <div className="flex items-center gap-2 mb-2">
-                                <div className="w-7 h-7 rounded-lg bg-emerald-600/10 dark:bg-emerald-400/20 flex items-center justify-center flex-shrink-0">
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={2} />
-                                </div>
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={2} />
                                 <div>
                                   <p className="text-[9px] sm:text-[10px] font-bold text-foreground dark:text-foreground">{t("pages.ai_agents.validation.title" as any)}</p>
                                   <p className="text-[8px] sm:text-[9px] text-foreground/60 dark:text-foreground/50">{t("pages.ai_agents.validation.subtitle" as any)}</p>
@@ -2933,7 +2919,7 @@ export default function AIAgents() {
                                   <div key={error} className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[9px] text-rose-700 font-medium">✗ {translateValidationError(error, t)}</div>
                                 ))}
                                 {validation.warnings.map((warning) => (
-                                  <div key={warning} className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[9px] text-amber-700 font-medium">⚠️ {translateValidationWarning(warning, t)}</div>
+                                  <div key={warning} className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[9px] text-amber-700 font-medium">{translateValidationWarning(warning, t)}</div>
                                 ))}
                                 {validation.errors.length === 0 && validation.warnings.length === 0 ? (
                                   <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[9px] text-emerald-700 font-medium">{t("pages.ai_agents.validation.no_issues" as any)}</div>
@@ -2962,9 +2948,7 @@ export default function AIAgents() {
                           {/* Header row */}
                           <div className="w-full flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <div className="w-7 h-7 rounded-lg bg-[#25D366]/10 flex items-center justify-center flex-shrink-0">
-                                <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" strokeWidth={1.8} />
-                              </div>
+                              <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" strokeWidth={1.8} />
                               <div>
                                 <p className="text-[9px] sm:text-[10px] font-bold text-foreground dark:text-foreground">{t("pages.ai_agents.preview.live_whatsapp_preview" as any)}</p>
                                 <p className="text-[8px] sm:text-[9px] text-foreground/60 dark:text-foreground/50">{t("pages.ai_agents.preview.tap_option_hint" as any)}</p>
@@ -3181,9 +3165,7 @@ export default function AIAgents() {
                           {/* Backend Response — hidden from regular users (dev-only) */}
                           <div className="hidden rounded-xl bg-muted/30 dark:bg-muted/15 p-4 sm:p-5 md:p-6">
                             <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-5">
-                              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-600/10 dark:bg-slate-400/20 flex items-center justify-center">
-                                <Code className="w-5 h-5 sm:w-6 sm:h-6 text-slate-700 dark:text-slate-400" strokeWidth={1.8} />
-                              </div>
+                              <Code className="w-5 h-5 sm:w-6 sm:h-6 text-slate-700 dark:text-slate-400" strokeWidth={1.8} />
                               <div>
                                 <p className="text-xs sm:text-sm font-bold text-foreground dark:text-foreground">{t("pg.AIAgents.0937")}</p>
                                 <p className="mt-0.5 text-xs sm:text-[13px] text-foreground/60 dark:text-foreground/50">{t("pg.AIAgents.0938")}</p>

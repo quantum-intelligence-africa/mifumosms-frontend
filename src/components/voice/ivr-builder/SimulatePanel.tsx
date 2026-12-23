@@ -22,6 +22,20 @@ interface SimulatePanelProps {
 
 const DTMF_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
 
+/** The browser speech-to-text object, as far as this panel uses it (no lib type ships for it). */
+interface BrowserSpeechRecognition {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
 export function SimulatePanel({ flowId, open, onOpenChange, onPathChange }: SimulatePanelProps) {
   const { t } = useLanguage();
   const sim = useIvrSimulate(flowId);
@@ -32,7 +46,7 @@ export function SimulatePanel({ flowId, open, onOpenChange, onPathChange }: Simu
   const transcriptEndRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
   const spokenEntryIdsRef = useRef(new Set<string>());
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
 
   useEffect(() => {
     if (open && !startedRef.current) {
@@ -93,9 +107,11 @@ export function SimulatePanel({ flowId, open, onOpenChange, onPathChange }: Simu
   }, [open]);
 
   const toggleListening = () => {
-    const Recognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
+    const w = window as unknown as {
+      SpeechRecognition?: new () => BrowserSpeechRecognition;
+      webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+    };
+    const Recognition = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Recognition) {
       setSpeechValue("");
       return;

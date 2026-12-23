@@ -160,9 +160,6 @@ export function SampleCallCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
-            <AudioLines className="h-6 w-6" aria-hidden />
-          </span>
           <div>
             <p className="text-lg font-bold text-[#0B1B3F]">{SAMPLE_CALL.title}</p>
             <p className="text-sm text-[#4B5565]">

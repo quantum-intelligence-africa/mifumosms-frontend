@@ -181,9 +181,7 @@ const DeliveryReports = () => {
                           {pagination?.total || 0}
                         </p>
                       </div>
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                        <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500" />
-                      </div>
+                      <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500" />
                     </div>
                   </CardContent>
                 </Card>
@@ -197,9 +195,7 @@ const DeliveryReports = () => {
                           {reports.length}
                         </p>
                       </div>
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-green-500/10 flex items-center justify-center">
-                        <Users className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
-                      </div>
+                      <Users className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
                     </div>
                   </CardContent>
                 </Card>
@@ -213,9 +209,7 @@ const DeliveryReports = () => {
                           {pagination?.page || 1} / {pagination?.pages || 1}
                         </p>
                       </div>
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                        <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500" />
-                      </div>
+                      <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500" />
                     </div>
                   </CardContent>
                 </Card>

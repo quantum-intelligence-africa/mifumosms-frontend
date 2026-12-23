@@ -391,7 +391,6 @@ function PromptLibraryField({
           </SelectItem>
           {(prompts ?? []).map((p) => (
             <SelectItem key={p.id} value={p.id} className="text-xs">
-              {p.kind === "audio" ? "🔊 " : "📝 "}
               {p.name}
             </SelectItem>
           ))}
@@ -482,12 +481,12 @@ function AudioPromptField({ fieldId, label, helpText, value, onChange }: {
         <SelectContent>
           <SelectItem value={TYPE_MANUALLY} className="text-xs">{t("pg.NodeInspector.0989")}</SelectItem>
           {(prompts ?? []).filter((p) => p.kind === "audio").map((p) => (
-            <SelectItem key={p.id} value={p.id} className="text-xs">🔊 {p.name}</SelectItem>
+            <SelectItem key={p.id} value={p.id} className="text-xs">{p.name}</SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Input
-        value={typeof fieldsValue(value) === "string" ? fieldsValue(value) : ""}
+        value={String(typeof fieldsValue(value) === "string" ? fieldsValue(value) : "")}
         placeholder="https://example.com/salamu.mp3"
         onChange={(event) => onChange({ library_prompt_id: "", audio_url: event.target.value, prompt: "" })}
         className="h-8 text-xs"

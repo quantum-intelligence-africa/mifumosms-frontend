@@ -113,9 +113,7 @@ const SendHub = () => {
                 onClick={() => navigate("/messaging/campaigns")}
                 className="mt-2.5 w-full flex items-center gap-3 rounded-2xl border border-border/70 dark:border-border/50 bg-muted/30 dark:bg-muted/15 p-2.5 text-left active:scale-[0.99] transition-transform"
               >
-                <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">
-                  <BarChart3 className="w-[18px] h-[18px]" strokeWidth={2.2} />
-                </div>
+                <BarChart3 className="w-[18px] h-[18px]" strokeWidth={2.2} />
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-semibold text-foreground dark:text-foreground leading-tight">
                     {t("send_hub.bulk_title")}

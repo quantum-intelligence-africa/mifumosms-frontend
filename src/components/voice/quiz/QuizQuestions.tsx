@@ -223,7 +223,7 @@ export function QuizQuestions({ assistantId, assistantModelLabel }: { assistantI
           </SelectContent>
         </Select>
         <div className="ml-auto flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => setShowGen(true)}><Sparkles className="mr-1.5 h-4 w-4" />{tr("Generate questions with AI", "Tengeneza maswali kwa AI")}</Button>
+          <Button size="sm" variant="outline" onClick={() => setShowGen(true)}>{tr("Generate questions with AI", "Tengeneza maswali kwa AI")}</Button>
           <Button size="sm" onClick={() => setShowCreate(true)}><Plus className="mr-1.5 h-4 w-4" />{tr("Add question", "Ongeza swali")}</Button>
         </div>
       </div>
@@ -231,7 +231,6 @@ export function QuizQuestions({ assistantId, assistantModelLabel }: { assistantI
       {activeJob && (
         <Card className="border-primary/40 bg-primary/5">
           <CardContent className="flex items-center gap-3 p-3">
-            <Sparkles className={`h-4 w-4 shrink-0 text-primary ${activeJob.status === "queued" || activeJob.status === "running" ? "animate-pulse" : ""}`} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">
                 {activeJob.status === "done" ? tr(`Generated ${activeJob.created} questions`, `Yametengenezwa maswali ${activeJob.created}`)
@@ -310,7 +309,7 @@ export function QuizQuestions({ assistantId, assistantModelLabel }: { assistantI
                     <Badge variant={STATUS_VARIANT[q.status] ?? "secondary"} className="capitalize">{q.status.replace("_", " ")}</Badge>
                     <Badge variant="outline" className="capitalize">{q.difficulty}</Badge>
                     <Badge variant="outline">{catName(q)}</Badge>
-                    {q.source === "ai_generated" && <Badge variant="outline" className="gap-1"><Sparkles className="h-3 w-3" />AI</Badge>}
+                    {q.source === "ai_generated" && <Badge variant="outline" className="gap-1">AI</Badge>}
                     {q.accuracy !== null && <span className="text-xs text-muted-foreground">{q.accuracy}% {tr("correct", "sahihi")} ({q.times_asked})</span>}
                   </div>
                   <p className="mt-1.5 text-sm font-medium">{q.text_sw || q.text_en}</p>
@@ -546,7 +545,6 @@ function GenerateDialog({ assistantId, assistantModelLabel, categories, onClose,
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>{tr("Cancel", "Ghairi")}</Button>
           <Button onClick={run} disabled={busy}>
-            <Sparkles className="mr-1.5 h-4 w-4" />
             {busy ? tr("Starting…", "Inaanza…") : tr("Generate in background", "Tengeneza nyuma")}
           </Button>
         </DialogFooter>

@@ -208,42 +208,6 @@ export default function AudioPrompts() {
         setSaving(false);
         return;
       }
-
-      if (mode === "url") {
-        let parsed: URL;
-        try {
-          parsed = new URL(draft.url.trim());
-        } catch {
-          setFormError(t("pg.AudioPrompts.0980"));
-          setSaving(false);
-          return;
-        }
-        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-          setFormError(t("pg.AudioPrompts.0981"));
-          setSaving(false);
-          return;
-        }
-        const res = editing
-          ? await voiceApi.patch<AudioPrompt>(`/voice/ivr/prompts/${editing.id}/`, {
-              name: draft.name.trim(),
-              kind: "audio",
-              external_url: draft.url.trim(),
-            })
-          : await voiceApi.post<AudioPrompt>("/voice/ivr/prompts/", {
-              name: draft.name.trim(),
-              kind: "audio",
-              external_url: draft.url.trim(),
-            });
-        setSaving(false);
-        if (!res.success) {
-          setFormError(res.error || "Imeshindikana kuhifadhi kiungo.");
-          return;
-        }
-        setOpen(false);
-        toast({ title: editing ? "Kiungo kimesasishwa" : "Kiungo kimeongezwa", description: draft.name });
-        load();
-        return;
-      }
       const body = { name: draft.name.trim(), kind: "text", text: draft.text.trim(), voice: draft.voice };
       const res = editing
         ? await voiceApi.patch<AudioPrompt>(`/voice/ivr/prompts/${editing.id}/`, body)
@@ -255,6 +219,42 @@ export default function AudioPrompts() {
       }
       setOpen(false);
       toast({ title: editing ? t("voice.audio_prompts.updated_toast") : t("voice.audio_prompts.added_toast"), description: draft.name });
+      load();
+      return;
+    }
+
+    if (mode === "url") {
+      let parsed: URL;
+      try {
+        parsed = new URL(draft.url.trim());
+      } catch {
+        setFormError(t("pg.AudioPrompts.0980"));
+        setSaving(false);
+        return;
+      }
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        setFormError(t("pg.AudioPrompts.0981"));
+        setSaving(false);
+        return;
+      }
+      const res = editing
+        ? await voiceApi.patch<AudioPrompt>(`/voice/ivr/prompts/${editing.id}/`, {
+            name: draft.name.trim(),
+            kind: "audio",
+            external_url: draft.url.trim(),
+          })
+        : await voiceApi.post<AudioPrompt>("/voice/ivr/prompts/", {
+            name: draft.name.trim(),
+            kind: "audio",
+            external_url: draft.url.trim(),
+          });
+      setSaving(false);
+      if (!res.success) {
+        setFormError(res.error || "Imeshindikana kuhifadhi kiungo.");
+        return;
+      }
+      setOpen(false);
+      toast({ title: editing ? "Kiungo kimesasishwa" : "Kiungo kimeongezwa", description: draft.name });
       load();
       return;
     }

@@ -436,9 +436,7 @@ function ContactsBody({
           onClick={() => navigate("/messaging/contacts?action=import")}
           className="w-full flex items-center gap-3 rounded-2xl border border-primary/20 dark:border-primary/30 bg-primary/[0.04] dark:bg-primary/10 px-3.5 py-2.5 text-left active:scale-[0.99] transition-transform"
         >
-          <div className="w-10 h-10 rounded-xl bg-primary/15 dark:bg-primary/20 text-primary flex items-center justify-center flex-shrink-0">
-            <Smartphone className="w-5 h-5" strokeWidth={2.2} />
-          </div>
+          <Smartphone className="w-5 h-5" strokeWidth={2.2} />
           <div className="flex-1 min-w-0">
             <p className="text-[13px] font-semibold text-foreground leading-tight">{t("dashboard.getting_started.import_from_phone_title")}</p>
             <p className="text-[11.5px] text-foreground/55 leading-snug mt-0.5">
@@ -453,9 +451,7 @@ function ContactsBody({
           onClick={() => navigate("/messaging/contacts?action=create")}
           className="w-full flex items-center gap-3 rounded-2xl border border-primary/20 dark:border-primary/30 bg-primary/[0.04] dark:bg-primary/10 px-3.5 py-2.5 text-left active:scale-[0.99] transition-transform"
         >
-          <div className="w-10 h-10 rounded-xl bg-primary/15 dark:bg-primary/20 text-primary flex items-center justify-center flex-shrink-0">
-            <Users className="w-5 h-5" strokeWidth={2.2} />
-          </div>
+          <Users className="w-5 h-5" strokeWidth={2.2} />
           <div className="flex-1 min-w-0">
             <p className="text-[13px] font-semibold text-foreground leading-tight">{t("dashboard.getting_started.add_manually_title")}</p>
             <p className="text-[11.5px] text-foreground/55 leading-snug mt-0.5">

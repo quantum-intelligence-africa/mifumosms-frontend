@@ -72,7 +72,7 @@ export class APIService {
 	}
 
   // Authentication methods
-  async login(credentials: { username: string; password: string }) {
+  async login(credentials: import("@/lib/api").LoginRequest) {
     return this.withRetry(
       () => apiClient.login(credentials),
       'User login'

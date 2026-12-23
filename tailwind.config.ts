@@ -124,6 +124,12 @@ export default {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
+      // Large shadows are kept for things that float (menus, dialogs) and made quieter everywhere.
+      boxShadow: {
+        lg: "0 4px 12px rgb(16 24 40 / 0.08)",
+        xl: "0 8px 24px rgb(16 24 40 / 0.10)",
+        "2xl": "0 12px 32px rgb(16 24 40 / 0.12)",
+      },
       backdropBlur: {
         'xs': '2px',
       },

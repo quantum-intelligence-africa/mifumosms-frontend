@@ -153,7 +153,7 @@ export function AuthShell({
               </Link>
             </p>
           </div>
-          <aside className="hidden rounded-[32px] bg-[radial-gradient(120%_120%_at_0%_0%,#DCE8FF_0%,#EEF3FF_35%,#F7F1FB_70%,#FDF2F4_100%)] p-8 lg:sticky lg:top-28 lg:block lg:self-start xl:p-10">
+          <aside className="hidden rounded-2xl bg-[#EEF3FB] p-8 lg:sticky lg:top-28 lg:block lg:self-start xl:p-10">
             <SupportContact top />
             {aside ?? <DefaultAside />}
           </aside>

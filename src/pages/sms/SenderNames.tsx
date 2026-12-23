@@ -1554,9 +1554,7 @@ const SenderNames = () => {
             {!hasAnyApprovedSender && (
               <div className="rounded-2xl border border-primary/20 dark:border-primary/30 bg-primary/[0.04] dark:bg-primary/10 p-3 sm:p-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-primary/15 dark:bg-primary/20 flex items-center justify-center flex-shrink-0">
-                    <AlertTriangle className="w-[18px] h-[18px] text-primary" strokeWidth={2.2} />
-                  </div>
+                  <AlertTriangle className="w-[18px] h-[18px] text-primary" strokeWidth={2.2} />
                   <div className="flex-1 min-w-0">
                     <h3 className="text-[14px] font-bold text-foreground leading-tight">
                       {t("pg.SenderNames.0559")}
@@ -1698,9 +1696,7 @@ const SenderNames = () => {
             <div className="lg:hidden">
               {safeSenderNames.length === 0 ? (
                 <div className="rounded-2xl border border-border dark:border-border/60 bg-card dark:bg-card p-8 text-center shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
-                  <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-primary/10 dark:bg-primary/15 flex items-center justify-center">
-                    <Hash className="w-7 h-7 text-primary" strokeWidth={1.8} />
-                  </div>
+                  <Hash className="w-7 h-7 text-primary" strokeWidth={1.8} />
                   <h3 className="text-[15px] font-semibold text-foreground">
                     {t("pg.SenderNames.0575")}
                   </h3>
@@ -1880,9 +1876,7 @@ const SenderNames = () => {
                   <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-primary/15 dark:bg-primary/20 blur-2xl pointer-events-none" />
                   <div className="relative">
                     <div className="flex items-start gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-primary/15 dark:bg-primary/20 text-primary flex items-center justify-center flex-shrink-0 shadow-sm">
-                        <Hash className="w-[18px] h-[18px]" strokeWidth={2.4} />
-                      </div>
+                      <Hash className="w-[18px] h-[18px]" strokeWidth={2.4} />
                       <div className="flex-1 min-w-0">
                         <DialogTitle className="text-[14px] font-bold text-foreground leading-tight">
                           {t("pg.SenderNames.0584")}
@@ -2383,7 +2377,7 @@ const SenderNames = () => {
                       }}
                       className="h-8 sm:h-9 text-xs sm:text-sm w-full text-amber-700 border-amber-200 hover:bg-amber-50"
                     >
-                      📋 {t('sender_names.payment.copy_order_id')}
+                      {t('sender_names.payment.copy_order_id')}
                     </Button>
                     <Button
                       onClick={() => {

@@ -244,7 +244,7 @@ export default function IvrFlowList() {
               </div>
               <div className="flex items-center gap-2">
                 <Button variant="outline" onClick={() => setAiOpen(true)} disabled={isCreating}>
-                  <Sparkles className="mr-1.5 h-4 w-4" />
+
                   {t("cc.aiflow.button")}
                 </Button>
                 <Button onClick={() => setTemplateDialogOpen(true)} disabled={isCreating}>
@@ -283,7 +283,7 @@ export default function IvrFlowList() {
                   <p className="text-sm text-muted-foreground">{t("cc.flows.empty_desc")}</p>
                   <div className="mt-1 flex gap-2">
                     <Button size="sm" variant="outline" onClick={() => setAiOpen(true)}>
-                      <Sparkles className="mr-1.5 h-4 w-4" />
+
                       {t("cc.aiflow.button")}
                     </Button>
                     <Button size="sm" onClick={() => setTemplateDialogOpen(true)}>

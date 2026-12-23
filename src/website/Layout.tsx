@@ -38,7 +38,7 @@ export function ButtonLink({
 
 export function btnClass(variant: "primary" | "secondary" = "primary") {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-semibold transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-[15px] font-semibold transition-colors",
     focusRing,
     variant === "primary"
       ? "bg-[#0A5CDB] text-white hover:bg-[#084BB3]"
@@ -91,7 +91,7 @@ export function Tag({ children, tone = "blue" }: { children: ReactNode; tone?: "
     green: "bg-[#E6F6EC] text-[#166534]",
   };
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", tones[tone])}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium", tones[tone])}>
       {children}
     </span>
   );

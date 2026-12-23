@@ -87,6 +87,27 @@ function CallCenterPlans() {
 
   return (
     <>
+      {/* The one-time fee comes first: it applies to every package below. */}
+      <Reveal className="mb-8">
+        <div className="grid gap-6 rounded-2xl border border-[#E3E7EE] bg-[#F5F6F8] p-6 md:grid-cols-[1fr_1.4fr] md:items-center">
+          <div>
+            <h3 className="flex items-center gap-2 text-lg font-semibold text-[#0B1B3F]">
+              <Rocket className="h-5 w-5 text-[#0A5CDB]" aria-hidden /> {tr("One-time onboarding fee", "Ada ya kuanza (mara moja)")}
+            </h3>
+            <p className="mt-1 text-2xl font-bold text-[#0B1B3F]">
+              {ONBOARDING_FEE.amount !== null ? fmtTZS(ONBOARDING_FEE.amount) : tr("Amount to be confirmed", "Kiasi kitathibitishwa")}
+            </p>
+          </div>
+          <ul className="grid gap-2 text-sm text-[#3F4A5A] sm:grid-cols-3">
+            {ONBOARDING_FEE.covers.map((c) => (
+              <li key={c} className="flex gap-2 rounded-xl bg-white p-3">
+                <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Reveal>
       <ul className={cn("grid gap-4 sm:grid-cols-2", lgCols)}>
         {plans.map((p, i) => (
           <li key={p.key} className="flex">
@@ -145,26 +166,6 @@ function CallCenterPlans() {
         ))}
       </ul>
 
-      <Reveal className="mt-8">
-        <div className="grid gap-6 rounded-2xl border border-[#E3E7EE] bg-[#F5F6F8] p-6 md:grid-cols-[1fr_1.4fr] md:items-center">
-          <div>
-            <h3 className="flex items-center gap-2 text-lg font-semibold text-[#0B1B3F]">
-              <Rocket className="h-5 w-5 text-[#0A5CDB]" aria-hidden /> {tr("One-time onboarding fee", "Ada ya kuanza (mara moja)")}
-            </h3>
-            <p className="mt-1 text-2xl font-bold text-[#0B1B3F]">
-              {ONBOARDING_FEE.amount !== null ? fmtTZS(ONBOARDING_FEE.amount) : tr("Amount to be confirmed", "Kiasi kitathibitishwa")}
-            </p>
-          </div>
-          <ul className="grid gap-2 text-sm text-[#3F4A5A] sm:grid-cols-3">
-            {ONBOARDING_FEE.covers.map((c) => (
-              <li key={c} className="flex gap-2 rounded-xl bg-white p-3">
-                <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
-                {c}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Reveal>
     </>
   );
 }

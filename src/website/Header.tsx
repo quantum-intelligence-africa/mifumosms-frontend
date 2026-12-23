@@ -142,13 +142,9 @@ Authorization: Bearer mif_…
     );
   }
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(120%_120%_at_0%_0%,#DCE8FF_0%,#EEF3FF_40%,#F7F1FB_75%,#FDF2F4_100%)]">
-      <span className="absolute -left-6 top-8 h-20 w-20 rounded-full bg-[radial-gradient(circle_at_30%_30%,#FFD2B8,#F97316)] opacity-80" />
-      <span className="absolute -right-4 bottom-6 h-16 w-16 rounded-full bg-[radial-gradient(circle_at_30%_30%,#B8F5E6,#14B8A6)] opacity-80" />
-      <span className="relative flex h-32 w-32 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#BFD7FF,#0A5CDB)] shadow-xl shadow-[#0A5CDB]/30">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#0B1B3F]">
-          <Phone className="h-5 w-5" fill="currentColor" aria-hidden />
-        </span>
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#EEF3FB]">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0B1B3F] text-white">
+        <Phone className="h-6 w-6" aria-hidden />
       </span>
     </div>
   );
@@ -287,13 +283,13 @@ export function SiteHeader() {
 
             <div className="hidden items-center gap-2 lg:flex">
               <LanguageSwitch />
-              <Link to="/login" className={cn("whitespace-nowrap rounded-full px-3 py-2 text-[16px] font-medium text-[#0B1B3F] hover:bg-[#F1F4F9] xl:text-[17px]", focusRing)}>
+              <Link to="/login" className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-[16px] font-medium text-[#0B1B3F] hover:bg-[#F1F4F9] xl:text-[17px]", focusRing)}>
                 {tr("Log in", "Ingia")}
               </Link>
               <Link
                 to="/book-demo"
                 className={cn(
-                  "whitespace-nowrap rounded-full border border-[#D5DCE8] bg-white px-4 py-2.5 text-[15px] font-medium text-[#0B1B3F] transition-colors hover:border-[#0B1B3F] xl:px-5 xl:text-[16px]",
+                  "whitespace-nowrap rounded-lg border border-[#D5DCE8] bg-white px-4 py-2.5 text-[15px] font-medium text-[#0B1B3F] transition-colors hover:border-[#0B1B3F] xl:px-5 xl:text-[16px]",
                   focusRing,
                 )}
               >
@@ -302,7 +298,7 @@ export function SiteHeader() {
               <Link
                 to="/signup"
                 className={cn(
-                  "whitespace-nowrap rounded-full bg-[#0B1B3F] px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1A2B55] xl:px-6 xl:text-[16px]",
+                  "whitespace-nowrap rounded-lg bg-[#0B1B3F] px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1A2B55] xl:px-6 xl:text-[16px]",
                   focusRing,
                 )}
               >
@@ -428,14 +424,14 @@ export function SiteHeader() {
                 {pricing.label}
               </Link>
               <div className="mt-5 grid gap-3">
-                <Link to="/signup" className={cn("rounded-full bg-[#0B1B3F] px-5 py-3 text-center font-semibold text-white", focusRing)}>
+                <Link to="/signup" className={cn("rounded-lg bg-[#0B1B3F] px-5 py-3 text-center font-semibold text-white", focusRing)}>
                   {tr("Get started", "Anza sasa")}
                 </Link>
                 <div className="grid grid-cols-2 gap-3">
-                  <Link to="/book-demo" className={cn("rounded-full border border-[#D5DCE8] px-4 py-3 text-center font-medium text-[#0B1B3F]", focusRing)}>
+                  <Link to="/book-demo" className={cn("rounded-lg border border-[#D5DCE8] px-4 py-3 text-center font-medium text-[#0B1B3F]", focusRing)}>
                     {tr("Book a demo", "Omba onyesho")}
                   </Link>
-                  <Link to="/login" className={cn("rounded-full border border-[#D5DCE8] px-4 py-3 text-center font-medium text-[#0B1B3F]", focusRing)}>
+                  <Link to="/login" className={cn("rounded-lg border border-[#D5DCE8] px-4 py-3 text-center font-medium text-[#0B1B3F]", focusRing)}>
                     {tr("Log in", "Ingia")}
                   </Link>
                 </div>

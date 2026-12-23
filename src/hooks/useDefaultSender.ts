@@ -266,17 +266,17 @@ export const useDefaultSender = () => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "approved":
-        return "✅";
+        return "";
       case "pending":
-        return "⏳";
+        return "";
       case "failed":
-        return "❌";
+        return "";
       case "cancelled":
-        return "🚫";
+        return "";
       case "rejected":
-        return "❌";
+        return "";
       default:
-        return "📄";
+        return "";
     }
   };
 

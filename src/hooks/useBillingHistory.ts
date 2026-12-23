@@ -101,11 +101,11 @@ export const useBillingHistory = () => {
 
   const getTransactionTypeIcon = (type: string): string => {
     const icons: Record<string, string> = {
-      'purchase': '📦',
-      'payment': '💳',
-      'custom': '⚙️',
+      'purchase': '',
+      'payment': '',
+      'custom': '',
     };
-    return icons[type] || '📄';
+    return icons[type] || '';
   };
 
   const getTransactionTypeColor = (type: string): string => {

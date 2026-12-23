@@ -2029,9 +2029,7 @@ function BulkSendTab({
           {/* Header */}
           <div className="px-4 py-3 border-b border-border/60 bg-muted/30 dark:bg-muted/20 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#25D366]/15 flex items-center justify-center flex-shrink-0">
-                <Users className="w-4 h-4 text-[#25D366]" strokeWidth={2.4} />
-              </div>
+              <Users className="w-4 h-4 text-[#25D366]" strokeWidth={2.4} />
               <div className="min-w-0">
                 <h3 className="text-[13px] font-bold text-foreground leading-tight">{t("whatsapp.cloud.contact_group")}</h3>
                 <p className="text-[11px] text-muted-foreground leading-tight">
@@ -5325,9 +5323,7 @@ export default function WhatsAppCloud() {
             {/* iOS large-title header */}
             <header className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-12 h-12 rounded-2xl bg-[#25D366] flex items-center justify-center flex-shrink-0 shadow-[0_4px_12px_rgba(37,211,102,0.35)]">
-                  <WhatsAppIcon className="w-6 h-6 text-white" />
-                </div>
+                <WhatsAppIcon className="w-6 h-6 text-white" />
                 <div className="min-w-0 flex-1">
                   <h1 className="text-[20px] sm:text-2xl font-bold text-foreground leading-tight tracking-tight">{t("whatsapp.cloud.page_title")}</h1>
                   <p className="text-[12px] sm:text-sm text-foreground/60 mt-0.5">{t("whatsapp.cloud.page_subtitle")}</p>
@@ -5459,9 +5455,7 @@ export default function WhatsAppCloud() {
                 </div>
               ) : !waAccountId ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center gap-3 px-4">
-                  <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 flex items-center justify-center">
-                    <MessageSquare className="w-7 h-7 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
-                  </div>
+                  <MessageSquare className="w-7 h-7 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
                   <div className="space-y-0.5">
                     <p className="text-[14px] font-semibold text-foreground">{t("whatsapp.cloud.no_account_connected")}</p>
                     <p className="text-[12px] text-foreground/60 max-w-xs">

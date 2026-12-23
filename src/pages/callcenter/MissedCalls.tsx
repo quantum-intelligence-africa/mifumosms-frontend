@@ -740,7 +740,7 @@ function VoicemailPanel({ row, vm, playing, current, onListen, canReview, onChan
               <>
                 <p className="text-xs text-amber-700 dark:text-amber-300">{t("cc.missed.ai_slow", { minutes: minutesWaiting })}</p>
                 <Button size="sm" onClick={() => void analyseNow(true)} disabled={analysing}>
-                  <Sparkles className="mr-1.5 h-3.5 w-3.5" />{t("cc.analysis.rerun")}
+{t("cc.analysis.rerun")}
                 </Button>
               </>
             )}
@@ -749,7 +749,7 @@ function VoicemailPanel({ row, vm, playing, current, onListen, canReview, onChan
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3">
               <Button size="sm" onClick={() => void analyseNow()} disabled={analysing}>
-                <Sparkles className="mr-1.5 h-3.5 w-3.5" />{t("cc.history.analyze_now")}
+{t("cc.history.analyze_now")}
               </Button>
               <Link to="/voice/ai-settings" className="text-xs font-medium text-primary underline">{t("cc.missed.ai_settings")}</Link>
             </div>

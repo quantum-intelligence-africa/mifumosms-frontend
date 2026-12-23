@@ -337,7 +337,7 @@ export function RecordingPlayerBar({ track, playing, onPlayingChange, onClose }:
                   <button type="button" onClick={() => switchTo("enhanced")} disabled={!enh.enhanced_url} aria-pressed={source === "enhanced"}
                     title={enh.metrics?.after ? `${enh.engine} · ${enh.intensity}${enh.metrics.before?.mean_db != null && enh.metrics.after.mean_db != null ? ` · ${enh.metrics.before.mean_db} → ${enh.metrics.after.mean_db} dB` : ""}` : undefined}
                     className={cn("flex items-center gap-1 px-2 py-0.5", source === "enhanced" ? "bg-emerald-600 text-white" : "text-muted-foreground hover:bg-accent", !enh.enhanced_url && "cursor-not-allowed opacity-40")}>
-                    <Sparkles className="h-3 w-3" />
+
                     {t("enh.enhanced")}
                   </button>
                 </div>
@@ -358,7 +358,7 @@ export function RecordingPlayerBar({ track, playing, onPlayingChange, onClose }:
                 </button>
                 {enh.enhanced_url && (
                   <button type="button" onClick={() => setImpactOpen(true)} className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline">
-                    <Sparkles className="h-3 w-3" />{t("enh.impact.see")}
+{t("enh.impact.see")}
                   </button>
                 )}
                 {enh.enhanced_download_url && (

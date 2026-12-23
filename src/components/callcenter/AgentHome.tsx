@@ -123,7 +123,7 @@ export function AgentHome({ workspace }: { workspace: Workspace }) {
                     </span>
                   </div>
                   {ai?.summary ? (
-                    <p className="flex gap-1.5 text-sm leading-snug text-foreground/90"><Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" /><span className="line-clamp-2">{ai.summary}</span></p>
+                    <p className="flex gap-1.5 text-sm leading-snug text-foreground/90"><span className="line-clamp-2">{ai.summary}</span></p>
                   ) : ai && (ai.status === "pending" || ai.status === "processing") ? (
                     <p className="text-xs text-muted-foreground">{t("cc.workspace.ai_pending")}</p>
                   ) : c.recording ? (

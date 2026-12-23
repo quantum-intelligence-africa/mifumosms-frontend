@@ -220,9 +220,7 @@ export default function VoiceAgents() {
                 {/* Left — Value prop */}
                 <div className="flex-1 px-6 pt-8 pb-6 lg:py-8 lg:pr-0">
                   <div className="flex items-center gap-2.5 mb-5">
-                    <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40 flex items-center justify-center">
-                      <Mic className="w-[18px] h-[18px] text-primary" strokeWidth={1.8} />
-                    </div>
+                    <Mic className="w-[18px] h-[18px] text-primary" strokeWidth={1.8} />
                     <Badge className="bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary border border-primary/30 dark:border-primary/40 hover:bg-primary/10 dark:hover:bg-primary/20 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
                       {t("voice.copilots.badge_early_access")}
                     </Badge>

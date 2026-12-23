@@ -123,10 +123,7 @@ function VoiceAndIvr() {
         {pillars.map(({ icon: Icon, title, body, items }, i) => (
           <Reveal key={title} delay={i * 80}>
             <div className="h-full rounded-2xl border border-[#E3E7EE] p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
-                <Icon className="h-6 w-6" aria-hidden />
-              </span>
-              <h3 className="mt-5 text-xl font-semibold text-[#0B1B3F]">{title}</h3>
+              <h3 className="text-xl font-semibold text-[#0B1B3F]">{title}</h3>
               <p className="mt-2 text-[#4B5565]">{body}</p>
               <ul className="mt-4 space-y-2 text-sm text-[#3F4A5A]">
                 {items.map((x) => (
@@ -197,9 +194,6 @@ export default function Product() {
         <Section key={id} id={id} grey={i % 2 === 1} labelledBy={`${id}-title`}>
           <div className={cn("grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center", i % 2 === 1 && "lg:[&>*:first-child]:order-2")}>
             <Reveal>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF1FF] text-[#0A5CDB]">
-                <Icon className="h-6 w-6" aria-hidden />
-              </span>
               <h2 id={`${id}-title`} className="mt-5 text-3xl font-bold tracking-tight text-[#0B1B3F]">
                 {title}
               </h2>

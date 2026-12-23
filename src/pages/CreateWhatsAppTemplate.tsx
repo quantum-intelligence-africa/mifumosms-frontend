@@ -99,9 +99,9 @@ export default function CreateWhatsAppTemplate() {
     (async () => {
       try {
         const url = buildApiUrl(API_CONFIG.ENDPOINTS.EARLY_ACCESS.AI_AGENTS.WHATSAPP_CREDENTIALS_AUTO);
-        const t = localStorage.getItem("access_token");
+        const token = localStorage.getItem("access_token");
         const res = await fetch(url, {
-          headers: { Accept: "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+          headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         });
         const json = await res.json().catch(() => null);
         const data = json?.data;
@@ -325,9 +325,7 @@ export default function CreateWhatsAppTemplate() {
           <div className="max-w-[1600px] mx-auto w-full px-3 sm:px-5 pt-3 sm:pt-4 pb-24">
             {/* Page header — close (×) lives inside the form card now, not here */}
             <header className="flex items-center gap-3 mb-3 sm:mb-5">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-[#25D366]/15 flex items-center justify-center flex-shrink-0">
-                <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#25D366]" />
-              </div>
+              <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#25D366]" />
               <div className="min-w-0">
                 <h1 className="text-lg sm:text-xl font-bold leading-tight">{t("whatsapp.create_template_page.title")}</h1>
                 <p className="text-[12px] sm:text-sm text-foreground/60 leading-snug">

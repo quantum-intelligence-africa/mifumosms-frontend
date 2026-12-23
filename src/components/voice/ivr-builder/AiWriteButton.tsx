@@ -40,7 +40,7 @@ export function AiWriteButton({ field, nodeType, current, onText }: Props) {
     <div className="space-y-1.5">
       <div className="flex items-center gap-3">
         <button type="button" onClick={() => setOpen((v) => !v)} className="flex items-center gap-1 text-[11px] font-medium text-primary hover:underline">
-          <Sparkles className="h-3 w-3" />{t("cc.aiflow.write")}
+{t("cc.aiflow.write")}
         </button>
         {previous !== null && (
           <button type="button" onClick={() => { onText(previous); setPrevious(null); }} className="flex items-center gap-1 text-[11px] text-muted-foreground hover:underline">

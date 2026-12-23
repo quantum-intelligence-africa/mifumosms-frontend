@@ -492,7 +492,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                   <div className="flex flex-wrap gap-2">
                     {selectedCallIds.size > 0 && calls.some((c) => selectedCallIds.has(c.id) && recordedIdsOf(c).length > 0) && (
                       <Button size="sm" onClick={() => analyzeSelected(calls.filter((c) => selectedCallIds.has(c.id)).flatMap((c) => recordedIdsOf(c)))} disabled={analyzing}>
-                        <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+
                         {analyzing ? t("voice.calls.analysis_running") : t("voice.calls.analyze_selected")}
                       </Button>
                     )}
@@ -782,7 +782,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                       onClick={() => analyzeSelected(recordedIdsOf(call), Boolean(call.analysis))}
                                       disabled={analyzing}
                                     >
-                                      <Sparkles className="mr-1 h-3.5 w-3.5 text-primary" />
+
                                       <span className="text-xs">{t("voice.calls.analyze_short")}</span>
                                     </Button>
                                   )}
@@ -835,7 +835,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                                 onClick={() => analyzeSelected([sub.id], Boolean(sub.analysis))}
                                                 disabled={analyzing}
                                               >
-                                                <Sparkles className="mr-1 h-3.5 w-3.5 text-primary" />
+
                                                 <span className="text-xs">{t("voice.calls.analyze_short")}</span>
                                               </Button>
                                             )}

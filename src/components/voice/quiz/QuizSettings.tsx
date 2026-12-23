@@ -15,7 +15,7 @@ type Props = { config: QuizConfig; onChange: (c: QuizConfig) => void; embedded?:
 
 const EDITABLE: (keyof QuizConfig)[] = [
   "name", "default_language", "rules_intro_sw", "rules_intro_en",
-  "questions_per_session", "pct_medium", "pct_hard", "pct_advanced", "adaptive_difficulty", "marks_per_question",
+  "questions_per_session", "max_call_seconds", "pct_medium", "pct_hard", "pct_advanced", "adaptive_difficulty", "marks_per_question",
   "partial_credit", "passing_score", "max_attempts_per_participant_per_day", "max_participants_per_day",
   "repeat_question_cooldown_days", "record_calls", "require_consent", "recording_notice_sw", "recording_notice_en",
   "rewards_enabled", "require_reward_approval",
@@ -88,6 +88,7 @@ export function QuizSettings({ config, onChange, embedded = false }: Props) {
         <CardHeader className="pb-2"><CardTitle className="text-sm">{tr("Questions & scoring", "Maswali na alama")}</CardTitle></CardHeader>
         <CardContent className="grid gap-3 pt-0 sm:grid-cols-3">
           <NumField label={tr("Questions per call", "Maswali kwa simu")} value={form.questions_per_session} onChange={(v) => set("questions_per_session", v)} />
+          <NumField label={tr("Max call length (seconds)", "Urefu wa simu (sekunde)")} value={form.max_call_seconds} onChange={(v) => set("max_call_seconds", v)} />
           <NumField label={tr("Marks per question", "Alama kwa swali")} value={form.marks_per_question} onChange={(v) => set("marks_per_question", v)} />
           <NumField label={tr("Passing score %", "Alama ya kufaulu %")} value={form.passing_score} onChange={(v) => set("passing_score", v)} />
           <NumField label={tr("% Medium", "% Wastani")} value={form.pct_medium} onChange={(v) => set("pct_medium", v)} />

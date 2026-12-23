@@ -385,7 +385,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             success: false,
             error: errorMessage,
             requiresActivation: true,
-            email: credentials.username,
+            email: credentials.email,
             phoneNumber: phoneNumber
           };
         }

@@ -140,7 +140,7 @@ export function AIQuestionsFromTraining({ config, settings, onChanged, onOpenQue
           <Button onClick={() => void run()} disabled={busy || archived || draftPending || (!trained && !on)}>
             {busy
               ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{tr("Setting up…", "Inaandaa…")}</>
-              : <><Sparkles className="mr-2 h-4 w-4" />{on ? tr("Write new questions", "Andika maswali mapya") : tr("Turn on questions and write them", "Washa maswali na uyaandike")}</>}
+              : <>{on ? tr("Write new questions", "Andika maswali mapya") : tr("Turn on questions and write them", "Washa maswali na uyaandike")}</>}
           </Button>
           {on && <Button variant="outline" onClick={onOpenQuestions} disabled={busy}>{tr("Review questions and scoring", "Kagua maswali na alama")}</Button>}
         </div>

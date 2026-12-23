@@ -196,7 +196,7 @@ export function CallAnalysisPanel({ job, canReview, onChanged, onSeek, onRerun }
   return (
     <div className="space-y-4 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground"><Sparkles className="h-3.5 w-3.5" />{t("cc.analysis.title")}</span>
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">{t("cc.analysis.title")}</span>
         <Badge variant="outline" className="text-[10px]">{t("cc.analysis.ai_generated")}</Badge>
         {hasEnglish && (
           <div className="ml-auto inline-flex overflow-hidden rounded-md border border-border text-[11px] font-medium" role="group" aria-label={t("cc.analysis.language")}>

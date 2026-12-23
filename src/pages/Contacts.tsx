@@ -1970,9 +1970,7 @@ disabled={isBulkActionLoading}
   <div className="lg:hidden">
     {filteredContacts.length === 0 ? (
       <div className="rounded-2xl border border-border dark:border-border/60 bg-card dark:bg-card p-8 text-center shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
-        <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-primary/10 dark:bg-primary/15 flex items-center justify-center">
-          <Phone className="w-7 h-7 text-primary" strokeWidth={1.8} />
-        </div>
+        <Phone className="w-7 h-7 text-primary" strokeWidth={1.8} />
         <h3 className="text-[15px] font-semibold text-foreground">{t("pg.Contacts.0346")}</h3>
         <p className="text-[12.5px] text-foreground/60 leading-snug mt-1 max-w-xs mx-auto">
           {searchQuery || filterTag !== "all"

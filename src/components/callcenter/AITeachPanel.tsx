@@ -256,7 +256,7 @@ export function AITeachPanel({ config, settings, meta, onChanged, providers, onO
             <Button onClick={() => void teach()} disabled={archived || working || (text.trim().length < 40 && !url.trim())}>
               {working
                 ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{progress && progress.total > 1 ? t(aiKey("ai.teach.progress"), { done: Math.min(progress.done + 1, progress.total), total: progress.total }) : t(aiKey("ai.teach.working"))}</>
-                : <><Sparkles className="mr-2 h-4 w-4" />{tr("Write the draft from this text", "Andika rasimu kutoka maandishi haya")}</>}
+                : <>{tr("Write the draft from this text", "Andika rasimu kutoka maandishi haya")}</>}
             </Button>
             <Button variant="outline" onClick={() => void teach(true)} disabled={archived || working}>
               {tr("Use my uploaded documents instead", "Tumia nyaraka nilizopakia")}

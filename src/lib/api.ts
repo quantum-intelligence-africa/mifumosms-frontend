@@ -3720,7 +3720,8 @@ class ApiClient {
   // 4. Initiate Custom SMS Payment
   async initiateCustomSMSPayment(data: {
     credits: number;
-    purchase_type: "sms" | "whatsapp";
+    /** Omitted by older callers; the backend defaults to SMS. */
+    purchase_type?: "sms" | "whatsapp";
     buyer_email: string;
     buyer_name: string;
     buyer_phone: string;
@@ -5545,12 +5546,12 @@ class ApiClient {
   // ========================================
   getStatusEmoji(status: string): string {
     const statusEmojis: Record<string, string> = {
-      'pending': '🟡',
-      'approved': '🟢',
-      'rejected': '🔴',
-      'requires_changes': '🔵'
+      'pending': '',
+      'approved': '',
+      'rejected': '',
+      'requires_changes': ''
     };
-    return statusEmojis[status] || '⚪';
+    return statusEmojis[status] || '';
   }
 
   getStatusText(status: string): string {

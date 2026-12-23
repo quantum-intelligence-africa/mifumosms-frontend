@@ -320,7 +320,7 @@ export default function History() {
                               label={t("cc.history.listen")}
                             />
                             <Button variant="ghost" size="sm" className="h-8 gap-1" onClick={() => openAnalysis(c)}>
-                              <Sparkles className="h-3.5 w-3.5" />{t("cc.history.analysis")}
+{t("cc.history.analysis")}
                             </Button>
                           </div>
                         ) : "—"}
@@ -445,7 +445,7 @@ export default function History() {
                     <div className="space-y-2">
                       <p className="text-sm text-muted-foreground">{job?.status === "failed" ? t("cc.missed.ai_failed") : t("cc.history.analysis_none")}</p>
                       <Button size="sm" onClick={() => void analyseNow()} disabled={analysing}>
-                        <Sparkles className="mr-1.5 h-3.5 w-3.5" />{t("cc.history.analyze_now")}
+{t("cc.history.analyze_now")}
                       </Button>
                     </div>
                   )}

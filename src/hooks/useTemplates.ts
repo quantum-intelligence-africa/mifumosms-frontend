@@ -348,7 +348,9 @@ export const useTemplates = (initialFilters?: TemplateFilterParams) => {
 					description: "Template copied successfully"
 				});
 				// Add to local state
-				setTemplates(prev => [response.data, ...prev]);
+				// The copy endpoint wraps the new template in {message, template}.
+				const copied = (response.data as { template?: Template }).template ?? (response.data as unknown as Template);
+				setTemplates(prev => [copied, ...prev]);
 				setTotalCount(prev => prev + 1);
 				return { success: true, data: response.data };
 			} else {
