@@ -109,6 +109,10 @@ const contactDetailsRef = useClickOutside<HTMLDivElement>(
   !!selectedContact
 );
 const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+// The contact being edited in the create/edit dialog. Kept separate from
+// `selectedContact` (the details panel) so opening "Add contact" while a
+// details panel is up still creates rather than overwriting that contact.
+const [editingContact, setEditingContact] = useState<Contact | null>(null);
 const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
 const [isImporting, setIsImporting] = useState(false);
@@ -177,7 +181,7 @@ window.location.href = `/whatsapp?contact=${encodeURIComponent(contact.phone_e16
 };
 
 const handleEditContact = (contact: Contact) => {
-setSelectedContact(contact);
+setEditingContact(contact);
 setCreateFormData({
 name: contact.name || "",
 phone_e164: contact.phone_e164 || "",
@@ -608,8 +612,11 @@ phone_e164: phoneInfo.normalized
 
 try {
 setIsCreating(true);
-// Create new contact
-const success = await createContact(formDataWithConvertedPhone);
+// Editing an existing contact updates it in place; otherwise create a new one.
+// (The save button used to always create, so "edit" produced a duplicate.)
+const success = editingContact
+  ? await updateContact(editingContact.id, formDataWithConvertedPhone)
+  : await createContact(formDataWithConvertedPhone);
 
 if (success) {
 // Mobile renders from a separate `mobileAllContacts` cache, so the hook's
@@ -631,7 +638,7 @@ department: ""
 } as Record<string, unknown>
 });
 setNewTag("");
-setSelectedContact(null);
+setEditingContact(null);
 // useContacts.createContact() already shows its own toast after
 // fetchContacts() resolves — no duplicate needed here.
 }
@@ -1639,7 +1646,26 @@ size="sm"
 <span className="hidden sm:inline">{t("pg.Contacts.0320")}</span>
 <span className="sm:hidden">{t("pg.Contacts.0321")}</span>
 </Button>
-<Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+<Dialog
+  open={isCreateDialogOpen}
+  onOpenChange={(dialogOpen) => {
+    if (dialogOpen) {
+      // Opened from the "Add contact" trigger: always a fresh create form.
+      setEditingContact(null);
+      setCreateFormData({
+        name: "",
+        phone_e164: "",
+        email: "",
+        tags: [],
+        attributes: { company: "", department: "" } as Record<string, unknown>,
+      });
+      setNewTag("");
+    } else {
+      setEditingContact(null);
+    }
+    setIsCreateDialogOpen(dialogOpen);
+  }}
+>
 <DialogTrigger asChild>
 <Button size="sm" className="text-xs h-8 sm:h-8" disabled={isCreating}>
 {isCreating ? (
@@ -1653,9 +1679,9 @@ size="sm"
 </DialogTrigger>
 <DialogContent className="glass max-w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
 <DialogHeader className="pb-2">
-<DialogTitle className="text-base sm:text-lg">{selectedContact ? t("pg.Contacts.0348") : t("pg.Contacts.0473")}</DialogTitle>
+<DialogTitle className="text-base sm:text-lg">{editingContact ? t("pg.Contacts.0348") : t("pg.Contacts.0473")}</DialogTitle>
 <DialogDescription className="text-xs sm:text-sm">
-{selectedContact ? t("pg.Contacts.0474") : t("pg.Contacts.0475")}
+{editingContact ? t("pg.Contacts.0474") : t("pg.Contacts.0475")}
 </DialogDescription>
 </DialogHeader>
 <div className="space-y-2">
@@ -1796,16 +1822,17 @@ className="glass-subtle border-0 text-xs sm:text-sm h-7"
     {isCreating ? (
       <>
         <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-        {selectedContact ? t("pg.Contacts.0414") : t("pg.Contacts.0476")}
+        {editingContact ? t("pg.Contacts.0414") : t("pg.Contacts.0476")}
       </>
     ) : (
-      selectedContact ? t("pg.Contacts.0477") : t("pg.Contacts.0322")
+      editingContact ? t("pg.Contacts.0477") : t("pg.Contacts.0322")
     )}
   </Button>
   <Button
     variant="outline"
     onClick={() => {
       setIsCreateDialogOpen(false);
+      setEditingContact(null);
       setNewTag("");
     }}
     className="flex-1 h-8 text-xs sm:text-sm"

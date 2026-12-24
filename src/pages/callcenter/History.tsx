@@ -291,7 +291,10 @@ export default function History() {
                   const other = c.direction === "inbound" ? c.from_number : c.to_number;
                   return (
                     <TableRow key={c.id}>
-                      <TableCell className="whitespace-nowrap font-mono text-sm">{other}</TableCell>
+                      <TableCell className="whitespace-nowrap text-sm">
+                        {c.contact_name && <span className="block font-semibold">{c.contact_name}</span>}
+                        <span className={c.contact_name ? "font-mono text-xs text-muted-foreground" : "font-mono"}>{other}</span>
+                      </TableCell>
                       <TableCell>
                         <span className="inline-flex items-center gap-1.5 text-sm">
                           {c.direction === "inbound" ? <PhoneIncoming className="h-3.5 w-3.5 text-blue-600" /> : <PhoneOutgoing className="h-3.5 w-3.5 text-violet-600" />}

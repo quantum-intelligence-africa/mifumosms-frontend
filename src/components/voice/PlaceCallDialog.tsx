@@ -29,6 +29,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { placeLiveKitCall, type LiveKitCall } from "@/services/livekitOutbound";
 import { voiceApi } from "@/services/voiceApi";
+import { apiClient } from "@/lib/api";
 import { useLanguage } from "@/hooks/useLanguage";
 
 type T = ReturnType<typeof useLanguage>["t"];
@@ -129,6 +130,12 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
   const [record, setRecord] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // --- contact search: type a name, pick a contact, the number fills itself.
+  const [contactQuery, setContactQuery] = useState("");
+  const [contactHits, setContactHits] = useState<Array<{ id: string; name: string; phone_e164: string }>>([]);
+  // Remembered per number, so editing the digits silently drops a stale name.
+  const [callee, setCallee] = useState<{ number: string; name: string } | null>(null);
+
   // --- phone-bridge mode
   const [isPlacing, setIsPlacing] = useState(false);
   const [call, setCall] = useState<PlacedCall | null>(null);
@@ -182,11 +189,41 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
     setBrowserNote("");
   }, [stopTimer]);
 
+  // Search org contacts by name/number as the agent types (debounced).
+  useEffect(() => {
+    const q = contactQuery.trim();
+    if (q.length < 2) {
+      setContactHits([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      apiClient
+        .getContacts({ search: q, page_size: 6 })
+        .then((res) => {
+          if (cancelled || !res.success || !res.data) return;
+          setContactHits(
+            (res.data.results || [])
+              .filter((c) => c.phone_e164)
+              .map((c) => ({ id: c.id, name: c.name, phone_e164: c.phone_e164 })),
+          );
+        })
+        .catch(() => undefined);
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [contactQuery]);
+
   // Load the numbers we can call from whenever the dialog opens.
   useEffect(() => {
     if (!open) return;
     setError(null);
     setCall(null);
+    setContactQuery("");
+    setContactHits([]);
+    setCallee(null);
     if (initialNumber) setNumber(initialNumber);
     setAgentNumber((current) => current || defaultAgentNumber);
     voiceApi.get<VoiceAccountOption[]>("/voice/accounts/").then((res) => {
@@ -468,6 +505,9 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
         {inBrowserCall ? (
           <>
             <div className="flex flex-col items-center gap-1 rounded-lg border border-border bg-card py-5">
+              {callee && callee.number === dialable && (
+                <p className="max-w-full truncate px-4 text-base font-semibold text-foreground">{callee.name}</p>
+              )}
               <p className="font-mono text-2xl tracking-wider text-foreground">{dialable}</p>
               <p className={cn("text-xs", browserState === "in_call" ? "text-green-600" : "text-amber-600")}>
                 {browserState === "in_call" ? t("voice.place_call.in_call_label", { duration: formatDuration(callSeconds) }) : t("voice.place_call.calling_label")}
@@ -497,6 +537,35 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
           </>
         ) : (
           <>
+            <div className="space-y-1.5">
+              <Input
+                value={contactQuery}
+                onChange={(e) => setContactQuery(e.target.value)}
+                placeholder={t("voice.place_call.search_contacts")}
+                className="h-9 text-sm"
+                aria-label={t("voice.place_call.search_contacts")}
+              />
+              {contactHits.length > 0 && (
+                <div className="max-h-44 divide-y divide-border overflow-y-auto rounded-md border border-border">
+                  {contactHits.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        setNumber(c.phone_e164);
+                        setCallee({ number: c.phone_e164, name: c.name });
+                        setContactQuery("");
+                        setContactHits([]);
+                      }}
+                      className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-accent"
+                    >
+                      <span className="truncate font-medium">{c.name}</span>
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground">{c.phone_e164}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <Input
               value={number}
               onChange={(e) => setNumber(e.target.value.replace(/[^\d+*#]/g, ""))}
@@ -506,6 +575,9 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
               className="h-14 text-center font-mono text-2xl tracking-wider"
               aria-label={t("voice.place_call.customer_number_aria")}
             />
+            {callee && callee.number === dialable && (
+              <p className="-mt-2 text-center text-sm font-semibold text-foreground">{callee.name}</p>
+            )}
             {enoughDigits && dialable !== number && (
               <p className="-mt-2 text-center text-xs text-muted-foreground">
                 {t("voice.place_call.will_dial_as")} <span className="font-mono text-foreground">{dialable}</span>

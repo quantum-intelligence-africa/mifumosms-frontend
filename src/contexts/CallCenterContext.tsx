@@ -216,6 +216,9 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
   const handledTransfers = useRef(new Set<string>());
   // The number typed into the workspace dial pad, until the SDK confirms the call.
   const pendingDialRef = useRef("");
+  // The dialled number's contact name (resolved in the background) so the outbound call
+  // screen shows WHO is being called, not just the digits.
+  const outboundNameRef = useRef<{ number: string; name: string } | null>(null);
   // How this number's outgoing calls are dialled. A number on the LiveKit line cannot dial out with the carrier's browser phone
   // (that dial comes back in on the number's own incoming line), so the server tells us to place the call through LiveKit.
   const dialRef = useRef<{ via: "provider" | "livekit"; accountId: string | null }>({ via: "provider", accountId: null });
@@ -499,7 +502,12 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
         setActive({
           callId: inc?.callId || last?.callId || null,
           number: inc?.fromNumber || last?.number || pendingDialRef.current || "",
-          name: inc?.caller?.name || last?.name || "",
+          name:
+            inc?.caller?.name ||
+            last?.name ||
+            (outboundNameRef.current && outboundNameRef.current.number === pendingDialRef.current
+              ? outboundNameRef.current.name
+              : ""),
           startedAt: Date.now(),
           direction: inc ? "inbound" : "outbound",
           muted: false,
@@ -724,12 +732,31 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
 
   const getCallAudio = useCallback(() => lkCallRef.current?.audioTracks() ?? null, []);
 
+  // Resolve the dialled number to a saved contact / registered name in the background and
+  // fill it into the in-call screen when it lands (never blocks dialling).
+  const fillOutboundName = useCallback((number: string) => {
+    outboundNameRef.current = null;
+    void callCenterApi
+      .resolve(number)
+      .then((res) => {
+        const name = res.success ? res.data?.name || "" : "";
+        if (!name) return;
+        outboundNameRef.current = { number, name };
+        const current = activeRef.current;
+        if (current && current.direction === "outbound" && !current.name && (current.number === number || pendingDialRef.current === number)) {
+          setActive({ ...current, name });
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+
   const placeCall = useCallback((number: string): string | null => {
     if (dialRef.current.via === "livekit") {
       if (activeRef.current || lkDialingRef.current || lkCallRef.current) return "already_in_call";
       lkDialingRef.current = true;
       pendingDialRef.current = number;
       setActive({ callId: null, number, name: "", startedAt: Date.now(), direction: "outbound", muted: false, held: false, answered: false, reconnecting: false });
+      fillOutboundName(number);
       void placeLiveKitCall(number, dialRef.current.accountId, {
         onAnswered: () => {
           const current = activeRef.current;
@@ -771,11 +798,12 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
     try {
       pendingDialRef.current = number;
       client.call(number);
+      fillOutboundName(number);
       return null;
     } catch (e) {
       return (e as Error).message;
     }
-  }, [refreshWorkspace, t]);
+  }, [fillOutboundName, refreshWorkspace, t]);
 
   const setStatus = useCallback(
     async (status: AgentStatus): Promise<string | null> => {

@@ -181,7 +181,7 @@ export interface Workspace {
   trend: AgentTrendDay[];
   recent_calls: AgentRecentCall[];
   teams: Array<TeamCounts & { name: string }>;
-  current_call: { id: string; from_number: string; direction: string; started_at: string } | null;
+  current_call: { id: string; from_number: string; direction: string; started_at: string; name?: string } | null;
 }
 
 export interface AgentTrendDay {
@@ -194,6 +194,8 @@ export interface AgentRecentCall {
   id: string;
   direction: "inbound" | "outbound";
   number: string;
+  /** Saved contact (or cached registered-name lookup) for the other party; "" when unknown. */
+  name?: string;
   started_at: string;
   duration_seconds: number | null;
   outcome: string;
@@ -204,6 +206,8 @@ export interface AgentRecentCall {
 export interface CallerContext {
   known: boolean;
   name: string;
+  /** True when the name came from the registered-name lookup, not the org's own contacts. */
+  name_looked_up?: boolean;
   number: string;
   email: string;
   tags: string[];
@@ -272,6 +276,8 @@ export interface MissedCall {
   id: string;
   call: string;
   caller_number: string;
+  /** Saved contact (or cached registered-name lookup) for the caller; "" when unknown. */
+  caller_name?: string;
   team: string | null;
   team_name: string;
   status: MissedCallStatus;
@@ -405,6 +411,8 @@ export interface CallNote {
 export interface CallRow {
   id: string;
   direction: "inbound" | "outbound";
+  /** The other party's saved contact (or cached registered-name lookup); "" when unknown. */
+  contact_name?: string;
   from_number: string;
   to_number: string;
   agent: { id: string; name: string; phone_number: string; department: string } | null;
@@ -711,6 +719,8 @@ export const callCenterApi = {
     setStatus: (status: AgentStatus) => voiceApi.post<{ status: AgentStatus }>(`${BASE}/me/status/`, { status }),
     heartbeat: () => voiceApi.post<{ ok: boolean }>(`${BASE}/me/heartbeat/`),
   },
+  /** Who is this number? Saved contact first, else the registered-name lookup (server-side, cached). */
+  resolve: (number: string) => voiceApi.get<CallerContext>(`${BASE}/resolve/?number=${encodeURIComponent(number)}`),
   plan: () => voiceApi.get<PlanStatus>(`${BASE}/plan/`),
   members: () => voiceApi.get<{ available: MemberCandidate[]; pending: PendingInvite[] }>(`${BASE}/members/`),
   live: () => voiceApi.get<LiveSnapshot>(`${BASE}/live/`),

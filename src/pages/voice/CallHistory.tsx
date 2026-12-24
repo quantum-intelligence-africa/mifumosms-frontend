@@ -68,6 +68,8 @@ interface RowAnalysis {
 interface CallSummary {
   id: string;
   direction: "inbound" | "outbound";
+  /** The other party's saved contact name (or cached registered-name lookup); "" when unknown. */
+  contact_name?: string;
   from_number: string;
   to_number: string;
   agent_number: string;
@@ -650,7 +652,12 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                               </TableCell>
                               <TableCell>
                                 <div className="max-w-[12rem]">
-                                  <div className="flex items-center gap-1.5 font-mono text-sm font-semibold text-foreground">
+                                  {call.contact_name && (
+                                    <p className="truncate pl-5 text-sm font-semibold text-foreground" title={call.contact_name}>
+                                      {call.contact_name}
+                                    </p>
+                                  )}
+                                  <div className={cn("flex items-center gap-1.5 font-mono text-sm text-foreground", !call.contact_name && "font-semibold")}>
                                     <Icon className={cn("h-3.5 w-3.5 shrink-0", iconTone)} />
                                     <span className={cn("min-w-0", !callerOpen && "truncate")} title={party}>{party}</span>
                                     {party.length > 20 && (
@@ -850,6 +857,12 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                       <div className="space-y-2">
                                         <p className="text-xs font-medium text-muted-foreground">{t("voice.calls.details")}</p>
                                         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                                          {(detail.contact_name || call.contact_name) && (
+                                            <>
+                                              <dt className="text-muted-foreground">{t("voice.calls.contact")}</dt>
+                                              <dd className="font-semibold text-foreground">{detail.contact_name || call.contact_name}</dd>
+                                            </>
+                                          )}
                                           <dt className="text-muted-foreground">{t("voice.calls.from")}</dt>
                                           <dd className="font-mono text-foreground">{detail.from_number || "—"}</dd>
                                           <dt className="text-muted-foreground">{t("voice.calls.to")}</dt>

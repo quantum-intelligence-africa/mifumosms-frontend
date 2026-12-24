@@ -51,7 +51,7 @@ export function AgentHome({ workspace }: { workspace: Workspace }) {
       id: c.recording.id,
       recordingId: c.recording.id,
       url: c.recording.storage_path,
-      title: c.number,
+      title: c.name || c.number,
       subtitle: new Date(c.started_at).toLocaleString(appLocale(), { dateStyle: "medium", timeStyle: "short" }),
       direction: c.direction,
       durationSeconds: c.recording.duration_seconds,
@@ -111,7 +111,13 @@ export function AgentHome({ workspace }: { workspace: Workspace }) {
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-mono text-sm font-medium text-foreground">{c.number}</span>
+                    {c.name ? (
+                      <span className="min-w-0 text-sm font-medium text-foreground">
+                        {c.name} <span className="font-mono text-xs text-muted-foreground">{c.number}</span>
+                      </span>
+                    ) : (
+                      <span className="font-mono text-sm font-medium text-foreground">{c.number}</span>
+                    )}
                     {c.direction === "inbound" ? <PhoneIncoming className="h-3.5 w-3.5 text-blue-600" /> : <PhoneOutgoing className="h-3.5 w-3.5 text-blue-600" />}
                     {c.outcome && <Badge variant={outcomeTone(c.outcome)} className="text-[10px]">{t(`cc.history.outcome_${c.outcome}` as never)}</Badge>}
                     {ai?.sentiment && SENTIMENT_TONE[ai.sentiment] && (

@@ -464,8 +464,9 @@ export default function MissedCalls() {
                   return (
                     <Fragment key={r.id}>
                     <TableRow className={r.is_overdue ? "bg-destructive/5" : undefined}>
-                      <TableCell className="whitespace-nowrap font-mono text-sm">
-                        <span className="inline-flex items-center gap-1.5"><PhoneMissed className="h-3.5 w-3.5 text-red-500" />{r.caller_number}</span>
+                      <TableCell className="whitespace-nowrap text-sm">
+                        {r.caller_name && <span className="block pl-5 font-semibold">{r.caller_name}</span>}
+                        <span className={`inline-flex items-center gap-1.5 font-mono ${r.caller_name ? "text-xs text-muted-foreground" : ""}`}><PhoneMissed className="h-3.5 w-3.5 text-red-500" />{r.caller_number}</span>
                         {r.call_outcome && (
                           <Badge variant={r.call_outcome === "abandoned" ? "destructive" : "outline"} className="ml-2 px-1.5 py-0 font-sans text-[10px]">
                             {t(`cc.history.outcome_${r.call_outcome}` as never)}
