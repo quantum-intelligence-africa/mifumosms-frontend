@@ -34,7 +34,7 @@ const Sent = () => {
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [search, setSearch] = useState("");
-  const [daily, setDaily] = useState<{ date: string; sent: number; unique_numbers: number; repeats: number; repeated_numbers?: { phone: string; times: number }[]; delivered: number; failed: number; messages: number }[]>([]);
+  const [daily, setDaily] = useState<{ date: string; sent: number; unique_numbers: number; repeats: number; repeated_numbers?: { phone: string; times: number }[]; same_message_repeats?: number; same_message_numbers?: { phone: string; times: number }[]; delivered: number; failed: number; messages: number }[]>([]);
   const [openRepeats, setOpenRepeats] = useState<string | null>(null);   // the day whose repeated numbers are shown
   const [dailyDays, setDailyDays] = useState(7);
   const [dateFrom, setDateFrom] = useState("");
@@ -295,13 +295,21 @@ const Sent = () => {
                             <TableCell className="text-right text-xs tabular-nums">
                               {d.unique_numbers.toLocaleString()}
                               {d.repeats > 0 && (
-                                <button
-                                  type="button"
-                                  className="ml-1 text-[10px] text-amber-600 underline decoration-dotted underline-offset-2"
-                                  onClick={(e) => { e.stopPropagation(); setOpenRepeats(openRepeats === d.date ? null : d.date); }}
-                                >
-                                  ({d.repeats.toLocaleString()} {t("sms.common.daily_repeats")})
-                                </button>
+                                <div className="text-[10px] text-text-subtle">
+                                  {t("sms.common.daily_freq", { count: d.repeats.toLocaleString() })}
+                                  {" · "}
+                                  {(d.same_message_repeats ?? 0) > 0 ? (
+                                    <button
+                                      type="button"
+                                      className="font-semibold text-amber-600 underline decoration-dotted underline-offset-2"
+                                      onClick={(e) => { e.stopPropagation(); setOpenRepeats(openRepeats === d.date ? null : d.date); }}
+                                    >
+                                      {t("sms.common.daily_same_msg", { count: (d.same_message_repeats ?? 0).toLocaleString() })}
+                                    </button>
+                                  ) : (
+                                    <span className="text-emerald-600">{t("sms.common.daily_same_msg_none")}</span>
+                                  )}
+                                </div>
                               )}
                             </TableCell>
                             <TableCell className="text-right text-xs tabular-nums text-red-600">{d.failed.toLocaleString()}</TableCell>
@@ -309,9 +317,9 @@ const Sent = () => {
                           {openRepeats === d.date && (
                             <TableRow className="bg-amber-50/60 hover:bg-amber-50/60">
                               <TableCell colSpan={4} className="py-2">
-                                <p className="mb-1.5 text-[11px] font-medium text-text-subtle">{t("sms.common.daily_repeated_title")}</p>
+                                <p className="mb-1.5 text-[11px] font-medium text-text-subtle">{t("sms.common.daily_dup_title")}</p>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {(d.repeated_numbers ?? []).map((r) => (
+                                  {(d.same_message_numbers ?? []).map((r) => (
                                     <span key={r.phone} className="rounded-md border border-amber-200 bg-white px-2 py-0.5 text-[11px] tabular-nums">
                                       {r.phone} <span className="font-semibold text-amber-700">× {r.times}</span>
                                     </span>
