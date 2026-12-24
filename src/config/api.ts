@@ -140,6 +140,7 @@ export const API_CONFIG = {
 				BALANCE: '/messaging/sms/balance/',
 				MESSAGES: '/messaging/sms/messages/', // Per-message log (Outbox/Sent/Scheduled)
 				MESSAGE_RETRY: (messageId: string) => `/messaging/sms/messages/${messageId}/retry/`,
+				MESSAGES_RETRY_BULK: '/messaging/sms/messages/retry-bulk/', // Resend many failed messages at once
 				MESSAGE_CANCEL: (messageId: string) => `/messaging/sms/messages/${messageId}/cancel/`,
 			},
 			SENDER_ID_REQUESTS: {

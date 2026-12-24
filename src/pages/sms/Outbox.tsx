@@ -26,8 +26,9 @@ import { useToast } from "@/hooks/use-toast";
 import { apiClient, type SMSMessageItem } from "@/lib/api";
 import { MessagesSubNav } from "@/components/layout/MessagesSubNav";
 import { ListPager, usePageSize } from "@/components/ui/ListPager";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useLanguage } from "@/hooks/useLanguage";
-import { Search, RefreshCw, AlertCircle, Send, Pencil, Inbox, Copy, Check } from "lucide-react";
+import { Search, RefreshCw, AlertCircle, Send, Pencil, Inbox, Copy, Check, CalendarDays } from "lucide-react";
 
 const Outbox = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -40,6 +41,16 @@ const Outbox = () => {
   const [retryingId, setRetryingId] = useState<string | null>(null);
   const [viewMessage, setViewMessage] = useState<SMSMessageItem | null>(null);
   const [copied, setCopied] = useState(false);
+  // Resend by day/time: narrow the failed list to a chosen day (or range) and clock window…
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [timeFrom, setTimeFrom] = useState("");
+  const [timeTo, setTimeTo] = useState("");
+  // …then tick rows (or select everything matching) and resend them in one action.
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [allMatching, setAllMatching] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkSending, setBulkSending] = useState(false);
   const { toast } = useToast();
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -67,6 +78,10 @@ const Outbox = () => {
         page: currentPage,
         page_size: pageSize,
         search: search || undefined,
+        date_from: dateFrom || undefined,
+        date_to: dateTo || undefined,
+        time_from: timeFrom || undefined,
+        time_to: timeTo || undefined,
       });
       if (response.success && response.data) {
         setMessages(response.data.results || []);
@@ -85,15 +100,106 @@ const Outbox = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, pageSize, search, toast, t]);
+  }, [currentPage, pageSize, search, dateFrom, dateTo, timeFrom, timeTo, toast, t]);
 
   useEffect(() => {
     loadMessages();
-  }, [currentPage, pageSize]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentPage, pageSize, dateFrom, dateTo, timeFrom, timeTo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearch = () => {
     setCurrentPage(1);
     loadMessages();
+  };
+
+  // A changed day/time window describes a different set: "all matching" must be re-chosen for it.
+  const setFilter = (apply: (value: string) => void) => (value: string) => {
+    apply(value);
+    setAllMatching(false);
+    setCurrentPage(1);
+  };
+  const hasDayFilter = !!(dateFrom || dateTo || timeFrom || timeTo);
+  const clearDayFilter = () => {
+    setDateFrom("");
+    setDateTo("");
+    setTimeFrom("");
+    setTimeTo("");
+    setAllMatching(false);
+    setCurrentPage(1);
+  };
+
+  // ── selection (per row, per page, or every row matching the filters) ──
+  const pageIds = messages.map((m) => m.id);
+  const allOnPageSelected = messages.length > 0 && pageIds.every((id) => selected.has(id));
+  const selectedCount = allMatching ? total : selected.size;
+
+  const toggleOne = (id: string, on: boolean) => {
+    setAllMatching(false);
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
+
+  const togglePage = (on: boolean) => {
+    setAllMatching(false);
+    setSelected((prev) => {
+      const next = new Set(prev);
+      pageIds.forEach((id) => (on ? next.add(id) : next.delete(id)));
+      return next;
+    });
+  };
+
+  const clearSelection = () => {
+    setSelected(new Set());
+    setAllMatching(false);
+  };
+
+  const doBulkResend = async () => {
+    setBulkSending(true);
+    try {
+      const body = allMatching
+        ? {
+            all_matching: true,
+            filters: {
+              search: search || undefined,
+              date_from: dateFrom || undefined,
+              date_to: dateTo || undefined,
+              time_from: timeFrom || undefined,
+              time_to: timeTo || undefined,
+            },
+          }
+        : { ids: Array.from(selected) };
+      const response = await apiClient.retrySMSBulk(body);
+      if (response.success) {
+        const queued = response.data?.queued ?? selectedCount;
+        toast({
+          title: t("sms.outbox.bulk_queued_title"),
+          description: t("sms.outbox.bulk_queued_desc", { count: String(queued) }),
+        });
+        setBulkOpen(false);
+        clearSelection();
+        loadMessages();
+        // The resend runs in the background: one delayed refresh shows the list draining.
+        setTimeout(() => loadMessages(), 6000);
+      } else {
+        toast({
+          title: t("sms.outbox.bulk_error_title"),
+          description: response.error || t("common.try_again_desc"),
+          variant: "destructive",
+        });
+      }
+    } catch {
+      logger.warn("Bulk resend failed");
+      toast({
+        title: t("sms.outbox.bulk_error_title"),
+        description: t("common.try_again_desc"),
+        variant: "destructive",
+      });
+    } finally {
+      setBulkSending(false);
+    }
   };
 
   const recipientOf = (m: SMSMessageItem) =>
@@ -206,8 +312,80 @@ const Outbox = () => {
                       </Button>
                     </div>
                   </div>
+
+                  {/* Narrow the failed list to one day (or a range) and clock window, then resend exactly those. */}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="flex items-center gap-1.5 text-xs text-text-subtle">
+                      <CalendarDays className="w-3.5 h-3.5" />
+                      {t("sms.outbox.filter_label")}
+                    </span>
+                    <Input
+                      type="date"
+                      value={dateFrom}
+                      onChange={(e) => setFilter(setDateFrom)(e.target.value)}
+                      className="glass-subtle border-0 h-9 w-auto text-xs"
+                      aria-label={t("sms.outbox.filter_label")}
+                    />
+                    <Input
+                      type="time"
+                      value={timeFrom}
+                      onChange={(e) => setFilter(setTimeFrom)(e.target.value)}
+                      className="glass-subtle border-0 h-9 w-auto text-xs"
+                    />
+                    <span className="text-xs text-text-subtle">–</span>
+                    <Input
+                      type="date"
+                      value={dateTo}
+                      onChange={(e) => setFilter(setDateTo)(e.target.value)}
+                      className="glass-subtle border-0 h-9 w-auto text-xs"
+                    />
+                    <Input
+                      type="time"
+                      value={timeTo}
+                      onChange={(e) => setFilter(setTimeTo)(e.target.value)}
+                      className="glass-subtle border-0 h-9 w-auto text-xs"
+                    />
+                    {hasDayFilter && (
+                      <Button variant="ghost" onClick={clearDayFilter} className="h-9 text-xs">
+                        {t("sms.outbox.filter_clear")}
+                      </Button>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
+
+              {/* Selection bar: appears once anything is ticked; offers the whole filtered set in one go. */}
+              {selectedCount > 0 && (
+                <Card className="glass border-0 mb-4 sm:mb-6">
+                  <CardContent className="p-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="secondary" className="text-xs">
+                        {allMatching
+                          ? t("sms.outbox.all_matching_selected", { count: String(total) })
+                          : t("sms.outbox.selected_n", { count: String(selected.size) })}
+                      </Badge>
+                      {!allMatching && allOnPageSelected && total > messages.length && (
+                        <Button
+                          variant="outline"
+                          onClick={() => setAllMatching(true)}
+                          className="h-8 text-xs"
+                        >
+                          {t("sms.outbox.select_all_matching", { count: String(total) })}
+                        </Button>
+                      )}
+                      <div className="ml-auto flex items-center gap-2">
+                        <Button variant="ghost" onClick={clearSelection} className="h-8 text-xs">
+                          {t("sms.outbox.clear_selection")}
+                        </Button>
+                        <Button onClick={() => setBulkOpen(true)} disabled={bulkSending} className="h-8 text-xs">
+                          <Send className="w-3 h-3 mr-1.5" />
+                          {t("sms.outbox.resend_selected")} ({selectedCount})
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Table */}
               <Card className="glass border-0">
@@ -238,6 +416,13 @@ const Outbox = () => {
                         <Table>
                           <TableHeader>
                             <TableRow>
+                              <TableHead className="w-8">
+                                <Checkbox
+                                  checked={allOnPageSelected}
+                                  onCheckedChange={(v) => togglePage(v === true)}
+                                  aria-label={t("sms.outbox.select_page")}
+                                />
+                              </TableHead>
                               <TableHead className="text-xs">{t("sms.common.col_recipient")}</TableHead>
                               <TableHead className="text-xs">{t("sms.common.col_message")}</TableHead>
                               <TableHead className="text-xs">{t("sms.common.col_sender")}</TableHead>
@@ -253,6 +438,13 @@ const Outbox = () => {
                                 title={m.message ? t("sms.common.row_click_hint") : undefined}
                                 className={m.message ? "cursor-pointer" : undefined}
                               >
+                                <TableCell className="w-8" onClick={(e) => e.stopPropagation()}>
+                                  <Checkbox
+                                    checked={allMatching || selected.has(m.id)}
+                                    onCheckedChange={(v) => toggleOne(m.id, v === true)}
+                                    aria-label={recipientOf(m)}
+                                  />
+                                </TableCell>
                                 <TableCell className="text-xs font-medium whitespace-nowrap">
                                   {recipientOf(m)}
                                   {extraRecipients(m) > 0 && (
@@ -317,13 +509,22 @@ const Outbox = () => {
                             className={`space-y-2 p-3 ${m.message ? "cursor-pointer active:bg-muted/50" : ""}`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[15px] font-semibold tabular-nums break-all">
-                                {recipientOf(m)}
-                                {extraRecipients(m) > 0 && (
-                                  <span className="ml-1.5 text-[11px] font-normal text-text-subtle">
-                                    {t("sms.common.more_recipients", { count: extraRecipients(m) })}
-                                  </span>
-                                )}
+                              <span className="flex min-w-0 items-center gap-2">
+                                <span onClick={(e) => e.stopPropagation()} className="flex-shrink-0">
+                                  <Checkbox
+                                    checked={allMatching || selected.has(m.id)}
+                                    onCheckedChange={(v) => toggleOne(m.id, v === true)}
+                                    aria-label={recipientOf(m)}
+                                  />
+                                </span>
+                                <span className="text-[15px] font-semibold tabular-nums break-all">
+                                  {recipientOf(m)}
+                                  {extraRecipients(m) > 0 && (
+                                    <span className="ml-1.5 text-[11px] font-normal text-text-subtle">
+                                      {t("sms.common.more_recipients", { count: extraRecipients(m) })}
+                                    </span>
+                                  )}
+                                </span>
                               </span>
                               <Badge variant="destructive" className="flex-shrink-0 px-2 py-0.5 text-[11px]">
                                 {t("status.failed")}
@@ -383,6 +584,27 @@ const Outbox = () => {
           </div>
         </div>
       </div>
+
+      {/* Confirm a bulk resend before anything is queued */}
+      <Dialog open={bulkOpen} onOpenChange={(open) => !bulkSending && setBulkOpen(open)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("sms.outbox.bulk_title")}</DialogTitle>
+            <DialogDescription>
+              {t("sms.outbox.bulk_desc", { count: String(selectedCount) })}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setBulkOpen(false)} disabled={bulkSending} className="text-xs">
+              {t("sms.outbox.bulk_cancel")}
+            </Button>
+            <Button onClick={doBulkResend} disabled={bulkSending} className="text-xs">
+              <Send className={`w-3 h-3 mr-2 ${bulkSending ? "animate-pulse" : ""}`} />
+              {bulkSending ? t("sms.outbox.sending") : t("sms.outbox.bulk_confirm", { count: String(selectedCount) })}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* View & copy message */}
       <Dialog open={!!viewMessage} onOpenChange={(open) => !open && setViewMessage(null)}>

@@ -3324,6 +3324,20 @@ class ApiClient {
     });
   }
 
+  /** Resend MANY failed messages at once (Outbox): the ticked rows (`ids`), or with `all_matching`
+   *  every failed message matching the given Outbox filters (e.g. everything from one chosen day).
+   *  The resending itself runs on the server in the background. */
+  async retrySMSBulk(body: {
+    ids?: string[];
+    all_matching?: boolean;
+    filters?: { search?: string; date_from?: string; date_to?: string; time_from?: string; time_to?: string };
+  }): Promise<ApiResponse<{ queued: number }>> {
+    return this.request(API_CONFIG.ENDPOINTS.MESSAGING.SMS.MESSAGES_RETRY_BULK, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
   /** Cancel a not-yet-sent scheduled SMS message (Scheduled view). */
   async cancelScheduledSMS(messageId: string): Promise<ApiResponse<{ id: string; status: string }>> {
     return this.request(API_CONFIG.ENDPOINTS.MESSAGING.SMS.MESSAGE_CANCEL(messageId), {
