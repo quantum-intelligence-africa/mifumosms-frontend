@@ -30245,7 +30245,7 @@ function UserBehaviourTab(){
   const isMobile = bp === 'mobile';
   const chartH = isMobile ? 190 : bp === 'tablet' ? 220 : 280;
 
-  const [view, setView] = useState('overview');
+  const [view, setView] = useState('insights');
   const [range, setRange] = useState('30d');
   const [tenantId, setTenantId] = useState('');
   const [tenantName, setTenantName] = useState('');
@@ -30274,6 +30274,9 @@ function UserBehaviourTab(){
   const [eng, setEng] = useState(null);
   const [cov, setCov] = useState(null);
   const [covPlatform, setCovPlatform] = useState('');
+  // Insights summary (data health + fix list + usage extremes)
+  const [ins, setIns] = useState(null);
+  const [showSilent, setShowSilent] = useState(false);
 
   const scopeQ = useCallback((base) => {
     const sep = base.includes('?') ? '&' : '?';
@@ -30325,6 +30328,10 @@ function UserBehaviourTab(){
       const q = covPlatform ? `?platform=${covPlatform}` : '';
       adminFetch(`/api/analytics/admin/coverage/${q}`, {}, onLogout)
         .then(c => { if (c.success) setCov(c.data); else fail(c, 'Failed to load coverage.'); })
+        .catch(e=>setError(e.message)).finally(()=>setLoading(false));
+    } else if (view === 'insights') {
+      adminFetch(`/api/analytics/admin/insights/?${rng}`, {}, onLogout)
+        .then(r => { if (r.success) setIns(r.data); else fail(r, 'Failed to load the insights summary.'); })
         .catch(e=>setError(e.message)).finally(()=>setLoading(false));
     } else if (view === 'live') {
       fetchLive(false);
@@ -30437,6 +30444,7 @@ function UserBehaviourTab(){
       {/* Sub-view switcher */}
       <div style={{marginBottom:16}}>
         <UbPills value={view} onChange={setView} options={[
+          {id:'insights',label:'Insights'},
           {id:'overview',label:'Overview'},
           {id:'features',label:'Features'},
           {id:'pages',label:'All Pages'},
@@ -30459,6 +30467,154 @@ function UserBehaviourTab(){
         <LoadingState label="Loading behaviour analytics..."/>
       ) : (
         <>
+          {/* ── INSIGHTS (data health + fix list + usage extremes) ── */}
+          {view==='insights' && ins && (() => {
+            const h = ins.health || {};
+            const vol = h.volumes || {};
+            const used = (ins.features && ins.features.used) || [];
+            const neverUsed = (ins.features && ins.features.never_used) || [];
+            const leastUsed = (ins.features && ins.features.least_used) || [];
+            const issues = ins.issues || [];
+            const sev = { red:{tone:'red',label:'Fix now'}, amber:{tone:'amber',label:'Should fix'}, info:{tone:'blue',label:'Worth knowing'} };
+            const maxActions = used.length ? (used[0].total_actions || 1) : 1;
+            return (
+              <>
+                <StatTiles items={[
+                  { label:'Events collected', value: ubNum(vol.events) },
+                  { label:'Sessions', value: ubNum(vol.sessions) },
+                  { label:'Clicks', value: ubNum(vol.clicks) },
+                  { label:'Client errors', value: ubNum(vol.errors), tone: vol.errors ? RED : GREEN },
+                  { label:'Tracking coverage', value: `${h.coverage_pct ?? 0}%`, tone: (h.coverage_pct||0) >= 80 ? GREEN : AMBER, hint:`${ubNum(h.untracked_pages)} pages never visited` },
+                  { label:'Newest event', value: ubWhen(h.last_event_at) },
+                ]}/>
+
+                <div className="senda-card" style={{marginBottom:16,padding:'14px 18px'}}>
+                  <SectionHeader title="What needs attention" subtitle="Computed from the data itself — red: collection or aggregation is broken; amber: data is incomplete or users hit problems; blue: improvement input."/>
+                  {issues.length === 0 ? (
+                    <div style={{padding:'14px 0',fontSize:13,color:GREEN,fontWeight:600}}>Everything checks out: data is flowing, attributed and current.</div>
+                  ) : (
+                    <div style={{display:'flex',flexDirection:'column',gap:10,marginTop:6}}>
+                      {issues.map((it,i)=>(
+                        <div key={i} style={{display:'flex',gap:12,alignItems:'flex-start',flexWrap:'wrap',padding:'10px 12px',borderRadius:10,background: it.severity==='red' ? '#fef2f2' : it.severity==='amber' ? '#fffbeb' : '#eff6ff', border:'1px solid '+(it.severity==='red' ? '#fecaca' : it.severity==='amber' ? '#fde68a' : '#bfdbfe')}}>
+                          <ToneBadge tone={(sev[it.severity]||{}).tone || 'grey'}>{(sev[it.severity]||{}).label || it.severity}</ToneBadge>
+                          <div style={{flex:1,minWidth:220}}>
+                            <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>
+                              {it.title}{it.count!=null && <span style={{marginLeft:6,fontWeight:700,color:'#64748b'}}>· {ubNum(it.count)}</span>}
+                            </div>
+                            <div style={{fontSize:12,color:'#475569',marginTop:2}}>{it.detail}</div>
+                          </div>
+                          {it.where==='coverage' && <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={()=>setView('coverage')}>Open Coverage</button>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:16,marginBottom:16}}>
+                  <div className="senda-card" style={{padding:'14px 18px'}}>
+                    <SectionHeader title="Is the data correct?" subtitle="How complete and attributable the collected events are."/>
+                    <table className="senda-table" style={{marginTop:6}}>
+                      <tbody>
+                        <tr><td>Events without a feature</td><td style={{textAlign:'right',fontWeight:700,color:((h.missing||{}).no_feature_pct||0)>20?'#b45309':'#0f172a'}}>{(h.missing||{}).no_feature_pct ?? 0}%</td></tr>
+                        <tr><td>Events without a route</td><td style={{textAlign:'right',fontWeight:700}}>{(h.missing||{}).no_route_pct ?? 0}%</td></tr>
+                        <tr><td>Events without a session</td><td style={{textAlign:'right',fontWeight:700}}>{(h.missing||{}).no_session_pct ?? 0}%</td></tr>
+                        <tr><td>Anonymous (pre-login) share</td><td style={{textAlign:'right',fontWeight:700}}>{(h.missing||{}).anonymous_pct ?? 0}%</td></tr>
+                        <tr><td>Unknown event names</td><td style={{textAlign:'right',fontWeight:700,color:h.unknown_total?'#b45309':'#0f172a'}}>{ubNum(h.unknown_total)}</td></tr>
+                        <tr><td>Routes awaiting classification</td><td style={{textAlign:'right',fontWeight:700,color:h.unclassified_routes?'#b45309':'#0f172a'}}>{ubNum(h.unclassified_routes)}</td></tr>
+                        <tr><td>Daily rollups up to</td><td style={{textAlign:'right',fontWeight:700,color:((h.rollup_lag_days??99)>2)?'#b91c1c':'#0f172a'}}>{h.rollup_daily_date || 'never'}</td></tr>
+                        <tr><td>Failed API calls seen by clients</td><td style={{textAlign:'right',fontWeight:700,color:h.failed_api?'#b45309':'#0f172a'}}>{ubNum(h.failed_api)}</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="senda-card" style={{padding:'14px 18px'}}>
+                    <SectionHeader title="Where the data comes from" subtitle="Per platform — zero on a released platform means its tracking is not wired."/>
+                    <table className="senda-table" style={{marginTop:6}}>
+                      <thead><tr><th>Platform</th><th style={{textAlign:'right'}}>Events</th><th style={{textAlign:'right'}}>Sessions</th></tr></thead>
+                      <tbody>
+                        {(h.platforms||[]).map(p=>(
+                          <tr key={p.platform}>
+                            <td style={{fontWeight:600,textTransform:'capitalize'}}>{p.platform}</td>
+                            <td style={{textAlign:'right'}}>{ubNum(p.events)}</td>
+                            <td style={{textAlign:'right'}}>{ubNum(p.sessions)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {(h.unknown_events||[]).length>0 && (
+                      <>
+                        <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'12px 0 6px'}}>Most frequent unknown event names</div>
+                        <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+                          {h.unknown_events.map(u=>(<span key={u.event_name} style={{fontFamily:'monospace',fontSize:11,background:'#fff7ed',border:'1px solid #fed7aa',borderRadius:6,padding:'2px 8px'}}>{u.event_name} ×{ubNum(u.count)}</span>))}
+                        </div>
+                      </>
+                    )}
+                    {(h.silent_events||[]).length>0 && (
+                      <div style={{marginTop:12}}>
+                        <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={()=>setShowSilent(s=>!s)}>
+                          {showSilent?'Hide':'Show'} {h.silent_events.length} defined events that never fired
+                        </button>
+                        {showSilent && (
+                          <div style={{display:'flex',flexWrap:'wrap',gap:6,marginTop:8}}>
+                            {h.silent_events.map(se=>(<span key={se.event_name} title={`${se.category} · ${ubFeat(se.feature)}`} style={{fontFamily:'monospace',fontSize:11,background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:6,padding:'2px 8px'}}>{se.event_name}</span>))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'3fr 2fr',gap:16,marginBottom:16}}>
+                  <div className="senda-card" style={{padding:'14px 18px'}}>
+                    <SectionHeader title="Most used features" subtitle="Ranked by tracked actions in this period, across all tenants."/>
+                    <table className="senda-table" style={{marginTop:6}}>
+                      <thead><tr><th>#</th><th>Feature</th><th style={{textAlign:'right'}}>Actions</th><th style={{textAlign:'right'}}>Users</th><th style={{width:'30%'}}></th></tr></thead>
+                      <tbody>
+                        {used.slice(0,12).map((f,i)=>(
+                          <tr key={f.feature}>
+                            <td style={{color:'#64748b'}}>{i+1}</td>
+                            <td style={{fontWeight:600}}>{f.label || ubFeat(f.feature)}</td>
+                            <td style={{textAlign:'right'}}>{ubNum(f.total_actions)}</td>
+                            <td style={{textAlign:'right'}}>{ubNum(f.unique_users)}</td>
+                            <td><div style={{height:7,borderRadius:4,background:'#f1f5f9',overflow:'hidden'}}><div style={{width:`${Math.max(2,Math.round(100*(f.total_actions||0)/maxActions))}%`,height:'100%',background:BRAND,borderRadius:4}}/></div></td>
+                          </tr>
+                        ))}
+                        {used.length===0 && <tr><td colSpan={5} style={{textAlign:'center',color:'#64748b',padding:18}}>No feature activity in this period.</td></tr>}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="senda-card" style={{padding:'14px 18px'}}>
+                    <SectionHeader title="Never & barely used" subtitle="Where to improve, promote or retire."/>
+                    <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'6px 0'}}>No usage at all this period</div>
+                    {neverUsed.length===0 ? <div style={{fontSize:12,color:GREEN,fontWeight:600}}>Every feature saw some use.</div> : (
+                      <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+                        {neverUsed.map(f=>(<span key={f.feature} style={{fontSize:12,fontWeight:600,background:'#fef2f2',border:'1px solid #fecaca',color:'#b91c1c',borderRadius:20,padding:'3px 10px'}}>{f.label}</span>))}
+                      </div>
+                    )}
+                    {leastUsed.length>0 && (
+                      <>
+                        <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'}}>Least used (but alive)</div>
+                        <table className="senda-table">
+                          <tbody>
+                            {leastUsed.map(f=>(<tr key={f.feature}><td style={{fontWeight:600}}>{f.label || ubFeat(f.feature)}</td><td style={{textAlign:'right',fontSize:12,color:'#475569'}}>{ubNum(f.total_actions)} actions · {ubNum(f.unique_users)} users</td></tr>))}
+                          </tbody>
+                        </table>
+                      </>
+                    )}
+                    {((ins.pages||{}).never_visited||[]).length>0 && (
+                      <>
+                        <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'}}>Pages nobody has ever opened ({ubNum((ins.pages||{}).never_visited_count)})</div>
+                        <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+                          {(ins.pages.never_visited||[]).slice(0,12).map(p=>(<span key={`${p.platform}:${p.route}`} title={ubFeat(p.feature)} style={{fontFamily:'monospace',fontSize:11,background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:6,padding:'2px 8px'}}>{p.route}</span>))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div style={{fontSize:12,color:'#64748b',marginBottom:16}}>This summary is always platform-wide (all tenants + anonymous), whatever scope is selected above.</div>
+              </>
+            );
+          })()}
+
           {/* ── OVERVIEW ── */}
           {view==='overview' && ov && (
             <>
