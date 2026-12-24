@@ -3331,7 +3331,7 @@ class ApiClient {
     ids?: string[];
     all_matching?: boolean;
     filters?: { search?: string; date_from?: string; date_to?: string; time_from?: string; time_to?: string };
-  }): Promise<ApiResponse<{ queued: number }>> {
+  }): Promise<ApiResponse<{ queued: number; duplicates_skipped?: number }>> {
     return this.request(API_CONFIG.ENDPOINTS.MESSAGING.SMS.MESSAGES_RETRY_BULK, {
       method: 'POST',
       body: JSON.stringify(body),

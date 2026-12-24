@@ -174,9 +174,13 @@ const Outbox = () => {
       const response = await apiClient.retrySMSBulk(body);
       if (response.success) {
         const queued = response.data?.queued ?? selectedCount;
+        const dups = response.data?.duplicates_skipped ?? 0;
         toast({
           title: t("sms.outbox.bulk_queued_title"),
-          description: t("sms.outbox.bulk_queued_desc", { count: String(queued) }),
+          description:
+            dups > 0
+              ? t("sms.outbox.bulk_queued_desc_dups", { count: String(queued), dups: String(dups) })
+              : t("sms.outbox.bulk_queued_desc", { count: String(queued) }),
         });
         setBulkOpen(false);
         clearSelection();
