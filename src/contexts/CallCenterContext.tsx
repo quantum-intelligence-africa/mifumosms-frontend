@@ -305,8 +305,25 @@ export function CallCenterProvider({ children }: { children: ReactNode }) {
       }
       case "call_ended": {
         const id = String(d.call_id ?? "");
+        const room = String(d.room ?? "");
         // The caller hung up, or somebody else took it, before we answered.
         if (incomingRef.current && incomingRef.current.callId === id && !activeRef.current) setIncoming(null);
+        // Authoritative end for an ACTIVE call too: the server recorded the far end's hang-up. End it here even when
+        // the audio layer missed its own events (mid-reconnect, a lost provider event) — no ghost calls, no stuck timers.
+        const current = activeRef.current;
+        const lk = lkCallRef.current;
+        if (current && ((current.callId && current.callId === id) || (room && lk && lk.room === room))) {
+          if (lk) {
+            lk.end(); // its onEnded clears the call and opens the wrap-up
+          } else {
+            try { clientRef.current?.hangup(); } catch { /* leg already gone */ }
+            setActive(null);
+            setTransfer(null);
+            const callId = current.callId || lastCallRef.current?.callId;
+            if (callId) setWrapUp({ callId, number: current.number, name: current.name });
+            void refreshWorkspace();
+          }
+        }
         window.dispatchEvent(new CustomEvent(CALL_ENDED_EVENT));
         break;
       }

@@ -34,6 +34,53 @@ export interface LiveKitCallHandlers {
 
 const DTMF_CODES: Record<string, number> = { "*": 10, "#": 11 };
 
+// While the audio connection is recovering, ask the server every few seconds whether the call still exists; give up on
+// the whole reconnect after this long. When the far end hangs up mid-reconnect the server DELETES the room, so no room
+// event can reach this tab — without this check the call would show "reconnecting" (or keep counting) forever.
+const STATUS_POLL_MS = 4000;
+const RECONNECT_GIVE_UP_MS = 45000;
+
+/** A reconnect watchdog for one call: start() while reconnecting, stop() on recovery. Ends the call when the server
+ *  says it is over (only an explicit active:false — an error means "unknown", never "ended") or the window runs out. */
+function reconnectWatch(roomName: string, isOver: () => boolean, finish: () => void) {
+  let poll = 0;
+  let since = 0;
+  const stop = () => {
+    if (poll) window.clearInterval(poll);
+    poll = 0;
+    since = 0;
+  };
+  const checkServer = () => {
+    void voiceApi
+      .get<{ active: boolean }>(`/voice/mobile/calls/status/?room=${encodeURIComponent(roomName)}`)
+      .then((res) => {
+        if (isOver()) return;
+        if (res.success && res.data && res.data.active === false) {
+          stop();
+          finish();
+        }
+      })
+      .catch(() => undefined);
+  };
+  const start = () => {
+    if (poll || isOver()) return;
+    since = Date.now();
+    poll = window.setInterval(() => {
+      if (isOver()) {
+        stop();
+        return;
+      }
+      if (Date.now() - since > RECONNECT_GIVE_UP_MS) {
+        stop();
+        finish();
+        return;
+      }
+      checkServer();
+    }, STATUS_POLL_MS);
+  };
+  return { start, stop, checkServer };
+}
+
 export async function placeLiveKitCall(
   number: string,
   accountId: string | null,
@@ -89,9 +136,26 @@ export async function placeLiveKitCall(
     room.on(RoomEvent.ParticipantDisconnected, (p) => {
       if (isPhone(p.identity)) finish(); // the customer hung up, was busy, or did not answer
     });
-    room.on(RoomEvent.Reconnecting, () => handlers.onReconnecting?.(true));
-    room.on(RoomEvent.Reconnected, () => handlers.onReconnecting?.(false));
-    room.on(RoomEvent.Disconnected, finish);
+    const watch = reconnectWatch(data.room, () => over, finish);
+    room.on(RoomEvent.Reconnecting, () => {
+      watch.start();
+      handlers.onReconnecting?.(true);
+    });
+    room.on(RoomEvent.Reconnected, () => {
+      watch.stop();
+      handlers.onReconnecting?.(false);
+      // A "successful" reconnect can land in a fresh EMPTY room (LiveKit auto-creates rooms on join) when the real one
+      // was deleted because the customer hung up. If no phone leg is here shortly after, ask the server before trusting it.
+      window.setTimeout(() => {
+        if (over) return;
+        const hasPhone = [...room.remoteParticipants.values()].some((p) => isPhone(p.identity));
+        if (!hasPhone) watch.checkServer();
+      }, 2000);
+    });
+    room.on(RoomEvent.Disconnected, () => {
+      watch.stop();
+      finish();
+    });
 
     await room.connect(data.url, data.token);
     await room.localParticipant.setMicrophoneEnabled(true);
@@ -184,9 +248,25 @@ export async function answerLiveKitCall(
     lkRoom.on(RoomEvent.ParticipantDisconnected, (p) => {
       if (p.identity.startsWith("sip_")) finish(); // the caller hung up
     });
-    lkRoom.on(RoomEvent.Reconnecting, () => handlers.onReconnecting?.(true));
-    lkRoom.on(RoomEvent.Reconnected, () => handlers.onReconnecting?.(false));
-    lkRoom.on(RoomEvent.Disconnected, finish);
+    const watch = reconnectWatch(room, () => over, finish);
+    lkRoom.on(RoomEvent.Reconnecting, () => {
+      watch.start();
+      handlers.onReconnecting?.(true);
+    });
+    lkRoom.on(RoomEvent.Reconnected, () => {
+      watch.stop();
+      handlers.onReconnecting?.(false);
+      // A reconnect into a fresh EMPTY room means the real one was deleted (the caller hung up): confirm with the server.
+      window.setTimeout(() => {
+        if (over) return;
+        const hasPhone = [...lkRoom.remoteParticipants.values()].some((p) => p.identity.startsWith("sip_"));
+        if (!hasPhone) watch.checkServer();
+      }, 2000);
+    });
+    lkRoom.on(RoomEvent.Disconnected, () => {
+      watch.stop();
+      finish();
+    });
 
     await lkRoom.connect(minted.data.url, minted.data.token);
     await lkRoom.localParticipant.setMicrophoneEnabled(true);
