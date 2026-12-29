@@ -1044,6 +1044,9 @@ class ApiClient {
   // side-effect of re-renders), they share one network round-trip instead of N.
   private inflightGets = new Map<string, Promise<ApiResponse<unknown>>>();
 
+  // Single-flight token refresh: all concurrent 401 handlers share this one promise.
+  private inflightRefresh: Promise<{ ok: boolean; access?: string; sessionExpired: boolean }> | null = null;
+
   constructor(baseURL: string) {
     this.baseURL = baseURL;
     this.token = localStorage.getItem('access_token');
@@ -1286,8 +1289,13 @@ class ApiClient {
         logger.error('API error response received');
       }
 
-      // Handle authentication errors with token refresh
-      if (response.status === 401 || response.status === 403) {
+      // Handle authentication errors with token refresh.
+      // 401 only: a 403 means "authenticated but not allowed" — a new access token
+      // cannot change that, and treating 403 as an expired session sent people
+      // through a pointless refresh (and, on any hiccup, a logout) for screens
+      // they merely lacked a permission for. 403s fall through to the plain
+      // error handling below and reach the caller unchanged.
+      if (response.status === 401) {
         // Sign-in / sign-up refusals (wrong password, or "not a member of this organization" on a
         // white-label address) are answers for the form to show, not an expired session to refresh.
         if (endpoint.includes('/auth/login/') || endpoint.includes('/auth/register/')) {
@@ -1317,85 +1325,71 @@ class ApiClient {
 
         if (refreshToken && !endpoint.includes('/auth/token/refresh/')) {
           logger.debug('Token expired, attempting refresh');
-          try {
-            const refreshResponse = await this.refreshToken(refreshToken);
-            if (refreshResponse.success && refreshResponse.data?.access) {
-              // Update token and retry request
-              this.setToken(refreshResponse.data.access);
-              config.headers = {
-                ...config.headers,
-                'Authorization': `Bearer ${refreshResponse.data.access}`,
-              };
+          // Single-flight: concurrent 401s share ONE refresh round-trip. The helper
+          // persists the new access token AND the rotated refresh token before any
+          // retry runs, so parallel retries never re-send a stale/blacklisted token.
+          const refreshOutcome = await this.refreshAccessToken();
+          if (refreshOutcome.ok && refreshOutcome.access) {
+            // Retry the original request with the fresh access token.
+            config.headers = {
+              ...config.headers,
+              'Authorization': `Bearer ${refreshOutcome.access}`,
+            };
 
-              // Create abort controller for retry timeout
-              const retryAbortController = new AbortController();
-              const retryTimeoutId = setTimeout(() => retryAbortController.abort(), timeoutMs);
-              config.signal = retryAbortController.signal;
+            // Create abort controller for retry timeout
+            const retryAbortController = new AbortController();
+            const retryTimeoutId = setTimeout(() => retryAbortController.abort(), timeoutMs);
+            config.signal = retryAbortController.signal;
 
-              let retryResponse: Response;
-              try {
-                retryResponse = await fetch(url, config);
-                clearTimeout(retryTimeoutId);
-              } catch (retryFetchError) {
-                clearTimeout(retryTimeoutId);
-                if (retryFetchError instanceof Error && retryFetchError.name === 'AbortError') {
-                  return {
-                    error: `Request timeout - please check your connection`,
-                    status: 0,
-                    success: false,
-                  };
-                }
-                throw retryFetchError;
-              }
-
-              const retryData = await retryResponse.json();
-
-              if (!retryResponse.ok) {
-                const errorMsg = this.extractErrorMessage(retryData);
+            let retryResponse: Response;
+            try {
+              retryResponse = await fetch(url, config);
+              clearTimeout(retryTimeoutId);
+            } catch (retryFetchError) {
+              clearTimeout(retryTimeoutId);
+              if (retryFetchError instanceof Error && retryFetchError.name === 'AbortError') {
                 return {
-                  data: retryData,
-                  error: errorMsg,
-                  status: retryResponse.status,
+                  error: `Request timeout - please check your connection`,
+                  status: 0,
                   success: false,
-                  errors: retryData?.errors || retryData,
                 };
               }
+              throw retryFetchError;
+            }
 
-              // Handle backend response format for retry
-              if (retryData && typeof retryData === 'object' && 'success' in retryData) {
-                return {
-                  data: retryData.data,
-                  status: retryResponse.status,
-                  success: retryData.success,
-                  message: retryData.message,
-                  error: retryData.success ? undefined : (retryData.message || retryData.error),
-                };
-              }
+            const retryData = await retryResponse.json();
 
+            if (!retryResponse.ok) {
+              const errorMsg = this.extractErrorMessage(retryData);
               return {
                 data: retryData,
+                error: errorMsg,
                 status: retryResponse.status,
-                success: true,
-              };
-            } else {
-              // Refresh failed, clear tokens and emit error
-              logger.debug('Token refresh failed');
-              localStorage.removeItem('access_token');
-              localStorage.removeItem('refresh_token');
-              this.setToken(null);
-              const errorMsg = this.extractErrorMessage(data);
-              emitAuthenticationError('token-expired');
-              return {
-                data: data,
-                error: errorMsg || 'Session expired. Please login again.',
-                status: response.status,
                 success: false,
-                errors: data?.errors || data,
+                errors: retryData?.errors || retryData,
               };
             }
-          } catch (refreshError) {
-            logger.error('Token refresh failed');
-            // Refresh attempt failed, clear tokens and emit error
+
+            // Handle backend response format for retry
+            if (retryData && typeof retryData === 'object' && 'success' in retryData) {
+              return {
+                data: retryData.data,
+                status: retryResponse.status,
+                success: retryData.success,
+                message: retryData.message,
+                error: retryData.success ? undefined : (retryData.message || retryData.error),
+              };
+            }
+
+            return {
+              data: retryData,
+              status: retryResponse.status,
+              success: true,
+            };
+          } else if (refreshOutcome.sessionExpired) {
+            // The refresh endpoint itself refused the token (400/401): the session
+            // really is over. Clear tokens and send the user to sign in.
+            logger.debug('Token refresh failed');
             localStorage.removeItem('access_token');
             localStorage.removeItem('refresh_token');
             this.setToken(null);
@@ -1404,6 +1398,19 @@ class ApiClient {
             return {
               data: data,
               error: errorMsg || 'Session expired. Please login again.',
+              status: response.status,
+              success: false,
+              errors: data?.errors || data,
+            };
+          } else {
+            // The refresh endpoint was unreachable or broken (network error, timeout,
+            // 5xx): fail THIS request but KEEP the tokens — the session is not over,
+            // the next request retries the refresh once connectivity/server recovers.
+            logger.debug('Token refresh unavailable (network/server error); keeping session');
+            const errorMsg = this.extractErrorMessage(data);
+            return {
+              data: data,
+              error: errorMsg || 'Could not refresh the session - please check your connection and try again.',
               status: response.status,
               success: false,
               errors: data?.errors || data,
@@ -1429,8 +1436,11 @@ class ApiClient {
       if (!response.ok) {
         const errorMsg = this.extractErrorMessage(data);
 
-        // Check if this error message indicates authentication is needed
-        if (isAuthenticationError(response.status, data, errorMsg)) {
+        // Check if this error message indicates authentication is needed.
+        // Never for a 403: that is "signed in but not allowed" (plan/permission
+        // gates all over the app rely on receiving it) — clearing tokens for it
+        // would turn every permission refusal into a logout.
+        if (response.status !== 403 && isAuthenticationError(response.status, data, errorMsg)) {
           // Clear tokens and emit authentication error
           localStorage.removeItem('access_token');
           localStorage.removeItem('refresh_token');
@@ -1641,11 +1651,61 @@ class ApiClient {
     });
   }
 
-  async refreshToken(refreshToken: string): Promise<ApiResponse<{ access: string }>> {
-    return this.request<{ access: string }>('/auth/token/refresh/', {
+  // With ROTATE_REFRESH_TOKENS the backend answers with a NEW refresh token too;
+  // callers must persist it or the next refresh re-sends a blacklisted/stale one.
+  async refreshToken(refreshToken: string): Promise<ApiResponse<{ access: string; refresh?: string }>> {
+    return this.request<{ access: string; refresh?: string }>('/auth/token/refresh/', {
       method: 'POST',
       body: JSON.stringify({ refresh: refreshToken }),
     });
+  }
+
+  /**
+   * Single-flight token refresh shared by every caller (the 401 retry inside
+   * `_request`, AuthContext, voiceApi, the call-center socket): when N requests
+   * hit 401 at once they share ONE refresh round-trip instead of racing N,
+   * where every racer after the first re-sent an already-rotated (blacklisted)
+   * refresh token and logged the user out.
+   *
+   * Semantics:
+   *  - on success the new access token AND the rotated refresh token (when the
+   *    backend sends one) are persisted before anyone retries;
+   *  - `sessionExpired` is true ONLY when the refresh endpoint itself answered
+   *    400/401 (the session is really over). A network error / timeout / 5xx
+   *    returns ok:false, sessionExpired:false — the caller must fail its own
+   *    request WITHOUT clearing tokens, so a flaky connection never logs out.
+   */
+  async refreshAccessToken(): Promise<{ ok: boolean; access?: string; sessionExpired: boolean }> {
+    if (this.inflightRefresh) return this.inflightRefresh;
+    const p = this.performTokenRefresh().finally(() => {
+      this.inflightRefresh = null;
+    });
+    this.inflightRefresh = p;
+    return p;
+  }
+
+  private async performTokenRefresh(): Promise<{ ok: boolean; access?: string; sessionExpired: boolean }> {
+    try {
+      const storedRefresh = localStorage.getItem('refresh_token');
+      if (!storedRefresh) {
+        return { ok: false, sessionExpired: true };
+      }
+      const response = await this.refreshToken(storedRefresh);
+      if (response.success && response.data?.access) {
+        this.setToken(response.data.access);
+        if (response.data.refresh) {
+          localStorage.setItem('refresh_token', response.data.refresh);
+        }
+        return { ok: true, access: response.data.access, sessionExpired: false };
+      }
+      // Only a definitive refusal from the refresh endpoint ends the session.
+      // status 0 (network/timeout) or >=500 is a transient failure: keep tokens.
+      const sessionExpired = response.status === 400 || response.status === 401;
+      return { ok: false, sessionExpired };
+    } catch {
+      // Unexpected local failure — treat like a network error, never log out for it.
+      return { ok: false, sessionExpired: false };
+    }
   }
 
   async getProfile(): Promise<ApiResponse<User>> {
@@ -1930,7 +1990,10 @@ class ApiClient {
   }
 
   async resetPassword(token: string, newPassword: string): Promise<ApiResponse> {
-    return this.request('/api/accounts/password/reset/confirm/', {
+    // baseURL already ends in /api and accounts/urls.py is mounted under api/auth/:
+    // the old '/api/accounts/password/reset/confirm/' string produced a 404
+    // (/api/api/accounts/...). Real route: /api/auth/password/reset/confirm/.
+    return this.request(API_CONFIG.ENDPOINTS.AUTH.PASSWORD_RESET_CONFIRM, {
       method: 'POST',
       body: JSON.stringify({
         token: token,
@@ -5491,23 +5554,22 @@ class ApiClient {
     }
   }
 
-  // 9. REFRESH TOKEN (using existing method)
+  // 9. REFRESH TOKEN (via the shared single-flight helper)
   // POST /api/auth/token/refresh/
+  // Delegates to refreshAccessToken() so the new access token (and rotated
+  // refresh token) is PERSISTED before the caller retries — previously this
+  // returned the new token without saving it, so retries re-sent the stale one.
   async refreshTokenFromStorage(): Promise<ApiResponse<{ access: string }>> {
-    try {
-      const refreshToken = localStorage.getItem('refresh_token');
-      if (!refreshToken) {
-        return { success: false, error: 'No refresh token available', status: 401 };
-      }
-
-      return await this.refreshToken(refreshToken);
-    } catch (error) {
-      return {
-        success: false,
-        error: 'Network error: ' + (error instanceof Error ? error.message : 'Unknown error'),
-        status: 0
-      };
+    const outcome = await this.refreshAccessToken();
+    if (outcome.ok && outcome.access) {
+      return { success: true, data: { access: outcome.access }, status: 200 };
     }
+    return {
+      success: false,
+      error: outcome.sessionExpired ? 'Session expired. Please login again.' : 'Could not refresh token',
+      // status 0 = transient (network/5xx): callers must not treat it as a dead session.
+      status: outcome.sessionExpired ? 401 : 0,
+    };
   }
 
   // ========================================

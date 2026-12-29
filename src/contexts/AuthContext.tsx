@@ -172,34 +172,35 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           if (response.data) {
             updateUserState(response.data);
           } else if (response.status === 401 || response.status === 403) {
-            // Token is invalid, try to refresh
-            const refreshToken = localStorage.getItem('refresh_token');
-            if (refreshToken) {
-              const refreshResponse = await apiClient.refreshToken(refreshToken);
-              if (refreshResponse.data?.access) {
-                apiClient.setToken(refreshResponse.data.access);
-                const profileResponse = await apiClient.getProfile();
-                if (profileResponse.data) {
-                  updateUserState(profileResponse.data);
-                } else {
-                  // Still can't get profile after refresh, clear tokens
-                  localStorage.removeItem('access_token');
-                  localStorage.removeItem('refresh_token');
-                  apiClient.setToken(null);
-                  clearUserState();
-                }
-              } else {
-                // Refresh failed, clear tokens
+            // Token is invalid, try to refresh via the shared single-flight helper
+            // (it persists the new access + rotated refresh token itself).
+            const refresh = await apiClient.refreshAccessToken();
+            if (refresh.ok) {
+              const profileResponse = await apiClient.getProfile();
+              if (profileResponse.data) {
+                updateUserState(profileResponse.data);
+              } else if (profileResponse.status === 401 || profileResponse.status === 403) {
+                // Fresh token and still refused: the account/session is invalid.
                 localStorage.removeItem('access_token');
                 localStorage.removeItem('refresh_token');
                 apiClient.setToken(null);
                 clearUserState();
+              } else {
+                // Network/server trouble right after a successful refresh — keep the session.
+                console.warn('Profile fetch failed after refresh (status', profileResponse.status, '), keeping tokens');
               }
-            } else {
-              // No refresh token, clear access token
+            } else if (refresh.sessionExpired) {
+              // The refresh endpoint itself refused the token (or none is stored):
+              // the session is over, clear everything.
               localStorage.removeItem('access_token');
+              localStorage.removeItem('refresh_token');
               apiClient.setToken(null);
               clearUserState();
+            } else {
+              // Refresh endpoint unreachable (network error / timeout / 5xx):
+              // NOT a dead session — keep tokens so a flaky connection or a
+              // backend blip never logs the user out on app load.
+              console.warn('Token refresh unavailable during auth init, keeping tokens');
             }
           } else {
             // Unexpected response but not auth error, keep tokens
@@ -548,15 +549,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const refreshToken = async (): Promise<boolean> => {
     try {
-      const refreshTokenValue = localStorage.getItem('refresh_token');
-      if (!refreshTokenValue) return false;
-
-      const response = await apiClient.refreshToken(refreshTokenValue);
-      if (response.data?.access) {
-        apiClient.setToken(response.data.access);
-        return true;
-      }
-      return false;
+      // Shared single-flight refresh: concurrent callers share one request, and
+      // the new access + rotated refresh token are persisted by the helper.
+      // Tokens are only cleared when the refresh endpoint itself refuses (400/401),
+      // never on a network error / timeout / 5xx.
+      const outcome = await apiClient.refreshAccessToken();
+      return outcome.ok;
     } catch (error) {
       console.error('Token refresh error:', error);
       return false;

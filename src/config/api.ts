@@ -136,7 +136,13 @@ export const API_CONFIG = {
 				STATS: '/messaging/sms/stats/',
 				VALIDATE_PHONE: '/messaging/sms/validate-phone/',
 				TEST_CONNECTION: '/messaging/sms/test-connection/',
-				DELIVERY_REPORTS: '/sms/delivery-reports/',
+				// Backend route is messaging/urls.py → sms/delivery-reports/ under /api/messaging/;
+				// the old '/sms/delivery-reports/' resolved to /api/sms/... (404).
+				// NOTE: the endpoint is a plain DRF ListAPIView — it answers
+				// { count, next, previous, results } (page/page_size params), not
+				// the { reports, pagination } shape pages/sms/DeliveryReports.tsx
+				// (currently unrouted) still expects.
+				DELIVERY_REPORTS: '/messaging/sms/delivery-reports/',
 				BALANCE: '/messaging/sms/balance/',
 				MESSAGES: '/messaging/sms/messages/', // Per-message log (Outbox/Sent/Scheduled)
 				MESSAGE_RETRY: (messageId: string) => `/messaging/sms/messages/${messageId}/retry/`,

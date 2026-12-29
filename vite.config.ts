@@ -6,7 +6,9 @@ import { componentTagger } from "lovable-tagger";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "::",
+    // localhost only: binding "::" exposed the dev server (and its proxy) to the
+    // whole network, which together with the vite CVE allowed outside requests.
+    host: "localhost",
     port: 8080,
     proxy: {
       // Forward the SENDA Voice/IVR API through the dev server so browser

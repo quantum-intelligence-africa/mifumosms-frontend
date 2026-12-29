@@ -7,6 +7,11 @@
  *  - Remember me OFF → a sessionStorage "sentinel" is written at login. sessionStorage
  *    is cleared when the browser/tab is closed, so on the next launch the sentinel is
  *    gone and we force a logout (session-only behaviour).
+ *
+ *    sessionStorage is per-TAB, though: a new tab/window in the SAME browser session
+ *    has no sentinel and used to wipe the shared localStorage tokens. A browser-session
+ *    cookie (no Expires/Max-Age → dies when the browser fully closes, but shared across
+ *    tabs) backs the sentinel up, so only a real browser restart forces the logout.
  *  - Remember me ON  → no sentinel requirement; the session survives browser restarts
  *    (until the refresh token expires).
  *
@@ -19,6 +24,34 @@ export const IDLE_LIMIT_MS = 3 * 60 * 60 * 1000; // 3 hours
 const REMEMBER_KEY = 'auth_remember';
 const SESSION_SENTINEL_KEY = 'auth_session_active';
 const LAST_ACTIVITY_KEY = 'auth_last_activity';
+const SESSION_COOKIE_NAME = 'senda_session';
+
+/** Set the browser-session marker cookie (no Expires/Max-Age: gone after a full browser restart). */
+const setSessionCookie = (): void => {
+  try {
+    document.cookie = `${SESSION_COOKIE_NAME}=1; path=/; SameSite=Strict`;
+  } catch {
+    /* ignore */
+  }
+};
+
+const hasSessionCookie = (): boolean => {
+  try {
+    return document.cookie
+      .split(';')
+      .some((part) => part.trim().startsWith(`${SESSION_COOKIE_NAME}=`));
+  } catch {
+    return false;
+  }
+};
+
+const clearSessionCookie = (): void => {
+  try {
+    document.cookie = `${SESSION_COOKIE_NAME}=; path=/; SameSite=Strict; Max-Age=0`;
+  } catch {
+    /* ignore */
+  }
+};
 
 /** Record the chosen "remember me" preference and mark the current browser session active. */
 export const setRememberMe = (remember: boolean): void => {
@@ -55,6 +88,9 @@ export const markSessionActive = (): void => {
   } catch {
     /* ignore */
   }
+  // Browser-session cookie: unlike the per-tab sessionStorage sentinel it is shared
+  // across tabs, so opening a new tab does not look like a browser restart.
+  setSessionCookie();
 };
 
 const hasSessionSentinel = (): boolean => {
@@ -108,7 +144,10 @@ export const shouldForceLogoutOnLoad = (): boolean => {
   if (isIdleExpired()) return true;
   // Only force a session-only logout when "remember me" was explicitly declined.
   // An absent preference (existing sessions, signup flows) is treated as persistent.
-  if (getRememberPref() === 'false' && !hasSessionSentinel()) return true;
+  // The sessionStorage sentinel is per-tab, so on its own it made every NEW TAB look
+  // like a browser restart and wiped the shared tokens. The session cookie survives
+  // across tabs but not a full browser close, so require BOTH to be gone.
+  if (getRememberPref() === 'false' && !hasSessionSentinel() && !hasSessionCookie()) return true;
   return false;
 };
 
@@ -121,4 +160,5 @@ export const clearAuthSession = (): void => {
   } catch {
     /* ignore */
   }
+  clearSessionCookie();
 };
