@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { apiClient } from '@/lib/api';
+import { API_CONFIG } from '@/config/api';
 import { useToast } from '@/hooks/use-toast';
 
 export interface KYCDocument {
@@ -54,13 +54,15 @@ export const useKYCUpload = () => {
 				formData.append('kyc_documents', file);
 			});
 
-			// Make API request
+			// Make API request through the shared base URL so every environment
+			// (local override included) talks to the same backend as the rest of
+			// the app, with the same bearer credentials.
 			const apiResponse = await fetch(
-				`${import.meta.env.VITE_API_BASE_URL || 'https://mifumosms.mifumolabs.com'}/api/messaging/sender-requests/`,
+				`${API_CONFIG.BASE_URL}/messaging/sender-requests/`,
 				{
 					method: 'POST',
 					headers: {
-						'Authorization': `Token ${localStorage.getItem('auth_token') || ''}`,
+						'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`,
 					},
 					body: formData,
 				}
