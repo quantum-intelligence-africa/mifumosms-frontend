@@ -18934,7 +18934,8 @@ function VoiceCallHealthTab() {
 }
 
 function VoiceAsrTab() {
-  const [url, setUrl] = useState('https://emotions-triangle-ultra-lab.trycloudflare.com');
+  // No default: the model URL changes per deployment, so the operator pastes the current one.
+  const [url, setUrl] = useState('');
   const [key, setKey] = useState('');
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState('');     // '' | 'health' | 'transcribe'
