@@ -308,7 +308,7 @@ const SendSMS = () => {
       setIsLoadingAllGroupContacts(true);
 
       const PAGE_SIZE = 100;
-      let all: Contact[] = [];
+      const all: Contact[] = [];
 
       try {
         let page = 1;
@@ -340,7 +340,8 @@ const SendSMS = () => {
           }
 
           const { results, next } = response.data;
-          all = all.concat(results || []);
+          // push() appends in place; re-concatenating grows quadratically with many pages.
+          all.push(...(results || []));
           hasNext = Boolean(next);
           page += 1;
         }

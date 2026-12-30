@@ -1437,14 +1437,14 @@ function BulkSendTab({
     if (allContactsLoaded && allContacts.length > 0) return allContacts;
     if (isLoadingAllContacts) return allContacts;
     setIsLoadingAllContacts(true);
-    let all: Contact[] = [];
+    const all: Contact[] = [];
     try {
       let page = 1;
       let hasNext = true;
       while (hasNext) {
         const res = await apiClient.getContacts({ page, page_size: 100 });
         if (!res.success || !res.data) break;
-        all = all.concat(res.data.results || []);
+        all.push(...(res.data.results || []));
         hasNext = Boolean(res.data.next);
         page += 1;
       }
