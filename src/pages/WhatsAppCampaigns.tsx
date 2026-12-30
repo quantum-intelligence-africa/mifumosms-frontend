@@ -370,8 +370,8 @@ function Detail({ id, onClose, onEdit }: { id: string; onClose: () => void; onEd
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const campaign = useQuery({ queryKey: ["wa-campaigns", "one", id], queryFn: async () => (await waCampaignsApi.get(id)).data?.campaign, refetchInterval: (q) => (q.state.data && ACTIVE.includes(q.state.data.status) ? 4000 : 20000) });
-  const recipients = useQuery({ queryKey: ["wa-campaigns", "recipients", id, filter, page], queryFn: async () => (await waCampaignsApi.recipients(id, { status: filter, page })).data, refetchInterval: 8000 });
+  const campaign = useQuery({ queryKey: ["wa-campaigns", "one", id], queryFn: async () => (await waCampaignsApi.get(id)).data?.campaign, refetchInterval: (q) => (q.state.data && ACTIVE.includes(q.state.data.status) ? 8000 : 20000) });
+  const recipients = useQuery({ queryKey: ["wa-campaigns", "recipients", id, filter, page], queryFn: async () => (await waCampaignsApi.recipients(id, { status: filter, page })).data, refetchInterval: 12000 });
   const c = campaign.data;
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["wa-campaigns"] }); };
   const act = async (name: string, fn: () => Promise<{ success?: boolean; message?: string; errors?: unknown; data?: unknown }>, ok: string) => {
@@ -444,7 +444,7 @@ function CampaignsTab({ onNew, onOpen }: { onNew: () => void; onOpen: (c: Campai
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
   const list = useQuery({
-    queryKey: ["wa-campaigns", "list", q, status, page], refetchInterval: 8000,
+    queryKey: ["wa-campaigns", "list", q, status, page], refetchInterval: 12000,
     queryFn: async () => { const r = await waCampaignsApi.list({ q, status: status === "all" ? undefined : status, page }); if (!r.success) throw new Error(errorOf(r)); return r.data; },
   });
   const pages = Math.max(1, Math.ceil((list.data?.count ?? 0) / (list.data?.page_size || 50)));
