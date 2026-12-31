@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Send as SendIcon, CheckCircle2, Inbox, Tag, CalendarClock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -39,14 +40,21 @@ export function MessagesSubNav() {
 
   const isActive = (item: SubNavItem) => location.pathname.includes(item.match);
 
+  // The row scrolls sideways, so bring the current tab into view (moves the row only, never the page).
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  }, [location.pathname, language]);
+
   return (
     <nav
       aria-label="Messaging sections"
-      className="md:hidden mb-4"
+      className="md:hidden mb-3"
     >
-      {/* pr-11 keeps the first row of tabs clear of the floating ☰ button
-          (MobileMoreButton), which is fixed to the top-right corner. */}
-      <div className="flex flex-wrap items-center gap-1.5 py-0.5 pr-11">
+      {/* One row that scrolls sideways. mr-11 keeps it clear of the floating ☰ button (MobileMoreButton) in the top-right corner. */}
+      <div ref={rowRef} data-no-swipe className="relative mr-11 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(item);
@@ -61,7 +69,7 @@ export function MessagesSubNav() {
               }}
               aria-current={active ? "page" : undefined}
               className={[
-                "inline-flex items-center gap-1.5 h-9 px-2.5 rounded-full whitespace-nowrap",
+                "inline-flex shrink-0 items-center gap-1.5 h-9 px-2.5 rounded-full whitespace-nowrap",
                 "text-[13px] font-semibold tracking-tight transition-colors duration-150 border",
                 active
                   ? "bg-primary text-primary-foreground border-primary shadow-[0_2px_8px_rgba(10,92,219,0.30)]"

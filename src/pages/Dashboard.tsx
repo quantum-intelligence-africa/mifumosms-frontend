@@ -86,6 +86,20 @@ function Metric({ title, value, description, icon: Icon, accentText }: MetricPro
   );
 }
 
+// Equal cards with no lone card on a second row: the number of columns follows the number of cards.
+// (Phones always show two per row; a single leftover card there takes the full width.)
+function overviewGrid(count: number): string {
+  const cols =
+    count === 7 ? "md:grid-cols-12 md:[&>*]:col-span-3 md:[&>*:nth-child(n+5)]:col-span-4" // 4 above, 3 below, both rows full
+    : count > 7 ? "md:grid-cols-4"
+    : count === 6 ? "md:grid-cols-3 2xl:grid-cols-6"
+    : count === 5 ? "md:grid-cols-3 xl:grid-cols-5"
+    : count === 4 ? "md:grid-cols-4"
+    : count === 3 ? "md:grid-cols-3"
+    : "md:grid-cols-2";
+  return `grid grid-cols-2 gap-3 ${cols}`;
+}
+
 // ─── Account overview: every headline figure in one small line (credits, sender names, numbers, then the other metrics) ───
 function AccountOverview({
   credits, showCredits, approvedSenders, showSenders, activeNumbers, showNumbers, extras, onBuy, onSenders, onNumbers,
@@ -105,9 +119,9 @@ function AccountOverview({
   if (showCredits) {
     parts.push({ el: (
       <div key="credits" className={card}>
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
           <span className={label}>{t("dashboard.metric.current_credits")}</span>
-          <button onClick={onBuy} className="rounded-md bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground hover:opacity-90">{t("dashboard.overview.buy")}</button>
+          <button onClick={onBuy} className="shrink-0 whitespace-nowrap rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90">{t("dashboard.overview.buy")}</button>
         </div>
         <span className={`${value} ${low ? "!text-destructive" : ""}`}>{(credits ?? 0).toLocaleString(appLocale())}</span>
         <span className={`${note} ${low ? "text-destructive" : ""}`}>{low ? t("dashboard.overview.low") : t("dashboard.metric.available_credits")}</span>
@@ -141,10 +155,11 @@ function AccountOverview({
       </div>
     ) });
   });
+  const baseCount = parts.filter((p) => !p.extra).length; // the cards phones show here
   return (
-    <section aria-label={t("dashboard.overview.title")} className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+    <section aria-label={t("dashboard.overview.title")} className={overviewGrid(parts.length)}>
       {parts.map((p, i) => (
-        <div key={i} className={`${p.extra ? "hidden md:block" : "block"} [&>*]:h-full [&>*]:w-full`}>{p.el}</div>
+        <div key={i} className={`${p.extra ? "hidden md:block" : `block ${i === baseCount - 1 && baseCount % 2 === 1 ? "max-md:col-span-2" : ""}`} [&>*]:h-full [&>*]:w-full`}>{p.el}</div>
       ))}
     </section>
   );
@@ -153,7 +168,7 @@ function AccountOverview({
 // Same grid and card height as AccountOverview, so the page does not move when the figures arrive.
 function OverviewSkeleton({ cards }: { cards: number }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]" aria-hidden="true">
+    <div className={overviewGrid(cards)} aria-hidden="true">
       {Array.from({ length: cards }).map((_, i) => <Skeleton key={i} className="h-[118px] rounded-lg" />)}
     </div>
   );
@@ -328,8 +343,8 @@ const Dashboard = () => {
             {/* Mobile-only colored hero */}
             <MobileHomeHero metricCards={allMetricCards.slice(0, 2)} />
 
-            <div className="p-2 sm:p-3 md:p-5 w-full overflow-x-hidden">
-              <div className="mx-auto w-full max-w-[1400px] px-1 space-y-3 sm:space-y-4">
+            <div className="app-gutter w-full overflow-x-hidden">
+              <div className="app-page space-y-3 sm:space-y-4">
 
                 {(
                   <>

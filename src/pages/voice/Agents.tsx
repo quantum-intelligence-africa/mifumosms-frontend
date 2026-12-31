@@ -129,8 +129,8 @@ export default function Agents() {
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4">
-          <div className="mx-auto max-w-[1600px] space-y-3.5">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden app-gutter">
+          <div className="app-page space-y-3.5">
             <header className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="text-xl font-bold tracking-tight text-foreground">{t("nav.voice_agents")}</h1>
@@ -180,7 +180,7 @@ export default function Agents() {
             {!error && !isLoading && agents.length > 0 && (
               <Card className="overflow-hidden p-0">
                 <div className="overflow-x-auto">
-                  <Table>
+                  <Table className="stack-table">
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
                         <TableHead>{t("voice.calls.col_agent")}</TableHead>
@@ -194,15 +194,15 @@ export default function Agents() {
                     <TableBody>
                       {agents.map((agent) => (
                         <TableRow key={agent.id} className={agent.is_active ? "" : "opacity-60"}>
-                          <TableCell>
+                          <TableCell className="stack-main">
                             <AgentChip name={agent.name} />
                           </TableCell>
                           <TableCell className="whitespace-nowrap font-mono text-sm text-foreground">{agent.phone_number}</TableCell>
-                          <TableCell className="text-sm text-foreground/80">{agent.department || "—"}</TableCell>
-                          <TableCell className="text-sm text-muted-foreground">
+                          <TableCell data-label={t("voice.agents.col_department")} className="text-sm text-foreground/80">{agent.department || "—"}</TableCell>
+                          <TableCell data-label={t("voice.agents.col_app_login")} className="text-sm text-muted-foreground">
                             {agent.user ? (user && agent.user === Number(user.id) ? t("voice.agents.me") : t("voice.agents.user_number", { id: agent.user })) : "—"}
                           </TableCell>
-                          <TableCell>
+                          <TableCell data-label={t("voice.agents.col_available")}>
                             <Switch checked={agent.is_active} onCheckedChange={() => toggleActive(agent)} aria-label={t("voice.agents.available_aria")} />
                           </TableCell>
                           <TableCell className="text-right">

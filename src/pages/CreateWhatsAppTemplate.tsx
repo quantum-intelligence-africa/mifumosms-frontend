@@ -322,7 +322,7 @@ export default function CreateWhatsAppTemplate() {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="max-w-[1600px] mx-auto w-full px-3 sm:px-5 pt-3 sm:pt-4 pb-24">
+          <div className="max-w-[1600px] mx-auto w-full app-gutter pb-24">
             {/* Page header — close (×) lives inside the form card now, not here */}
             <header className="flex items-center gap-3 mb-3 sm:mb-5">
               <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#25D366]" />

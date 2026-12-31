@@ -181,9 +181,9 @@ export default function VoiceCampaigns() {
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4">
-          <div className="mx-auto max-w-6xl space-y-4">
-      <div className="flex items-center justify-between gap-3">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden app-gutter">
+          <div className="app-page space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Megaphone className="h-5 w-5 text-primary" />
           <h1 className="text-xl font-bold tracking-tight text-foreground">Voice Campaigns</h1>

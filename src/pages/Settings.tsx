@@ -1401,7 +1401,7 @@ const Settings = () => {
           <div className="space-y-4">
             <OrganizationNameCard />
             <BrandingDomainsCard />
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <User className="w-4 h-4" />
@@ -1462,7 +1462,7 @@ const Settings = () => {
                         id="firstName"
                         value={profileData.firstName}
                         onChange={(e) => setProfileData(prev => ({ ...prev, firstName: e.target.value }))}
-                        className="glass-subtle border-0 text-sm"
+                        className="text-sm"
                       />
                     </div>
                     <div className="space-y-2">
@@ -1471,7 +1471,7 @@ const Settings = () => {
                         id="lastName"
                         value={profileData.lastName}
                         onChange={(e) => setProfileData(prev => ({ ...prev, lastName: e.target.value }))}
-                        className="glass-subtle border-0 text-sm"
+                        className="text-sm"
                       />
                     </div>
                     <div className="space-y-2">
@@ -1481,7 +1481,7 @@ const Settings = () => {
                         type="email"
                         value={profileData.email}
                         onChange={(e) => setProfileData(prev => ({ ...prev, email: e.target.value }))}
-                        className="glass-subtle border-0 text-sm"
+                        className="text-sm"
                       />
                       <p className="text-xs text-text-subtle">
                         {t("pg.Settings.0076")}
@@ -1494,7 +1494,7 @@ const Settings = () => {
                         type="tel"
                         value={profileData.phone}
                         onChange={(e) => setProfileData(prev => ({ ...prev, phone: e.target.value }))}
-                        className="glass-subtle border-0 text-sm"
+                        className="text-sm"
                         placeholder={t("pg.Settings.0078")}
                         disabled={!canEditPhone}
                         readOnly={!canEditPhone}
@@ -1520,7 +1520,7 @@ const Settings = () => {
       case "preferences":
         return (
           <div className="space-y-4">
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <Globe className="w-4 h-4" />
@@ -1542,7 +1542,7 @@ const Settings = () => {
                         onValueChange={(value) => updateTheme(value as 'light' | 'dark' | 'system')}
                         disabled={preferencesSaving}
                       >
-                        <SelectTrigger className="glass-subtle border-0 text-sm">
+                        <SelectTrigger className="text-sm">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="glass">
@@ -1561,7 +1561,7 @@ const Settings = () => {
                         onValueChange={(value) => updateLanguage(value as 'en' | 'sw')}
                         disabled={preferencesSaving}
                       >
-                        <SelectTrigger className="glass-subtle border-0 text-sm">
+                        <SelectTrigger className="text-sm">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="glass">
@@ -1579,7 +1579,7 @@ const Settings = () => {
                         onValueChange={(value) => updateTimezone(value)}
                         disabled={preferencesSaving}
                       >
-                        <SelectTrigger className="glass-subtle border-0 text-sm">
+                        <SelectTrigger className="text-sm">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="glass">
@@ -1671,7 +1671,7 @@ const Settings = () => {
       case "notifications":
         return (
           <div className="space-y-4">
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <Bell className="w-4 h-4" />
@@ -1741,7 +1741,7 @@ const Settings = () => {
             {/* Security Summary - Coming Soon */}
             {/*
             {securitySummary && (
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-3">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <Shield className="w-4 h-4" />
@@ -1779,7 +1779,7 @@ const Settings = () => {
             <PasskeysCard />
 
             {/* Change Password */}
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <Key className="w-4 h-4" />
@@ -1801,7 +1801,7 @@ const Settings = () => {
                         placeholder={t("pg.Settings.0107")}
                         value={passwordData.currentPassword}
                         onChange={(e) => setPasswordData(prev => ({ ...prev, currentPassword: e.target.value }))}
-                        className="glass-subtle border-0 text-sm pr-10"
+                        className="text-sm pr-10"
                       />
                       <button
                         type="button"
@@ -1822,7 +1822,7 @@ const Settings = () => {
                         placeholder={t("pg.Settings.0109")}
                         value={passwordData.newPassword}
                         onChange={(e) => setPasswordData(prev => ({ ...prev, newPassword: e.target.value }))}
-                        className="glass-subtle border-0 text-sm pr-10"
+                        className="text-sm pr-10"
                       />
                       <button
                         type="button"
@@ -1842,7 +1842,7 @@ const Settings = () => {
                         placeholder={t("pg.Settings.0111")}
                         value={passwordData.confirmPassword}
                         onChange={(e) => setPasswordData(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                        className="glass-subtle border-0 text-sm pr-10"
+                        className="text-sm pr-10"
                       />
                       <button
                         type="button"
@@ -1867,7 +1867,7 @@ const Settings = () => {
 
             {/* Two-Factor Authentication - Coming Soon */}
             {/*
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <Shield className="w-4 h-4" />
@@ -2022,7 +2022,7 @@ const Settings = () => {
 
             {/* SMS Verification */}
             {!user?.phone_verified && (
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-3">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <Phone className="w-4 h-4" />
@@ -2056,7 +2056,7 @@ const Settings = () => {
                         <Input
                           value={profileData.phone || user?.phone_number || ""}
                           disabled
-                          className="glass-subtle border-0 text-sm bg-muted/50"
+                          className="text-sm bg-muted/50"
                         />
                         <p className="text-xs text-text-subtle">
                           {t("pg.Settings.0116")}
@@ -2080,7 +2080,7 @@ const Settings = () => {
                           placeholder={t("pg.Settings.0118")}
                           value={smsVerificationCode}
                           onChange={(e) => setSmsVerificationCode(e.target.value)}
-                          className="glass-subtle border-0 text-center text-lg tracking-widest"
+                          className="text-center text-lg tracking-widest"
                           maxLength={6}
                           inputMode="numeric"
                           pattern="[0-9]*"
@@ -2127,7 +2127,7 @@ const Settings = () => {
 
             {/* Active Sessions - Coming Soon */}
             {/*
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
@@ -2197,7 +2197,7 @@ const Settings = () => {
               )}
             </Card>
 
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
@@ -2259,7 +2259,7 @@ const Settings = () => {
                         placeholder="Enter your password"
                         value={twoFactorData.password}
                         onChange={(e) => setTwoFactorData(prev => ({ ...prev, password: e.target.value }))}
-                        className="glass-subtle border-0 text-sm pr-10"
+                        className="text-sm pr-10"
                       />
                       <button
                         type="button"
@@ -2277,7 +2277,7 @@ const Settings = () => {
                       placeholder="Enter 6-digit code from your app"
                       value={twoFactorData.totpCode}
                       onChange={(e) => setTwoFactorData(prev => ({ ...prev, totpCode: e.target.value }))}
-                      className="glass-subtle border-0 text-sm"
+                      className="text-sm"
                       maxLength={6}
                     />
                   </div>
@@ -2356,7 +2356,7 @@ const Settings = () => {
       case "team":
         return (
           <div className="space-y-4">
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
@@ -2470,7 +2470,7 @@ const Settings = () => {
                   <div className="space-y-2">
                     <Label htmlFor="inviteRole">{t("pg.Settings.0128")}</Label>
                     <Select value={inviteRole} onValueChange={(v) => setInviteRole(v as TeamRole)}>
-                      <SelectTrigger id="inviteRole" className="glass-subtle border-0">
+                      <SelectTrigger id="inviteRole" >
                         <SelectValue placeholder={t("pg.Settings.0129")} />
                       </SelectTrigger>
                       <SelectContent className="glass">
@@ -2492,7 +2492,7 @@ const Settings = () => {
       case "billing":
         return (
           <div className="space-y-4">
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2 text-sm">
@@ -2793,7 +2793,7 @@ const Settings = () => {
 
         return (
           <div className="space-y-4">
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <MessageCircle className="w-4 h-4 text-emerald-600" />
@@ -2906,7 +2906,7 @@ const Settings = () => {
                         placeholder="ghala_live_…"
                         value={waGhalaApiKey}
                         onChange={(e) => setWaGhalaApiKey(e.target.value)}
-                        className="glass-subtle border-0 text-sm pr-9"
+                        className="text-sm pr-9"
                       />
                       <button
                         type="button"
@@ -2924,7 +2924,7 @@ const Settings = () => {
                       placeholder="whsec_…"
                       value={waGhalaWebhookSecret}
                       onChange={(e) => setWaGhalaWebhookSecret(e.target.value)}
-                      className="glass-subtle border-0 text-sm"
+                      className="text-sm"
                     />
                   </div>
                 </div>
@@ -2937,7 +2937,7 @@ const Settings = () => {
                       placeholder="759679347239794"
                       value={waPhoneNumberId}
                       onChange={(e) => setWaPhoneNumberId(e.target.value)}
-                      className="glass-subtle border-0 text-sm"
+                      className="text-sm"
                     />
                   </div>
 
@@ -2948,7 +2948,7 @@ const Settings = () => {
                       placeholder="1648312066173681"
                       value={waWabaId}
                       onChange={(e) => setWaWabaId(e.target.value)}
-                      className="glass-subtle border-0 text-sm"
+                      className="text-sm"
                     />
                     <p className="text-xs text-muted-foreground">{t("pg.Settings.0158")}</p>
                   </div>
@@ -2962,7 +2962,7 @@ const Settings = () => {
                         placeholder={t("pg.Settings.0160")}
                         value={waAccessToken}
                         onChange={(e) => setWaAccessToken(e.target.value)}
-                        className="glass-subtle border-0 text-sm pr-9"
+                        className="text-sm pr-9"
                       />
                       <button
                         type="button"
@@ -2982,7 +2982,7 @@ const Settings = () => {
                       placeholder="your-random-verify-string"
                       value={waVerifyToken}
                       onChange={(e) => setWaVerifyToken(e.target.value)}
-                      className="glass-subtle border-0 text-sm"
+                      className="text-sm"
                     />
                     <p className="text-xs text-muted-foreground">{t("pg.Settings.0163")}</p>
                   </div>
@@ -2994,7 +2994,7 @@ const Settings = () => {
                       placeholder={t("pg.Settings.0165")}
                       value={waGraphApiBase}
                       onChange={(e) => setWaGraphApiBase(e.target.value)}
-                      className="glass-subtle border-0 text-sm"
+                      className="text-sm"
                     />
                     <p className="text-xs text-muted-foreground">{t("pg.Settings.0166")}</p>
                   </div>
@@ -3051,7 +3051,7 @@ const Settings = () => {
                 </div>
 
                 {waProvider === "meta" ? (
-                <Card className="glass border-0 bg-blue-50/50 dark:bg-blue-950/20">
+                <Card className="bg-blue-50/50 dark:bg-blue-950/20">
                   <CardContent className="p-3">
                     <div className="space-y-2 text-xs text-text-subtle">
                       <p><strong>{t("pg.Settings.0173")}</strong> {t("pg.Settings.0174")}</p>
@@ -3063,7 +3063,7 @@ const Settings = () => {
                   </CardContent>
                 </Card>
                 ) : (
-                <Card className="glass border-0 bg-blue-50/50 dark:bg-blue-950/20">
+                <Card className="bg-blue-50/50 dark:bg-blue-950/20">
                   <CardContent className="p-3">
                     <p className="text-xs text-text-subtle leading-relaxed">{t("pages.ai_agents.whatsapp.ghala_hint" as any)}</p>
                   </CardContent>
@@ -3091,7 +3091,7 @@ const Settings = () => {
     if (user?.is_partina) {
       return (
         <div className="space-y-4">
-          <Card className="glass border-0 bg-green-50/50 dark:bg-green-950/20">
+          <Card className="bg-green-50/50 dark:bg-green-950/20">
             <CardContent className="p-3">
               <div className="flex items-start gap-3">
                 <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
@@ -3119,7 +3119,7 @@ const Settings = () => {
 
     return (
       <div className="space-y-4">
-        <Card className="glass border-0">
+        <Card >
           <CardHeader className="p-3">
             <CardTitle className="flex items-center gap-2 text-sm">
               <Users className="w-4 h-4" />
@@ -3206,7 +3206,7 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        <Card className="glass border-0 bg-blue-50/50">
+        <Card className="bg-blue-50/50">
           <CardContent className="p-3">
             <p className="text-xs text-text-subtle">
               <strong>{t("pg.Settings.0198")}</strong> {t("pg.Settings.0199")}
@@ -3225,7 +3225,7 @@ const Settings = () => {
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="p-2.5 sm:p-3 lg:p-3 xl:p-4 w-full max-w-full">
+          <div className="app-gutter w-full">
             <div className="max-w-[1600px] mx-auto flex flex-col">
               {/* Header — desktop only; mobile uses the per-page context */}
               <div className="hidden md:block mb-2.5 sm:mb-3 lg:mb-4 xl:mb-5">
@@ -3341,7 +3341,7 @@ const Settings = () => {
                         {settingsCategories.map((category) => (
                           <Card
                             key={category.id}
-                            className={`glass border-0 cursor-pointer transition-all duration-200 ${
+                            className={`cursor-pointer transition-all duration-200 ${
                               currentCategory === category.id
                                 ? 'ring-1 ring-primary bg-primary/5'
                                 : 'hover:shadow-md'

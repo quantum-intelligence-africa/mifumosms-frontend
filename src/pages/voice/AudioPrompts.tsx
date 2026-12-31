@@ -324,14 +324,14 @@ export default function AudioPrompts() {
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className={cn("flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4", player.track && "pb-28")}>
-          <div className="mx-auto max-w-[1600px] space-y-3.5">
+        <main className={cn("flex-1 overflow-y-auto overflow-x-hidden app-gutter", player.track && "pb-28")}>
+          <div className="app-page space-y-3.5">
             <header className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="text-xl font-bold tracking-tight text-foreground">{t("nav.audio_prompts")}</h1>
                 <p className="mt-0.5 text-sm text-foreground/60">{t("voice.audio_prompts.subtitle")}</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="outline" onClick={() => startAdd("audio")}>
                   <Upload className="mr-1.5 h-4 w-4" />
                   {t("voice.audio_prompts.upload")}
@@ -382,7 +382,7 @@ export default function AudioPrompts() {
                     {query ? t("voice.audio_prompts.no_match_desc") : t("voice.audio_prompts.empty_desc")}
                   </p>
                   {!query && (
-                    <div className="mt-2 flex gap-2">
+                    <div className="mt-2 flex flex-wrap justify-center gap-2">
                       <Button variant="outline" onClick={() => startAdd("audio")}>
                         <Upload className="mr-1.5 h-4 w-4" />
                         {t("voice.audio_prompts.upload")}
@@ -400,7 +400,7 @@ export default function AudioPrompts() {
             {!error && !isLoading && filtered.length > 0 && (
               <Card className="overflow-hidden p-0">
                 <div className="overflow-x-auto">
-                  <Table>
+                  <Table className="stack-table">
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
                         <TableHead className="w-10" />
@@ -426,7 +426,7 @@ export default function AudioPrompts() {
                                 </span>
                               )}
                             </TableCell>
-                            <TableCell className="whitespace-nowrap font-medium text-foreground">{prompt.name}</TableCell>
+                            <TableCell className="stack-main whitespace-nowrap font-medium text-foreground">{prompt.name}</TableCell>
                             <TableCell>
                               <Badge variant={prompt.kind === "audio" ? "secondary" : "outline"} className="gap-1">
                                 {prompt.kind === "audio" ? <FileAudio className="h-3 w-3" /> : <Type className="h-3 w-3" />}

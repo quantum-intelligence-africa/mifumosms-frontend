@@ -150,8 +150,8 @@ export default function Voicemail() {
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className={cn("flex-1 overflow-y-auto overflow-x-hidden p-4 lg:p-5", player.track && "pb-28")}>
-          <div className="mx-auto max-w-[1400px] space-y-3">
+        <main className={cn("flex-1 overflow-y-auto overflow-x-hidden app-gutter", player.track && "pb-28")}>
+          <div className="app-page space-y-3">
             <h1 className="text-xl font-bold tracking-tight text-foreground">Voicemail</h1>
 
             {/* Filters */}
@@ -210,7 +210,7 @@ export default function Voicemail() {
             {!error && !loading && rows.length > 0 && (
               <Card className="overflow-hidden p-0">
                 <div className="overflow-x-auto">
-                  <Table>
+                  <Table className="stack-table">
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
                         <TableHead>Caller</TableHead>
@@ -228,7 +228,7 @@ export default function Voicemail() {
                         const len = r.voicemail?.duration_seconds ?? r.waited_seconds;
                         return (
                           <TableRow key={r.id}>
-                            <TableCell className="whitespace-nowrap align-top">
+                            <TableCell className="stack-main whitespace-nowrap align-top">
                               <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-foreground">
                                 <PhoneIncoming className="h-3.5 w-3.5 shrink-0 text-emerald-600" />{r.caller_number}
                               </span>

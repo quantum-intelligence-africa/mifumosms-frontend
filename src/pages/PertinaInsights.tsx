@@ -232,7 +232,7 @@ const PertinaInsights = () => {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar px-3 sm:px-5 pt-3 sm:pt-4 pb-6 text-sm">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar app-gutter text-sm">
           <div className="max-w-[1600px] mx-auto w-full space-y-3.5">
             <div className="rounded-3xl border border-border bg-primary/20 p-4 shadow-xl shadow-primary/20 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>

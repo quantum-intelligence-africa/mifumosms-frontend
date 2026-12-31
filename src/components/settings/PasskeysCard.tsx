@@ -133,7 +133,7 @@ export function PasskeysCard() {
   if (items === null) return null;
 
   return (
-    <Card className="glass border-0">
+    <Card >
       <CardHeader className="p-3">
         <CardTitle className="flex items-center gap-2 text-sm"><Fingerprint className="h-4 w-4" />{t("pk.title")}</CardTitle>
       </CardHeader>

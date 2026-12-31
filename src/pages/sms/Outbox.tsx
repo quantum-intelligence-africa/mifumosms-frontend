@@ -269,15 +269,15 @@ const Outbox = () => {
     <div className="flex h-screen bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex-1 flex flex-col h-screen">
+      <div className="flex-1 flex flex-col h-screen min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-2 sm:p-3 lg:p-4 xl:p-6">
-            <div className="max-w-[1600px] mx-auto">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="app-gutter">
+            <div className="app-page">
               <MessagesSubNav />
               {/* Header */}
-              <div className="mb-3 sm:mb-4 lg:mb-5 xl:mb-6">
+              <div className="mb-4">
                 <h1 className="text-xl font-bold tracking-tight text-foreground">
                   {t("sms.outbox.title")}
                 </h1>
@@ -287,7 +287,7 @@ const Outbox = () => {
               </div>
 
               {/* Toolbar */}
-              <Card className="glass border-0 mb-4 sm:mb-6">
+              <Card className="mb-4">
                 <CardContent className="p-4">
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <div className="relative flex-1">
@@ -297,7 +297,7 @@ const Outbox = () => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                        className="glass-subtle border-0 text-sm pl-8"
+                        className="text-sm pl-8"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
@@ -318,8 +318,8 @@ const Outbox = () => {
                   </div>
 
                   {/* Narrow the failed list to one day (or a range) and clock window, then resend exactly those. */}
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className="flex items-center gap-1.5 text-xs text-text-subtle">
+                  <div className="mt-3 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+                    <span className="col-span-2 flex items-center gap-1.5 text-xs text-text-subtle">
                       <CalendarDays className="w-3.5 h-3.5" />
                       {t("sms.outbox.filter_label")}
                     </span>
@@ -327,30 +327,30 @@ const Outbox = () => {
                       type="date"
                       value={dateFrom}
                       onChange={(e) => setFilter(setDateFrom)(e.target.value)}
-                      className="glass-subtle border-0 h-9 w-auto text-xs"
+                      className="min-w-0 text-xs sm:w-auto"
                       aria-label={t("sms.outbox.filter_label")}
                     />
                     <Input
                       type="time"
                       value={timeFrom}
                       onChange={(e) => setFilter(setTimeFrom)(e.target.value)}
-                      className="glass-subtle border-0 h-9 w-auto text-xs"
+                      className="min-w-0 text-xs sm:w-auto"
                     />
-                    <span className="text-xs text-text-subtle">–</span>
+                    <span className="hidden text-xs text-text-subtle sm:inline">–</span>
                     <Input
                       type="date"
                       value={dateTo}
                       onChange={(e) => setFilter(setDateTo)(e.target.value)}
-                      className="glass-subtle border-0 h-9 w-auto text-xs"
+                      className="min-w-0 text-xs sm:w-auto"
                     />
                     <Input
                       type="time"
                       value={timeTo}
                       onChange={(e) => setFilter(setTimeTo)(e.target.value)}
-                      className="glass-subtle border-0 h-9 w-auto text-xs"
+                      className="min-w-0 text-xs sm:w-auto"
                     />
                     {hasDayFilter && (
-                      <Button variant="ghost" onClick={clearDayFilter} className="h-9 text-xs">
+                      <Button variant="ghost" onClick={clearDayFilter} className="col-span-2 h-9 text-xs">
                         {t("sms.outbox.filter_clear")}
                       </Button>
                     )}
@@ -360,7 +360,7 @@ const Outbox = () => {
 
               {/* Selection bar: appears once anything is ticked; offers the whole filtered set in one go. */}
               {selectedCount > 0 && (
-                <Card className="glass border-0 mb-4 sm:mb-6">
+                <Card className="mb-4">
                   <CardContent className="p-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="secondary" className="text-xs">
@@ -392,7 +392,7 @@ const Outbox = () => {
               )}
 
               {/* Table */}
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-4">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <AlertCircle className="w-4 h-4 text-destructive" />
@@ -416,7 +416,7 @@ const Outbox = () => {
                   ) : (
                     <>
                       {/* Desktop / tablet table */}
-                      <div className="hidden md:block overflow-x-auto">
+                      <div className="hidden lg:block overflow-x-auto">
                         <Table>
                           <TableHeader>
                             <TableRow>
@@ -505,7 +505,7 @@ const Outbox = () => {
                       </div>
 
                       {/* Mobile card list */}
-                      <div className="md:hidden divide-y divide-border/60 rounded-lg border border-border/60 bg-background/40">
+                      <div className="lg:hidden divide-y divide-border/60 rounded-lg border border-border/60 bg-background/40">
                         {messages.map((m) => (
                           <div
                             key={m.id}
@@ -586,7 +586,7 @@ const Outbox = () => {
               </Card>
             </div>
           </div>
-        </div>
+        </main>
       </div>
 
       {/* Confirm a bulk resend before anything is queued */}

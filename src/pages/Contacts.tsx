@@ -1621,7 +1621,7 @@ return (
 
 <Button
 variant="outline"
-className="glass-subtle border-0 text-xs h-8 sm:h-8"
+className="text-xs h-8 sm:h-8"
 onClick={() => (isMobile ? fetchAllContactsForMobile() : fetchContacts())}
 disabled={isLoading}
 size="sm"
@@ -1635,7 +1635,7 @@ size="sm"
 </Button>
 <Button
 variant="outline"
-className="glass-subtle border-0 text-xs h-8 sm:h-8"
+className="text-xs h-8 sm:h-8"
 onClick={() => setIsCSVImportDialogOpen(true)}
 disabled={isCreating}
 size="sm"
@@ -1646,7 +1646,7 @@ size="sm"
 </Button>
 <Button
 variant="outline"
-className="glass-subtle border-0 text-xs h-8 sm:h-8"
+className="text-xs h-8 sm:h-8"
 onClick={handleExportAll}
 size="sm"
 >
@@ -1700,7 +1700,7 @@ id="name"
 placeholder={t("pg.Contacts.0324")}
 value={createFormData.name}
 onChange={(e) => setCreateFormData(prev => ({ ...prev, name: e.target.value }))}
-className="glass-subtle border-0 text-xs sm:text-sm h-8"
+className="text-xs sm:text-sm h-8"
 />
 </div>
 <div className="space-y-1">
@@ -1714,7 +1714,7 @@ value={createFormData.phone_e164}
   onChange={(e) => {
     setCreateFormData(prev => ({ ...prev, phone_e164: e.target.value }));
   }}
-className="glass-subtle border-0 text-xs sm:text-sm h-8"
+className="text-xs sm:text-sm h-8"
 />
 
 {createFormData.phone_e164 && createFormData.phone_e164.startsWith('+255') && (
@@ -1732,7 +1732,7 @@ inputMode="email"
 placeholder="sway@example.com"
 value={createFormData.email}
 onChange={(e) => setCreateFormData(prev => ({ ...prev, email: e.target.value }))}
-className="glass-subtle border-0 text-xs sm:text-sm h-8"
+className="text-xs sm:text-sm h-8"
 />
 </div>
 
@@ -1747,7 +1747,7 @@ id="company"
 placeholder={t("pg.Contacts.0329")}
 value={(createFormData.attributes.company as string) || ""}
 onChange={(e) => handleAttributeChange("company", e.target.value)}
-className="glass-subtle border-0 text-xs sm:text-sm h-7"
+className="text-xs sm:text-sm h-7"
 />
 </div>
 <div className="space-y-1">
@@ -1757,7 +1757,7 @@ id="department"
 placeholder={t("pg.Contacts.0331")}
 value={(createFormData.attributes.department as string) || ""}
 onChange={(e) => handleAttributeChange("department", e.target.value)}
-className="glass-subtle border-0 text-xs sm:text-sm h-7"
+className="text-xs sm:text-sm h-7"
 />
 </div>
 </div>
@@ -1776,7 +1776,7 @@ className="glass-subtle border-0 text-xs sm:text-sm h-7"
       value={newTag}
       onChange={(e) => setNewTag(e.target.value)}
       onKeyDown={handleKeyPressForCustomTag}
-      className="glass-subtle border-0 text-xs h-7"
+      className="text-xs h-7"
       aria-required="true"
       required={createFormData.tags.length === 0}
       ref={tagInputRef}
@@ -1862,11 +1862,11 @@ className="glass-subtle border-0 text-xs sm:text-sm h-7"
 placeholder={t("pg.Contacts.0336")}
 value={searchQuery}
 onChange={(e) => setSearchQuery(e.target.value)}
-className="pl-10 glass-subtle border-0 text-sm"
+className="pl-10 text-sm"
 />
 </div>
 <Select value={filterTag} onValueChange={setFilterTag}>
-<SelectTrigger className="w-full sm:w-48 glass-subtle border-0 text-sm">
+<SelectTrigger className="w-full sm:w-48 text-sm">
 <SelectValue placeholder={t("pg.Contacts.0337")} />
 </SelectTrigger>
 <SelectContent className="glass">
@@ -2120,7 +2120,7 @@ disabled={isBulkActionLoading}
 )}
 
 {/* Contacts Table — desktop+ only */}
-<Card className={`hidden lg:block flex-1 glass border-0 overflow-hidden`}>
+<Card className="hidden lg:block flex-1 overflow-hidden">
 <div aria-busy={isLoading} className={`overflow-auto h-full scrollbar-premium transition-opacity ${isLoading ? "opacity-60" : ""}`}>
 {isLoading && contacts.length === 0 ? (
 <div className="p-4 lg:p-6 space-y-4">
@@ -3002,7 +3002,7 @@ id="bulk-name"
 placeholder={t("pg.Contacts.0413")}
 value={bulkEditData.name || ""}
 onChange={(e) => setBulkEditData(prev => ({ ...prev, name: e.target.value }))}
-className="glass-subtle border-0 text-sm"
+className="text-sm"
 />
 </div>
 
@@ -3014,7 +3014,7 @@ type="email"
 placeholder={t("pg.Contacts.0413")}
 value={bulkEditData.email || ""}
 onChange={(e) => setBulkEditData(prev => ({ ...prev, email: e.target.value }))}
-className="glass-subtle border-0 text-sm"
+className="text-sm"
 />
 </div>
 
@@ -3079,7 +3079,7 @@ attributes: {
 company: e.target.value
 }
 }))}
-className="glass-subtle border-0 text-xs"
+className="text-xs"
 />
 </div>
 <div className="space-y-1">
@@ -3095,7 +3095,7 @@ attributes: {
 department: e.target.value
 }
 }))}
-className="glass-subtle border-0 text-xs"
+className="text-xs"
 />
 </div>
 </div>

@@ -113,7 +113,7 @@ const IntegrationGuide = () => {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-premium px-3 sm:px-5 pt-3 sm:pt-4 pb-6">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-premium app-gutter">
           <div className="max-w-[1600px] mx-auto w-full space-y-3 sm:space-y-3.5">
             <Card className="glass border border-border-subtle overflow-hidden">
               <CardContent className="p-0">

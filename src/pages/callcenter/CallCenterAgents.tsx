@@ -387,7 +387,7 @@ export default function CallCenterAgents() {
       {!error && !loading && agents.length > 0 && (
         <Card className="overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="stack-table">
               <TableHeader>
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
                   <TableHead>{t("cc.agents.col_agent")}</TableHead>
@@ -402,11 +402,11 @@ export default function CallCenterAgents() {
               <TableBody>
                 {agents.map((a) => (
                   <TableRow key={a.id} className={a.is_active ? "" : "opacity-60"}>
-                    <TableCell>
+                    <TableCell className="stack-main">
                       <p className="font-medium text-foreground">{a.name}</p>
                       <p className="text-xs text-muted-foreground">{a.email || a.phone_number}</p>
                     </TableCell>
-                    <TableCell className="text-sm">{a.teams.map((x) => x.name).join(", ") || "—"}</TableCell>
+                    <TableCell data-label={t("cc.agents.col_teams")} className="text-sm">{a.teams.map((x) => x.name).join(", ") || "—"}</TableCell>
                     <TableCell><Badge variant="outline">{a.role ? t(ccKey(`cc.role.${a.role}`)) : "—"}</Badge></TableCell>
                     <TableCell>{!a.is_active ? (
                       <Badge variant="outline">{t("cc.common.disabled")}</Badge>
@@ -418,7 +418,7 @@ export default function CallCenterAgents() {
                       <StatusLabel status={a.status} />
                     )}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{t(`cc.mode.${a.audio_mode}` as const)}</TableCell>
-                    <TableCell className="font-mono text-sm text-muted-foreground">{a.extension || "—"}</TableCell>
+                    <TableCell data-label={t("cc.agents.col_extension")} className="font-mono text-sm text-muted-foreground">{a.extension || "—"}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(a)} aria-label={t("cc.common.edit")}><Pencil className="h-3.5 w-3.5" /></Button>
@@ -447,17 +447,17 @@ export default function CallCenterAgents() {
                 ))}
                 {assistants.map((x) => (
                   <TableRow key={x.id} className={x.status === "published" ? "bg-fuchsia-50/40" : "bg-fuchsia-50/20 opacity-80"}>
-                    <TableCell>
+                    <TableCell className="stack-main">
                       <p className="flex items-center gap-1.5 font-medium text-foreground"><Bot className="h-4 w-4 text-fuchsia-600" />{x.name}</p>
                       <p className="text-xs text-muted-foreground">{x.purpose || t(aiKey("ai.agents.ai_row"))}</p>
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{x.teams && x.teams.length > 0 ? x.teams.join(", ") : t(aiKey("ai.agents.via_flow"))}</TableCell>
+                    <TableCell data-label={t("cc.agents.col_teams")} className="text-sm text-muted-foreground">{x.teams && x.teams.length > 0 ? x.teams.join(", ") : t(aiKey("ai.agents.via_flow"))}</TableCell>
                     <TableCell><Badge className="bg-fuchsia-600 text-white">AI</Badge></TableCell>
                     <TableCell>
                       <Badge variant="outline">{t(aiKey(`ai.status.${x.status}`))}</Badge>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{t(aiKey("ai.agents.phone_ai"))}</TableCell>
-                    <TableCell className="text-muted-foreground">—</TableCell>
+                    <TableCell data-label={t("cc.agents.col_extension")} className="text-muted-foreground">—</TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="sm" asChild><Link to="/call-center/ai-assistant">{t(aiKey("ai.agents.manage"))}</Link></Button>
                     </TableCell>

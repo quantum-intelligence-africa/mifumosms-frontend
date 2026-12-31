@@ -156,15 +156,15 @@ const Sent = () => {
     <div className="flex h-screen bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex-1 flex flex-col h-screen">
+      <div className="flex-1 flex flex-col h-screen min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-2 sm:p-3 lg:p-4 xl:p-6">
-            <div className="max-w-[1600px] mx-auto">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="app-gutter">
+            <div className="app-page">
               <MessagesSubNav />
               {/* Header */}
-              <div className="mb-3 sm:mb-4 lg:mb-5 xl:mb-6">
+              <div className="mb-4">
                 <h1 className="text-xl font-bold tracking-tight text-foreground">
                   {t("sms.sent.title")}
                 </h1>
@@ -174,7 +174,7 @@ const Sent = () => {
               </div>
 
               {/* Toolbar */}
-              <Card className="glass border-0 mb-4 sm:mb-6">
+              <Card className="mb-4">
                 <CardContent className="p-4">
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <div className="relative flex-1">
@@ -184,7 +184,7 @@ const Sent = () => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                        className="glass-subtle border-0 text-sm pl-8"
+                        className="text-sm pl-8"
                       />
                     </div>
                     <div className="flex items-center gap-2">
@@ -258,7 +258,7 @@ const Sent = () => {
               </Card>
 
               {/* SMS sent per day */}
-              <Card className="glass border-0 mb-4 sm:mb-6">
+              <Card className="mb-4">
                 <CardHeader className="p-4 pb-2">
                   <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span>{t("sms.common.daily_title")}</span>
@@ -337,7 +337,7 @@ const Sent = () => {
               </Card>
 
               {/* Table */}
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-4">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <CheckCircle2 className="w-4 h-4 text-green-500" />
@@ -361,7 +361,7 @@ const Sent = () => {
                   ) : (
                     <>
                       {/* Desktop / tablet table */}
-                      <div className="hidden md:block overflow-x-auto">
+                      <div className="hidden lg:block overflow-x-auto">
                         <Table>
                           <TableHeader>
                             <TableRow>
@@ -411,7 +411,7 @@ const Sent = () => {
                       </div>
 
                       {/* Mobile card list */}
-                      <div className="md:hidden divide-y divide-border/60 rounded-lg border border-border/60 bg-background/40">
+                      <div className="lg:hidden divide-y divide-border/60 rounded-lg border border-border/60 bg-background/40">
                         {messages.map((m) => (
                           <div
                             key={m.id}
@@ -459,7 +459,7 @@ const Sent = () => {
               </Card>
             </div>
           </div>
-        </div>
+        </main>
       </div>
 
       {/* View & copy message */}

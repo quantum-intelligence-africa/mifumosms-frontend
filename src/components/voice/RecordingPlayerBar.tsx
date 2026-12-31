@@ -279,7 +279,7 @@ export function RecordingPlayerBar({ track, playing, onPlayingChange, onClose }:
         aria-label={t("voice.recording_player.region_aria")}
         className={cn(
           "fixed inset-x-0 bottom-0 z-[90] border-t border-border bg-card/95 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur",
-          "md:left-[240px]",
+          "md:left-[var(--sidebar-w,232px)]",
         )}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >

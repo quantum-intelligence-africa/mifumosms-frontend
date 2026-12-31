@@ -198,7 +198,7 @@ export default function VoiceAgents() {
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="max-w-3xl mx-auto w-full px-3 sm:px-5 pt-3 sm:pt-4 pb-6">
+          <div className="app-gutter">
 
             {/* iOS large-title header */}
             <header className="mb-4">
@@ -297,7 +297,7 @@ export default function VoiceAgents() {
                           required
                           accept=".pdf,.png,.jpg,.jpeg"
                           onChange={(e) => setKycFile(e.target.files?.[0] ?? null)}
-                          className="h-9 text-[13px] border-border dark:border-border/60 bg-muted/30 dark:bg-muted/20 file:mr-3 file:rounded-md file:border-0 file:bg-muted/50 dark:file:bg-muted/30 file:px-3 file:py-1.5 file:text-[12px] file:font-medium file:text-foreground/80 dark:file:text-foreground/70"
+                          className="h-10 py-1.5 text-[13px]"
                         />
                         {submitError ? (
                           <div className="rounded-lg border border-destructive/30 dark:border-destructive/40 bg-destructive/10 dark:bg-destructive/20 px-3 py-2 text-[12px] text-destructive dark:text-destructive">

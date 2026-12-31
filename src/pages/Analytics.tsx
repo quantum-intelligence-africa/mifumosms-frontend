@@ -113,7 +113,7 @@ const Analytics = () => {
   const isMobile = useIsMobile();
   const [searchParams] = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [currentCategory, setCurrentCategory] = useState<string | null>(null);
+  const [currentCategory, setCurrentCategory] = useState<string | null>(() => (window.matchMedia("(min-width: 768px)").matches ? "overview" : null));
   const [dateRange, setDateRange] = useState<RangeKey>("30d");
   const [isExporting, setIsExporting] = useState(false);
   const selectedCampaign = searchParams.get('campaign');
@@ -493,7 +493,7 @@ const Analytics = () => {
             {/* Key Metrics */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {metrics.map((metric, index) => (
-                <Card key={index} className="glass border-0">
+                <Card key={index} >
                   <CardContent className="p-2">
                     <div className="flex items-center gap-1 mb-1">
                       <div className="w-5 h-5 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -514,7 +514,7 @@ const Analytics = () => {
             {/* Charts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               {/* Message Volume */}
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-3">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <BarChart3 className="w-4 h-4 text-primary" />
@@ -531,7 +531,7 @@ const Analytics = () => {
               </Card>
 
               {/* Send success trend */}
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-3">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <Target className="w-4 h-4 text-success" />
@@ -548,7 +548,7 @@ const Analytics = () => {
               </Card>
 
               {/* SMS by sending path */}
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-3">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <PieChart className="w-4 h-4 text-primary" />
@@ -584,7 +584,7 @@ const Analytics = () => {
               </Card>
 
               {/* Conversation messages (all time) */}
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-3">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <MessageSquare className="w-4 h-4 text-primary" />
@@ -621,7 +621,7 @@ const Analytics = () => {
             {partialNote}
             {/* One campaign, when the page was opened from it (?campaign=<id>) */}
             {selectedCampaign && data.campaignDetail && (
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-3">
                   <CardTitle className="flex items-center justify-between gap-2 text-sm">
                     <span className="truncate">{data.campaignDetail.campaign_name}</span>
@@ -647,7 +647,7 @@ const Analytics = () => {
             )}
 
             {/* Campaign Performance Chart */}
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <Send className="w-4 h-4 text-primary" />
@@ -664,7 +664,7 @@ const Analytics = () => {
             </Card>
 
             {/* Top Campaigns */}
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="text-sm">{t("pages.analytics.chart.top_campaigns")}</CardTitle>
               </CardHeader>
@@ -711,7 +711,7 @@ const Analytics = () => {
         return (
           <div className="space-y-3">
             {partialNote}
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <Users className="w-4 h-4 text-primary" />
@@ -745,7 +745,7 @@ const Analytics = () => {
               </CardContent>
             </Card>
 
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <Calendar className="w-4 h-4 text-primary" />
@@ -775,7 +775,7 @@ const Analytics = () => {
         return (
           <div className="space-y-3">
             {partialNote}
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <CostIcon className="w-4 h-4 text-primary" />
@@ -812,7 +812,7 @@ const Analytics = () => {
               </CardContent>
             </Card>
 
-            <Card className="glass border-0">
+            <Card >
               <CardHeader className="p-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <TrendingUp className="w-4 h-4 text-primary" />
@@ -840,7 +840,7 @@ const Analytics = () => {
     <>
       <Button
         variant="outline"
-        className="glass-subtle border-0 text-xs sm:text-sm h-7 sm:h-8"
+        className="text-xs sm:text-sm h-7 sm:h-8"
         size="sm"
         onClick={handleExportCsv}
         disabled={!data || isLoading}
@@ -850,7 +850,7 @@ const Analytics = () => {
       </Button>
       <Button
         variant="outline"
-        className="glass-subtle border-0 text-xs sm:text-sm h-7 sm:h-8"
+        className="text-xs sm:text-sm h-7 sm:h-8"
         size="sm"
         onClick={handleExportToPDF}
         disabled={isExporting || !currentCategory}
@@ -872,14 +872,14 @@ const Analytics = () => {
     <div className="flex h-screen bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex-1 flex flex-col h-screen">
+      <div className="flex-1 flex flex-col h-screen min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-2 sm:p-3 lg:p-4 xl:p-6">
-            <div className="max-w-[1600px] mx-auto flex flex-col">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="app-gutter">
+            <div className="app-page flex flex-col">
               {/* Header */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-3 sm:mb-4 lg:mb-5 xl:mb-6 gap-2 sm:gap-3 lg:gap-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-4 gap-2 sm:gap-3 lg:gap-4">
                 <div>
                   <h1 className="text-xl font-bold tracking-tight text-foreground">
                     {t("pages.analytics.title")}
@@ -890,7 +890,7 @@ const Analytics = () => {
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1 sm:gap-2 lg:gap-3">
                   <Select value={dateRange} onValueChange={(v) => setDateRange(v as RangeKey)}>
-                    <SelectTrigger className="w-full sm:w-36 lg:w-40 glass-subtle border-0 text-xs sm:text-sm h-7 sm:h-8">
+                    <SelectTrigger className="w-full sm:w-36 lg:w-40 text-xs sm:text-sm h-7 sm:h-8">
                       <Calendar className="w-3 h-3 mr-1 sm:mr-2" />
                       <SelectValue />
                     </SelectTrigger>
@@ -913,7 +913,7 @@ const Analytics = () => {
                       {analyticsCategories.map((category) => (
                         <Card
                           key={category.id}
-                          className="glass border-0 cursor-pointer transition-all duration-200 hover:shadow-lg"
+                          className="cursor-pointer transition-all duration-200 hover:shadow-lg"
                           onClick={() => setCurrentCategory(category.id)}
                         >
                           <CardContent className="p-4">
@@ -982,7 +982,7 @@ const Analytics = () => {
                         {analyticsCategories.map((category) => (
                           <Card
                             key={category.id}
-                            className={`glass border-0 cursor-pointer transition-all duration-200 ${
+                            className={`cursor-pointer transition-all duration-200 ${
                               currentCategory === category.id
                                 ? 'ring-1 ring-primary bg-primary/5'
                                 : 'hover:shadow-md'
@@ -1016,7 +1016,7 @@ const Analytics = () => {
               )}
             </div>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

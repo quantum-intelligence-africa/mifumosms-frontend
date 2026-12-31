@@ -451,7 +451,7 @@ function CampaignsTab({ onNew, onOpen }: { onNew: () => void; onOpen: (c: Campai
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative flex-1"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-8" placeholder={tr("Search campaigns")} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></div>
+        <div className="relative flex-1"><Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input className="pl-8" placeholder={tr("Search campaigns")} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></div>
         <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}><SelectTrigger className="sm:w-44"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="all">{tr("All statuses")}</SelectItem>{(["draft", "scheduled", "queued", "sending", "paused", "completed", "failed", "cancelled"] as const).map((s) => <SelectItem key={s} value={s} className="capitalize">{tr(s)}</SelectItem>)}</SelectContent></Select>
         <Button onClick={onNew}><Plus className="mr-1 h-4 w-4" />{tr("New campaign")}</Button>

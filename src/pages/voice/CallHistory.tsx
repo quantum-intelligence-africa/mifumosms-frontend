@@ -430,8 +430,8 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className={cn("flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4", player.track && "pb-28")}>
-          <div className="mx-auto max-w-[1600px] space-y-3">
+        <main className={cn("flex-1 overflow-y-auto overflow-x-hidden app-gutter", player.track && "pb-28")}>
+          <div className="app-page space-y-3">
             <header className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="text-xl font-bold tracking-tight text-foreground">{t("nav.calls")}</h1>
@@ -580,7 +580,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                 <div className="overflow-x-auto">
                   {/* w-auto so columns size to content and pack left: no giant empty AI-summary gap pushing
                       Sentiment/Actions off-screen. Any slack sits as trailing space on the right instead. */}
-                  <Table className="w-auto">
+                  <Table className="stack-table w-auto">
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
                         <TableHead className="w-12">
@@ -650,7 +650,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                   </span>
                                 )}
                               </TableCell>
-                              <TableCell>
+                              <TableCell className="stack-main">
                                 <div className="max-w-[12rem]">
                                   {call.contact_name && (
                                     <p className="truncate pl-5 text-sm font-semibold text-foreground" title={call.contact_name}>
@@ -693,7 +693,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                   )}
                                 </div>
                               </TableCell>
-                              <TableCell className="whitespace-nowrap">
+                              <TableCell data-label={t("voice.calls.col_agent")} className="whitespace-nowrap">
                                 {!call.agent && call.missed_for ? (
                                   <div className="max-w-[14rem]" title={[...call.missed_for.agents, call.missed_for.team].filter(Boolean).join(", ")}>
                                     {call.group && call.group.answered > 0 ? (
@@ -716,7 +716,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                   <AgentChip name={call.agent?.name || call.answered_by?.name || call.agent_name} department={call.agent?.department} />
                                 )}
                               </TableCell>
-                              <TableCell>
+                              <TableCell data-label={t("voice.calls.col_ai_summary")}>
                                 {call.analysis?.summary ? (
                                   <div className="max-w-[440px]">
                                     <p
@@ -763,7 +763,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                                   <span className="mt-1 block text-[11px] text-muted-foreground">{t("voice.calls.summary_unclear")}</span>
                                 )}
                               </TableCell>
-                              <TableCell>
+                              <TableCell data-label={t("voice.calls.col_sentiment")}>
                                 {call.analysis?.sentiment ? (
                                   <Badge variant={sentimentVariant(call.analysis.sentiment)} className="capitalize">
                                     {call.analysis.sentiment}

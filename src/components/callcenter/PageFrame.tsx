@@ -21,8 +21,8 @@ export function PageFrame({ title, subtitle, actions, children, width = "max-w-[
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4">
-          <div className={cn("mx-auto space-y-3.5", width)}>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden app-gutter">
+          <div className={cn("app-page space-y-3.5", width)}>
             <PageHeader title={title} subtitle={subtitle} actions={actions} />
             {children}
           </div>

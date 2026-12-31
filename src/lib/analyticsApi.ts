@@ -167,7 +167,7 @@ export function percentChange(now: number, before: number | undefined | null): n
   return ((now - before) / before) * 100;
 }
 
-const csvCell = (value: unknown) => {
+export const csvCell = (value: unknown) => {
   const text = value === null || value === undefined ? "" : String(value);
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };

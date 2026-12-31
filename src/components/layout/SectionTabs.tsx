@@ -1,4 +1,5 @@
 // The row of tabs across the top of a Call Center & IVR page (see callCenterSections.ts).
+import { useEffect, useRef } from "react";
 import { PhoneOutgoing } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useDialer } from "@/contexts/DialerContext";
@@ -17,6 +18,14 @@ export function SectionTabs() {
   const missed = useMissedSummary();
   const { openDialer } = useDialer();
 
+  // The row scrolls sideways on small screens: bring the current tab into view (moves the row only, never the page).
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  }, [pathname]);
+
   const section = sectionForPath(getCallCenterSections(user), pathname);
   if (!section) return null;
   // Exactly one tab is current: the most specific match (so /voice/calls/answered lights "Answered calls", not also "All calls").
@@ -24,7 +33,7 @@ export function SectionTabs() {
 
   return (
     <nav aria-label={t(ccKey(section.labelKey))} className="flex shrink-0 items-center gap-2 border-b border-border-subtle bg-background px-2 pr-14 sm:px-3 sm:pr-14 md:pr-3 lg:px-6">
-      <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto py-1.5 pr-2 [scrollbar-width:none]">
+      <div ref={rowRef} data-no-swipe className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto py-1.5 pr-2 [scrollbar-width:none]">
         {section.tabs.length > 1 && section.tabs.map((tab) => {
           const active = tab.href === currentHref;
           return (

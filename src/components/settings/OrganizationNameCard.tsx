@@ -54,7 +54,7 @@ export function OrganizationNameCard() {
   };
 
   return (
-    <Card className="glass border-0">
+    <Card >
       <CardHeader className="p-3">
         <CardTitle className="flex items-center gap-2 text-sm">
           <Building2 className="w-4 h-4" />

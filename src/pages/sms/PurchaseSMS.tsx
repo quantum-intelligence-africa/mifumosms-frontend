@@ -717,7 +717,7 @@ const PurchaseSMS = () => {
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden app-shell-main">
-          <div className="max-w-3xl lg:max-w-[1600px] mx-auto w-full px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 pb-6 space-y-3.5">
+          <div className="app-gutter space-y-3.5">
             {/* Header — iOS large title */}
             <header>
               <h1 className="text-xl font-bold tracking-tight text-foreground">
@@ -808,7 +808,7 @@ const PurchaseSMS = () => {
                         setSelectedPackageId("");
                       }
                     }}
-                    className={`glass-subtle border-0 h-9 text-sm ${
+                    className={`h-9 text-sm ${
                       customCreditsError ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""
                     }`}
                     min={serviceType === "whatsapp" ? "10000" : "1000"}
@@ -910,7 +910,7 @@ const PurchaseSMS = () => {
                     placeholder="e.g., 0762 123 456"
                     value={userPaymentNumber}
                     onChange={(e) => setUserPaymentNumber(e.target.value)}
-                    className="glass-subtle border-0 h-10 text-sm pl-9"
+                    className="h-10 text-sm pl-9"
                   />
                   {detectedProvider && (
                     <Badge variant="secondary" className="absolute right-2 top-1/2 -translate-y-1/2 text-xs">
@@ -934,7 +934,7 @@ const PurchaseSMS = () => {
                   placeholder={t("pg.PurchaseSMS.0888")}
                   value={userEmail}
                   onChange={(e) => setUserEmail(e.target.value)}
-                  className="glass-subtle border-0 h-9 text-sm"
+                  className="h-9 text-sm"
                 />
                 <p className="text-xs text-text-subtle">
                   {t('receipt_and_confirmation')}
@@ -952,7 +952,7 @@ const PurchaseSMS = () => {
                   placeholder={t("pg.PurchaseSMS.0889")}
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
-                  className="glass-subtle border-0 h-9 text-sm"
+                  className="h-9 text-sm"
                 />
                 <p className="text-xs text-text-subtle">
                   {t('full_name_account')}
@@ -978,8 +978,8 @@ const PurchaseSMS = () => {
             {/* Package Selection — shown last, as an optional preset alternative to the custom amount above */}
             <div>
               <h2 className="font-heading text-base sm:text-lg font-semibold mb-2">{t('choose_package')}</h2>
-              <div className="flex justify-center">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-6xl w-full">
+              <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
                 {serviceType === "sms" && packagesLoading ? (
                   Array.from({ length: 3 }).map((_, index) => (
                     <Card key={index} className="p-3 sm:p-4 glass h-full">

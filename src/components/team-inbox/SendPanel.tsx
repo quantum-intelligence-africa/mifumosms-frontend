@@ -239,7 +239,7 @@ export function SendPanel({ onOpenThread }: Props) {
           {step(2, tr("Choose the template"), !numberId ? <p className="text-sm text-muted-foreground">{tr("Choose a number first.")}</p> : templates.loading ? <p className="text-sm text-muted-foreground">{tr("Loading your templates from WhatsApp…")}</p>
             : templates.error ? <p className="text-sm text-destructive">{templates.error}</p> : !templates.data?.length ? <p className="text-sm text-muted-foreground">{tr("No approved templates yet. Create one and wait for WhatsApp to approve it.")}</p> : (
               <>
-                <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-8" placeholder={tr("Search templates")} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+                <div className="relative"><Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input className="pl-8" placeholder={tr("Search templates")} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
                 <div className="max-h-64 space-y-1.5 overflow-y-auto">
                   {filtered.map((t) => {
                     const off = !t.supported || (mode === "bulk" && t.header_variables > 0);

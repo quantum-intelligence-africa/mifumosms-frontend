@@ -660,7 +660,7 @@ const Campaigns = () => {
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           <AppHeader onMenuClick={() => setSidebarOpen(true)} />
           <main className="flex-1 overflow-y-auto overflow-x-hidden">
-            <div className="max-w-3xl mx-auto w-full max-w-full px-3 sm:px-5 pt-3 sm:pt-4 pb-6 space-y-3.5" role="status" aria-busy="true">
+            <div className="app-gutter space-y-3.5" role="status" aria-busy="true">
               <header className="min-w-0">
                 <h1 className="text-xl font-bold tracking-tight text-foreground">
                   {language === "sw" ? "Kampeni" : "Campaigns"}
@@ -715,7 +715,7 @@ const Campaigns = () => {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="max-w-3xl mx-auto w-full max-w-full px-3 sm:px-5 pt-3 sm:pt-4 pb-6 space-y-3.5">
+          <div className="app-gutter space-y-3.5">
               {/* Compact header */}
             <header className="flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -913,7 +913,7 @@ const Campaigns = () => {
                         <div className="col-span-3 sm:col-span-2 hidden md:block">{language === "sw" ? "Aina" : "Type"}</div>
                         <div className="col-span-0 sm:col-span-2 hidden lg:block">{language === "sw" ? "Wapokeaji" : "Recipients"}</div>
                         <div className="col-span-0 sm:col-span-1 hidden lg:block">{language === "sw" ? "Maendeleo" : "Progress"}</div>
-                        <div className="col-span-3 sm:col-span-1">{language === "sw" ? "Vitendo" : "Actions"}</div>
+                        <div className="hidden sm:block sm:col-span-1">{language === "sw" ? "Vitendo" : "Actions"}</div>
                       </div>
                     </div>
 
@@ -1065,8 +1065,9 @@ const Campaigns = () => {
                              </div>
 
                              {/* Cost and Recurring Row */}
+                             {(Number(campaign.actual_cost) > 0 || campaign.is_recurring) && (
                              <div className="grid grid-cols-2 gap-1 text-xs text-text-subtle mb-2">
-                               {campaign.actual_cost && (
+                               {Number(campaign.actual_cost) > 0 && (
                                  <div className="flex items-center gap-1">
                                    <DollarSign className="w-3 h-3" />
                                    <span>{Math.round(campaign.actual_cost).toLocaleString(appLocale())} TZS</span>
@@ -1079,6 +1080,7 @@ const Campaigns = () => {
                                  </div>
                                )}
                              </div>
+                             )}
 
                              {/* Progress Row - Only show if running */}
                              {campaign.status === 'running' && (
@@ -1102,10 +1104,12 @@ const Campaigns = () => {
                                  <CheckCircle className="w-3 h-3" />
                                  <span>{campaign.delivered_count} {language === "sw" ? "imewasilishwa" : "delivered"}</span>
                                </div>
+                               {typeof campaign.delivery_rate === "number" && (
                                <div className="flex items-center gap-1">
                                  <TrendingUp className="w-3 h-3" />
                                  <span>{campaign.delivery_rate}% {language === "sw" ? "kiwango" : "rate"}</span>
                                </div>
+                               )}
                              </div>
 
                              {/* Date Row - Compact */}

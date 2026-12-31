@@ -137,7 +137,7 @@ export function TransferDialog({ open, onOpenChange, callId }: TransferDialogPro
         </div>
 
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("cc.transfer.search")} className="pl-8" aria-label={t("cc.transfer.search")} />
         </div>
 

@@ -50,7 +50,7 @@ export function EmailVerificationCard() {
   };
 
   return (
-    <Card className="glass border-0">
+    <Card >
       <CardHeader className="p-3">
         <CardTitle className="flex items-center justify-between gap-2 text-sm">
           <span className="flex items-center gap-2"><Mail className="h-4 w-4" />{t("tf.ev_title")}</span>

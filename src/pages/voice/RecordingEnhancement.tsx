@@ -62,8 +62,8 @@ export default function RecordingEnhancement() {
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4">
-          <div className="mx-auto max-w-5xl space-y-3.5">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden app-gutter">
+          <div className="app-page-narrow space-y-3.5">
             <header>
               <h1 className="text-xl font-bold tracking-tight text-foreground">{t("enh.title")}</h1>
               <p className="mt-0.5 text-sm text-foreground/60">{t("enh.subtitle")}</p>

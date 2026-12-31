@@ -475,6 +475,32 @@ All colors MUST be HSL for consistency and theming.
 }
 
 @layer components {
+    /* Every signed-in page uses these, so titles and content start at the same place on every page.
+       app-gutter: the space around a page, growing on very wide screens so content stays at most 1600px wide.
+       app-page: a full-width content column. app-page-narrow: the same left edge, for forms and short lists. */
+    .app-gutter { --gutter: 0.875rem; padding: var(--gutter) max(var(--gutter), calc((100% - 1600px) / 2)) 1.75rem; }
+    .app-page { width: 100%; }
+    .app-page-narrow { width: 100%; max-width: 64rem; }
+
+    /* stack-table: on phones and tablets each table row becomes a card, so its buttons are on screen instead of far off to the right.
+       stack-main: the cell that names the row. data-label: a short label shown before a value that needs one. */
+    @media (max-width: 1023px) {
+        .stack-table, .stack-table > tbody { display: block; width: 100%; }
+        .stack-table > thead { display: none; }
+        /* Calls: keep the "select all" box */
+        .stack-table > thead:has(input[type="checkbox"]) { display: block; background: hsl(var(--muted) / 0.5); }
+        .stack-table > thead:has(input[type="checkbox"]) th { display: inline-block; width: auto; min-width: 0; height: auto; padding: 0.625rem 0 0.625rem 0.875rem; }
+        .stack-table > thead:has(input[type="checkbox"]) th:nth-child(n+4) { display: none; }
+        .stack-table > tbody > tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; padding: 0.875rem; }
+        .stack-table > tbody > tr > td { display: block; width: auto; min-width: 0; max-width: 100%; padding: 0; text-align: left; }
+        .stack-table > tbody > tr > td.stack-main { flex: 1 1 auto; min-width: 60%; }
+        .stack-table > tbody > tr > td[colspan] { flex: 1 1 100%; }
+        .stack-table > tbody > tr > td:last-child:not([colspan]) { margin-left: auto; }
+        .stack-table > tbody > tr > td:has(> [role="switch"]) { display: flex; align-items: center; gap: 0.375rem; }
+        .stack-table > tbody > tr > td[data-label]::before { content: attr(data-label) ": "; font-family: inherit; color: hsl(var(--muted-foreground)); font-size: 0.75rem; }
+    }
+    @media (min-width: 640px) { .app-gutter { --gutter: 1.25rem; } }
+    @media (min-width: 1024px) { .app-gutter { --gutter: 1.5rem; } }
 
     /* Card surfaces. Historically glassmorphism; now near-opaque, calm cards.
        Class names kept so existing call sites don't change. */

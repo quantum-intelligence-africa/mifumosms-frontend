@@ -90,8 +90,8 @@ export default function QuizAdmin({
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4">
-          <div className="mx-auto max-w-5xl space-y-3.5">{body}</div>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden app-gutter">
+          <div className="app-page-narrow space-y-3.5">{body}</div>
         </main>
       </div>
     </div>

@@ -131,7 +131,7 @@ export const SettingsAPI: React.FC<SettingsAPIProps> = ({
   return (
     <div className="space-y-4">
       {/* API Keys Card */}
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="p-4">
           <CardTitle className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
@@ -160,7 +160,7 @@ export const SettingsAPI: React.FC<SettingsAPIProps> = ({
                       placeholder="e.g., Production API Key"
                       value={newApiKeyForm.key_name}
                       onChange={(e) => setNewApiKeyForm({ ...newApiKeyForm, key_name: e.target.value })}
-                      className="glass-subtle border-0 text-sm"
+                      className="text-sm"
                     />
                   </div>
                   <Button
@@ -264,7 +264,7 @@ export const SettingsAPI: React.FC<SettingsAPIProps> = ({
       </Card>
 
       {/* Webhooks Card */}
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="p-4">
           <CardTitle className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
@@ -293,7 +293,7 @@ export const SettingsAPI: React.FC<SettingsAPIProps> = ({
                       placeholder="https://your-domain.com/webhooks/mifumo"
                       value={newWebhookForm.url}
                       onChange={(e) => setNewWebhookForm({ ...newWebhookForm, url: e.target.value })}
-                      className="glass-subtle border-0 text-sm"
+                      className="text-sm"
                     />
                   </div>
                   <div className="space-y-2">

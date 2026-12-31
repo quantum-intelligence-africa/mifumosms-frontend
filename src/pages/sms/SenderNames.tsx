@@ -1382,7 +1382,7 @@ const SenderNames = () => {
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="max-w-3xl mx-auto w-full max-w-full px-3 sm:px-5 pt-3 sm:pt-4 pb-6 space-y-3.5">
+          <div className="app-gutter space-y-3.5">
 
             {/* Page header */}
             <header className="flex items-end justify-between gap-3">
@@ -2424,7 +2424,7 @@ const SenderNames = () => {
                       value={repayPhoneNumber}
                       onChange={(e) => setRepayPhoneNumber(e.target.value)}
                       disabled={repayProcessing}
-                      className="glass-subtle border-0 text-xs sm:text-sm h-9"
+                      className="text-xs sm:text-sm h-9"
                     />
                     <p className="text-xs text-text-subtle">
                       {t("pg.SenderNames.0636")}
@@ -2510,7 +2510,7 @@ const SenderNames = () => {
                       value={editSenderName}
                       onChange={(e) => setEditSenderName(e.target.value)}
                       maxLength={11}
-                      className="glass-subtle border-0 font-mono text-xs sm:text-sm h-9 sm:h-8"
+                      className="font-mono text-xs sm:text-sm h-9 sm:h-8"
                     />
                     <p className="text-xs text-text-subtle">
                       {editSenderName.length}{t("pg.SenderNames.0588")}
@@ -2523,7 +2523,7 @@ const SenderNames = () => {
                       placeholder={t("pg.SenderNames.0648")}
                       value={editSampleContent}
                       onChange={(e) => setEditSampleContent(e.target.value)}
-                      className="glass-subtle border-0 text-[10px] min-h-20 sm:min-h-16"
+                      className="text-[10px] min-h-20 sm:min-h-16"
                       rows={3}
                       maxLength={160}
                     />
@@ -2917,7 +2917,7 @@ function statusTone(status: string): SenderCardTone {
 /** Label/value row used inside the mobile sender card. */
 function DetailRow({ label, value, clamp = false }: { label: string; value: string; clamp?: boolean }) {
   return (
-    <div className="flex items-start justify-between gap-3 py-2.5">
+    <div className="flex items-start justify-between gap-3 px-3 py-2.5">
       <span className="text-[11.5px] font-semibold text-foreground/50 dark:text-foreground/45 flex-shrink-0 pt-0.5">
         {label}
       </span>

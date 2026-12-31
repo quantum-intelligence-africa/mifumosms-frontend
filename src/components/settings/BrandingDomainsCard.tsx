@@ -70,7 +70,7 @@ export function BrandingDomainsCard() {
   const { features } = state;
   if (!features.white_label && !features.custom_subdomain && !features.custom_domain) {
     return (
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="p-3">
           <CardTitle className="flex items-center gap-2 text-sm"><Palette className="w-4 h-4" />{t("pg.BrandingDomainsCard.0209")}</CardTitle>
         </CardHeader>
@@ -116,7 +116,7 @@ export function BrandingDomainsCard() {
   return (
     <div className="space-y-4">
       {features.white_label && (
-        <Card className="glass border-0">
+        <Card >
           <CardHeader className="p-3">
             <CardTitle className="flex items-center gap-2 text-sm">
               <Palette className="w-4 h-4" />{t("pg.BrandingDomainsCard.0213")}
@@ -219,7 +219,7 @@ export function BrandingDomainsCard() {
       )}
 
       {(features.custom_subdomain || features.custom_domain) && (
-        <Card className="glass border-0">
+        <Card >
           <CardHeader className="p-3">
             <CardTitle className="flex items-center gap-2 text-sm"><Globe className="w-4 h-4" />{t("pg.BrandingDomainsCard.0234")}</CardTitle>
           </CardHeader>

@@ -133,15 +133,15 @@ const Scheduled = () => {
     <div className="flex h-screen bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex-1 flex flex-col h-screen">
+      <div className="flex-1 flex flex-col h-screen min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-2 sm:p-3 lg:p-4 xl:p-6">
-            <div className="max-w-[1600px] mx-auto">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="app-gutter">
+            <div className="app-page">
               <MessagesSubNav />
               {/* Header */}
-              <div className="mb-3 sm:mb-4 lg:mb-5 xl:mb-6">
+              <div className="mb-4">
                 <h1 className="text-xl font-bold tracking-tight text-foreground">
                   {t("status.scheduled")}
                 </h1>
@@ -151,7 +151,7 @@ const Scheduled = () => {
               </div>
 
               {/* Toolbar */}
-              <Card className="glass border-0 mb-4 sm:mb-6">
+              <Card className="mb-4">
                 <CardContent className="p-4">
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <div className="relative flex-1">
@@ -161,7 +161,7 @@ const Scheduled = () => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                        className="glass-subtle border-0 text-sm pl-8"
+                        className="text-sm pl-8"
                       />
                     </div>
                     <div className="flex items-center gap-2">
@@ -184,7 +184,7 @@ const Scheduled = () => {
               </Card>
 
               {/* Table */}
-              <Card className="glass border-0">
+              <Card >
                 <CardHeader className="p-4">
                   <CardTitle className="flex items-center gap-2 text-sm">
                     <CalendarClock className="w-4 h-4 text-primary" />
@@ -209,7 +209,36 @@ const Scheduled = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="overflow-x-auto">
+                      {/* Phones: one card per message, so nothing runs off the side */}
+                      <ul className="divide-y divide-border-subtle lg:hidden">
+                        {messages.map((m) => (
+                          <li key={m.id} className="space-y-1.5 py-3 first:pt-0">
+                            <div className="flex items-center justify-between gap-3">
+                              <p className="min-w-0 truncate text-sm font-semibold text-foreground">{recipientOf(m)}</p>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleCancel(m)}
+                                disabled={cancellingId === m.id}
+                                className="shrink-0 text-xs"
+                              >
+                                <X className={cancellingId === m.id ? "animate-pulse" : ""} />
+                                {cancellingId === m.id ? t("sms.scheduled.cancelling") : t("cancel")}
+                              </Button>
+                            </div>
+                            <p className="line-clamp-2 break-words text-sm text-foreground/80">{m.message || "—"}</p>
+                            <p className="flex items-start gap-1.5 text-xs text-text-subtle">
+                              <Clock className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
+                              <span className="min-w-0">
+                                {formatDate(m.scheduled_at)}
+                                {relativeWhen(m.scheduled_at) && ` (${relativeWhen(m.scheduled_at)})`}
+                                {m.sender_name && ` · ${m.sender_name}`}
+                              </span>
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="hidden overflow-x-auto lg:block">
                         <Table>
                           <TableHeader>
                             <TableRow>
@@ -282,7 +311,7 @@ const Scheduled = () => {
               </Card>
             </div>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

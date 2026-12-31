@@ -143,8 +143,8 @@ export default function Recordings() {
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className={cn("flex-1 overflow-y-auto overflow-x-hidden p-3 lg:p-4", player.track && "pb-28")}>
-          <div className="mx-auto max-w-[1600px] space-y-3.5">
+        <main className={cn("flex-1 overflow-y-auto overflow-x-hidden app-gutter", player.track && "pb-28")}>
+          <div className="app-page space-y-3.5">
             <header className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="text-xl font-bold tracking-tight text-foreground">{t("nav.recordings")}</h1>
@@ -218,7 +218,7 @@ export default function Recordings() {
             {!error && !isLoading && recordings.length > 0 && (
               <Card className="overflow-hidden p-0">
                 <div className="overflow-x-auto">
-                  <Table>
+                  <Table className="stack-table">
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
                         <TableHead className="w-10" />
@@ -245,9 +245,9 @@ export default function Recordings() {
                             <TableCell className="pr-0">
                               <Icon className={cn("h-3.5 w-3.5", rec.call.direction === "outbound" ? "text-blue-600" : "text-emerald-600")} />
                             </TableCell>
-                            <TableCell className="whitespace-nowrap font-mono text-sm text-foreground">{otherParty(rec.call)}</TableCell>
-                            <TableCell className="whitespace-nowrap font-mono text-sm text-foreground/80">{ourNumber(rec.call)}</TableCell>
-                            <TableCell className="whitespace-nowrap">
+                            <TableCell className="stack-main whitespace-nowrap font-mono text-sm text-foreground">{otherParty(rec.call)}</TableCell>
+                            <TableCell data-label={t("voice.recordings.col_number")} className="whitespace-nowrap font-mono text-sm text-foreground/80">{ourNumber(rec.call)}</TableCell>
+                            <TableCell data-label={t("voice.calls.col_agent")} className="whitespace-nowrap">
                               <AgentChip name={rec.call.agent?.name} department={rec.call.agent?.department} />
                             </TableCell>
                             <TableCell className="whitespace-nowrap font-mono text-sm tabular-nums text-foreground">{formatLength(rec.duration_seconds)}</TableCell>

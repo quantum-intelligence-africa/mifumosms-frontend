@@ -45,7 +45,7 @@ import type { ComponentType, SVGAttributes } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { apiClient } from "@/lib/api";
 import { prefetchRoute } from "@/lib/routeChunks";
 import { ccKey } from "@/i18n/callCenter";
@@ -141,6 +141,11 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
     try { const m = localStorage.getItem(MODE_KEY); if (m === "messaging" || m === "callcenter") return m; } catch { /* default below */ }
     return "messaging";
   });
+  // Bars fixed to the bottom of the screen (the recording player) start where the side menu ends.
+  useEffect(() => {
+    document.documentElement.style.setProperty("--sidebar-w", collapsed ? "60px" : "232px");
+  }, [collapsed]);
+
   const toggleCollapsed = () => {
     setCollapsed((v) => {
       try { localStorage.setItem(COLLAPSE_KEY, v ? "0" : "1"); } catch { /* not remembered */ }
@@ -310,7 +315,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
   const results = needle ? flat.filter((it) => it.name.toLowerCase().includes(needle)) : [];
 
   const comingSoonBadge = (
-    <span className="ml-auto text-[9px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-full px-1.5 py-0.5 leading-none flex-shrink-0">
+    <span className="ml-auto text-[10px] font-medium lowercase first-letter:uppercase text-amber-700 dark:text-amber-400 leading-none flex-shrink-0">
       {t("pg.AppSidebar.0964")}
     </span>
   );
@@ -415,7 +420,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
       <aside
         className={[
           "flex flex-col h-screen bg-card border-r border-border select-none",
-          isMobile ? "w-[80vw] max-w-[280px]" : collapsed ? "w-[60px]" : "w-[208px]",
+          isMobile ? "w-[80vw] max-w-[280px]" : collapsed ? "w-[60px]" : "w-[232px]",
           "transition-[width] duration-150",
           isMobile
             ? `fixed left-0 top-0 z-[110] shadow-2xl transition-transform duration-300 ease-smooth-out ${
@@ -517,7 +522,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
         {!collapsed && (
           <div className="px-3 pb-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -530,7 +535,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
         )}
 
         {/* ── Navigation ───────────────────────────────── */}
-        <nav ref={navRef} onScroll={(e) => { rememberedScroll = e.currentTarget.scrollTop; }} className="flex-1 overflow-y-auto px-2 py-1 scrollbar-none" aria-label={t("app.name")}>
+        <nav ref={navRef} onScroll={(e) => { rememberedScroll = e.currentTarget.scrollTop; }} className="flex-1 overflow-y-auto px-2 py-1 no-scrollbar" aria-label={t("app.name")}>
           {needle ? (
             <div className="space-y-0.5">
               {results.length === 0 ? <p className="px-3 py-2 text-xs text-muted-foreground">{t("ai.tk.empty")}</p> : results.map((item) => leaf(item))}
@@ -566,7 +571,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
           <button
             onClick={toggleCollapsed}
             aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
-            className={["mx-2 mb-1 flex h-8 items-center gap-2 rounded-md text-[12px] text-muted-foreground hover:bg-accent/60 hover:text-foreground transition-colors", collapsed ? "justify-center" : "px-3"].join(" ")}
+            className={["mx-2 my-1 flex h-8 items-center gap-2 rounded-md text-[12px] text-muted-foreground hover:bg-accent/60 hover:text-foreground transition-colors", collapsed ? "justify-center" : "px-3"].join(" ")}
           >
             {collapsed ? <ChevronsRight className="h-4 w-4" /> : <><ChevronsLeft className="h-4 w-4" />{t("nav.collapse")}</>}
           </button>

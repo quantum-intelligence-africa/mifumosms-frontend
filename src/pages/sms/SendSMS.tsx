@@ -650,8 +650,9 @@ const SendSMS = () => {
 
   // Ensure default sender selection when data loads
   useEffect(() => {
-    if (selectedSender) return;
     if (!approvedSenderRequests || approvedSenderRequests.length === 0) return;
+    // A saved draft can hold a sender that is no longer approved. Keeping it left the "From" box empty, so pick a valid one.
+    if (approvedSenderRequests.some((r) => r.id === selectedSender)) return;
 
     // approvedSenderRequests only ever contains approved senders (filtered above),
     // so auto-selecting from it guarantees the default sender is approved.
@@ -1204,7 +1205,9 @@ const SendSMS = () => {
 
   const mode = selectedMode ?? "single";
   const recipientCount = getRecipientCount();
-  const canSend = !sending && !sendLocked && !segmentInfo.isOverLimit && !!message.trim() && recipientCount > 0 && !!selectedSender;
+  // Only a sender that is in the approved list counts as chosen (a saved one may be gone, or the list may still be loading).
+  const senderKnown = approvedSenderRequests.some((r) => r.id === selectedSender);
+  const canSend = !sending && !sendLocked && !segmentInfo.isOverLimit && !!message.trim() && recipientCount > 0 && senderKnown;
 
   // Touch swipe across sub-tabs (Quick ↔ Bulk ↔ Group). At the edges, spill
   // into the adjacent sidebar page so the user can keep scrolling forward into
@@ -1233,10 +1236,10 @@ const SendSMS = () => {
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
         <main data-sticky-bottom-bar className={`flex-1 overflow-y-auto overflow-x-hidden transition-colors duration-300 ${modeBgClass}`}>
-          <div className="mx-auto w-full max-w-2xl lg:max-w-5xl px-3 sm:px-5 pt-3 sm:pt-4 pb-36 sm:pb-32">
+          <div className="app-gutter max-md:pb-36">
             {/* Two-column on desktop: compose form (left) + live preview (right,
                 sticky). Collapses to a single column on mobile (preview below). */}
-            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(300px,34%,380px)] lg:gap-5 lg:items-start">
+            <div className="app-page lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(300px,30%,400px)] lg:gap-6 lg:items-start 2xl:max-w-[1400px]">
             {/* Left column: the compose form */}
             <div className="space-y-3.5 min-w-0">
             {/* Mobile-only quick access to Sent / Outbox / Sender (desktop uses the sidebar). */}
@@ -1308,8 +1311,8 @@ const SendSMS = () => {
             >
                 {/* From section */}
                 <Section title={language === "sw" ? "Mtumaji" : "From"} subtitle={language === "sw" ? "Sender ID iliyoidhinishwa" : "Approved Sender ID"}>
-                  <Select value={selectedSender} onValueChange={setSelectedSender}>
-                    <SelectTrigger className="w-full h-11 rounded-xl border-transparent bg-muted/60 dark:bg-muted/30 focus:!ring-1 focus:!ring-primary/30 focus:!ring-offset-0 focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors text-[14px]">
+                  <Select value={senderKnown ? selectedSender : ""} onValueChange={setSelectedSender}>
+                    <SelectTrigger className="w-full h-11 rounded-xl border-input bg-card focus:!ring-1 focus:!ring-primary/30 focus:!ring-offset-0 focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors text-[14px]">
                       <SelectValue placeholder={senderNamesLoading ? (language === "sw" ? "Inapakua…" : "Loading…") : (approvedSenderRequests.length === 0 ? (language === "sw" ? "Hakuna" : "No approved senders") : (language === "sw" ? "Chagua mtumaji" : "Select a sender ID"))} />
                     </SelectTrigger>
                     <SelectContent className="glass">
@@ -1339,7 +1342,7 @@ const SendSMS = () => {
 
                 {/* Recipients - Single Mode */}
                 {mode === "single" && (
-                  <Section title={language === "sw" ? "Kwa" : "To"} subtitle={recipients.length > 0 ? `${recipients.length} ${language === "sw" ? "wapokeaji" : "recipients"}` : (language === "sw" ? "Ongeza nambari za simu" : "Add phone numbers")}>
+                  <Section title={language === "sw" ? "Kwa" : "To"} subtitle={recipients.length > 0 ? `${recipients.length} ${language === "sw" ? (recipients.length === 1 ? "mpokeaji" : "wapokeaji") : (recipients.length === 1 ? "recipient" : "recipients")}` : (language === "sw" ? "Ongeza nambari za simu" : "Add phone numbers")}>
                     <div className="flex gap-2">
                       <Input
                         placeholder={language === "sw" ? "07XX XXX XXX au +255…" : "07XX XXX XXX or +255…"}
@@ -1347,7 +1350,7 @@ const SendSMS = () => {
                         onChange={(e) => setNewRecipient(e.target.value)}
                         onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addRecipient())}
                         inputMode="tel"
-                        className="flex-1 h-11 rounded-xl border-transparent bg-muted/60 dark:bg-muted/30 focus:!ring-1 focus:!ring-primary/30 focus:!ring-offset-0 focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors text-[14px]"
+                        className="flex-1 h-11 rounded-xl border-input bg-card focus:!ring-1 focus:!ring-primary/30 focus:!ring-offset-0 focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors text-[14px]"
                       />
                       <Button onClick={addRecipient} disabled={!newRecipient.trim()} className="h-11 px-4 text-sm font-semibold rounded-xl">
                         {language === "sw" ? "Ongeza" : "Add"}
@@ -1380,7 +1383,7 @@ const SendSMS = () => {
 
                 {/* Recipients - Bulk Mode */}
                 {mode === "bulk" && (
-                  <Section title={language === "sw" ? "Kwa" : "To"} subtitle={recipients.length > 0 ? `${recipients.length} ${language === "sw" ? "wapokeaji" : "recipients"}` : (language === "sw" ? "CSV au anwani za simu" : "Upload CSV or import from contacts")}>
+                  <Section title={language === "sw" ? "Kwa" : "To"} subtitle={recipients.length > 0 ? `${recipients.length} ${language === "sw" ? (recipients.length === 1 ? "mpokeaji" : "wapokeaji") : (recipients.length === 1 ? "recipient" : "recipients")}` : (language === "sw" ? "CSV au anwani za simu" : "Upload CSV or import from contacts")}>
                     {/* File upload (CSV / Excel) */}
                     <div className="rounded-xl border-2 border-dashed border-border/60 dark:border-border/40 hover:border-primary/40 transition-colors p-5 text-center bg-background/40 dark:bg-background/20">
                       <Upload className="w-7 h-7 mx-auto mb-2 text-foreground/40 dark:text-foreground/35" strokeWidth={1.8} />
@@ -1512,7 +1515,7 @@ const SendSMS = () => {
                 {mode === "segment" && (
                   <Section title={language === "sw" ? "Kwa" : "To"} subtitle={selectedSegment ? `${segmentContacts.length} ${language === "sw" ? "wasilianaji" : "contacts"}` : (language === "sw" ? "Chagua kundi" : "Pick a contact group")}>
                     <Select value={selectedSegment} onValueChange={value => { setSelectedSegment(value); setSelectedTagGroup(""); }}>
-                      <SelectTrigger className="w-full h-11 rounded-xl border-transparent bg-muted/60 dark:bg-muted/30 focus:!ring-1 focus:!ring-primary/30 focus:!ring-offset-0 focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors text-[14px]">
+                      <SelectTrigger className="w-full h-11 rounded-xl border-input bg-card focus:!ring-1 focus:!ring-primary/30 focus:!ring-offset-0 focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors text-[14px]">
                         <SelectValue placeholder={language === "sw" ? "Chagua kundi la wasilianaji" : "Choose a contact group"} />
                       </SelectTrigger>
                       <SelectContent className="glass">
@@ -1603,8 +1606,8 @@ const SendSMS = () => {
                     onChange={handleMessageInput}
                     onBlur={handleMessageBlur}
                     className={[
-                      "min-h-[120px] rounded-xl border-transparent",
-                      "bg-muted/60 dark:bg-muted/30 focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors",
+                      "min-h-[120px] rounded-xl border-input bg-card",
+                      "focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors",
                       "text-[14px] leading-relaxed",
                       segmentInfo.isOverLimit ? "border-destructive focus-visible:border-destructive" : "",
                     ].join(" ")}
@@ -1650,7 +1653,7 @@ const SendSMS = () => {
                         type="datetime-local"
                         value={scheduledDate}
                         onChange={(e) => setScheduledDate(e.target.value)}
-                        className="h-11 rounded-xl border-transparent bg-muted/60 dark:bg-muted/30 focus:!ring-1 focus:!ring-primary/30 focus:!ring-offset-0 focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors text-[14px]"
+                        className="h-11 rounded-xl border-input bg-card focus:!ring-1 focus:!ring-primary/30 focus:!ring-offset-0 focus-visible:!ring-1 focus-visible:!ring-primary/30 focus-visible:!ring-offset-0 transition-colors text-[14px]"
                       />
                     </TabsContent>
                   </Tabs>
@@ -1659,7 +1662,7 @@ const SendSMS = () => {
                 {/* Duplicate protection */}
                 <Section title={language === "sw" ? "Kuzuia marudio" : "Stop duplicates"}>
                   <Select value={dupGuard} onValueChange={(v) => changeDupGuard(v as DupGuard)}>
-                    <SelectTrigger className="h-11 rounded-xl border-transparent bg-muted/60 dark:bg-muted/30 text-[14px]">
+                    <SelectTrigger className="h-11 rounded-xl border-input bg-card text-[14px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1689,38 +1692,18 @@ const SendSMS = () => {
                   </div>
                 )}
             </div>
-            </div>
-
-            {/* Right column: live message preview — sticky beside the form on
-                desktop, stacks below the form on mobile. */}
-            <div className="mt-5 lg:mt-0 lg:sticky lg:top-6">
-              <SmsMessagePreview
-                senderName={getSelectedSenderName()?.sender_id ?? ""}
-                message={message}
-                recipientCount={recipientCount}
-                segmentCount={segmentCount}
-                sampleRecipient={recipients[0] ?? ""}
-                mode={mode}
-                language={language === "sw" ? "sw" : "en"}
-              />
-            </div>
-            </div>
-          </div>
-
-          {/* Sticky bottom action bar (mobile-aware safe area).
-              On desktop, offset by the 240px sidebar width so the bar sits
-              under the page content, not behind the AppSidebar. */}
-          <div
-            className={[
-              "fixed left-0 right-0 z-30 md:left-[240px]",
-              "bg-card/90 dark:bg-background/90 backdrop-blur-xl",
-              "border-t border-border/30 dark:border-border/20 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.15)]",
-              // Sit above the mobile tab bar; clear of the desktop layout.
-              "bottom-[calc(var(--mobile-tabbar-h,0px)+env(safe-area-inset-bottom))] md:bottom-0",
-              "pb-2.5 pt-2.5 px-3 sm:px-5",
-            ].join(" ")}
-          >
-            <div className="max-w-2xl mx-auto flex items-center gap-3">
+            {/* Send bar. Phones: fixed above the tab bar. Larger screens: part of the form column, so it always lines up with
+                the form (whatever the side menu's width) and stays in view while the form scrolls. */}
+            <div
+              className={[
+                "fixed left-0 right-0 z-30 md:sticky md:left-auto md:right-auto",
+                "bg-card/95 dark:bg-background/95 backdrop-blur-xl",
+                "border-t border-border md:border md:rounded-2xl md:mb-1 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.15)]",
+                "bottom-[calc(var(--mobile-tabbar-h,0px)+env(safe-area-inset-bottom))] md:bottom-0",
+                "px-3 py-2.5 sm:px-5 md:px-4",
+              ].join(" ")}
+            >
+            <div className="flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 {recipientCount > 0 && message ? (
                   <>
@@ -1767,6 +1750,23 @@ const SendSMS = () => {
                     ? (language === "sw" ? "Tuma" : "Send")
                     : (language === "sw" ? "Panga" : "Schedule")}
               </Button>
+            </div>
+          </div>
+            </div>
+
+            {/* Right column: live message preview — sticky beside the form on
+                desktop, stacks below the form on mobile. */}
+            <div className="mt-5 lg:mt-0 lg:sticky lg:top-6">
+              <SmsMessagePreview
+                senderName={getSelectedSenderName()?.sender_id ?? ""}
+                message={message}
+                recipientCount={recipientCount}
+                segmentCount={segmentCount}
+                sampleRecipient={recipients[0] ?? ""}
+                mode={mode}
+                language={language === "sw" ? "sw" : "en"}
+              />
+            </div>
             </div>
           </div>
         </main>
@@ -1831,12 +1831,12 @@ function Section({
 }) {
   return (
     <section className="p-3 sm:p-4">
-      <div className="flex items-end justify-between gap-2 mb-2">
-        <h2 className="text-[11px] font-bold text-foreground/60 dark:text-foreground/50">
+      <div className="flex items-baseline justify-between gap-3 mb-2">
+        <h2 className="shrink-0 text-[13px] font-semibold text-foreground">
           {title}
         </h2>
         {subtitle && (
-          <span className="text-[11px] font-medium text-foreground/50 dark:text-foreground/45 truncate">
+          <span className="min-w-0 truncate text-xs text-muted-foreground">
             {subtitle}
           </span>
         )}

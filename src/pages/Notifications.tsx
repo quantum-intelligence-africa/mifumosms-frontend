@@ -171,7 +171,7 @@ const NotificationsPage = () => {
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="p-2.5 sm:p-3.5 lg:p-5 max-w-3xl mx-auto w-full">
+          <div className="app-gutter">
             {/* Desktop header (mobile header lives in the top bar context) */}
             <div className="hidden md:block mb-3">
               <h1 className="text-xl font-bold tracking-tight text-foreground">
@@ -182,9 +182,10 @@ const NotificationsPage = () => {
               </p>
             </div>
 
-            {/* Mobile: simple count line */}
-            <div className="md:hidden mb-2.5">
-              <p className="text-[12.5px] text-foreground/60">
+            {/* Mobile: the title and a simple count line */}
+            <div className="md:hidden mb-3 pr-11">
+              <h1 className="text-xl font-bold tracking-tight text-foreground">{t("notifications.page.title")}</h1>
+              <p className="mt-0.5 text-sm text-foreground/60">
                 {filtered.length === 0
                   ? t("notifications.page.nothing_to_show")
                   : filtered.length === 1

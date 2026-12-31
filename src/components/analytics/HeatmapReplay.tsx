@@ -291,7 +291,7 @@ export default function HeatmapReplay({ range }: { range: RangeKey }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-3">
         {/* Stage */}
-        <Card className="glass border-0">
+        <Card >
           <CardContent className="p-3">
             {loading && !data ? (
               <div className="flex items-center justify-center py-16 text-text-subtle">
@@ -342,7 +342,7 @@ export default function HeatmapReplay({ range }: { range: RangeKey }) {
 
         {/* Side panel */}
         <div className="space-y-3">
-          <Card className="glass border-0">
+          <Card >
             <CardHeader className="pb-2">
               <CardTitle className="text-sm">{tx("Totals", "Jumla")}</CardTitle>
             </CardHeader>
@@ -353,7 +353,7 @@ export default function HeatmapReplay({ range }: { range: RangeKey }) {
               <Totals label={tx("Dead", "Bure")} value={totals?.dead ?? 0} tone="dead" />
             </CardContent>
           </Card>
-          <Card className="glass border-0">
+          <Card >
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-1">
                 <MousePointerClick className="w-4 h-4" /> {tx("Most clicked", "Vinavyoguswa zaidi")}

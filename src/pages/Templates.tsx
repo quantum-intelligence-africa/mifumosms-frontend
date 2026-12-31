@@ -458,14 +458,14 @@ const Templates = () => {
     <div className="flex h-screen bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        <div className="flex-1 overflow-hidden">
-          <div className="h-full p-2 sm:p-3 lg:p-4 xl:p-6">
-            <div className="max-w-[1600px] mx-auto h-full flex flex-col">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="app-gutter">
+            <div className="app-page">
               {/* Header */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-3 sm:mb-4 lg:mb-5 xl:mb-6 gap-2 sm:gap-3 lg:gap-4">
+              <div className="flex flex-wrap items-center justify-between mb-4 gap-3">
                 <div>
                   <h1 className="text-xl font-bold tracking-tight text-foreground">
                     {t("templates.title")}
@@ -474,7 +474,7 @@ const Templates = () => {
                     {t("templates.subtitle")}
                   </p>
                 </div>
-                <Button size="sm" className="text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3" onClick={openCreate}>
+                <Button onClick={openCreate}>
                   <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" />
                   {t("templates.new_template")}
                 </Button>
@@ -484,7 +484,7 @@ const Templates = () => {
               {statTiles.length > 0 && (
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3 sm:mb-4">
                   {statTiles.map((tile) => (
-                    <Card key={tile.label} className="glass border-0">
+                    <Card key={tile.label} >
                       <CardContent className="p-2 sm:p-3">
                         <p className="text-xs text-text-subtle truncate">{tile.label}</p>
                         <p className="text-base sm:text-lg font-bold text-foreground">{tile.value}</p>
@@ -495,18 +495,18 @@ const Templates = () => {
               )}
 
               {/* Filters */}
-              <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3 mb-3 sm:mb-4">
-                <div className="relative flex-1">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-[minmax(0,1fr)_repeat(3,11rem)] sm:gap-3 mb-4">
+                <div className="relative col-span-2 sm:col-span-3 lg:col-span-1">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-text-subtle" />
                   <Input
                     placeholder={t("templates.search_placeholder")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 glass-subtle border-0 text-sm"
+                    className="pl-10 text-sm"
                   />
                 </div>
                 <Select value={channelFilter} onValueChange={setChannelFilter}>
-                  <SelectTrigger className="w-full sm:w-48 glass-subtle border-0 text-sm">
+                  <SelectTrigger className="w-full text-sm">
                     <SelectValue placeholder={t("templates.all_channels")} />
                   </SelectTrigger>
                   <SelectContent className="glass">
@@ -517,7 +517,7 @@ const Templates = () => {
                   </SelectContent>
                 </Select>
                 <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                  <SelectTrigger className="w-full sm:w-48 glass-subtle border-0 text-sm">
+                  <SelectTrigger className="w-full text-sm">
                     <SelectValue placeholder={t("templates.all_categories")} />
                   </SelectTrigger>
                   <SelectContent className="glass">
@@ -530,7 +530,7 @@ const Templates = () => {
                   </SelectContent>
                 </Select>
                 <Select value={languageFilter} onValueChange={setLanguageFilter}>
-                  <SelectTrigger className="w-full sm:w-48 glass-subtle border-0 text-sm">
+                  <SelectTrigger className="w-full text-sm max-sm:col-span-2">
                     <SelectValue placeholder={t("templates.all_languages")} />
                   </SelectTrigger>
                   <SelectContent className="glass">
@@ -545,7 +545,7 @@ const Templates = () => {
               </div>
 
               {/* Templates Grid */}
-              <div className="flex-1 overflow-hidden">
+              <div>
                 {isLoading && templates.length === 0 ? (
                   <div className="flex items-center justify-center h-64">
                     <div className="text-center">
@@ -566,11 +566,11 @@ const Templates = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 h-full overflow-y-auto content-start">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 content-start">
                     {templates.length > 0 ? templates.map((template) => (
                       <Card
                         key={template.id}
-                        className="glass border-0 hover:shadow-lg transition-smooth cursor-pointer"
+                        className="hover:shadow-lg transition-smooth cursor-pointer"
                         onClick={() => handlePreviewTemplate(template)}
                       >
                         <CardHeader className="pb-3 p-4 lg:p-6">
@@ -746,7 +746,7 @@ const Templates = () => {
               )}
             </div>
           </div>
-        </div>
+        </main>
       </div>
 
       {/* Create / edit dialog */}
@@ -766,7 +766,7 @@ const Templates = () => {
                 placeholder={t("templates.placeholder_name")}
                 value={formData.name}
                 onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                className="glass-subtle border-0"
+                
               />
             </div>
             <div className="space-y-2">
@@ -779,7 +779,7 @@ const Templates = () => {
                   language: value === "whatsapp" && prev.language && prev.language !== "en" && prev.language !== "sw" ? "" : prev.language,
                 }))}
               >
-                <SelectTrigger className="glass-subtle border-0">
+                <SelectTrigger >
                   <SelectValue placeholder={t("templates.select_channel_placeholder")} />
                 </SelectTrigger>
                 <SelectContent className="glass">
@@ -793,7 +793,7 @@ const Templates = () => {
             <div className="space-y-2">
               <Label htmlFor="category">{t("templates.field_category")}</Label>
               <Select value={formData.category} onValueChange={(value) => setFormData(prev => ({ ...prev, category: value }))}>
-                <SelectTrigger className="glass-subtle border-0">
+                <SelectTrigger >
                   <SelectValue placeholder={t("templates.select_category_placeholder")} />
                 </SelectTrigger>
                 <SelectContent className="glass">
@@ -806,7 +806,7 @@ const Templates = () => {
             <div className="space-y-2">
               <Label htmlFor="language">{t("templates.field_language")}</Label>
               <Select value={formData.language} onValueChange={(value) => setFormData(prev => ({ ...prev, language: value }))}>
-                <SelectTrigger className="glass-subtle border-0">
+                <SelectTrigger >
                   <SelectValue placeholder={t("templates.select_language_placeholder")} />
                 </SelectTrigger>
                 <SelectContent className="glass">
@@ -823,7 +823,7 @@ const Templates = () => {
                 placeholder={t("templates.placeholder_description")}
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                className="glass-subtle border-0"
+                
               />
             </div>
             <div className="space-y-2">
@@ -860,7 +860,7 @@ const Templates = () => {
                     setFormData(prev => ({ ...prev, body_text: e.target.value }));
                   }
                 }}
-                className="glass-subtle border-0"
+                
                 rows={4}
               />
               {formData.channel === "sms" && <SmsTextHint text={formData.body_text} />}

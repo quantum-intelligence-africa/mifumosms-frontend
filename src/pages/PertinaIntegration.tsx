@@ -381,7 +381,7 @@ const PertinaIntegrationContent = () => {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden app-shell-main px-3 sm:px-5 pt-3 sm:pt-4 pb-6 text-sm text-foreground">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden app-shell-main app-gutter text-sm text-foreground">
           <div className="max-w-[1600px] mx-auto w-full space-y-3.5">
             <header>
               <h1 className="text-xl font-bold tracking-tight text-foreground">

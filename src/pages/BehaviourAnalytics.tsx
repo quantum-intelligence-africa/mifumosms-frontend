@@ -124,7 +124,7 @@ const CHART_COLORS = [
 // --------------------------------------------------------------------------
 function Kpi({ icon: Icon, label, value, hint }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; hint?: string }) {
   return (
-    <Card className="glass border-0">
+    <Card >
       <CardContent className="p-3 sm:p-4">
         <div className="flex items-center gap-2 text-text-subtle mb-1">
           <Icon className="w-4 h-4" />
@@ -203,10 +203,10 @@ export default function BehaviourAnalytics() {
     return (
       <div className="flex h-screen bg-background">
         <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-        <div className="flex-1 flex flex-col h-screen">
+        <div className="flex-1 flex flex-col h-screen min-w-0">
           <AppHeader onMenuClick={() => setSidebarOpen(true)} />
           <div className="flex-1 flex items-center justify-center p-6">
-            <Card className="glass border-0 max-w-md">
+            <Card className="max-w-md">
               <CardContent className="p-8 text-center">
                 <ShieldAlert className="w-10 h-10 mx-auto mb-3 text-amber-500" />
                 <h2 className="text-lg font-semibold mb-1">{tx("Admins only", "Wasimamizi pekee")}</h2>
@@ -227,11 +227,11 @@ export default function BehaviourAnalytics() {
   return (
     <div className="flex h-screen bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="flex-1 flex flex-col h-screen">
+      <div className="flex-1 flex flex-col h-screen min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-2 sm:p-3 lg:p-4 xl:p-6">
-            <div className="max-w-[1600px] mx-auto">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="app-gutter">
+            <div className="app-page">
               {/* Header */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-4 gap-3">
                 <div>
@@ -248,7 +248,7 @@ export default function BehaviourAnalytics() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Select value={range} onValueChange={(v) => setRange(v as RangeKey)}>
-                    <SelectTrigger className="w-32 glass-subtle border-0 text-xs h-8">
+                    <SelectTrigger className="w-32 text-xs h-8">
                       <Calendar className="w-3 h-3 mr-1" />
                       <SelectValue />
                     </SelectTrigger>
@@ -274,7 +274,7 @@ export default function BehaviourAnalytics() {
               ) : null}
 
               <Tabs value={tab} onValueChange={setTab}>
-                <TabsList className="flex flex-wrap h-auto gap-1 bg-transparent p-0 mb-3">
+                <TabsList className="flex flex-wrap h-auto justify-start gap-1 bg-transparent p-0 mb-3">
                   {[
                     ["overview", tx("Overview", "Muhtasari")],
                     ["features", tx("Features", "Vipengele")],
@@ -330,7 +330,7 @@ export default function BehaviourAnalytics() {
               </Tabs>
             </div>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );
@@ -381,7 +381,7 @@ function OverviewTab({ data, loading }: { data: BehaviourData | null; loading: b
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <Card className="glass border-0 lg:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">{tx("Active users & sessions", "Watumiaji hai & vipindi")}</CardTitle>
           </CardHeader>
@@ -389,7 +389,7 @@ function OverviewTab({ data, loading }: { data: BehaviourData | null; loading: b
             {series.length ? <Line data={lineData} options={chartOpts} /> : <Empty />}
           </CardContent>
         </Card>
-        <Card className="glass border-0">
+        <Card >
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">{tx("Active users", "Watumiaji hai")} (DAU / WAU / MAU)</CardTitle>
           </CardHeader>
@@ -437,13 +437,13 @@ function FeaturesTab({ data }: { data: BehaviourData | null }) {
   };
   return (
     <div className="space-y-4">
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="pb-2">
           <CardTitle className="text-sm">{tx("Feature usage", "Matumizi ya vipengele")}</CardTitle>
         </CardHeader>
         <CardContent className="h-72">{top.length ? <Bar data={barData} options={chartOpts} /> : <Empty />}</CardContent>
       </Card>
-      <Card className="glass border-0">
+      <Card >
         <CardContent className="p-3">
           <SimpleTable
             head={[
@@ -474,7 +474,7 @@ function BehaviourTab({ data }: { data: BehaviourData | null }) {
   const friction = data?.friction;
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="pb-2"><CardTitle className="text-sm">{tx("Popular pages", "Kurasa maarufu")}</CardTitle></CardHeader>
         <CardContent className="p-3">
           <SimpleTable
@@ -484,7 +484,7 @@ function BehaviourTab({ data }: { data: BehaviourData | null }) {
           />
         </CardContent>
       </Card>
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-1"><MousePointerClick className="w-4 h-4" />{tx("Top clicks", "Mibonyezo ya juu")}</CardTitle></CardHeader>
         <CardContent className="p-3">
           <SimpleTable
@@ -494,7 +494,7 @@ function BehaviourTab({ data }: { data: BehaviourData | null }) {
           />
         </CardContent>
       </Card>
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
             {tx("Friction", "Vikwazo")}
@@ -510,7 +510,7 @@ function BehaviourTab({ data }: { data: BehaviourData | null }) {
           />
         </CardContent>
       </Card>
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="pb-2"><CardTitle className="text-sm">{tx("Abandoned workflows", "Mtiririko ulioachwa")}</CardTitle></CardHeader>
         <CardContent className="p-3">
           <SimpleTable
@@ -561,7 +561,7 @@ function DonutCard({
 }) {
   const has = rows && rows.some((r) => r.sessions > 0);
   return (
-    <Card className="glass border-0">
+    <Card >
       <CardHeader className="pb-2"><CardTitle className="text-sm">{title}</CardTitle></CardHeader>
       <CardContent className="h-56">{has ? <Doughnut data={make(rows)} options={opts} /> : <Empty />}</CardContent>
     </Card>
@@ -580,7 +580,7 @@ function PerformanceTab({ data }: { data: BehaviourData | null }) {
         <Kpi icon={AlertTriangle} label={tx("JS errors", "Makosa ya JS")} value={nf(p.errors_total)} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <Card className="glass border-0">
+        <Card >
           <CardHeader className="pb-2"><CardTitle className="text-sm">{tx("Slowest pages", "Kurasa za polepole")}</CardTitle></CardHeader>
           <CardContent className="p-3">
             <SimpleTable
@@ -590,7 +590,7 @@ function PerformanceTab({ data }: { data: BehaviourData | null }) {
             />
           </CardContent>
         </Card>
-        <Card className="glass border-0">
+        <Card >
           <CardHeader className="pb-2"><CardTitle className="text-sm">{tx("Slowest API endpoints", "API za polepole")}</CardTitle></CardHeader>
           <CardContent className="p-3">
             <SimpleTable
@@ -653,7 +653,7 @@ function UsersTab({ range }: { range: RangeKey }) {
   const totalPages = Math.max(1, Math.ceil(count / pageSize));
 
   return (
-    <Card className="glass border-0">
+    <Card >
       <CardHeader className="pb-2">
         <div className="flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
           <CardTitle className="text-sm">{tx("User activity", "Shughuli za watumiaji")} ({nf(count)})</CardTitle>
@@ -753,7 +753,7 @@ function LiveTab({ active }: { active: boolean }) {
         <Kpi icon={Layers} label={tx("Active sessions", "Vipindi hai")} value={nf(live?.active_sessions || 0)} />
         <Kpi icon={Users} label={tx("Visitors", "Wageni")} value={nf(live?.active_visitors || 0)} />
       </div>
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
@@ -835,7 +835,7 @@ function PagesTab({ range }: { range: RangeKey }) {
 
   return (
     <div className="space-y-3">
-      <Card className="glass border-0">
+      <Card >
         <CardContent className="p-3 flex flex-wrap gap-2 items-center">
           <Select value={platform} onValueChange={(v) => { setPage(1); setPlatform(v); }}>
             <SelectTrigger className="h-8 w-28 text-xs"><SelectValue /></SelectTrigger>
@@ -870,7 +870,7 @@ function PagesTab({ range }: { range: RangeKey }) {
       </Card>
 
       {detail ? (
-        <Card className="glass border-0">
+        <Card >
           <CardHeader className="pb-2">
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -899,7 +899,7 @@ function PagesTab({ range }: { range: RangeKey }) {
         </Card>
       ) : null}
 
-      <Card className="glass border-0">
+      <Card >
         <CardContent className="p-3">
           {loading ? <Loading /> : (
             <div className="overflow-x-auto">
@@ -966,7 +966,7 @@ function JourneysTab({ range }: { range: RangeKey }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="text-sm">{tx("Sessions", "Vipindi")}</CardTitle>
@@ -994,7 +994,7 @@ function JourneysTab({ range }: { range: RangeKey }) {
           )}
         </CardContent>
       </Card>
-      <Card className="glass border-0">
+      <Card >
         <CardHeader className="pb-2"><CardTitle className="text-sm">{tx("Journey", "Safari")}</CardTitle></CardHeader>
         <CardContent className="p-3">
           {jLoading ? <Loading /> : !journey ? (
@@ -1046,11 +1046,11 @@ function EngagementTab({ range }: { range: RangeKey }) {
         <Kpi icon={Eye} label={tx("Avg page views", "Wastani wa kurasa")} value={(eng.avg_page_views || 0).toLocaleString(appLocale())} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <Card className="glass border-0">
+        <Card >
           <CardHeader className="pb-2"><CardTitle className="text-sm">{tx("Session engagement", "Ushiriki wa vipindi")}</CardTitle></CardHeader>
           <CardContent className="h-64">{eng.distribution.length ? <Bar data={barData} options={chartOpts} /> : <Empty />}</CardContent>
         </Card>
-        <Card className="glass border-0">
+        <Card >
           <CardHeader className="pb-2"><CardTitle className="text-sm">{tx("Most engaging features", "Vipengele vinavyoshirikisha zaidi")}</CardTitle></CardHeader>
           <CardContent className="p-3">
             <SimpleTable

@@ -51,6 +51,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { csvCell, downloadCsv } from "@/lib/analyticsApi";
 import { useToast } from "@/hooks/use-toast";
 import { useSMSBilling } from "@/hooks/useSMSBilling";
 import { usePurchaseHistory, PurchaseRecord } from "@/hooks/usePurchaseHistory";
@@ -116,6 +117,15 @@ const PurchaseHistory = () => {
       purchase.invoice_number?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       purchase.package_name?.toLowerCase().includes(searchQuery.toLowerCase());
   });
+
+  // Saves the purchases on screen (current page and filters) as a spreadsheet file. The button used to do nothing.
+  const exportCsv = () => {
+    const rows: Array<Array<string | number | null | undefined>> = [
+      ["invoice_number", "package", "credits", "amount_tzs", "unit_price", "payment_method", "status", "created_at"],
+      ...filteredPurchases.map((p) => [p.invoice_number, p.package_name, p.credits, p.amount, p.unit_price, p.payment_method, p.status, p.created_at]),
+    ];
+    downloadCsv(`senda-purchases-${new Date().toISOString().slice(0, 10)}.csv`, rows.map((r) => r.map(csvCell).join(",")).join("\r\n"));
+  };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -364,7 +374,7 @@ const PurchaseHistory = () => {
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden app-shell-main">
-          <div className="max-w-3xl lg:max-w-[1600px] mx-auto w-full px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 pb-6 space-y-3.5">
+          <div className="app-gutter space-y-3.5">
             {/* Header — iOS large title */}
             <header>
               <h1 className="text-xl font-bold tracking-tight text-foreground">
@@ -446,7 +456,7 @@ const PurchaseHistory = () => {
                       placeholder={t("pg.PurchaseHistory.0826")}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 glass-subtle border-0 text-sm"
+                      className="pl-10 text-sm"
                     />
                   </div>
                 </div>
@@ -454,7 +464,7 @@ const PurchaseHistory = () => {
                 <div className="space-y-2">
                   <Label className="text-sm">{t("pg.Contacts.0352")}</Label>
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="glass-subtle border-0 text-sm">
+                    <SelectTrigger className="text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="glass">
@@ -477,18 +487,17 @@ const PurchaseHistory = () => {
                     })}
                     disabled={isLoading}
                     className="flex-1 text-sm"
-                    size="sm"
                   >
                     {isLoading ? (
                       <Loader2 className="w-4 h-4 mr-1 animate-spin" />
                     ) : (
                       <RefreshCw className="w-4 h-4 mr-1" />
                     )}
-                    <span className="hidden sm:inline">{t("pg.Settings.0134")}</span>
+                    <span>{t("pg.Settings.0134")}</span>
                   </Button>
-                  <Button variant="outline" className="flex-1 text-sm" size="sm">
+                  <Button variant="outline" className="flex-1 text-sm" onClick={exportCsv} disabled={filteredPurchases.length === 0}>
                     <Download className="w-4 h-4 mr-1" />
-                    <span className="hidden sm:inline">{t("pg.Contacts.0321")}</span>
+                    <span>{t("pg.Contacts.0321")}</span>
                   </Button>
                 </div>
               </div>
@@ -738,7 +747,7 @@ const PurchaseHistory = () => {
                             setCurrentPage(page);
                           }
                         }}
-                        className="w-12 h-8 text-xs text-center glass-subtle border-0"
+                        className="w-12 h-8 text-xs text-center"
                         min="1"
                         max={pagination.total_pages}
                       />
@@ -763,7 +772,7 @@ const PurchaseHistory = () => {
                     setPageSize(parseInt(value));
                     setCurrentPage(1);
                   }}>
-                    <SelectTrigger className="w-24 h-8 text-xs glass-subtle border-0">
+                    <SelectTrigger className="w-24 h-8 text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="glass">

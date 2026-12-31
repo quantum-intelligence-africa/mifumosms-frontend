@@ -5446,12 +5446,12 @@ export default function WhatsAppCloud() {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
         <main className={`flex-1 overflow-y-auto overflow-x-hidden transition-colors duration-300 ${modeBgClass}`}>
-          <div className="max-w-3xl mx-auto w-full max-w-full px-3 sm:px-5 pt-3 sm:pt-4 pb-6 space-y-3.5">
+          <div className="app-gutter space-y-3.5">
 
             {/* iOS large-title header */}
             <header className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <WhatsAppIcon className="w-6 h-6 text-white" />
+                <WhatsAppIcon className="w-6 h-6 text-[#25D366]" />
                 <div className="min-w-0 flex-1">
                   <h1 className="text-xl font-bold tracking-tight text-foreground">{t("whatsapp.cloud.page_title")}</h1>
                   <p className="mt-0.5 text-sm text-foreground/60">{t("whatsapp.cloud.page_subtitle")}</p>
@@ -5555,8 +5555,8 @@ export default function WhatsAppCloud() {
                     aria-selected={isActive}
                     onClick={() => setActiveTab(key)}
                     className={[
-                      "h-11 rounded-xl inline-flex items-center justify-center gap-1.5",
-                      "text-[13px] font-bold tracking-tight transition-all duration-200",
+                      "h-12 sm:h-11 min-w-0 rounded-xl inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5",
+                      "text-[11px] sm:text-[13px] font-bold tracking-tight transition-all duration-200",
                       isActive
                         ? activeClass
                         : "text-foreground/70 dark:text-foreground/65 active:bg-foreground/[0.04] dark:active:bg-foreground/[0.06]",

@@ -367,7 +367,7 @@ export default function MissedCalls() {
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("cc.missed.search")} className="h-9 w-48 pl-8" inputMode="tel" aria-label={t("cc.missed.search")} />
         </div>
         <Select value={status} onValueChange={(v) => { setStatus(v); setOnlyOverdue(false); }}>
@@ -447,7 +447,7 @@ export default function MissedCalls() {
       {!error && !loading && rows.length > 0 && (
         <Card className="overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="stack-table">
               <TableHeader>
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
                   <TableHead>{t("cc.missed.col_caller")}</TableHead>
@@ -464,7 +464,7 @@ export default function MissedCalls() {
                   return (
                     <Fragment key={r.id}>
                     <TableRow className={r.is_overdue ? "bg-destructive/5" : undefined}>
-                      <TableCell className="whitespace-nowrap text-sm">
+                      <TableCell className="stack-main whitespace-nowrap text-sm">
                         {r.caller_name && <span className="block pl-5 font-semibold">{r.caller_name}</span>}
                         <span className={`inline-flex items-center gap-1.5 font-mono ${r.caller_name ? "text-xs text-muted-foreground" : ""}`}><PhoneMissed className="h-3.5 w-3.5 text-red-500" />{r.caller_number}</span>
                         {r.call_outcome && (
@@ -517,8 +517,8 @@ export default function MissedCalls() {
                         {r.group && <span className="block text-[11px]">{t("cc.missed.group_since", { time: new Date(r.group.first_at).toLocaleString(appLocale(), { dateStyle: "short", timeStyle: "short" }) })}</span>}
                         {r.waited_seconds > 0 && <span className="block text-[11px]">{t(r.call_outcome === "abandoned" ? "cc.missed.waited_abandoned" : "cc.missed.waited", { time: formatClock(r.waited_seconds) })}</span>}
                       </TableCell>
-                      <TableCell className="text-sm">{r.team_name || "—"}</TableCell>
-                      <TableCell className="max-w-[240px] text-xs text-muted-foreground">
+                      <TableCell data-label={t("cc.history.col_team")} className="text-sm">{r.team_name || "—"}</TableCell>
+                      <TableCell data-label={t("cc.missed.col_followup")} className="max-w-[240px] text-xs text-muted-foreground">
                         {r.assigned_to_name && <span className="block text-sm font-medium text-foreground">{r.assigned_to_name}</span>}
                         {r.callback_attempts > 0 || r.last_followup_at ? (
                           <span className="block">

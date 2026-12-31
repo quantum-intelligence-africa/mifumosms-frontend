@@ -99,8 +99,8 @@ export default function VoiceOverview() {
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 lg:p-5">
-          <div className="mx-auto max-w-5xl">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden app-gutter">
+          <div className="app-page">
             {/* Header: title + range */}
             <div className="flex flex-wrap items-center justify-between gap-3 pr-11 md:pr-0">
               <h1 className="text-xl font-bold tracking-tight text-foreground">Overview</h1>
