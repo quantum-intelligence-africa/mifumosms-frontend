@@ -18677,6 +18677,7 @@ function VoiceSpeechServicesTab() {
                   </label>
                   <label style={{ fontSize: 12, color: 'var(--muted)', flex: '1 1 260px' }}>Live replies spoken by
                     <select className="senda-input" style={{ width: '100%', marginTop: 4 }} value={form.live_source} onChange={(e) => setForm({ ...form, live_source: e.target.value })}>
+                      <option value="swahili">SENDA Swahili voice (the same voice; about 1 minute wait per reply)</option>
                       {data.settings.sources.filter((o) => o.id !== 'swahili').map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                     </select>
                   </label>
@@ -18775,9 +18776,10 @@ function VoiceSpeechServicesTab() {
               </div>
               {form.source === 'swahili' && (
                 <div style={{ fontSize: 12, color: data.settings.swahili_connected ? 'var(--muted)' : 'var(--danger, #dc2626)', marginTop: 8 }}>
-                  {data.settings.swahili_connected
-                    ? 'This voice needs about a minute per sentence, so it speaks the fixed lines: greetings, menus, quiz questions and goodbyes. Each line is made after the first call that needs it; until it is ready, and for everything the assistant makes up during a call, callers hear the live voice.'
-                    : 'Not connected yet: open Voice Test and connect the voice server first.'}
+                  {!data.settings.swahili_connected ? 'Not connected yet: open Voice Test and connect the voice server first.'
+                    : form.live_source === 'swahili'
+                    ? 'One voice for the whole call. This voice needs about a minute per sentence, so a caller waits in silence that long before every sentence that has not been made ahead: on the first call for a greeting or question, and before every reply the assistant makes up. Lines already made play at once. English calls use the other voice on our server.'
+                    : 'This voice needs about a minute per sentence, so it speaks the fixed lines: greetings, menus, quiz questions and goodbyes. Each line is made after the first call that needs it; until it is ready, and for everything the assistant makes up during a call, callers hear the live voice.'}
                 </div>
               )}
               {usesDeepgram && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>Deepgram bills this key for what it listens to and speaks. Its voices speak English only, so keep "Speak with" on another service for Swahili calls. If a listening model refuses Swahili, try Whisper Large. It does not think: keep "Think with" on another service.</div>}
