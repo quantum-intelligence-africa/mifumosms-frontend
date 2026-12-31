@@ -3,7 +3,6 @@
 // person may see voice analytics (the endpoints refuse everyone else), and SMS-only users never even load it.
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -80,7 +79,7 @@ export default function CallAnalyticsPreview({ minuteCards, aside, live }: CallA
             <SelectContent>{RANGES.map((r) => <SelectItem key={r} value={r}>{t(`an.range.${r}` as "an.range.today")}</SelectItem>)}</SelectContent>
           </Select>
           <Link to={`/call-center/analytics?range=${range}`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-            {t("an.home_view_all")} <ArrowRight className="h-3.5 w-3.5" />
+            {t("an.home_view_all")}
           </Link>
         </div>
       </div>

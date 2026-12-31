@@ -104,7 +104,7 @@ const ResetPassword = () => {
 
   // Back-to-homepage and support/terms links point at SENDA's site: not shown on a white-label host.
   const homeLink = !whiteLabelHost && (
-    <Link to="/" className={`mb-5 inline-flex items-center gap-2 rounded text-sm text-[#4B5565] transition-colors hover:text-[#0B1B3F] ${focusRing}`}>
+    <Link to="/" className={`mb-5 inline-flex items-center gap-2 rounded text-sm text-[#475569] transition-colors hover:text-[#08134B] ${focusRing}`}>
       <ArrowLeft className="h-4 w-4" />
       <span>{t("auth.reset_password.back_to_homepage")}</span>
     </Link>
@@ -117,7 +117,7 @@ const ResetPassword = () => {
         <div className="space-y-5">
           <div className="flex items-start gap-3 rounded-2xl bg-[#ECFDF3] p-4">
             <CheckCircle className="h-6 w-6 flex-shrink-0 text-green-600" />
-            <p className="text-sm leading-relaxed text-[#4B5565]">
+            <p className="text-sm leading-relaxed text-[#475569]">
               {t("auth.reset_password.success_message")}
             </p>
           </div>
@@ -128,7 +128,7 @@ const ResetPassword = () => {
         </div>
 
         {!whiteLabelHost && (
-          <p className="mt-6 border-t border-[#E3E7EE] pt-5 text-center text-xs text-[#4B5565]">
+          <p className="mt-6 border-t border-[#E2E8F0] pt-5 text-center text-xs text-[#475569]">
             {t("auth.reset_password.need_help")}{" "}
             <Link to="/support" className={authLinkClass}>
               {t("auth.reset_password.support_team")}
@@ -158,12 +158,12 @@ const ResetPassword = () => {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#4B5565] ${focusRing}`}
+              className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#475569] ${focusRing}`}
             >
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
-          <p className="text-xs text-[#4B5565]">{t("auth.reset_password.password_hint")}</p>
+          <p className="text-xs text-[#475569]">{t("auth.reset_password.password_hint")}</p>
         </div>
 
         <div className="space-y-1.5">
@@ -181,7 +181,7 @@ const ResetPassword = () => {
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#4B5565] ${focusRing}`}
+              className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#475569] ${focusRing}`}
             >
               {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
@@ -193,7 +193,7 @@ const ResetPassword = () => {
         </Button>
       </form>
 
-      <p className="mt-6 border-t border-[#E3E7EE] pt-5 text-center text-sm text-[#4B5565]">
+      <p className="mt-6 border-t border-[#E2E8F0] pt-5 text-center text-sm text-[#475569]">
         {t("auth.common.remember_your_password")}{" "}
         <Link to="/login" className={authLinkClass}>
           {t("auth.common.sign_in")}
@@ -201,7 +201,7 @@ const ResetPassword = () => {
       </p>
 
       {!whiteLabelHost && (
-        <p className="mt-4 text-center text-xs text-[#4B5565]">
+        <p className="mt-4 text-center text-xs text-[#475569]">
           {t("auth.reset_password.terms_notice_prefix")}{" "}
           <Link to="/terms" className={authLinkClass}>
             {t("auth.signup.terms_full")}

@@ -83,7 +83,7 @@ export function AccountVerification({ state, onVerified, onBack }: Props) {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4 sm:p-6">
       <div className="w-full max-w-md space-y-5 rounded-xl bg-white p-6 shadow sm:p-8">
         <div className="flex flex-col items-center gap-2 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600"><ShieldCheck className="h-6 w-6" /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5EEFF] text-[#7000FF]"><ShieldCheck className="h-6 w-6" /></span>
           <h1 className="text-2xl font-bold text-gray-900">{t("tf.av_title")}</h1>
           <p className="text-sm text-gray-600">
             {step === "code"
@@ -104,7 +104,7 @@ export function AccountVerification({ state, onVerified, onBack }: Props) {
                 <Input id="av-phone" type="tel" inputMode="tel" autoComplete="tel" autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+255 7XX XXX XXX" />
               </div>
             ) : (
-              <button type="button" className="text-sm text-blue-600 underline-offset-2 hover:underline" onClick={() => setHavePhone(false)}>{t("tf.av_change_phone")}</button>
+              <button type="button" className="text-sm text-[#7000FF] underline-offset-2 hover:underline" onClick={() => setHavePhone(false)}>{t("tf.av_change_phone")}</button>
             )}
             <Button type="submit" className="w-full" disabled={!!busy || (!havePhone && phone.trim().length < 9)}>
               {busy === "send" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t("tf.av_sending")}</> : t("tf.av_send")}
@@ -127,7 +127,7 @@ export function AccountVerification({ state, onVerified, onBack }: Props) {
                 {t("tf.av_change_phone")}
               </button>
               <button type="button" onClick={() => void send()} disabled={cooldown > 0 || !!busy || done}
-                className="font-medium text-blue-600 underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline">
+                className="font-medium text-[#7000FF] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline">
                 {busy === "send" ? t("tf.resending") : cooldown > 0 ? t("tf.resend_in", { seconds: cooldown }) : t("tf.resend")}
               </button>
             </div>

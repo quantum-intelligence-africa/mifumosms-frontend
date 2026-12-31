@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ArrowRight, ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ChevronDown, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Wordmark, focusRing } from "./Layout";
 import { useSiteLang } from "./i18n";
@@ -129,7 +129,7 @@ function FeatureArt({ art }: { art: Feature["art"] }) {
   }
   if (art === "code") {
     return (
-      <pre className="h-full w-full overflow-hidden bg-[#0B1B3F] p-5 text-[12px] leading-relaxed text-[#C9D3E3]">
+      <pre className="h-full w-full overflow-hidden bg-[#08134B] p-5 text-[12px] leading-relaxed text-[#C9D3E3]">
         <code>{`POST /api/integration/v1/sms/send/
 Authorization: Bearer mif_…
 
@@ -143,7 +143,7 @@ Authorization: Bearer mif_…
   }
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#EEF3FB]">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0B1B3F] text-white">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#08134B] text-white">
         <Phone className="h-6 w-6" aria-hidden />
       </span>
     </div>
@@ -153,7 +153,7 @@ Authorization: Bearer mif_…
 export function LanguageSwitch({ className }: { className?: string }) {
   const { lang, setLang, tr } = useSiteLang();
   return (
-    <div role="group" aria-label={tr("Language", "Lugha")} className={cn("inline-flex rounded-full border border-[#D5DCE8] bg-white p-0.5", className)}>
+    <div role="group" aria-label={tr("Language", "Lugha")} className={cn("inline-flex rounded-full border border-[#E2E8F0] bg-white p-0.5", className)}>
       {(["en", "sw"] as const).map((l) => (
         <button
           key={l}
@@ -163,7 +163,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
           className={cn(
             "rounded-full px-2.5 py-1 text-xs font-bold tracking-wide transition-colors duration-200",
             focusRing,
-            lang === l ? "bg-[#0B1B3F] text-white" : "text-[#3F4A5A] hover:text-[#0B1B3F]",
+            lang === l ? "bg-[#08134B] text-white" : "text-[#475569] hover:text-[#08134B]",
           )}
         >
           <span aria-hidden>{l === "en" ? "EN" : "SW"}</span>
@@ -231,7 +231,7 @@ export function SiteHeader() {
     cn(
       "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[16px] font-medium transition-colors duration-200 xl:px-4 xl:text-[17px]",
       focusRing,
-      isOpen ? (on ? "text-[#0B1B3F]" : "text-[#8A93A3] hover:text-[#0B1B3F]") : current ? "text-[#084BB3]" : "text-[#0B1B3F] hover:bg-[#F1F4F9]",
+      isOpen ? (on ? "text-[#08134B]" : "text-[#8A93A3] hover:text-[#08134B]") : current ? "text-[#5B00D6]" : "text-[#08134B] hover:bg-[#F1F4F9]",
     );
 
   return (
@@ -240,23 +240,25 @@ export function SiteHeader() {
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none fixed inset-0 z-30 bg-[#0B1B3F]/[0.12] transition-opacity duration-300",
+          "pointer-events-none fixed inset-0 z-30 bg-[#08134B]/[0.12] transition-opacity duration-300",
           isOpen ? "opacity-100" : "opacity-0",
         )}
       />
       <header
         ref={headerRef}
-        className="sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4"
+        className={cn(
+          "sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-xl transition-shadow duration-300",
+          (isOpen || mobileOpen) && "bg-white shadow-[0_24px_60px_rgba(8,19,75,0.14)]",
+        )}
         onMouseLeave={closeSoon}
         onMouseEnter={() => window.clearTimeout(closeTimer.current)}
       >
         <div
           className={cn(
-            "mx-auto max-w-[1320px] border border-white/70 ring-1 ring-[#0B1B3F]/[0.06] backdrop-blur-xl transition-[border-radius,box-shadow,background-color] duration-300",
-            isOpen || mobileOpen ? "rounded-[28px] bg-white shadow-[0_24px_60px_rgba(11,27,63,0.18)]" : "rounded-[36px] bg-white/90 shadow-[0_8px_30px_rgba(11,27,63,0.10)]",
+            "mx-auto max-w-[1320px]",
           )}
         >
-          <div className="flex h-16 items-center justify-between gap-3 pl-4 pr-2.5 sm:h-[72px] sm:pl-6 sm:pr-3">
+          <div className="flex h-[60px] items-center justify-between gap-2 px-4 sm:h-[72px] sm:gap-3 sm:px-8 lg:h-[84px]">
             <Link to="/" className={cn("flex-shrink-0 rounded-full", focusRing)} aria-label={tr("SENDA home", "Ukurasa mkuu wa SENDA")}>
               <Wordmark />
             </Link>
@@ -281,24 +283,15 @@ export function SiteHeader() {
               </NavLink>
             </nav>
 
-            <div className="hidden items-center gap-2 lg:flex">
+            <div className="hidden items-center gap-3 lg:flex xl:gap-5">
               <LanguageSwitch />
-              <Link to="/login" className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-[16px] font-medium text-[#0B1B3F] hover:bg-[#F1F4F9] xl:text-[17px]", focusRing)}>
+              <Link to="/login" className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-[16px] font-medium text-[#08134B] hover:bg-[#F1F4F9] xl:text-[17px]", focusRing)}>
                 {tr("Log in", "Ingia")}
-              </Link>
-              <Link
-                to="/book-demo"
-                className={cn(
-                  "whitespace-nowrap rounded-lg border border-[#D5DCE8] bg-white px-4 py-2.5 text-[15px] font-medium text-[#0B1B3F] transition-colors hover:border-[#0B1B3F] xl:px-5 xl:text-[16px]",
-                  focusRing,
-                )}
-              >
-                {tr("Book a demo", "Omba onyesho")}
               </Link>
               <Link
                 to="/signup"
                 className={cn(
-                  "whitespace-nowrap rounded-lg bg-[#0B1B3F] px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#1A2B55] xl:px-6 xl:text-[16px]",
+                  "whitespace-nowrap rounded-xl bg-[#7000FF] px-6 py-3 text-[16px] font-semibold text-white transition-colors hover:bg-[#5B00D6] xl:px-7 xl:text-[17px]",
                   focusRing,
                 )}
               >
@@ -310,7 +303,7 @@ export function SiteHeader() {
               <LanguageSwitch />
               <button
                 type="button"
-                className={cn("rounded-full p-2.5 text-[#0B1B3F] hover:bg-[#F1F4F9]", focusRing)}
+                className={cn("rounded-full p-2.5 text-[#08134B] hover:bg-[#F1F4F9]", focusRing)}
                 aria-label={mobileOpen ? tr("Close menu", "Funga menyu") : tr("Open menu", "Fungua menyu")}
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen((v) => !v)}
@@ -353,9 +346,9 @@ export function SiteHeader() {
                               <Link
                                 to={l.to}
                                 onClick={() => setOpenKey(null)}
-                                className={cn("-mx-3 block rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#F5F6F8]", focusRing)}
+                                className={cn("-mx-3 block rounded-2xl px-3 py-2.5 transition-colors hover:bg-[#F8FAFF]", focusRing)}
                               >
-                                <span className="block text-[16px] font-semibold text-[#0B1B3F]">{l.label}</span>
+                                <span className="block text-[16px] font-semibold text-[#08134B]">{l.label}</span>
                               </Link>
                             </li>
                           ))}
@@ -375,11 +368,10 @@ export function SiteHeader() {
                       <FeatureArt art={panelMenu.feature.art} />
                     </div>
                     <div className="p-5">
-                      <p className="flex items-center gap-1.5 font-semibold text-[#0B1B3F]">
+                      <p className="flex items-center gap-1.5 font-semibold text-[#08134B]">
                         {panelMenu.feature.title}
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                       </p>
-                      <p className="mt-1 text-sm text-[#5B6575]">{panelMenu.feature.body}</p>
+                      <p className="mt-1 text-sm text-[#475569]">{panelMenu.feature.body}</p>
                     </div>
                   </Link>
                 </div>
@@ -398,7 +390,7 @@ export function SiteHeader() {
                       type="button"
                       aria-expanded={open}
                       onClick={() => setMobileSection(open ? null : m.key)}
-                      className={cn("flex w-full items-center justify-between py-3.5 text-left text-base font-semibold text-[#0B1B3F]", focusRing)}
+                      className={cn("flex w-full items-center justify-between py-3.5 text-left text-base font-semibold text-[#08134B]", focusRing)}
                     >
                       {m.label}
                       <ChevronDown className={cn("h-5 w-5 transition-transform duration-300", open && "rotate-180")} aria-hidden />
@@ -410,7 +402,7 @@ export function SiteHeader() {
                             <p className="px-1 pb-1 text-xs font-medium text-[#8A93A3]">{g.title}</p>
                             {g.links.map((l) => (
                               <Link key={l.label} to={l.to} className={cn("block rounded-xl px-1 py-2", focusRing)}>
-                                <span className="block text-[15px] font-medium text-[#0B1B3F]">{l.label}</span>
+                                <span className="block text-[15px] font-medium text-[#08134B]">{l.label}</span>
                               </Link>
                             ))}
                           </div>
@@ -420,18 +412,18 @@ export function SiteHeader() {
                   </div>
                 );
               })}
-              <Link to={pricing.to} className={cn("block border-b border-[#EEF0F4] py-3.5 text-base font-semibold text-[#0B1B3F]", focusRing)}>
+              <Link to={pricing.to} className={cn("block border-b border-[#EEF0F4] py-3.5 text-base font-semibold text-[#08134B]", focusRing)}>
                 {pricing.label}
               </Link>
               <div className="mt-5 grid gap-3">
-                <Link to="/signup" className={cn("rounded-lg bg-[#0B1B3F] px-5 py-3 text-center font-semibold text-white", focusRing)}>
+                <Link to="/signup" className={cn("rounded-xl bg-[#7000FF] px-5 py-3 text-center font-semibold text-white", focusRing)}>
                   {tr("Get started", "Anza sasa")}
                 </Link>
                 <div className="grid grid-cols-2 gap-3">
-                  <Link to="/book-demo" className={cn("rounded-lg border border-[#D5DCE8] px-4 py-3 text-center font-medium text-[#0B1B3F]", focusRing)}>
+                  <Link to="/book-demo" className={cn("rounded-lg border border-[#E2E8F0] px-4 py-3 text-center font-medium text-[#08134B]", focusRing)}>
                     {tr("Book a demo", "Omba onyesho")}
                   </Link>
-                  <Link to="/login" className={cn("rounded-lg border border-[#D5DCE8] px-4 py-3 text-center font-medium text-[#0B1B3F]", focusRing)}>
+                  <Link to="/login" className={cn("rounded-lg border border-[#E2E8F0] px-4 py-3 text-center font-medium text-[#08134B]", focusRing)}>
                     {tr("Log in", "Ingia")}
                   </Link>
                 </div>

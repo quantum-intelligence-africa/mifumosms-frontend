@@ -27,7 +27,7 @@ import {
 import { voiceApi } from "@/services/voiceApi";
 import { answerLiveKitCall, placeLiveKitCall, type LiveKitCall } from "@/services/livekitOutbound";
 import { toast } from "@/hooks/use-toast";
-import { useLanguage } from "@/hooks/useLanguage";
+import { useLanguageNoWait } from "@/hooks/useLanguage";
 
 // Same window event the dialer fires, so call lists refresh on either.
 import { CALL_ENDED_EVENT } from "@/contexts/DialerContext";
@@ -187,7 +187,7 @@ interface VoiceAccountOption {
 
 export function CallCenterProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated } = useAuth();
-  const { t } = useLanguage();
+  const { t } = useLanguageNoWait();
   const enabled = isAuthenticated && canUseCallCenter(user) && !user?.must_change_password;
 
   const [workspace, setWorkspace] = useState<Workspace | null>(null);

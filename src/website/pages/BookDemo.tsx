@@ -46,9 +46,9 @@ function validate(f: Fields, tr: Tr): Partial<Record<keyof Fields, string>> {
 
 const inputClass = (invalid?: boolean) =>
   cn(
-    "w-full rounded-xl border bg-white px-3.5 py-3 text-[15px] text-[#0B1B3F] placeholder:text-[#8A93A3]",
+    "w-full rounded-xl border bg-white px-3.5 py-3 text-[15px] text-[#08134B] placeholder:text-[#8A93A3]",
     focusRing,
-    invalid ? "border-[#B42318]" : "border-[#D5DCE8]",
+    invalid ? "border-[#B42318]" : "border-[#E2E8F0]",
   );
 
 function Field({
@@ -67,8 +67,8 @@ function Field({
   const { tr } = useSiteLang();
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-[#0B1B3F]">
-        {label} {optional && <span className="font-normal text-[#5B6575]">{tr("(optional)", "(si lazima)")}</span>}
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-[#08134B]">
+        {label} {optional && <span className="font-normal text-[#475569]">{tr("(optional)", "(si lazima)")}</span>}
       </label>
       {children}
       {error && (
@@ -165,35 +165,35 @@ export default function BookDemo() {
       <SitePage title={tr("Demo request received — SENDA", "Ombi la onyesho limepokelewa — SENDA")}>
         <section className="bg-white" aria-labelledby="done-title">
           <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 lg:py-24">
-            <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EAF1FF] text-[#0A5CDB]">
+            <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#F5EEFF] text-[#7000FF]">
               <Check className="h-10 w-10" strokeWidth={2.5} aria-hidden />
             </span>
-            <h1 id="done-title" className="mt-6 text-4xl font-extrabold tracking-tight text-[#0B1B3F] sm:text-5xl">
+            <h1 id="done-title" className="mt-6 text-4xl font-extrabold tracking-tight text-[#08134B] sm:text-5xl">
               {tr("We received your demo request", "Tumepokea ombi lako la onyesho")}
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-[#4B5565]">
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-[#475569]">
               {tr("The SENDA team will contact you to agree on a time.", "Timu ya SENDA itawasiliana nawe ili kukubaliana muda.")}{" "}
               {tr("We've sent an acknowledgement to", "Tumetuma uthibitisho kwenda")}{" "}
-              <span className="font-semibold text-[#0B1B3F]">{record.work_email}</span>
+              <span className="font-semibold text-[#08134B]">{record.work_email}</span>
               {selection && (
                 <>
                   {" "}
-                  {tr("for the", "kwa")} <span className="font-semibold text-[#0B1B3F]">{selection}</span>
+                  {tr("for the", "kwa")} <span className="font-semibold text-[#08134B]">{selection}</span>
                 </>
               )}
               .
             </p>
 
             <Reveal className="mt-10">
-              <div className="rounded-3xl bg-[#F5F6F8] p-6 text-left sm:p-8">
-                <h2 className="text-2xl font-bold text-[#0B1B3F]">{tr("What to prepare for your demo", "Unachopaswa kuandaa kwa ajili ya onyesho")}</h2>
+              <div className="rounded-3xl bg-[#F8FAFF] p-6 text-left sm:p-8">
+                <h2 className="text-2xl font-bold text-[#08134B]">{tr("What to prepare for your demo", "Unachopaswa kuandaa kwa ajili ya onyesho")}</h2>
                 <div className="mt-5 grid gap-4 md:grid-cols-2">
                   {prepare.map(({ icon: Icon, title, body }, i) => (
                     <Reveal key={title} delay={i * 80}>
-                      <div className="flex h-full gap-4 rounded-2xl border border-[#E3E7EE] bg-white p-5">
+                      <div className="flex h-full gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
                         <div>
-                          <h3 className="font-semibold text-[#0B1B3F]">{title}</h3>
-                          <p className="mt-1 text-sm leading-relaxed text-[#4B5565]">{body}</p>
+                          <h3 className="font-semibold text-[#08134B]">{title}</h3>
+                          <p className="mt-1 text-sm leading-relaxed text-[#475569]">{body}</p>
                         </div>
                       </div>
                     </Reveal>
@@ -201,7 +201,7 @@ export default function BookDemo() {
                 </div>
               </div>
             </Reveal>
-            <p className="mt-6 text-sm text-[#5B6575]">
+            <p className="mt-6 text-sm text-[#475569]">
               {tr(
                 `Questions before then? Reply to the acknowledgement email or WhatsApp ${SUPPORT.phoneDisplay}.`,
                 `Una maswali kabla ya hapo? Jibu barua pepe ya uthibitisho au tuma WhatsApp kwa ${SUPPORT.phoneDisplay}.`,
@@ -223,10 +223,10 @@ export default function BookDemo() {
       <div className="grid lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[1fr_1.05fr]">
         <section className="bg-white px-4 py-12 sm:px-6 lg:px-12 lg:py-20" aria-labelledby="demo-title">
           <div className="mx-auto max-w-lg lg:ml-auto lg:mr-0">
-            <h1 id="demo-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B1B3F] sm:text-5xl">
+            <h1 id="demo-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#08134B] sm:text-5xl">
               {tr("See SENDA with your workflow", "Ona SENDA ikifanya kazi kwa utaratibu wako")}
             </h1>
-            <p className="mt-4 text-lg text-[#4B5565]">{tr("We'll use your enquiry to prepare the demo.", "Tutatumia maelezo yako kuandaa onyesho.")}</p>
+            <p className="mt-4 text-lg text-[#475569]">{tr("We'll use your enquiry to prepare the demo.", "Tutatumia maelezo yako kuandaa onyesho.")}</p>
             {selection && (
               <p className="mt-6">
                 <Tag>
@@ -237,9 +237,9 @@ export default function BookDemo() {
           </div>
         </section>
 
-        <section className="bg-[#F5F6F8] px-4 py-12 sm:px-6 lg:px-12 lg:py-16" aria-label={tr("Demo request form", "Fomu ya kuomba onyesho")}>
-          <form noValidate onSubmit={submit} className="mx-auto max-w-xl rounded-3xl border border-[#E3E7EE] bg-white p-6 shadow-sm sm:p-8 lg:ml-0">
-            <h2 className="text-2xl font-bold text-[#0B1B3F]">{tr("Book a demo", "Omba onyesho")}</h2>
+        <section className="bg-[#F8FAFF] px-4 py-12 sm:px-6 lg:px-12 lg:py-16" aria-label={tr("Demo request form", "Fomu ya kuomba onyesho")}>
+          <form noValidate onSubmit={submit} className="mx-auto max-w-xl rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8 lg:ml-0">
+            <h2 className="text-2xl font-bold text-[#08134B]">{tr("Book a demo", "Omba onyesho")}</h2>
             {/* Honeypot: hidden from people, catches bots. Real submissions leave it empty. */}
             <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden" tabIndex={-1}>
               <label htmlFor="website">Website</label>
@@ -278,7 +278,7 @@ export default function BookDemo() {
                       </select>
                     </>
                   ) : (
-                    <span className={cn(inputClass(), "flex w-[5.5rem] flex-shrink-0 items-center justify-center font-medium text-[#0B1B3F]")}>
+                    <span className={cn(inputClass(), "flex w-[5.5rem] flex-shrink-0 items-center justify-center font-medium text-[#08134B]")}>
                       {COUNTRY_CODES[0].code}
                     </span>
                   )}
@@ -344,14 +344,14 @@ export default function BookDemo() {
               type="submit"
               disabled={state === "sending"}
               className={cn(
-                "mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0A5CDB] px-5 py-3.5 text-base font-semibold text-white hover:bg-[#084BB3] disabled:opacity-70",
+                "mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7000FF] px-5 py-3.5 text-base font-semibold text-white hover:bg-[#5B00D6] disabled:opacity-70",
                 focusRing,
               )}
             >
               {state === "sending" && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />}
               {state === "sending" ? tr("Sending…", "Inatuma…") : tr("Request a demo", "Omba onyesho")}
             </button>
-            <p className="mt-3 text-center text-xs text-[#5B6575]">
+            <p className="mt-3 text-center text-xs text-[#475569]">
               {tr("We use these details only to arrange your demo. See our", "Tunatumia taarifa hizi kupanga onyesho lako tu. Soma")}{" "}
               <a href="/privacy" className="underline">
                 {tr("privacy notice", "taarifa yetu ya faragha")}

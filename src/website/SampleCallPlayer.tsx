@@ -29,7 +29,7 @@ function Waveform({ progress }: { progress: number }) {
       {bars.map((h, i) => (
         <span
           key={i}
-          className={cn("w-[3px] flex-shrink-0 rounded-full", i / bars.length <= progress ? "bg-[#0A5CDB]" : "bg-[#C9D3E3]")}
+          className={cn("w-[3px] flex-shrink-0 rounded-full", i / bars.length <= progress ? "bg-[#7000FF]" : "bg-[#C9D3E3]")}
           style={{ height: `${Math.round(h * 100)}%` }}
         />
       ))}
@@ -45,7 +45,7 @@ function PlayButton({ size = "lg" }: { size?: "lg" | "md" }) {
       role="img"
       aria-label={tr("Sample call", "Simu ya mfano")}
       className={cn(
-        "flex flex-shrink-0 items-center justify-center rounded-full bg-[#0A5CDB] text-white shadow-lg shadow-[#0A5CDB]/25",
+        "flex flex-shrink-0 items-center justify-center rounded-full bg-[#7000FF] text-white shadow-lg shadow-[#7000FF]/25",
         size === "lg" ? "h-14 w-14" : "h-11 w-11",
       )}
     >
@@ -72,19 +72,19 @@ function Transcript({ p }: { p: Playback }) {
             className={cn(
               "flex w-full gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
               focusRing,
-              i === activeIdx ? "bg-[#EAF1FF]" : "hover:bg-[#F5F6F8]",
+              i === activeIdx ? "bg-[#F5EEFF]" : "hover:bg-[#F8FAFF]",
             )}
           >
-            <span className="w-9 flex-shrink-0 pt-0.5 text-xs tabular-nums text-[#5B6575]">{fmtTime(l.at)}</span>
+            <span className="w-9 flex-shrink-0 pt-0.5 text-xs tabular-nums text-[#475569]">{fmtTime(l.at)}</span>
             <span
               className={cn(
                 "h-fit flex-shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold",
-                l.who === "customer" ? "bg-[#EEF0F4] text-[#3F4A5A]" : "bg-[#EAF1FF] text-[#084BB3]",
+                l.who === "customer" ? "bg-[#EEF0F4] text-[#475569]" : "bg-[#F5EEFF] text-[#5B00D6]",
               )}
             >
               {speaker(l.who, lang)}
             </span>
-            <span className="text-[15px] leading-relaxed text-[#0B1B3F]">{lang === "sw" ? l.sw : l.en}</span>
+            <span className="text-[15px] leading-relaxed text-[#08134B]">{lang === "sw" ? l.sw : l.en}</span>
           </button>
         </li>
       ))}
@@ -92,8 +92,8 @@ function Transcript({ p }: { p: Playback }) {
   );
 
   return (
-    <div className="rounded-2xl border border-[#E3E7EE] bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3E7EE] px-3 sm:px-4">
+    <div className="rounded-2xl border border-[#E2E8F0] bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-3 sm:px-4">
         <div role="tablist" aria-label={tr("Transcript language", "Lugha ya maandishi")} className="flex">
           {(["sw", "en"] as const).map((k) => (
             <button
@@ -106,21 +106,21 @@ function Transcript({ p }: { p: Playback }) {
               className={cn(
                 "-mb-px border-b-2 px-3 py-3 text-sm font-semibold",
                 focusRing,
-                sideBySide || tab === k ? "border-[#0A5CDB] text-[#0A5CDB]" : "border-transparent text-[#4B5565] hover:text-[#0B1B3F]",
+                sideBySide || tab === k ? "border-[#7000FF] text-[#7000FF]" : "border-transparent text-[#475569] hover:text-[#08134B]",
               )}
             >
               {k === "sw" ? tr("Transcript (Kiswahili)", "Maandishi (Kiswahili)") : tr("Translation (English)", "Tafsiri (Kiingereza)")}
             </button>
           ))}
         </div>
-        <label className="hidden items-center gap-2 py-2 text-sm text-[#3F4A5A] lg:flex">
+        <label className="hidden items-center gap-2 py-2 text-sm text-[#475569] lg:flex">
           <Languages className="h-4 w-4" aria-hidden />
           {tr("Side by side", "Bega kwa bega")}
           <input
             type="checkbox"
             checked={sideBySide}
             onChange={(e) => setSideBySide(e.target.checked)}
-            className={cn("h-4 w-4 accent-[#0A5CDB]", focusRing)}
+            className={cn("h-4 w-4 accent-[#7000FF]", focusRing)}
           />
         </label>
       </div>
@@ -128,7 +128,7 @@ function Transcript({ p }: { p: Playback }) {
         {sideBySide ? (
           <>
             {renderLines("sw")}
-            <div className="border-t border-[#E3E7EE] pt-2 lg:border-l lg:border-t-0 lg:pl-3 lg:pt-0">{renderLines("en")}</div>
+            <div className="border-t border-[#E2E8F0] pt-2 lg:border-l lg:border-t-0 lg:pl-3 lg:pt-0">{renderLines("en")}</div>
           </>
         ) : (
           <div role="tabpanel">{renderLines(tab)}</div>
@@ -156,13 +156,13 @@ export function SampleCallCard({
   return (
     <div
       id="sample-call"
-      className="scroll-mt-24 rounded-3xl border border-[#E3E7EE] bg-white p-5 shadow-xl shadow-[#0B1B3F]/[0.06] sm:p-6"
+      className="scroll-mt-24 rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-xl shadow-[#08134B]/[0.06] sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div>
-            <p className="text-lg font-bold text-[#0B1B3F]">{SAMPLE_CALL.title}</p>
-            <p className="text-sm text-[#4B5565]">
+            <p className="text-lg font-bold text-[#08134B]">{SAMPLE_CALL.title}</p>
+            <p className="text-sm text-[#475569]">
               {SAMPLE_CALL.route} · Kiswahili · {fmtTime(SAMPLE_CALL.durationSec)}
             </p>
           </div>
@@ -174,7 +174,7 @@ export function SampleCallCard({
               type="button"
               onClick={onCollapse}
               aria-label={tr("Close the expanded player", "Funga kicheza kilichopanuliwa")}
-              className={cn("rounded-lg p-1.5 text-[#4B5565] hover:bg-[#F5F6F8]", focusRing)}
+              className={cn("rounded-lg p-1.5 text-[#475569] hover:bg-[#F8FAFF]", focusRing)}
             >
               <X className="h-5 w-5" />
             </button>
@@ -182,36 +182,36 @@ export function SampleCallCard({
         </div>
       </div>
 
-      <div className="mt-5 flex items-center gap-4 rounded-2xl bg-[#F5F6F8] p-4">
+      <div className="mt-5 flex items-center gap-4 rounded-2xl bg-[#F8FAFF] p-4">
         <PlayButton size={expanded ? "md" : "lg"} />
         <Waveform progress={p.t / p.duration} />
-        <span className="text-sm tabular-nums text-[#4B5565]">{fmtTime(p.duration)}</span>
+        <span className="text-sm tabular-nums text-[#475569]">{fmtTime(p.duration)}</span>
       </div>
 
       {expanded ? (
         <div className="mt-4 space-y-4">
           <Transcript p={p} />
           <div className="flex items-start gap-3 rounded-2xl border border-[#D6E2FB] bg-[#F4F8FF] p-4">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#7000FF]" aria-hidden />
             <div>
-              <p className="font-semibold text-[#0B1B3F]">{tr("Recommended next step", "Hatua inayopendekezwa")}</p>
-              <p className="text-sm text-[#3F4A5A]">{SAMPLE_CALL.nextStep}</p>
+              <p className="font-semibold text-[#08134B]">{tr("Recommended next step", "Hatua inayopendekezwa")}</p>
+              <p className="text-sm text-[#475569]">{SAMPLE_CALL.nextStep}</p>
             </div>
           </div>
         </div>
       ) : (
         <>
-          <div className="mt-5 flex items-start gap-3 border-t border-[#E3E7EE] pt-5">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
+          <div className="mt-5 flex items-start gap-3 border-t border-[#E2E8F0] pt-5">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#7000FF]" aria-hidden />
             <div>
-              <p className="font-semibold text-[#0B1B3F]">{tr("Recommended next step", "Hatua inayopendekezwa")}</p>
-              <p className="text-sm text-[#3F4A5A]">{SAMPLE_CALL.nextStep}</p>
+              <p className="font-semibold text-[#08134B]">{tr("Recommended next step", "Hatua inayopendekezwa")}</p>
+              <p className="text-sm text-[#475569]">{SAMPLE_CALL.nextStep}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onExpand}
-            className={cn("mt-4 text-sm font-semibold text-[#0A5CDB] hover:underline", focusRing)}
+            className={cn("mt-4 text-sm font-semibold text-[#7000FF] hover:underline", focusRing)}
           >
             {tr("Open transcript and translation", "Fungua maandishi na tafsiri")}
           </button>

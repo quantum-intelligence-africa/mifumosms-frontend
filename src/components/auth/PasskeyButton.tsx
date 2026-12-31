@@ -87,7 +87,7 @@ export function PasskeyButton({ mode, onSignedIn, onNeedsVerification, onError, 
       title={t(mode === "device" ? "pk.hint_device" : "pk.hint_passkey")}
       className={`flex w-full items-center justify-center gap-3 border border-[#dadce0] bg-white py-3 text-center text-sm font-medium text-[#3c4043] shadow-sm transition hover:bg-[#f8faff] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#4285f4] focus:ring-offset-2 disabled:opacity-60 ${roundedClassName}`}
     >
-      {busy ? <Loader2 className="h-5 w-5 animate-spin text-blue-600" /> : <Icon className="h-5 w-5 text-blue-600" />}
+      {busy ? <Loader2 className="h-5 w-5 animate-spin text-[#7000FF]" /> : <Icon className="h-5 w-5 text-[#7000FF]" />}
       <span>{busy ? t("pk.signing_in") : t(mode === "device" ? "pk.btn_device" : "pk.btn_passkey")}</span>
     </button>
   );

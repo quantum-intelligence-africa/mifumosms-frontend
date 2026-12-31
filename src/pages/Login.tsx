@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
@@ -18,8 +17,8 @@ import GoogleButton from "@/components/auth/GoogleButton";
 import { PasskeyButton } from "@/components/auth/PasskeyButton";
 import { isPasskeySupported } from "@/services/passkeys";
 import { SHOW_PASSKEY_SIGNIN } from "@/config/authUi";
-import { AuthShell, authInputClass, authLabelClass, authLinkClass, authPrimaryBtnClass } from "@/website/AuthShell";
-import { focusRing } from "@/website/Layout";
+import { AuthDivider, AuthField, AuthPasswordField, AuthShell, authGoogleBtnClass, authLinkClass, authPrimaryBtnClass } from "@/website/AuthShell";
+import { useSiteLang } from "@/website/i18n";
 
 // Hidden admin gate: an email suffixed with ".admin" (e.g. "admin@example.com.admin")
 // routes the login attempt to the admin endpoint and drops the user on /admin
@@ -32,7 +31,7 @@ const ADMIN_BASE_URL = API_CONFIG.BASE_URL.replace(/\/api\/?$/, "");
 
 const Login = () => {
   const { t } = useLanguage();
-  const [showPassword, setShowPassword] = useState(false);
+  const { tr } = useSiteLang();
   const [isLoading, setIsLoading] = useState(false);
   const [otpChallenge, setOtpChallenge] = useState<TwoFactorChallengeState | null>(null);
   const [verification, setVerification] = useState<AccountVerificationState | null>(null);
@@ -252,7 +251,7 @@ const Login = () => {
           onError={passkeyError}
         />
       ))}
-      {isPasskeySupported() && <p className="text-center text-xs leading-snug text-[#4B5565]">{t("pk.first_time")}</p>}
+      {isPasskeySupported() && <p className="text-center text-xs leading-snug text-[#475569]">{t("pk.first_time")}</p>}
     </>
   );
 
@@ -276,59 +275,50 @@ const Login = () => {
   }
 
   return (
-    <AuthShell title={t("auth.common.welcome_back")} subtitle={t("auth.login.subtitle")}>
+    <AuthShell title={tr("Welcome back", "Karibu tena")} subtitle={tr("Sign in to continue", "Ingia ili kuendelea")}>
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-2.5">
-          <GoogleButton href={googleLoginUrl(whiteLabelHost, nextPath)} roundedClassName="rounded-xl">
+          <GoogleButton href={googleLoginUrl(whiteLabelHost, nextPath)} roundedClassName={authGoogleBtnClass}>
             {t("pg.InviteAccept.0945")}
           </GoogleButton>
           {passkeyButtons("rounded-xl")}
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="email" className={authLabelClass}>{t("email_address")}</Label>
-          <Input
+
+        <AuthDivider />
+
+        <div className="space-y-4">
+          <AuthField
             id="email"
             type="email"
-            placeholder={t("auth.common.email_placeholder")}
+            icon={Mail}
+            label={tr("Email address", "Barua pepe")}
+            placeholder={tr("Enter your email", "Weka barua pepe yako")}
+            autoComplete="email"
             value={formData.email}
             onChange={(e) => handleInputChange("email", e.target.value)}
             required
-            className={authInputClass}
+          />
+          <AuthPasswordField
+            id="password"
+            icon={Lock}
+            label={t("auth.common.password_label")}
+            placeholder={tr("Enter your password", "Weka nenosiri lako")}
+            autoComplete="current-password"
+            value={formData.password}
+            onChange={(e) => handleInputChange("password", e.target.value)}
+            required
           />
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="password" className={authLabelClass}>{t("auth.common.password_label")}</Label>
-          <div className="relative">
-            <Input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              placeholder={t("auth.common.password_placeholder")}
-              value={formData.password}
-              onChange={(e) => handleInputChange("password", e.target.value)}
-              required
-              autoComplete="current-password"
-              className={`${authInputClass} pr-12`}
-            />
-            <button
-              type="button"
-              className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#4B5565] ${focusRing}`}
-              onClick={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="flex items-center gap-2">
             <Checkbox
               id="remember"
               checked={formData.rememberMe}
               onCheckedChange={(checked) => handleInputChange("rememberMe", checked as boolean)}
-              className="h-4 w-4 rounded border-[#D5DCE8] data-[state=checked]:border-[#0A5CDB] data-[state=checked]:bg-[#0A5CDB]"
+              className="h-[18px] w-[18px] rounded border-[#B8C2D4] data-[state=checked]:border-[#7000FF] data-[state=checked]:bg-[#7000FF]"
             />
-            <Label htmlFor="remember" className="text-sm text-[#4B5565]">
+            <Label htmlFor="remember" className="text-sm font-normal text-[#08134B]">
               {t("auth.common.remember_me")}
             </Label>
           </div>
@@ -337,25 +327,19 @@ const Login = () => {
           </Link>
         </div>
 
-        <Button type="submit" className={authPrimaryBtnClass} disabled={isLoading}>
+        <Button type="submit" className={authPrimaryBtnClass} disabled={isLoading} aria-busy={isLoading}>
           {isLoading ? t("auth.common.signing_in") : t("auth.common.sign_in")}
         </Button>
       </form>
 
-      {/* Links (hidden on a white-label host) */}
+      {/* Sign-up link (hidden on a white-label host) */}
       {!whiteLabelHost && (
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-[#E3E7EE] pt-5 text-sm text-[#4B5565]">
-          <Link to="/" className={authLinkClass}>
-            {t("auth.common.home")}
+        <p className="mt-6 text-center text-[15px] text-[#08134B]">
+          {t("auth.common.dont_have_account")}{" "}
+          <Link to="/signup" className={authLinkClass}>
+            {t("auth.common.sign_up")}
           </Link>
-          <span className="text-[#D5DCE8]" aria-hidden="true">|</span>
-          <p>
-            {t("auth.common.dont_have_account")}{" "}
-            <Link to="/signup" className={authLinkClass}>
-              {t("auth.common.sign_up")}
-            </Link>
-          </p>
-        </div>
+        </p>
       )}
     </AuthShell>
   );

@@ -8,8 +8,6 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { DialerProvider } from "@/contexts/DialerContext";
 import { CallCenterProvider } from "@/contexts/CallCenterContext";
 import { WhatsAppCallingProvider } from "@/contexts/WhatsAppCallingContext";
-import { CallOverlay } from "@/components/whatsapp-calls/CallOverlay";
-import { CallCenterOverlay } from "@/components/callcenter/CallCenterOverlay";
 import { useServices } from "@/hooks/useServices";
 import { useAuth } from "@/contexts/AuthContext";
 import { getCallCenterRole, hasIvrAccess, hasSmsAccess } from "@/utils/roleUtils";
@@ -23,8 +21,18 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/layout/PullToRefreshIndicator";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PWAManager } from "@/components/pwa/PWAManager";
-import { PendingPaymentReminder } from "@/components/sms/PendingPaymentReminder";
+// Call screens and the unpaid-invoice reminder are only ever shown to a signed-in user, so they load
+// after the first paint instead of inside the script every public visitor must download first.
+const CallOverlay = lazy(() => import("@/components/whatsapp-calls/CallOverlay").then((m) => ({ default: m.CallOverlay })));
+const CallCenterOverlay = lazy(() => import("@/components/callcenter/CallCenterOverlay").then((m) => ({ default: m.CallCenterOverlay })));
+const PendingPaymentReminder = lazy(() => import("@/components/sms/PendingPaymentReminder").then((m) => ({ default: m.PendingPaymentReminder })));
 import { isPreviewMode } from "@/utils/previewMode";
+
+/** Renders its children only for a signed-in user, so a public visitor never downloads their code. */
+const SignedInOnly = ({ children }: { children: ReactNode }) => {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Suspense fallback={null}>{children}</Suspense> : null;
+};
 
 // In the analytics heatmap replay iframe, suppress floating overlays so they
 // don't cover the page the overlay is measuring against.
@@ -150,11 +158,14 @@ const RouteAnimator = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
 
   useEffect(() => {
-    // Clear any stuck states when route changes
-    window.scrollTo(0, 0);
-    // Reset document scrollbar
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
+    // Clear any stuck states when route changes (not over the static copy of a public page, where
+    // the visitor may already have scrolled; see main.tsx).
+    if (!(window as { __SENDA_PRERENDERED?: boolean }).__SENDA_PRERENDERED) {
+      window.scrollTo(0, 0);
+      // Reset document scrollbar
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
 
     // Update canonical URL per route for better SEO
     const path = location.pathname || "/";
@@ -290,8 +301,8 @@ const AppContent = () => {
         refreshing={pull.refreshing}
         threshold={pull.threshold}
       />
-      {!PREVIEW && <PWAManager />}
-      {!PREVIEW && <PendingPaymentReminder />}
+      {!PREVIEW && <Suspense fallback={null}><PWAManager /></Suspense>}
+      {!PREVIEW && <SignedInOnly><PendingPaymentReminder /></SignedInOnly>}
       <RouteAnimator>
       <Suspense fallback={<RouteFallback />}>
       {!hostLoaded ? <RouteFallback /> : portalUnavailable ? <PortalUnavailable /> : (
@@ -657,11 +668,11 @@ const App = () => (
                   {/* WhatsApp voice calls: polls only for organizations that were given the feature; renders nothing otherwise. */}
                   <WhatsAppCallingProvider>
                     <AppContent />
-                    {!PREVIEW && <CallOverlay />}
+                    {!PREVIEW && <SignedInOnly><CallOverlay /></SignedInOnly>}
                   </WhatsAppCallingProvider>
                 </BrowserRouter>
                 {/* Ringing / active-call / wrap-up UI: above every page, so a call interrupts whatever the agent is doing. */}
-                {!PREVIEW && <CallCenterOverlay />}
+                {!PREVIEW && <SignedInOnly><CallCenterOverlay /></SignedInOnly>}
               </CallCenterProvider>
             </DialerProvider>
           </TooltipProvider>

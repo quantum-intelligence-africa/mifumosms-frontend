@@ -1,103 +1,11 @@
-import { useState } from "react";
-import { BarChart3, BadgeCheck, CalendarClock, Check, Code2, FileText, Languages, Users } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { ButtonLink, H2, Section, SitePage, Tag } from "../Layout";
+import { BarChart3, BadgeCheck, CalendarClock, Code2, FileText, Languages, Users } from "lucide-react";
+import { ButtonLink, H2, Section, SitePage } from "../Layout";
 import { SmsComposerMock, SmsReportMock, TeamInboxMock } from "../ChannelMockups";
-import { SMS_MIN_CREDITS, Tier, fmtTZS, smsRateFor, useContent } from "../content";
+import { useContent } from "../content";
 import { useSiteLang } from "../i18n";
 import { Reveal } from "../Reveal";
-import { DemoInvitation, Faqs } from "./Home";
-
-export function TierCards({ tiers, unit, ctaTo, ctaLabel }: { tiers: Tier[]; unit: string; ctaTo: string; ctaLabel: string }) {
-  const { tr } = useSiteLang();
-  return (
-    <ul className="grid gap-5 md:grid-cols-3">
-      {tiers.map((t, i) => (
-        <li key={t.name} className="flex">
-          <Reveal delay={i * 80} className="flex w-full">
-            <div
-              className={cn(
-                "relative flex w-full flex-col rounded-2xl border bg-white p-6",
-                t.popular ? "border-2 border-[#0A5CDB] shadow-lg shadow-[#0A5CDB]/10" : "border-[#E3E7EE]",
-              )}
-            >
-              {t.popular && (
-                <span className="absolute -top-3 left-6">
-                  <Tag>{tr("Most popular", "Maarufu zaidi")}</Tag>
-                </span>
-              )}
-              <h3 className="text-xl font-bold text-[#0B1B3F]">{t.name}</h3>
-              <p className="mt-1 text-sm text-[#4B5565]">{t.summary}</p>
-              <p className="mt-5 text-3xl font-bold tabular-nums text-[#0B1B3F]">
-                TZS {t.rate}
-                <span className="text-base font-semibold text-[#5B6575]"> / {unit}</span>
-              </p>
-              <p className="text-sm text-[#5B6575]">{t.range}</p>
-              <ul className="mt-5 flex-1 space-y-2 text-sm text-[#3F4A5A]">
-                {t.features.map((f) => (
-                  <li key={f} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden /> {f}
-                  </li>
-                ))}
-              </ul>
-              <ButtonLink to={ctaTo} variant={t.popular ? "primary" : "secondary"} className="mt-6 w-full">
-                {ctaLabel}
-              </ButtonLink>
-            </div>
-          </Reveal>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function SmsCalculator() {
-  const { tr } = useSiteLang();
-  const [credits, setCredits] = useState("50000");
-  const n = Number(credits.replace(/\D/g, "")) || 0;
-  const below = n > 0 && n < SMS_MIN_CREDITS;
-  const rate = smsRateFor(n);
-  const nFmt = n.toLocaleString("en-US");
-  return (
-    <div className="grid gap-6 rounded-2xl border border-[#E3E7EE] bg-white p-6 md:grid-cols-[1fr_1fr] md:items-center">
-      <div>
-        <label htmlFor="sms-credits" className="text-lg font-semibold text-[#0B1B3F]">
-          {tr("Estimate your cost", "Kadiria gharama yako")}
-        </label>
-        <p className="mt-1 text-sm text-[#5B6575]">
-          {tr(
-            "Enter how many SMS you want to buy. The rate drops automatically as volume grows.",
-            "Weka idadi ya SMS unazotaka kununua. Bei hushuka kiotomatiki kadiri idadi inavyoongezeka.",
-          )}
-        </p>
-        <input
-          id="sms-credits"
-          inputMode="numeric"
-          value={n ? nFmt : ""}
-          onChange={(e) => setCredits(e.target.value.replace(/\D/g, "").slice(0, 8))}
-          placeholder={tr("e.g. 50,000", "mfano 50,000")}
-          aria-describedby="sms-credits-hint"
-          className="mt-4 w-full rounded-xl border border-[#D5DCE8] px-4 py-3 text-lg tabular-nums text-[#0B1B3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A5CDB]"
-        />
-        <p id="sms-credits-hint" className={cn("mt-2 text-sm", below ? "text-[#B42318]" : "text-[#5B6575]")}>
-          {tr("Minimum purchase:", "Kiwango cha chini cha ununuzi:")} {tr(`${SMS_MIN_CREDITS.toLocaleString("en-US")} SMS`, `SMS ${SMS_MIN_CREDITS.toLocaleString("en-US")}`)}.
-        </p>
-      </div>
-      <div className="rounded-2xl bg-[#F5F6F8] p-5" aria-live="polite">
-        <p className="text-sm text-[#5B6575]">{tr("Total cost", "Gharama jumla")}</p>
-        <p className="text-4xl font-bold tabular-nums text-[#0B1B3F]">{n && !below ? fmtTZS(n * rate) : "—"}</p>
-        <p className="mt-1 text-sm text-[#3F4A5A]">
-          {n && !below
-            ? tr(`${nFmt} SMS at TZS ${rate} each`, `SMS ${nFmt} kwa TZS ${rate} kila moja`)
-            : tr("Enter at least 1,000 SMS", "Weka angalau SMS 1,000")}
-        </p>
-        <ButtonLink to="/signup" className="mt-5 w-full">
-          {tr("Create an account to buy", "Fungua akaunti ili ununue")}
-        </ButtonLink>
-      </div>
-    </div>
-  );
-}
+import { DemoInvitation, Faqs } from "../CommonSections";
+import { SmsCalculator, TierCards } from "../PriceBlocks";
 
 export default function BulkSms() {
   const { tr } = useSiteLang();
@@ -158,7 +66,7 @@ export default function BulkSms() {
       <section className="bg-white" aria-labelledby="sms-title">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:pt-16">
           <div className="min-w-0">
-            <h1 id="sms-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B1B3F] sm:text-5xl">
+            <h1 id="sms-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#08134B] sm:text-5xl">
               {tr("Reach every customer by SMS, on every network", "Wafikie wateja wako wote kwa SMS, kwenye kila mtandao")}
             </h1>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -167,7 +75,7 @@ export default function BulkSms() {
                 {tr("See SMS prices", "Tazama bei za SMS")}
               </ButtonLink>
             </div>
-            <p className="mt-4 text-sm text-[#5B6575]">
+            <p className="mt-4 text-sm text-[#475569]">
               {tr("No contract and no setup fee. From TZS 12 per SMS.", "Hakuna mkataba wala ada ya kuanzisha. Kuanzia TZS 12 kwa SMS.")}
             </p>
           </div>
@@ -184,10 +92,10 @@ export default function BulkSms() {
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, body }, i) => (
             <Reveal key={title} delay={(i % 3) * 80}>
-              <div className="h-full rounded-2xl border border-[#E3E7EE] bg-white p-6">
-                <Icon className="h-7 w-7 text-[#0A5CDB]" aria-hidden />
-                <h3 className="mt-4 text-lg font-semibold text-[#0B1B3F]">{title}</h3>
-                <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
+              <div className="h-full rounded-2xl border border-[#E2E8F0] bg-white p-6">
+                <Icon className="h-7 w-7 text-[#7000FF]" aria-hidden />
+                <h3 className="mt-4 text-lg font-semibold text-[#08134B]">{title}</h3>
+                <p className="mt-2 leading-relaxed text-[#475569]">{body}</p>
               </div>
             </Reveal>
           ))}
@@ -218,12 +126,12 @@ export default function BulkSms() {
 
       <Section labelledBy="sms-api-title">
         <Reveal>
-          <div className="flex flex-col gap-6 rounded-3xl border border-[#E3E7EE] p-6 sm:p-10 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-6 rounded-3xl border border-[#E2E8F0] p-6 sm:p-10 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 id="sms-api-title" className="flex items-center gap-3 text-2xl font-bold text-[#0B1B3F]">
-                <Code2 className="h-6 w-6 text-[#0A5CDB]" aria-hidden /> {tr("Send from your own system", "Tuma kutoka kwenye mfumo wako")}
+              <h2 id="sms-api-title" className="flex items-center gap-3 text-2xl font-bold text-[#08134B]">
+                <Code2 className="h-6 w-6 text-[#7000FF]" aria-hidden /> {tr("Send from your own system", "Tuma kutoka kwenye mfumo wako")}
               </h2>
-              <p className="mt-2 max-w-xl text-[#4B5565]">
+              <p className="mt-2 max-w-xl text-[#475569]">
                 {tr(
                   "Use the REST API and delivery webhooks for OTPs, alerts and notifications.",
                   "Tumia REST API na webhooks za uwasilishaji kwa OTP, tahadhari na taarifa.",

@@ -3864,7 +3864,10 @@ class ApiClient {
   // 2. Check Payment Status
   async checkPaymentStatus(transactionId: string): Promise<ApiResponse<PaymentStatusResponse>> {
     try {
-      const response = await fetch(`${API_BASE_URL}${API_CONFIG.ENDPOINTS.BILLING.PAYMENTS.STATUS}`, {
+      // The old address (/billing/payment-status/) does not exist on the server (it answers 404), so
+      // the purchase screen never saw a payment complete. The per-transaction progress address returns
+      // the same fields (transaction_id, order_id, status, progress).
+      const response = await fetch(`${API_BASE_URL}${API_CONFIG.ENDPOINTS.BILLING.PAYMENTS.PROGRESS(transactionId)}`, {
         headers: this.getHeaders()
       });
 

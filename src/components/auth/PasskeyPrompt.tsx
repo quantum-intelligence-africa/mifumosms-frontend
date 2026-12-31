@@ -86,7 +86,7 @@ export function PasskeyPrompt() {
         <X className="h-4 w-4" />
       </button>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600"><Fingerprint className="h-5 w-5" /></span>
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EEFF] text-[#7000FF]"><Fingerprint className="h-5 w-5" /></span>
         <div className="space-y-1.5">
           <p className="text-sm font-semibold">{t("pk.prompt_title")}</p>
           <p className="text-xs text-muted-foreground">{t("pk.prompt_body")}</p>

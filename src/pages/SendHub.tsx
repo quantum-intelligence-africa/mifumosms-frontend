@@ -1,6 +1,6 @@
 import { useState, type ComponentType, type SVGAttributes } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, BarChart3, MessageSquare } from "lucide-react";
+import { BarChart3, MessageSquare } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
@@ -50,7 +50,6 @@ function ChannelCard({
         </p>
         <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
           {cta}
-          <ArrowRight className="w-3 h-3" />
         </span>
       </div>
     </button>
@@ -122,7 +121,6 @@ const SendHub = () => {
                     {t("send_hub.bulk_desc")}
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-foreground/40 flex-shrink-0" />
               </button>
             </div>
           </div>

@@ -215,6 +215,8 @@ export const API_CONFIG = {
 				SEND_BY_USER_IDS_AUTO: '/messaging/whatsapp/cloud/send-by-user-ids/',
 				SEND_BY_DATE_RANGE: (id: string) => `/messaging/whatsapp/cloud/${id}/send-by-date-range/`,
 				SEND_BY_DATE_RANGE_AUTO: '/messaging/whatsapp/cloud/send-by-date-range/',
+				// Progress of a bulk send that was started with `background: true`.
+				BULK_JOB_STATUS: (jobId: string) => `/messaging/whatsapp/cloud/bulk-jobs/${encodeURIComponent(jobId)}/`,
 				CREDENTIALS: '/early-access/ai-copilots/whatsapp-credentials/',
 				CREDENTIALS_SCOPED: (id: string) => `/early-access/ai-copilots/${id}/whatsapp-credentials/`,
 				POLL_RESULTS: (pollId: string) => `/messaging/whatsapp/cloud/polls/${pollId}/results/`,

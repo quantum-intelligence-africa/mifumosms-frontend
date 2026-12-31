@@ -38,6 +38,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   useWhatsAppCloud,
   WAInsufficientCreditsError,
+  WABulkJobNoticeError,
+  type WABulkJobProgress,
   type WAUser,
   type WASendBulkResult,
   type WASendSingleResult,
@@ -139,6 +141,60 @@ function FailedList({ results }: { results: WASendBulkResult["results"] }) {
       )}
     </div>
   );
+}
+
+// ─── Background bulk send: progress + notices ─────────────────────────────────
+// A bulk send now runs on the server in the background; the page polls it and
+// shows how far it is. Shown only while such a send is being watched.
+
+function BulkJobProgressNote({ progress }: { progress: WABulkJobProgress | null }) {
+  const { t } = useLanguage();
+  if (!progress) return null;
+  const total = Math.max(0, progress.total);
+  const processed = Math.min(total, Math.max(0, progress.processed));
+  const percent = total > 0 ? Math.round((processed / total) * 100) : 0;
+  const waiting = progress.status === "queued" && processed === 0;
+  return (
+    <div role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/40 px-3 py-2.5 space-y-1.5">
+      <div className="flex items-center gap-2 text-xs text-foreground">
+        <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+        <span className="font-medium tabular-nums">
+          {waiting
+            ? t("whatsapp.cloud.background.queued", { total })
+            : t("whatsapp.cloud.background.progress", { processed, total })}
+        </span>
+      </div>
+      <div
+        className="h-1.5 rounded-full bg-muted overflow-hidden"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={processed}
+      >
+        <div className="h-full bg-[#25D366] transition-[width] duration-500" style={{ width: `${percent}%` }} />
+      </div>
+      <p className="text-[11px] text-muted-foreground">{t("whatsapp.cloud.background.keep_working_hint")}</p>
+    </div>
+  );
+}
+
+// Recipients per request when the bulk tab sends one shared template to many
+// contacts. Small enough that a server without background sending still answers
+// well inside the request timeout.
+const BULK_TEMPLATE_GROUP_SIZE = 100;
+
+// Text for a background send that did not end as a normal result (we stopped
+// waiting, lost track of it, or the server stopped early). null = not one of those.
+function bulkJobNoticeText(
+  e: unknown,
+  t: ReturnType<typeof useLanguage>["t"],
+): string | null {
+  if (!(e instanceof WABulkJobNoticeError)) return null;
+  const { processed, total, status } = e.progress;
+  if (e.kind === "stopped") return t("whatsapp.cloud.background.stopped_early", { processed, total });
+  if (e.kind === "lost") return t("whatsapp.cloud.background.lost_track");
+  if (status === "queued" && processed === 0) return t("whatsapp.cloud.background.not_started_yet");
+  return t("whatsapp.cloud.background.still_sending", { processed, total });
 }
 
 // ─── Shared table wrapper ─────────────────────────────────────────────────────
@@ -569,7 +625,7 @@ function SingleSendTab({
   prefillRecipients?: string[];
 }) {
   const { t } = useLanguage();
-  const { sendSingle, sendApprovedTemplateBulk, getMessageTemplates, getUsers, isLoading } = useWhatsAppCloud();
+  const { sendSingle, sendApprovedTemplateBulk, getMessageTemplates, getUsers, isLoading, bulkProgress: jobProgress } = useWhatsAppCloud();
   // Policy: WhatsApp proactive sends are template-only (WHATSAPP_REQUIRE_TEMPLATE).
   const [msgType] = useState<"text" | "template">("template");
   const [text, setText] = useState("");
@@ -864,6 +920,73 @@ function SingleSendTab({
     setBulkProgress({ done: 0, total: targets.length });
     let sent = 0;
     let failed = 0;
+    // No per-contact images: every recipient gets the same request, so send
+    // them together (the server sends each group in the background and we show
+    // its progress) instead of one request per contact.
+    if (matchImages.length === 0 && targets.length > 1) {
+      const extras = mediaPoll.toApiFields() as Record<string, unknown>;
+      const sendGroup = (members: { phone: string; name: string }[]) =>
+        sendApprovedTemplateBulk(
+          {
+            template_name: selectedMetaTpl.name,
+            language_code: (selectedMetaTpl.language as string) || "en",
+            recipients: members.map((u) => u.phone),
+            param_map: buildParamMap(),
+            ...(extras.media_url ? { media_url: String(extras.media_url) } : {}),
+            ...(extras.media_file instanceof File ? { media_file: extras.media_file } : {}),
+            ...(extras.media_type ? { media_type: extras.media_type as "image" | "document" | "video" } : {}),
+          },
+          waAccountId || undefined,
+        );
+      for (let i = 0; i < targets.length; i += BULK_TEMPLATE_GROUP_SIZE) {
+        const group = targets.slice(i, i + BULK_TEMPLATE_GROUP_SIZE);
+        try {
+          const data = await sendGroup(group);
+          const rows = data.results ?? [];
+          const ok = rows.filter((r) => r.ok).length;
+          sent += ok;
+          failed += group.length - ok;
+        } catch (e) {
+          const notice = bulkJobNoticeText(e, t);
+          if (notice) {
+            // The send may still be running on the server: say so and do not
+            // start another group (and never resend this one).
+            if (e instanceof WABulkJobNoticeError) {
+              sent += e.progress.sent;
+              failed += e.progress.failed;
+            }
+            setError(notice);
+            break;
+          }
+          if (e instanceof WAInsufficientCreditsError) {
+            // Credits cover only part of this group: send to as many as they cover
+            // (as the one-by-one loop used to), then stop. The server refused the
+            // whole group, so nobody in it has been sent yet.
+            let partOk = 0;
+            const affordable = Math.floor(Number(e.credits_available) || 0);
+            if (affordable > 0 && affordable < group.length) {
+              try {
+                const part = await sendGroup(group.slice(0, affordable));
+                partOk = (part.results ?? []).filter((r) => r.ok).length;
+              } catch {
+                partOk = 0;
+              }
+            }
+            sent += partOk;
+            setError(
+              t("whatsapp.cloud.errors.insufficient_credits", { required: e.credits_required, available: e.credits_available }),
+            );
+            failed += targets.length - i - partOk;
+            break;
+          }
+          failed += group.length;
+        }
+        setBulkProgress((p) => ({ ...p, done: Math.min(p.total, p.done + group.length) }));
+      }
+      setBulkSending(false);
+      setBulkSummary({ sent, failed });
+      return;
+    }
     for (const u of targets) {
       try {
         const extras = mediaPoll.toApiFields() as Record<string, unknown>;
@@ -1330,6 +1453,7 @@ function SingleSendTab({
             recipient (each with their own matched image + filled variables). */}
         {bulk && (
           <div className="space-y-2 pt-2 border-t border-border/60">
+            <BulkJobProgressNote progress={jobProgress} />
             {bulkSending && (
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[12px]">
@@ -1402,7 +1526,7 @@ function BulkSendTab({
   onUseImageBulkForTemplate?: (templateName: string) => void;
 }) {
   const { t } = useLanguage();
-  const { sendBulk, sendFromTemplate, sendTemplateRich, getMessageTemplates, sendApprovedTemplateBulk, getUsers, isLoading } = useWhatsAppCloud();
+  const { sendBulk, sendFromTemplate, sendTemplateRich, getMessageTemplates, sendApprovedTemplateBulk, getUsers, isLoading, bulkProgress } = useWhatsAppCloud();
   // Policy: WhatsApp proactive sends are template-only (WHATSAPP_REQUIRE_TEMPLATE).
   const [msgType] = useState<"text" | "template">("template");
   const [text, setText] = useState("");
@@ -1743,7 +1867,7 @@ function BulkSendTab({
         );
         return;
       }
-      setError(e instanceof Error ? e.message : t("whatsapp.cloud.errors.bulk_send_failed"));
+      setError(bulkJobNoticeText(e, t) ?? (e instanceof Error ? e.message : t("whatsapp.cloud.errors.bulk_send_failed")));
     }
   };
 
@@ -2148,6 +2272,7 @@ function BulkSendTab({
       </Button>
 
       {error && <Alert variant="destructive" className="py-2"><AlertCircle className="h-3.5 w-3.5" /><AlertDescription className="text-xs">{error}</AlertDescription></Alert>}
+      <BulkJobProgressNote progress={bulkProgress} />
       <BulkResultBanner result={result} />
       {result && lastBulkMeta && (lastBulkMeta.credits_used !== undefined || lastBulkMeta.media_type || lastBulkMeta.poll_id) && (
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground -mt-1">
@@ -2299,7 +2424,7 @@ type Category = "active subscribers" | "expiring soon" | "inactive paid users";
 
 function ByCategoryTab({ waAccountId }: { waAccountId: string }) {
   const { t } = useLanguage();
-  const { getUsers, sendByCategory, isLoading } = useWhatsAppCloud();
+  const { getUsers, sendByCategory, isLoading, bulkProgress } = useWhatsAppCloud();
   const [category, setCategory] = useState<Category>("active subscribers");
   const [days, setDays] = useState(15);
   const [tenantId, setTenantId] = useState("");
@@ -2328,7 +2453,7 @@ function ByCategoryTab({ waAccountId }: { waAccountId: string }) {
   const send = async () => {
     setError(null); setResult(null);
     try { const data = await sendByCategory({ category, text, days, delay_ms: delayMs }, waAccountId || undefined); setResult(data); }
-    catch (e) { setError(e instanceof Error ? e.message : t("whatsapp.cloud.errors.send_failed")); }
+    catch (e) { setError(bulkJobNoticeText(e, t) ?? (e instanceof Error ? e.message : t("whatsapp.cloud.errors.send_failed"))); }
   };
 
   useEffect(() => { setPage(1); setTotalCount(null); setUsers([]); }, [category, days, tenantId]);
@@ -2431,6 +2556,7 @@ function ByCategoryTab({ waAccountId }: { waAccountId: string }) {
           <Input type="number" min={0} max={2000} value={delayMs} onChange={(e) => setDelayMs(Number(e.target.value))} className="w-20 h-9 text-sm border-border" />
           <span className="text-[11px] text-muted-foreground">{t("whatsapp.cloud.default_80_max_2000")}</span>
         </div>
+        <BulkJobProgressNote progress={bulkProgress} />
         <BulkResultBanner result={result} />
         <Button onClick={send} disabled={isLoading || users.length === 0 || !text.trim()} className="gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white">
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Tag className="w-4 h-4" />}
@@ -2445,7 +2571,7 @@ function ByCategoryTab({ waAccountId }: { waAccountId: string }) {
 
 function ByUserIdsTab({ waAccountId }: { waAccountId: string }) {
   const { t } = useLanguage();
-  const { getUsers, sendByUserIds, isLoading } = useWhatsAppCloud();
+  const { getUsers, sendByUserIds, isLoading, bulkProgress } = useWhatsAppCloud();
   const [mode, setMode] = useState<"user_ids" | "phone_numbers">("phone_numbers");
   const [ids, setIds] = useState("");
   const [tenantId, setTenantId] = useState("");
@@ -2479,7 +2605,7 @@ function ByUserIdsTab({ waAccountId }: { waAccountId: string }) {
       const payload = mode === "user_ids" ? { text, user_ids: list } : { text, phone_numbers: list };
       const data = await sendByUserIds(payload, waAccountId || undefined);
       setResult(data);
-    } catch (e) { setError(e instanceof Error ? e.message : t("whatsapp.cloud.errors.send_failed")); }
+    } catch (e) { setError(bulkJobNoticeText(e, t) ?? (e instanceof Error ? e.message : t("whatsapp.cloud.errors.send_failed"))); }
   };
 
   useEffect(() => { setPage(1); setTotalCount(null); setUsers([]); }, [ids, mode, tenantId]);
@@ -2588,6 +2714,7 @@ function ByUserIdsTab({ waAccountId }: { waAccountId: string }) {
           </div>
           <Textarea placeholder={t("whatsapp.cloud.your_message_placeholder")} value={text} onChange={(e) => setText(e.target.value)} rows={3} className="text-sm resize-none border-border" />
         </div>
+        <BulkJobProgressNote progress={bulkProgress} />
         <BulkResultBanner result={result} />
         <Button onClick={send} disabled={isLoading || !ids.trim() || !text.trim()} className="gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white">
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Hash className="w-4 h-4" />}
@@ -2602,7 +2729,7 @@ function ByUserIdsTab({ waAccountId }: { waAccountId: string }) {
 
 function ByDateRangeTab({ waAccountId }: { waAccountId: string }) {
   const { t } = useLanguage();
-  const { getUsers, sendByDateRange, isLoading } = useWhatsAppCloud();
+  const { getUsers, sendByDateRange, isLoading, bulkProgress } = useWhatsAppCloud();
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [tenantId, setTenantId] = useState("");
@@ -2840,6 +2967,7 @@ function ByDateRangeTab({ waAccountId }: { waAccountId: string }) {
         )}
       </div>
 
+      <BulkJobProgressNote progress={bulkProgress} />
       <BulkResultBanner result={result} />
 
       <Button
@@ -2856,7 +2984,7 @@ function ByDateRangeTab({ waAccountId }: { waAccountId: string }) {
               ...(sendMode === "selected" ? { phone_numbers: [...checked] } : {}),
             }, waAccountId || undefined);
             setResult(data);
-          } catch (e) { setError(e instanceof Error ? e.message : t("whatsapp.cloud.errors.send_failed")); }
+          } catch (e) { setError(bulkJobNoticeText(e, t) ?? (e instanceof Error ? e.message : t("whatsapp.cloud.errors.send_failed"))); }
         }}
         disabled={isLoading || sendCount === 0 || !text.trim() || (!startDate && !endDate)}
         className="gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white"

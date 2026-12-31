@@ -55,7 +55,10 @@
     Cache-Control = "public, max-age=3600"
     Content-Type = "application/manifest+json"
 
+# Addresses without a file of their own get the app shell. It is app.html, not index.html, because
+# index.html is the pre-rendered home page (see scripts/prerender.mjs); the public pages that have a
+# static copy (pricing.html, products/bulk-sms.html, ...) are served as files before this rule applies.
 [[redirects]]
   from = "/*"
-  to = "/index.html"
+  to = "/app.html"
   status = 200

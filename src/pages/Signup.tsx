@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Lock, Mail, Megaphone, Phone, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,9 +12,12 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { apiClient } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useSiteLang } from "@/website/i18n";
-import { focusRing } from "@/website/Layout";
 import {
+  AuthDivider,
+  AuthField,
+  AuthPasswordField,
   AuthShell,
+  authGoogleBtnClass,
   authInputClass,
   authLabelClass,
   authLinkClass,
@@ -29,8 +32,6 @@ const GOOGLE_SIGNUP_URL = `${API_CONFIG.BASE_URL.replace(/\/api\/?$/, "")}/accou
 const Signup = () => {
   const { t } = useLanguage();
   const { tr } = useSiteLang();
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [verificationCode, setVerificationCode] = useState("");
@@ -346,78 +347,71 @@ const Signup = () => {
 
   return (
     <AuthShell
-      wide={!showVerification}
-      title={showVerification ? t("auth.signup.verify_phone_title") : t("auth.signup.create_account_title")}
+      title={showVerification ? t("auth.signup.verify_phone_title") : tr("Create an account", "Fungua akaunti")}
       subtitle={
         showVerification
           ? smsFailed
             ? t("auth.signup.sms_failed_message_support")
             : t("auth.signup.code_sent_message_redirect", { phone: registeredPhone })
-          : t("auth.signup.join_senda_subtitle")
+          : tr("Get started with SENDA", "Anza kutumia SENDA")
       }
     >
       {!showVerification ? (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <GoogleButton href={googleUrl} roundedClassName="rounded-xl !border-[#D5DCE8] !text-[15px] !font-semibold !text-[#0B1B3F] !shadow-none">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <GoogleButton href={googleUrl} roundedClassName={authGoogleBtnClass}>
             {t("pg.InviteAccept.0945")}
           </GoogleButton>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="fullName" className={authLabelClass}>{tr("Full name", "Jina kamili")}</Label>
-              <Input
-                id="fullName"
-                autoComplete="name"
-                placeholder={tr("e.g. Amina Mwakyusa", "mf. Amina Mwakyusa")}
-                value={formData.fullName}
-                onChange={(e) => handleInputChange("fullName", e.target.value)}
-                required
-                className={authInputClass}
-              />
-            </div>
+          <AuthDivider />
 
-            <div className="space-y-1.5">
-              <Label htmlFor="email" className={authLabelClass}>{t("email_address")}</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder={t("auth.signup.email_placeholder_desktop")}
-                value={formData.email}
-                onChange={(e) => handleInputChange("email", e.target.value)}
-                required
-                className={authInputClass}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="phone" className={authLabelClass}>
-                {t("phone_number")} {phoneLooksValid ? <span className="text-[#027A48]">✓</span> : ''}
-              </Label>
-              <Input
-                id="phone"
-                type="tel"
-                autoComplete="tel"
-                placeholder={t("auth.signup.phone_placeholder_desktop")}
-                value={formData.phone || ''}
-                onChange={(e) => handleInputChange("phone", e.target.value)}
-                required
-                className={cn(authInputClass, phoneLooksValid && "border-[#12B76A]")}
-              />
-            </div>
+          <div className="space-y-4">
+            <AuthField
+              id="fullName"
+              icon={User}
+              label={tr("Full name", "Jina kamili")}
+              placeholder={tr("e.g. Amina Mwakyusa", "mf. Amina Mwakyusa")}
+              autoComplete="name"
+              value={formData.fullName}
+              onChange={(e) => handleInputChange("fullName", e.target.value)}
+              required
+            />
+            <AuthField
+              id="email"
+              type="email"
+              icon={Mail}
+              label={tr("Email address", "Barua pepe")}
+              placeholder={tr("Enter your email", "Weka barua pepe yako")}
+              autoComplete="email"
+              value={formData.email}
+              onChange={(e) => handleInputChange("email", e.target.value)}
+              required
+            />
+            <AuthField
+              id="phone"
+              type="tel"
+              icon={Phone}
+              label={<>{t("phone_number")} {phoneLooksValid ? <span className="text-[#027A48]">✓</span> : ""}</>}
+              placeholder={t("auth.signup.phone_placeholder_desktop")}
+              autoComplete="tel"
+              value={formData.phone || ""}
+              onChange={(e) => handleInputChange("phone", e.target.value)}
+              required
+              className={phoneLooksValid ? "border-[#12B76A]" : undefined}
+            />
 
             <div className="space-y-1.5">
               <Label htmlFor="referralSource" className={authLabelClass}>{t("auth.signup.referral_source_label")}</Label>
               <Select onValueChange={(value) => handleInputChange("referralSource", value)}>
                 <SelectTrigger
                   id="referralSource"
-                  className="h-auto w-full rounded-xl border border-[#D5DCE8] bg-white px-3.5 py-3 text-[15px] text-[#0B1B3F] focus:ring-2 focus:ring-[#0A5CDB] focus:ring-offset-2"
+                  className="h-12 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-0 text-[15px] text-[#08134B] focus:ring-2 focus:ring-[#7000FF] focus:ring-offset-1 data-[placeholder]:text-[#8A94A6]"
                 >
-                  <SelectValue placeholder={t("auth.signup.select_placeholder")} />
+                  <div className="flex min-w-0 items-center gap-3 text-left">
+                    <Megaphone className="h-[18px] w-[18px] flex-shrink-0 text-[#475569]" aria-hidden="true" />
+                    <SelectValue placeholder={tr("Select an option", "Chagua moja")} />
+                  </div>
                 </SelectTrigger>
-                <SelectContent className="rounded-xl border border-[#E3E7EE] bg-white shadow-lg">
+                <SelectContent className="rounded-xl border border-[#E2E8F0] bg-white shadow-lg">
                   {referralSources.map((source) => (
                     <SelectItem key={source.value} value={source.value}>
                       {source.label}
@@ -426,63 +420,36 @@ const Signup = () => {
                 </SelectContent>
               </Select>
             </div>
+
+            <AuthPasswordField
+              id="password"
+              icon={Lock}
+              label={t("auth.common.password_label")}
+              placeholder={tr("Create a password", "Tengeneza nenosiri")}
+              autoComplete="new-password"
+              value={formData.password}
+              onChange={(e) => handleInputChange("password", e.target.value)}
+              required
+            />
+            <AuthPasswordField
+              id="confirmPassword"
+              icon={Lock}
+              label={t("auth.signup.confirm_password_label")}
+              placeholder={tr("Repeat the password", "Rudia nenosiri")}
+              autoComplete="new-password"
+              value={formData.confirmPassword}
+              onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
+              required
+            />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="password" className={authLabelClass}>{t("auth.common.password_label")}</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder={t("auth.signup.password_placeholder_desktop")}
-                  value={formData.password}
-                  onChange={(e) => handleInputChange("password", e.target.value)}
-                  required
-                  className={cn(authInputClass, "pr-12")}
-                />
-                <button
-                  type="button"
-                  className={cn("absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] hover:text-[#0B1B3F]", focusRing)}
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="confirmPassword" className={authLabelClass}>{t("auth.signup.confirm_password_label")}</Label>
-              <div className="relative">
-                <Input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder={t("auth.signup.confirm_password_label")}
-                  value={formData.confirmPassword}
-                  onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
-                  required
-                  className={cn(authInputClass, "pr-12")}
-                />
-                <button
-                  type="button"
-                  className={cn("absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] hover:text-[#0B1B3F]", focusRing)}
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5 pt-1">
+          <div className="flex items-start gap-2.5">
             <Checkbox
               id="terms"
               required
-              className="mt-0.5 rounded-md border-[#D5DCE8] data-[state=checked]:border-[#0A5CDB] data-[state=checked]:bg-[#0A5CDB]"
+              className="mt-0.5 h-[18px] w-[18px] rounded border-[#B8C2D4] data-[state=checked]:border-[#7000FF] data-[state=checked]:bg-[#7000FF]"
             />
-            <label htmlFor="terms" className="text-sm leading-snug text-[#4B5565]">
+            <label htmlFor="terms" className="text-sm leading-snug text-[#475569]">
               {t("auth.signup.agree_prefix")}{" "}
               <Link to="/terms" className={authLinkClass}>
                 {t("auth.signup.terms_full")}
@@ -494,8 +461,8 @@ const Signup = () => {
             </label>
           </div>
 
-          <Button type="submit" className={authPrimaryBtnClass} disabled={isLoading}>
-            {isLoading ? t("auth.common.creating_account") : t("auth.common.sign_up")}
+          <Button type="submit" className={authPrimaryBtnClass} disabled={isLoading} aria-busy={isLoading}>
+            {isLoading ? t("auth.common.creating_account") : tr("Create account", "Fungua akaunti")}
           </Button>
         </form>
       ) : (
@@ -550,18 +517,12 @@ const Signup = () => {
         </form>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-[#E3E7EE] pt-5 text-sm">
-        <Link to="/" className={authLinkClass}>
-          {t("auth.common.home")}
+      <p className="mt-6 text-center text-[15px] text-[#08134B]">
+        {t("auth.common.already_have_account")}{" "}
+        <Link to="/login" className={authLinkClass}>
+          {t("auth.common.sign_in")}
         </Link>
-        <span className="text-[#D5DCE8]" aria-hidden="true">|</span>
-        <p className="text-[#4B5565]">
-          {t("auth.common.already_have_account")}{" "}
-          <Link to="/login" className={authLinkClass}>
-            {t("auth.common.sign_in")}
-          </Link>
-        </p>
-      </div>
+      </p>
     </AuthShell>
   );
 };

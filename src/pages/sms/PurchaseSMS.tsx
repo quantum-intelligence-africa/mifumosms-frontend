@@ -4,7 +4,6 @@ import {
   CreditCard,
   Wallet,
   Check,
-  ArrowRight,
   RefreshCw,
   Loader2,
   AlertCircle,
@@ -972,7 +971,6 @@ const PurchaseSMS = () => {
                   disabled={customCreditsError !== ""}
                 >
                   {t('proceed_to_payment')}
-                  <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </div>
             )}

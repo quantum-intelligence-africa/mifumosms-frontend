@@ -1,32 +1,33 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BarChart3, Check, FileText, Headphones, PhoneForwarded, PhoneMissed, PlayCircle, Radio } from "lucide-react";
+import { BarChart3, Check, FileText, Headphones, PhoneForwarded, PhoneMissed, PlayCircle, Radio } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ButtonLink, H2, Section, SitePage, Tag, focusRing } from "../Layout";
 import { AgentDashboardMock, MissedCallsMock, ReviewCallMock, SupervisorDashboardMock, TrendsMock } from "../Mockups";
 import { SAMPLE_LINES, fmtTime } from "../content";
 import { useSiteLang } from "../i18n";
 import { Reveal } from "../Reveal";
-import { CallToFollowUp, CustomerStory, DemoInvitation, Faqs, HowItWorks } from "./Home";
+import { CallToFollowUp, CustomerStory, HowItWorks } from "./Home";
+import { DemoInvitation, Faqs } from "../CommonSections";
 
 type Tr = ReturnType<typeof useSiteLang>["tr"];
 
 function TranscriptVisual() {
   const { tr } = useSiteLang();
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E3E7EE] bg-white">
-      <div className="flex items-center justify-between border-b border-[#E3E7EE] bg-[#FAFBFC] px-4 py-2.5">
-        <span className="text-sm font-semibold text-[#0B1B3F]">{tr("Transcript", "Maandishi ya mazungumzo")}</span>
-        <span className="rounded-full bg-[#EEF0F4] px-2.5 py-1 text-xs font-semibold text-[#3F4A5A]">{tr("Demo data", "Data ya mfano")}</span>
+    <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#FAFBFC] px-4 py-2.5">
+        <span className="text-sm font-semibold text-[#08134B]">{tr("Transcript", "Maandishi ya mazungumzo")}</span>
+        <span className="rounded-full bg-[#EEF0F4] px-2.5 py-1 text-xs font-semibold text-[#475569]">{tr("Demo data", "Data ya mfano")}</span>
       </div>
       <ol className="space-y-1 p-3">
         {SAMPLE_LINES.slice(1, 6).map((l, i) => (
-          <li key={i} className={cn("rounded-lg p-2 text-sm", i === 2 && "bg-[#EAF1FF]")}>
-            <p className="text-xs text-[#5B6575]">
-              <span className="font-semibold text-[#0B1B3F]">{l.who === "customer" ? "Mteja · Customer" : "Mhudumu · Agent"}</span> ·{" "}
+          <li key={i} className={cn("rounded-lg p-2 text-sm", i === 2 && "bg-[#F5EEFF]")}>
+            <p className="text-xs text-[#475569]">
+              <span className="font-semibold text-[#08134B]">{l.who === "customer" ? "Mteja · Customer" : "Mhudumu · Agent"}</span> ·{" "}
               <span className="tabular-nums">{fmtTime(l.at)}</span>
             </p>
-            <p className="mt-0.5 text-[#0B1B3F]">{l.sw}</p>
-            <p className="text-[#5B6575]">{l.en}</p>
+            <p className="mt-0.5 text-[#08134B]">{l.sw}</p>
+            <p className="text-[#475569]">{l.en}</p>
           </li>
         ))}
       </ol>
@@ -122,13 +123,13 @@ function VoiceAndIvr() {
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {pillars.map(({ icon: Icon, title, body, items }, i) => (
           <Reveal key={title} delay={i * 80}>
-            <div className="h-full rounded-2xl border border-[#E3E7EE] p-6">
-              <h3 className="text-xl font-semibold text-[#0B1B3F]">{title}</h3>
-              <p className="mt-2 text-[#4B5565]">{body}</p>
-              <ul className="mt-4 space-y-2 text-sm text-[#3F4A5A]">
+            <div className="h-full rounded-2xl border border-[#E2E8F0] p-6">
+              <h3 className="text-xl font-semibold text-[#08134B]">{title}</h3>
+              <p className="mt-2 text-[#475569]">{body}</p>
+              <ul className="mt-4 space-y-2 text-sm text-[#475569]">
                 {items.map((x) => (
                   <li key={x} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden /> {x}
+                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#7000FF]" aria-hidden /> {x}
                   </li>
                 ))}
               </ul>
@@ -136,10 +137,10 @@ function VoiceAndIvr() {
           </Reveal>
         ))}
       </div>
-      <p className="mt-6 text-sm text-[#5B6575]">
+      <p className="mt-6 text-sm text-[#475569]">
         <Tag tone="grey">{tr("Plan features vary", "Huduma hutofautiana kwa mpango")}</Tag>{" "}
         <span className="ml-2">{tr("Some features depend on your plan. See ", "Baadhi ya huduma hutegemea mpango wako. Tazama ")}</span>
-        <a href="/pricing#calls" className="font-semibold text-[#0A5CDB] underline">
+        <a href="/pricing#calls" className="font-semibold text-[#7000FF] underline">
           {tr("Call Center plans", "mipango ya Kituo cha Simu")}
         </a>
         .
@@ -155,7 +156,7 @@ export default function Product() {
     <SitePage title={tr("Call Center — SENDA", "Kituo cha Simu — SENDA")}>
       <section className="bg-white" aria-labelledby="product-title">
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 lg:pt-20">
-          <h1 id="product-title" className="max-w-3xl text-4xl font-extrabold tracking-tight text-[#0B1B3F] sm:text-5xl">
+          <h1 id="product-title" className="max-w-3xl text-4xl font-extrabold tracking-tight text-[#08134B] sm:text-5xl">
             {tr("Give every customer call a clear next step", "Kila simu ya mteja ipate hatua inayofuata iliyo wazi")}
           </h1>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -172,16 +173,16 @@ export default function Product() {
               <a
                 key={id}
                 href={`#${id}`}
-                className={cn("inline-flex items-center gap-2 rounded-full border border-[#E3E7EE] px-4 py-2 text-sm font-semibold text-[#0B1B3F] hover:border-[#0A5CDB] hover:text-[#0A5CDB]", focusRing)}
+                className={cn("inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] px-4 py-2 text-sm font-semibold text-[#08134B] hover:border-[#7000FF] hover:text-[#7000FF]", focusRing)}
               >
-                <Icon className="h-4 w-4 text-[#0A5CDB]" aria-hidden /> {title}
+                <Icon className="h-4 w-4 text-[#7000FF]" aria-hidden /> {title}
               </a>
             ))}
             <a
               href="#walkthrough"
-              className={cn("inline-flex items-center gap-2 rounded-full bg-[#EAF1FF] px-4 py-2 text-sm font-semibold text-[#084BB3] hover:bg-[#DCE7FF]", focusRing)}
+              className={cn("inline-flex items-center gap-2 rounded-full bg-[#F5EEFF] px-4 py-2 text-sm font-semibold text-[#5B00D6] hover:bg-[#DCE7FF]", focusRing)}
             >
-              {tr("Dashboard walkthrough", "Ziara ya dashibodi")} <ArrowRight className="h-4 w-4" aria-hidden />
+              {tr("Dashboard walkthrough", "Ziara ya dashibodi")}
             </a>
           </nav>
         </div>
@@ -194,15 +195,15 @@ export default function Product() {
         <Section key={id} id={id} grey={i % 2 === 1} labelledBy={`${id}-title`}>
           <div className={cn("grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center", i % 2 === 1 && "lg:[&>*:first-child]:order-2")}>
             <Reveal>
-              <h2 id={`${id}-title`} className="mt-5 text-3xl font-bold tracking-tight text-[#0B1B3F]">
+              <h2 id={`${id}-title`} className="mt-5 text-3xl font-bold tracking-tight text-[#08134B]">
                 {title}
               </h2>
-              <p className="mt-3 text-lg leading-relaxed text-[#4B5565]">{body}</p>
+              <p className="mt-3 text-lg leading-relaxed text-[#475569]">{body}</p>
               <div className="mt-6 flex flex-wrap gap-4">
-                <a href="#walkthrough" className={cn("inline-flex items-center gap-1.5 font-semibold text-[#0A5CDB] hover:underline", focusRing)}>
-                  {tr("See it in the walkthrough", "Iona kwenye ziara ya dashibodi")} <ArrowRight className="h-4 w-4" aria-hidden />
+                <a href="#walkthrough" className={cn("inline-flex items-center gap-1.5 font-semibold text-[#7000FF] hover:underline", focusRing)}>
+                  {tr("See it in the walkthrough", "Iona kwenye ziara ya dashibodi")}
                 </a>
-                <Link to={`/book-demo?source=product-${id}`} className={cn("inline-flex items-center gap-1.5 font-semibold text-[#0B1B3F] hover:underline", focusRing)}>
+                <Link to={`/book-demo?source=product-${id}`} className={cn("inline-flex items-center gap-1.5 font-semibold text-[#08134B] hover:underline", focusRing)}>
                   {tr("Book a demo", "Omba onyesho")}
                 </Link>
               </div>
@@ -219,17 +220,17 @@ export default function Product() {
 
         <Reveal className="mt-12 grid gap-8 lg:grid-cols-[0.55fr_1.45fr]">
           <div>
-            <h3 className="text-xl font-semibold text-[#0B1B3F]">{tr("Agent view", "Mwonekano wa mhudumu")}</h3>
-            <ul className="mt-3 space-y-3 text-[#4B5565]">
+            <h3 className="text-xl font-semibold text-[#08134B]">{tr("Agent view", "Mwonekano wa mhudumu")}</h3>
+            <ul className="mt-3 space-y-3 text-[#475569]">
               <li>
-                <span className="font-semibold text-[#0B1B3F]">{tr("Find a call.", "Tafuta simu.")}</span>{" "}
+                <span className="font-semibold text-[#08134B]">{tr("Find a call.", "Tafuta simu.")}</span>{" "}
                 {tr(
                   "Search by number or agent and filter by direction, team, result and date.",
                   "Tafuta kwa namba au mhudumu na chuja kwa uelekeo, timu, matokeo na tarehe.",
                 )}
               </li>
               <li>
-                <span className="font-semibold text-[#0B1B3F]">{tr("Open it.", "Ifungue.")}</span>{" "}
+                <span className="font-semibold text-[#08134B]">{tr("Open it.", "Ifungue.")}</span>{" "}
                 {tr(
                   "See the date, time, duration and who answered, play the recording when one is available, and read the transcript.",
                   "Ona tarehe, saa, muda na nani alipokea, sikiliza rekodi ikiwepo, na usome maandishi ya mazungumzo.",
@@ -242,17 +243,17 @@ export default function Product() {
 
         <Reveal className="mt-14 grid gap-8 lg:grid-cols-[0.55fr_1.45fr]">
           <div>
-            <h3 className="text-xl font-semibold text-[#0B1B3F]">{tr("Supervisor view", "Mwonekano wa msimamizi")}</h3>
-            <ul className="mt-3 space-y-3 text-[#4B5565]">
+            <h3 className="text-xl font-semibold text-[#08134B]">{tr("Supervisor view", "Mwonekano wa msimamizi")}</h3>
+            <ul className="mt-3 space-y-3 text-[#475569]">
               <li>
-                <span className="font-semibold text-[#0B1B3F]">{tr("Choose a reporting period.", "Chagua kipindi cha ripoti.")}</span>{" "}
+                <span className="font-semibold text-[#08134B]">{tr("Choose a reporting period.", "Chagua kipindi cha ripoti.")}</span>{" "}
                 {tr(
                   "Answered and missed calls, answer rate and callbacks due, for all teams or one.",
                   "Simu zilizopokelewa na zilizokosekana, kiwango cha kupokea na simu za kupiga tena, kwa timu zote au moja.",
                 )}
               </li>
               <li>
-                <span className="font-semibold text-[#0B1B3F]">{tr("Review with the team.", "Pitieni pamoja kama timu.")}</span>{" "}
+                <span className="font-semibold text-[#08134B]">{tr("Review with the team.", "Pitieni pamoja kama timu.")}</span>{" "}
                 {tr(
                   "Open any agent's calls from the performance table and go through a call together.",
                   "Fungua simu za mhudumu yeyote kutoka jedwali la utendaji na mpitie simu pamoja.",

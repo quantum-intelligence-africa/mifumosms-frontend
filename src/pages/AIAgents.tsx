@@ -2429,7 +2429,6 @@ export default function AIAgents() {
                             >
                               <Bot className="w-3 h-3" />
                               {backendBusy ? t("pages.ai_agents.setup.creating" as any) : t("pages.ai_agents.setup.create_copilot_now" as any)}
-                              <ArrowRight className="w-3 h-3 ml-auto" />
                             </Button>
                             <div className="mt-2 space-y-1.5">
                               <div className="rounded-lg border border-border dark:border-border/60 bg-muted/30 dark:bg-muted/20 px-2.5 py-2">
@@ -2710,7 +2709,6 @@ export default function AIAgents() {
                               </Button>
                               <Button onClick={() => setActiveTab("preview")} className="h-7 text-[9px] sm:text-[10px] px-2 gap-1">
                                 {t("pages.ai_agents.tabs.preview" as any)}
-                                <ArrowRight className="w-3 h-3" />
                               </Button>
                             </div>
                           </div>
@@ -3144,7 +3142,6 @@ export default function AIAgents() {
                             >
 
                               {backendBusy ? t("pages.ai_agents.deploy.saving_deploying" as any) : t("pages.ai_agents.wizard.deploy.deploy_to_production" as any)}
-                              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-auto" />
                             </Button>
                             {deploySuccess ? (
                               <div className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2.5">

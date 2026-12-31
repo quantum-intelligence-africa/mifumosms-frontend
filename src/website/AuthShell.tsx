@@ -1,6 +1,7 @@
-import { ReactNode, useEffect } from "react";
+import { InputHTMLAttributes, ReactNode, forwardRef, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Phone } from "lucide-react";
+import { Eye, EyeOff, Phone } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandLogo, BrandName } from "@/components/layout/BrandLogo";
 import { useBranding, useHostBranding } from "@/contexts/BrandingContext";
@@ -8,81 +9,152 @@ import { SiteHeader } from "./Header";
 import { focusRing } from "./Layout";
 import { useSiteLang } from "./i18n";
 
-/* Shared layout for the auth pages (log in, sign up, forgot / reset password), in the
- * visual language of the public website. On a white-label host it drops everything SENDA
- * (site header, marketing aside, links) and shows only the organization's brand + the form. */
+/* Shared layout and form parts for the auth pages (log in, sign up, forgot / reset password),
+ * in the visual language of the public website: one centred form on a soft background.
+ * On a white-label host it drops everything SENDA (site header, links) and shows only the
+ * organization's brand + the form. */
+
+const authFocus = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7000FF] focus-visible:ring-offset-1";
 
 export const authInputClass = cn(
-  "h-auto w-full rounded-xl border border-[#D5DCE8] bg-white px-3.5 py-3 text-[15px] text-[#0B1B3F] placeholder:text-[#8A94A6] shadow-none",
-  focusRing,
+  "h-12 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-0 text-[15px] text-[#08134B] placeholder:text-[#8A94A6] shadow-none",
+  authFocus,
 );
-export const authLabelClass = "text-sm font-semibold text-[#0B1B3F]";
+export const authLabelClass = "text-sm font-semibold text-[#08134B]";
 export const authPrimaryBtnClass = cn(
-  "h-auto w-full rounded-xl bg-[#0A5CDB] py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#084BB3] disabled:opacity-60",
-  focusRing,
+  "h-12 w-full rounded-xl bg-[#7000FF] py-0 text-base font-semibold text-white transition-colors hover:bg-[#5B00D6] disabled:opacity-60",
+  authFocus,
 );
 export const authSecondaryBtnClass = cn(
-  "h-auto w-full rounded-xl border border-[#D5DCE8] bg-white py-3 text-[15px] font-semibold text-[#0B1B3F] transition-colors hover:bg-[#F5F6F8] hover:text-[#0B1B3F]",
-  focusRing,
+  "h-12 w-full rounded-xl border border-[#E2E8F0] bg-white py-0 text-[15px] font-semibold text-[#08134B] transition-colors hover:bg-[#F8FAFF] hover:text-[#08134B]",
+  authFocus,
 );
-export const authLinkClass = cn("font-semibold text-[#0A5CDB] hover:text-[#084BB3] hover:underline rounded", focusRing);
+export const authLinkClass = cn("font-semibold text-[#7000FF] hover:text-[#5B00D6] hover:underline rounded", authFocus);
+/** Class for the "Continue with Google" button so it matches the form fields. */
+export const authGoogleBtnClass = "h-12 rounded-xl !border-[#E2E8F0] !py-0 !text-[15px] !font-semibold !text-[#08134B] !shadow-none";
 
-function DefaultAside() {
+/** A labelled text field with an icon on the left. Extra props go to the input. */
+export const AuthField = forwardRef<
+  HTMLInputElement,
+  InputHTMLAttributes<HTMLInputElement> & { id: string; label: ReactNode; icon: LucideIcon; error?: string }
+>(function AuthField({ id, label, icon: Icon, error, className, ...props }, ref) {
   return (
-    <div>
-      <img
-        src="/sign in image.webp"
-        alt=""
-        aria-hidden="true"
-        className="w-full max-w-md object-contain"
-        loading="lazy"
-        draggable={false}
-      />
+    <div className="space-y-1.5">
+      <label htmlFor={id} className={cn("block", authLabelClass)}>{label}</label>
+      <div className="relative">
+        <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#475569]" aria-hidden="true" />
+        <input
+          id={id}
+          ref={ref}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={cn(authInputClass, "pl-11", error && "border-[#D92D20]", className)}
+          {...props}
+        />
+      </div>
+      {error && <p id={`${id}-error`} className="text-sm text-[#B42318]">{error}</p>}
     </div>
   );
-}
+});
 
-/** Support contact, always visible: in the panel on desktop and under the form on phones. */
-function SupportContact({ compact, top }: { compact?: boolean; top?: boolean }) {
+/** Password field with a show / hide button. */
+export const AuthPasswordField = forwardRef<
+  HTMLInputElement,
+  Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { id: string; label: ReactNode; icon: LucideIcon; error?: string }
+>(function AuthPasswordField({ id, label, icon: Icon, error, className, ...props }, ref) {
   const { tr } = useSiteLang();
-  const links = (
-    <span className="whitespace-nowrap">
-      <a href="tel:+255615229007" className={cn("font-semibold text-[#0A5CDB] hover:underline rounded", focusRing)}>
-        +255 615 229 007
-      </a>
-      {" · "}
-      <a href="https://wa.me/255615229007" target="_blank" rel="noreferrer" className={cn("font-semibold text-[#0A5CDB] hover:underline rounded", focusRing)}>
-        WhatsApp
-      </a>
-    </span>
-  );
-  if (compact) {
-    return (
-      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-sm text-[#4B5565] lg:hidden">
-        <Phone className="h-4 w-4 text-[#0A5CDB]" aria-hidden="true" />
-        {tr("Need help?", "Unahitaji msaada?")} {links}
-      </p>
-    );
-  }
+  const [show, setShow] = useState(false);
   return (
-    <div className={cn("flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5", top ? "mb-8" : "mt-8")}>
-      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#EFF4FF] text-[#0A5CDB]">
-        <Phone className="h-5 w-5" aria-hidden="true" />
-      </span>
-      <p className="text-sm text-[#0B1B3F]">
-        <span className="block font-semibold">{tr("Need help? Call or WhatsApp us", "Unahitaji msaada? Tupigie au tutumie WhatsApp")}</span>
-        {links}
-      </p>
+    <div className="space-y-1.5">
+      <label htmlFor={id} className={cn("block", authLabelClass)}>{label}</label>
+      <div className="relative">
+        <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#475569]" aria-hidden="true" />
+        <input
+          id={id}
+          ref={ref}
+          type={show ? "text" : "password"}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={cn(authInputClass, "pl-11 pr-12", error && "border-[#D92D20]", className)}
+          {...props}
+        />
+        <button
+          type="button"
+          onClick={() => setShow((v) => !v)}
+          aria-label={show ? tr("Hide password", "Ficha nenosiri") : tr("Show password", "Onyesha nenosiri")}
+          aria-pressed={show}
+          className={cn("absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#475569] hover:text-[#08134B]", authFocus)}
+        >
+          {show ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
+        </button>
+      </div>
+      {error && <p id={`${id}-error`} className="text-sm text-[#B42318]">{error}</p>}
+    </div>
+  );
+});
+
+/** Thin line, "or", thin line. */
+export function AuthDivider() {
+  const { tr } = useSiteLang();
+  return (
+    <div className="flex items-center gap-4 text-sm text-[#475569]" role="separator">
+      <span className="h-px flex-1 bg-[#E2E8F0]" />
+      {tr("or", "au")}
+      <span className="h-px flex-1 bg-[#E2E8F0]" />
     </div>
   );
 }
 
-function FormCard({ title, subtitle, children, wide }: { title: string; subtitle?: string; children: ReactNode; wide?: boolean }) {
+/** Support contact under the form. */
+function SupportContact() {
+  const { tr } = useSiteLang();
+  const linkClass = cn("font-semibold text-[#7000FF] hover:underline rounded", authFocus);
   return (
-    <div className={cn("w-full rounded-3xl border border-[#E3E7EE] bg-white p-6 shadow-sm sm:p-8", wide ? "max-w-2xl" : "max-w-md")}>
-      <h1 className="text-3xl font-extrabold tracking-tight text-[#0B1B3F]">{title}</h1>
-      {subtitle && <p className="mt-2 text-[15px] leading-relaxed text-[#4B5565]">{subtitle}</p>}
-      <div className="mt-6">{children}</div>
+    <p className="mt-6 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-sm text-[#475569]">
+      <Phone className="h-4 w-4 text-[#7000FF]" aria-hidden="true" />
+      {tr("Need help?", "Unahitaji msaada?")}{" "}
+      <span className="whitespace-nowrap">
+        <a href="tel:+255615229007" className={linkClass}>+255 615 229 007</a>
+        {" · "}
+        <a href="https://wa.me/255615229007" target="_blank" rel="noreferrer" className={linkClass}>WhatsApp</a>
+      </span>
+    </p>
+  );
+}
+
+function FormHead({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <>
+      <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-[#08134B] sm:text-3xl">{title}</h1>
+      {subtitle && <p className="mt-1.5 text-[15px] leading-relaxed text-[#475569]">{subtitle}</p>}
+    </>
+  );
+}
+
+/** Soft purple and blue curves behind the form. Decorative only. */
+function AuthBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <svg viewBox="0 0 400 120" preserveAspectRatio="none" className="absolute right-0 top-0 h-20 w-[46%] max-w-[520px] sm:h-28">
+        <defs>
+          <linearGradient id="auth-top" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#B58CFF" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#7000FF" stopOpacity="0.5" />
+          </linearGradient>
+        </defs>
+        <path d="M400 0V96C330 122 250 96 190 56C140 22 90 6 0 0Z" fill="url(#auth-top)" />
+      </svg>
+      <svg viewBox="0 0 1440 160" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-20 w-full sm:h-32">
+        <defs>
+          <linearGradient id="auth-bottom" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#B58CFF" stopOpacity="0.6" />
+            <stop offset="0.55" stopColor="#8FB4FF" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#00C8F8" stopOpacity="0.6" />
+          </linearGradient>
+        </defs>
+        <path d="M0 80C200 20 420 20 640 70C860 120 1100 150 1440 40V160H0Z" fill="url(#auth-bottom)" />
+        <path d="M0 120C260 70 520 90 760 120C1000 150 1240 130 1440 90V160H0Z" fill="#FFFFFF" fillOpacity="0.45" />
+      </svg>
     </div>
   );
 }
@@ -91,14 +163,13 @@ export function AuthShell({
   title,
   subtitle,
   children,
-  aside,
-  wide,
 }: {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  /** No longer shown; kept so existing callers still compile. */
   aside?: ReactNode;
-  /** Wider form card (two fields per row), e.g. sign-up. */
+  /** No longer used: every auth form is one column. */
   wide?: boolean;
 }): JSX.Element {
   const { tr, lang, setLang } = useSiteLang();
@@ -117,48 +188,48 @@ export function AuthShell({
     document.title = branded ? (brandName ? `${title} — ${brandName}` : title) : `${title} — SENDA`;
   }, [title, branded, brandName]);
 
+  // Phones: the form sits straight on the page. Larger screens: a centred white panel.
+  const panel = "w-full max-w-[460px] sm:rounded-3xl sm:border sm:border-[#E2E8F0] sm:bg-white sm:p-8 sm:shadow-[0_12px_40px_rgba(8,19,75,0.06)]";
+
   if (branded) {
     return (
-      <div className="flex min-h-screen flex-col items-center bg-[#F5F6F8] px-4 py-10 sm:py-16">
+      <div className="flex min-h-screen flex-col items-center bg-[#F8FAFF] px-5 py-10 sm:py-16">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
           <BrandLogo large />
-          <p className="text-xl font-bold text-[#0B1B3F]">
+          <p className="text-xl font-bold text-[#08134B]">
             <BrandName />
           </p>
         </div>
-        <FormCard title={title} subtitle={subtitle} wide={wide}>
-          {children}
-        </FormCard>
+        <div className={panel}>
+          <FormHead title={title} subtitle={subtitle} />
+          <div className="mt-6">{children}</div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="relative flex min-h-screen flex-col bg-[#F8FAFF]">
       <SiteHeader />
-      <main className="mx-auto max-w-[1320px] px-3 pb-10 pt-4 sm:px-5">
-        <div className={cn("grid gap-6", wide ? "lg:grid-cols-[1.35fr_1fr]" : "lg:grid-cols-[1fr_1fr]")}>
-          <div className="flex flex-col items-center justify-center py-4 lg:py-8">
-            <FormCard title={title} subtitle={subtitle} wide={wide}>
-              {children}
-            </FormCard>
-            <SupportContact compact />
-            <p className="mt-5 text-center text-xs text-[#4B5565]">
-              <Link to="/privacy" className={cn("rounded hover:text-[#0B1B3F] hover:underline", focusRing)}>
-                {tr("Privacy", "Faragha")}
-              </Link>
-              <span className="mx-2" aria-hidden="true">·</span>
-              <Link to="/terms" className={cn("rounded hover:text-[#0B1B3F] hover:underline", focusRing)}>
-                {tr("Terms", "Masharti")}
-              </Link>
-            </p>
+      <div className="relative flex flex-1 flex-col">
+        <AuthBackdrop />
+        <main className="relative mx-auto flex w-full flex-1 flex-col items-center px-5 pb-28 pt-8 sm:justify-center sm:pb-36 sm:pt-10">
+          <div className={panel}>
+            <FormHead title={title} subtitle={subtitle} />
+            <div className="mt-6">{children}</div>
           </div>
-          <aside className="hidden rounded-2xl bg-[#EEF3FB] p-8 lg:sticky lg:top-28 lg:block lg:self-start xl:p-10">
-            <SupportContact top />
-            {aside ?? <DefaultAside />}
-          </aside>
-        </div>
-      </main>
+          <SupportContact />
+          <p className="mt-3 text-center text-xs text-[#475569]">
+            <Link to="/privacy" className={cn("rounded hover:text-[#08134B] hover:underline", focusRing)}>
+              {tr("Privacy", "Faragha")}
+            </Link>
+            <span className="mx-2" aria-hidden="true">·</span>
+            <Link to="/terms" className={cn("rounded hover:text-[#08134B] hover:underline", focusRing)}>
+              {tr("Terms", "Masharti")}
+            </Link>
+          </p>
+        </main>
+      </div>
     </div>
   );
 }

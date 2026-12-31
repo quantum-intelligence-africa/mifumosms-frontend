@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Plus, MessageSquare, AlertCircle, DollarSign, Info, Tag, ArrowRight, CheckCircle, Repeat, Loader2, Check } from 'lucide-react';
+import { Plus, MessageSquare, AlertCircle, DollarSign, Info, Tag, CheckCircle, Repeat, Loader2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -1205,7 +1205,7 @@ export function CreateCampaignDialog({ children, onSuccess, open: externalOpen, 
                   </div>
                   <Button asChild size="sm" onClick={() => { setStep(1); requestClose(); }}>
                     <Link to="/contacts" className="flex items-center gap-1.5">
-                      {t('dashboard.quick_actions.add_contacts')} <ArrowRight className="w-3.5 h-3.5" />
+                      {t('dashboard.quick_actions.add_contacts')}
                     </Link>
                   </Button>
                 </div>

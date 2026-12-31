@@ -6,7 +6,7 @@ import { DiscussMock, MissedCallsMock } from "../Mockups";
 import { useContent } from "../content";
 import { useSiteLang } from "../i18n";
 import { Reveal } from "../Reveal";
-import { Faqs } from "./Home";
+import { Faqs } from "../CommonSections";
 
 const DEMO_LINK = "/book-demo?usecase=transport&source=usecase-transport";
 
@@ -60,10 +60,10 @@ export default function Transport() {
       <section className="bg-white" aria-labelledby="transport-title">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-14 pt-12 sm:px-6 lg:grid-cols-2 lg:items-center lg:pb-20 lg:pt-16">
           <div>
-            <h1 id="transport-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B1B3F] sm:text-5xl">
+            <h1 id="transport-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#08134B] sm:text-5xl">
               {tr("Follow up on every booking enquiry", "Fuatilia kila ulizo la kukata tiketi")}
             </h1>
-            <p className="mt-5 text-lg leading-relaxed text-[#4B5565]">
+            <p className="mt-5 text-lg leading-relaxed text-[#475569]">
               {tr(
                 "Passengers call to ask about routes, times and fares. SENDA records and transcribes each call so your team can follow up before the coach leaves, across every shift.",
                 "Abiria hupiga simu kuuliza kuhusu njia, saa na nauli. SENDA hurekodi na kuandika kila simu ili timu yako ifuatilie kabla basi halijaondoka, katika kila zamu.",
@@ -91,9 +91,9 @@ export default function Transport() {
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {needs.map(({ icon: Icon, title, body }, i) => (
             <Reveal key={title} delay={i * 80}>
-              <div className="h-full rounded-2xl border border-[#E3E7EE] bg-white p-6">
-                <h3 className="text-xl font-semibold text-[#0B1B3F]">{title}</h3>
-                <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
+              <div className="h-full rounded-2xl border border-[#E2E8F0] bg-white p-6">
+                <h3 className="text-xl font-semibold text-[#08134B]">{title}</h3>
+                <p className="mt-2 leading-relaxed text-[#475569]">{body}</p>
               </div>
             </Reveal>
           ))}
@@ -106,9 +106,9 @@ export default function Transport() {
             <H2 id="transport-sample-title">{tr("A passenger books three seats to Arusha", "Abiria anahifadhi viti vitatu kwenda Arusha")}</H2>
             <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
               {details.map(([k, v]) => (
-                <div key={k} className="rounded-xl bg-[#F5F6F8] p-3">
-                  <dt className="text-[#5B6575]">{k}</dt>
-                  <dd className="font-semibold text-[#0B1B3F]">{v}</dd>
+                <div key={k} className="rounded-xl bg-[#F8FAFF] p-3">
+                  <dt className="text-[#475569]">{k}</dt>
+                  <dd className="font-semibold text-[#08134B]">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -135,7 +135,7 @@ export default function Transport() {
 
       <Section labelledBy="transport-cta-title">
         <Reveal>
-          <div className="rounded-3xl border border-[#E3E7EE] bg-[#F5F6F8] px-6 py-12 text-center sm:px-12">
+          <div className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFF] px-6 py-12 text-center sm:px-12">
             <H2 id="transport-cta-title">{tr("See SENDA with your booking office", "Ona SENDA ikifanya kazi na ofisi yako ya tiketi")}</H2>
             <div className="mt-8 flex justify-center">
               <ButtonLink to={DEMO_LINK}>{tr("Book a transport demo", "Omba onyesho la usafirishaji")}</ButtonLink>

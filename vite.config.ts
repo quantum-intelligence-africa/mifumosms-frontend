@@ -1,7 +1,95 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import type { OutputChunk } from "rollup";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import fs from "fs";
 import { componentTagger } from "lovable-tagger";
+
+// A public page's own code used to be requested only after the main script had downloaded and run
+// (main -> page -> the page's helpers: two extra round trips, ~0.3 s each on mobile). This writes a
+// tiny inline script into index.html that asks for the current page's files straight away, so they
+// download alongside the main script. It only adds <link rel="modulepreload"> hints: if anything in
+// it is wrong the page still loads exactly as before.
+const PRELOAD_ROUTES: Record<string, string> = {
+  "/": "src/website/pages/Home.tsx",
+  "/pricing": "src/website/pages/Pricing.tsx",
+  "/developer": "src/website/pages/Developers.tsx",
+  "/book-demo": "src/website/pages/BookDemo.tsx",
+  "/products/bulk-sms": "src/website/pages/BulkSms.tsx",
+  "/products/whatsapp": "src/website/pages/WhatsApp.tsx",
+  "/products/call-center": "src/website/pages/Product.tsx",
+  "/use-cases/transport": "src/website/pages/Transport.tsx",
+  "/login": "src/pages/Login.tsx",
+  "/signup": "src/pages/Signup.tsx",
+};
+// The app shell is also written as app.html. The hosting fallback points at app.html, because
+// index.html becomes the pre-rendered home page (scripts/prerender.mjs) and must not be what every
+// other address (/login, /dashboard, ...) receives.
+function appShellCopy(): Plugin {
+  let serverBuild = false;
+  return {
+    name: "senda-app-shell",
+    apply: "build",
+    configResolved(config) {
+      serverBuild = Boolean(config.build.ssr);
+    },
+    closeBundle() {
+      // Not during the pre-render's own server build: by then index.html may already be a static page.
+      if (serverBuild) return;
+      const index = path.resolve(__dirname, "dist/index.html");
+      if (fs.existsSync(index)) fs.copyFileSync(index, path.resolve(__dirname, "dist/app.html"));
+    },
+  };
+}
+
+function routePreload(): Plugin {
+  return {
+    name: "senda-route-preload",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        const bundle = ctx.bundle;
+        if (!bundle) return html;
+        const chunks = Object.values(bundle).filter((c): c is OutputChunk => c.type === "chunk");
+        const closure = (start: OutputChunk) => {
+          const seen = new Set<string>();
+          const todo = [start.fileName];
+          while (todo.length) {
+            const f = todo.pop()!;
+            const c = bundle[f];
+            if (seen.has(f) || !c || c.type !== "chunk") continue;
+            seen.add(f);
+            todo.push(...c.imports);
+          }
+          return seen;
+        };
+        const entry = chunks.find((c) => c.isEntry);
+        if (!entry) return html;
+        const already = closure(entry);
+        const map: Record<string, string[]> = {};
+        for (const [route, file] of Object.entries(PRELOAD_ROUTES)) {
+          const chunk = chunks.find((c) => c.moduleIds.some((id) => id.replace(/\\/g, "/").endsWith("/" + file)));
+          if (!chunk) continue;
+          map[route] = [...closure(chunk)].filter((f) => !already.has(f)).map((f) => "/" + f);
+        }
+        // The app's English text is a separate on-demand file. The marketing pages do not use it, so
+        // there it loads after first paint; everywhere else (login, sign-up, the signed-in app) it is
+        // requested at once, alongside the main script, exactly as early as before.
+        const englishChunk = chunks.find((c) => c.moduleIds.some((id) => id.replace(/\\/g, "/").endsWith("/src/i18n/en.ts")));
+        const english = englishChunk ? [...closure(englishChunk)].filter((f) => !already.has(f)).map((f) => "/" + f) : [];
+        const marketing = Object.keys(map).filter((r) => r !== "/login" && r !== "/signup");
+        const script =
+          "(function(){try{var m=" + JSON.stringify(map) + ",k=" + JSON.stringify(marketing) +
+          ",e=" + JSON.stringify(english) + ";" +
+          "var p=location.pathname.replace(/\\/+$/,'')||'/';var s=false;try{s=!!localStorage.getItem('access_token')}catch(x){}" +
+          "var l=(s&&p==='/')?[]:(m[p]||[]).slice();if(s||k.indexOf(p)<0)l=l.concat(e);" +
+          "l.forEach(function(h){var n=document.createElement('link');n.rel='modulepreload';n.crossOrigin='';n.href=h;document.head.appendChild(n)})}catch(x){}})()";
+        return { html, tags: [{ tag: "script", children: script, injectTo: "head" }] };
+      },
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -35,7 +123,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), routePreload(), appShellCopy(), mode === "development" && componentTagger()].filter(Boolean),
   // Security: Strip console.log/debug and debugger statements in production builds (keep warn/error).
   ...(mode === "production" ? { esbuild: { pure: ["console.log", "console.debug"], drop: ["debugger"] } } : {}),
   resolve: {
@@ -64,15 +152,10 @@ export default defineConfig(({ mode }) => ({
         // a circular chunk-init order ("Cannot read properties of undefined (reading 'forwardRef')").
         // The automatic graph-based split has no such cycle.
         manualChunks(id) {
-          // The default-language (English) dictionary is ~160 kB and was being
-          // inlined into `main`, which every first visit must download serially
-          // before anything paints. Ship it as its own chunk that still preloads
-          // in parallel. NOTE: never pull the Swahili files in here — they are
-          // dynamically imported (see LanguageContext) and must stay their own
-          // lazy chunk, so a visitor downloads one language, not both.
-          if (id.includes("/src/i18n/") && !id.includes("Sw") && !/[/\\]sw\.ts$/.test(id)) {
-            return "i18n-en";
-          }
+          // The English text (src/i18n/en.ts) is imported on demand by LanguageContext, so Rollup
+          // gives it its own chunk without help. It must NOT be forced into a named chunk here: doing
+          // that dragged a small shared helper in with it, which made the main script import the
+          // whole 390 kB text file again.
           if (id.includes("node_modules")) {
             if (id.includes("xlsx")) return "xlsx";
             // Keep react/react-dom/scheduler in the entry chunk: splitting them
@@ -82,7 +165,9 @@ export default defineConfig(({ mode }) => ({
             // safe and turns the one 941 kB serial download into several that
             // fetch concurrently (and cache independently across deploys).
             if (/[/\\](react|react-dom|scheduler)[/\\]/.test(id) || id.includes("react/jsx")) return;
-            if (id.includes("@radix-ui")) return "radix";
+            // @radix-ui is deliberately NOT forced into one chunk: that made every page (the public
+            // home page included) download all 288 kB of it. Split by the dependency graph, each page
+            // gets only the components it uses (measured: -25 kB gzip on first load).
             if (id.includes("lucide-react")) return "icons";
             if (id.includes("@tanstack")) return "query";
             if (id.includes("date-fns")) return "date-fns";

@@ -637,10 +637,159 @@ const getAuthHeaders = (): Record<string, string> => {
 	return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
+// ─── Background bulk sends ────────────────────────────────────────────────────
+// Bulk sends ask the server to send in the background (`background: true`). A
+// server that supports it answers 202 with a job id at once and we poll the
+// job; an older server (or one that could not queue the job) ignores the flag
+// and answers with the finished result as before. Both are handled: the caller
+// always ends up with the same finished result body.
+
+export type WABulkJobStatus = "queued" | "running" | "completed" | "interrupted" | "failed";
+
+export interface WABulkJobProgress {
+	job_id: string;
+	status: WABulkJobStatus;
+	total: number;
+	processed: number;
+	sent: number;
+	failed: number;
+}
+
+/**
+ * A background bulk send that did not end as a normal result. The page shows its
+ * own (translated) text for these, so the hook does not toast them.
+ *  - "timeout":  we stopped waiting; the server is still sending.
+ *  - "lost":     the progress could not be read any more; the send may still be running.
+ *  - "stopped":  the server stopped before reaching everyone (nobody was sent twice).
+ */
+export class WABulkJobNoticeError extends Error {
+	kind: "timeout" | "lost" | "stopped";
+	progress: WABulkJobProgress;
+	constructor(kind: "timeout" | "lost" | "stopped", progress: WABulkJobProgress, message?: string) {
+		super(message || `Bulk send ${kind}`);
+		this.name = "WABulkJobNoticeError";
+		this.kind = kind;
+		this.progress = progress;
+	}
+}
+
+const BULK_JOB_POLL_MS = 2000;
+// 500 recipients take a few minutes; past this we stop watching (the send goes on).
+const BULK_JOB_MAX_WAIT_MS = 20 * 60 * 1000;
+const BULK_JOB_MAX_POLL_ERRORS = 8;
+const BULK_JOB_FINISHED: ReadonlyArray<string> = ["completed", "interrupted", "failed"];
+
+/** Fields added to a bulk-send body: opt in to background sending, with an id that makes a repeat safe. */
+const bulkBackgroundFields = (): { background: true; request_id: string } => ({
+	background: true,
+	request_id:
+		typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+			? crypto.randomUUID()
+			: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`,
+});
+
+const sleepMs = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Resolves at once when the tab is visible, otherwise when it becomes visible again. */
+const waitUntilTabVisible = (): Promise<void> => {
+	if (typeof document === "undefined" || !document.hidden) return Promise.resolve();
+	return new Promise<void>((resolve) => {
+		const onChange = () => {
+			if (!document.hidden) {
+				document.removeEventListener("visibilitychange", onChange);
+				resolve();
+			}
+		};
+		document.addEventListener("visibilitychange", onChange);
+	});
+};
+
+const toBulkProgress = (json: Record<string, unknown>, previous?: WABulkJobProgress): WABulkJobProgress => ({
+	job_id: String(json.job_id ?? previous?.job_id ?? ""),
+	status: (typeof json.status === "string" ? json.status : previous?.status ?? "queued") as WABulkJobStatus,
+	total: Number(json.total ?? previous?.total ?? 0) || 0,
+	processed: Number(json.processed ?? previous?.processed ?? 0) || 0,
+	sent: Number(json.sent ?? previous?.sent ?? 0) || 0,
+	failed: Number(json.failed ?? previous?.failed ?? 0) || 0,
+});
+
+/**
+ * If `json` is the "started in the background" answer (HTTP 202), wait for the
+ * job and return the finished result body — the very body the synchronous call
+ * returns. Any other answer is returned untouched, so callers treat both alike.
+ */
+const settleBulkJob = async (
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	json: any,
+	onProgress?: (progress: WABulkJobProgress | null) => void,
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any> => {
+	if (!json || json.background !== true || typeof json.job_id !== "string" || !json.job_id) {
+		return json;
+	}
+	let progress = toBulkProgress(json);
+	onProgress?.(progress);
+	const url = buildApiUrl(API_CONFIG.ENDPOINTS.MESSAGING.WHATSAPP_CLOUD.BULK_JOB_STATUS(progress.job_id));
+	let waited = 0;
+	let errors = 0;
+	// A job that is already finished (same request id sent twice) is read straight away.
+	let pause = !BULK_JOB_FINISHED.includes(progress.status);
+	for (;;) {
+		if (pause) {
+			await sleepMs(BULK_JOB_POLL_MS);
+			waited += BULK_JOB_POLL_MS;
+		}
+		pause = true;
+		// No polling while the tab is in the background; one fresh read when it returns.
+		await waitUntilTabVisible();
+
+		let res: Response | null = null;
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		let body: any = null;
+		try {
+			res = await fetch(url, { headers: { Accept: "application/json", ...getAuthHeaders() } });
+			body = await res.json().catch(() => null);
+		} catch {
+			res = null;
+		}
+
+		if (res && res.ok && body && typeof body.status === "string") {
+			errors = 0;
+			progress = toBulkProgress(body, progress);
+			onProgress?.(progress);
+			if (BULK_JOB_FINISHED.includes(progress.status)) {
+				if (progress.status !== "completed") {
+					throw new WABulkJobNoticeError("stopped", progress, typeof body.message === "string" ? body.message : undefined);
+				}
+				return (
+					body.result ?? {
+						success: progress.failed === 0,
+						total: progress.total,
+						sent: progress.sent,
+						failed: progress.failed,
+						results: Array.isArray(body.results) ? body.results : [],
+					}
+				);
+			}
+		} else {
+			errors += 1;
+			const gone = !!res && (res.status === 404 || res.status === 401 || res.status === 403);
+			if ((gone && errors >= 3) || errors >= BULK_JOB_MAX_POLL_ERRORS) {
+				throw new WABulkJobNoticeError("lost", progress);
+			}
+		}
+		if (waited >= BULK_JOB_MAX_WAIT_MS) {
+			throw new WABulkJobNoticeError("timeout", progress);
+		}
+	}
+};
+
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export const useWhatsAppCloud = () => {
 	const [isLoading, setIsLoading] = useState(false);
+	// Progress of the background bulk send this hook instance is waiting for, if any.
+	const [bulkProgress, setBulkProgress] = useState<WABulkJobProgress | null>(null);
 	const { toast } = useToast();
 
 	const WA = API_CONFIG.ENDPOINTS.MESSAGING.WHATSAPP_CLOUD;
@@ -654,7 +803,7 @@ export const useWhatsAppCloud = () => {
 		});
 		// Gateway/proxy errors (502/504) and crashes return HTML, not JSON — guard
 		// the parse so callers get a legible status instead of "Unexpected token <".
-		const json = await res.json().catch(() => null);
+		let json = await res.json().catch(() => null);
 		if (!res.ok) {
 			const serverMsg = json?.message || json?.error || json?.detail;
 			const gateway =
@@ -663,6 +812,9 @@ export const useWhatsAppCloud = () => {
 					: null;
 			throw new Error(serverMsg || gateway || `Server error (HTTP ${res.status})`);
 		}
+		// Started in the background (202)? Wait for it; `json` becomes the finished
+		// result body. Any other answer passes through unchanged.
+		json = await settleBulkJob(json, setBulkProgress);
 		if (!json) {
 			throw new Error(`Unexpected empty response (HTTP ${res.status})`);
 		}
@@ -698,7 +850,7 @@ export const useWhatsAppCloud = () => {
 			headers: { ...getAuthHeaders() },
 			body: form,
 		});
-		const json = await res.json();
+		const json = await settleBulkJob(await res.json(), setBulkProgress);
 		if (!json.success) {
 			const msg = json.message || json.error || "Request failed";
 			throw new Error(msg);
@@ -797,8 +949,8 @@ export const useWhatsAppCloud = () => {
 			// Backend accepts both `recipients` and `phone_numbers` — pass both for safety.
 			const { recipients, ...rest } = resolved;
 			const body = waAccountId
-				? { ...rest, recipients, phone_numbers: recipients }
-				: { ...rest, recipients, phone_numbers: recipients, whatsapp_account_id: waAccountId };
+				? { ...rest, recipients, phone_numbers: recipients, ...bulkBackgroundFields() }
+				: { ...rest, recipients, phone_numbers: recipients, whatsapp_account_id: waAccountId, ...bulkBackgroundFields() };
 
 			const data = await postSmart<WASendBulkResult & { media_id?: string; poll_id?: string }>(url, body as WAMediaFields & Record<string, unknown>);
 			toast({
@@ -807,11 +959,13 @@ export const useWhatsAppCloud = () => {
 			});
 			return data;
 		} catch (err) {
+			if (err instanceof WABulkJobNoticeError) throw err; // the page explains these
 			const msg = err instanceof Error ? err.message : "Bulk send failed";
 			toast({ title: "Bulk send failed", description: msg, variant: "destructive" });
 			throw err;
 		} finally {
 			setIsLoading(false);
+			setBulkProgress(null);
 		}
 	};
 
@@ -1023,7 +1177,7 @@ export const useWhatsAppCloud = () => {
 			const res = await fetch(url, {
 				method: "POST",
 				headers: { "Content-Type": "application/json", ...getAuthHeaders() },
-				body: JSON.stringify(payload),
+				body: JSON.stringify({ ...payload, ...bulkBackgroundFields() }),
 			});
 			const json = await res.json().catch(() => null);
 			// §1.3 — surface the 402 "insufficient credits" body as a typed error.
@@ -1038,7 +1192,8 @@ export const useWhatsAppCloud = () => {
 				const msg = json?.message || json?.error || json?.detail || `HTTP ${res.status}`;
 				throw new Error(msg);
 			}
-			const data = json as WASendFromTemplateResult;
+			// Started in the background (202)? Wait for it; the finished body has the same shape.
+			const data = (await settleBulkJob(json, setBulkProgress)) as WASendFromTemplateResult;
 			toast({
 				title: data.success ? "Template sent" : "Template send completed with errors",
 				description: `${data.sent} sent, ${data.failed} failed of ${data.total}`,
@@ -1046,6 +1201,7 @@ export const useWhatsAppCloud = () => {
 			});
 			return data;
 		} catch (err) {
+			if (err instanceof WABulkJobNoticeError) throw err; // the page explains these
 			if (err instanceof WAInsufficientCreditsError) {
 				toast({
 					title: "Out of WhatsApp credits",
@@ -1059,6 +1215,7 @@ export const useWhatsAppCloud = () => {
 			throw err;
 		} finally {
 			setIsLoading(false);
+			setBulkProgress(null);
 		}
 	};
 
@@ -1075,10 +1232,20 @@ export const useWhatsAppCloud = () => {
 				? buildApiUrl(WA.SEND_APPROVED_TEMPLATE_BULK(waAccountId))
 				: buildApiUrl(WA.SEND_APPROVED_TEMPLATE_BULK_AUTO);
 
+			// More than one recipient: ask the server to send in the background so
+			// the request cannot time out. A single recipient is answered at once,
+			// so waiting on a background job would only slow it down. A server that
+			// does not know these fields ignores them and answers as before.
+			const bg = payload.recipients.length > 1 ? bulkBackgroundFields() : null;
+
 			// Multipart only when a header image file is attached; else JSON.
 			let res: Response;
 			if (payload.media_file instanceof File) {
 				const form = new FormData();
+				if (bg) {
+					form.append("background", "true");
+					form.append("request_id", bg.request_id);
+				}
 				form.append("template_name", payload.template_name);
 				if (payload.language_code) form.append("language_code", payload.language_code);
 				form.append("recipients", JSON.stringify(payload.recipients));
@@ -1097,6 +1264,7 @@ export const useWhatsAppCloud = () => {
 						param_map: payload.param_map ?? [],
 						...(payload.media_url ? { media_url: payload.media_url } : {}),
 						...(payload.media_type ? { media_type: payload.media_type } : {}),
+						...(bg ?? {}),
 					}),
 				});
 			}
@@ -1113,7 +1281,7 @@ export const useWhatsAppCloud = () => {
 				const msg = json?.message || json?.error || json?.detail || `HTTP ${res.status}`;
 				throw new Error(msg);
 			}
-			const data = json as WASendFromTemplateResult;
+			const data = (await settleBulkJob(json, setBulkProgress)) as WASendFromTemplateResult;
 			toast({
 				title: data.success ? "Template sent" : "Template send completed with errors",
 				description: `${data.sent} sent, ${data.failed} failed of ${data.total}`,
@@ -1129,10 +1297,12 @@ export const useWhatsAppCloud = () => {
 				});
 				throw err;
 			}
+			if (err instanceof WABulkJobNoticeError) throw err;
 			const msg = err instanceof Error ? err.message : "Bulk template send failed";
 			toast({ title: "Send failed", description: msg, variant: "destructive" });
 			throw err;
 		} finally {
+			setBulkProgress(null);
 			setIsLoading(false);
 		}
 	};
@@ -1150,7 +1320,8 @@ export const useWhatsAppCloud = () => {
 				? buildApiUrl(WA.SEND_TEMPLATE_RICH(waAccountId))
 				: buildApiUrl(WA.SEND_TEMPLATE_RICH_AUTO);
 
-			const { media_file, ...rest } = payload;
+			const { media_file, ...payloadRest } = payload;
+			const rest = { ...payloadRest, ...bulkBackgroundFields() };
 			let res: Response;
 			if (media_file instanceof File) {
 				// Multipart: list/object fields are stringified per the spec.
@@ -1185,7 +1356,8 @@ export const useWhatsAppCloud = () => {
 				const msg = json?.message || json?.error || json?.detail || `HTTP ${res.status}`;
 				throw new Error(msg);
 			}
-			const data = json as WASendFromTemplateResult;
+			// Started in the background (202)? Wait for it; the finished body has the same shape.
+			const data = (await settleBulkJob(json, setBulkProgress)) as WASendFromTemplateResult;
 			toast({
 				title: data.success ? "Template + attachments sent" : "Template send completed with errors",
 				description: `${data.sent} sent, ${data.failed} failed of ${data.total}`,
@@ -1193,6 +1365,7 @@ export const useWhatsAppCloud = () => {
 			});
 			return data;
 		} catch (err) {
+			if (err instanceof WABulkJobNoticeError) throw err; // the page explains these
 			if (err instanceof WAInsufficientCreditsError) {
 				toast({
 					title: "Out of WhatsApp credits",
@@ -1206,6 +1379,7 @@ export const useWhatsAppCloud = () => {
 			throw err;
 		} finally {
 			setIsLoading(false);
+			setBulkProgress(null);
 		}
 	};
 
@@ -1421,8 +1595,8 @@ export const useWhatsAppCloud = () => {
 				: buildApiUrl(WA.SEND_BY_CATEGORY_AUTO);
 
 			const body = waAccountId
-				? payload
-				: { ...payload, whatsapp_account_id: waAccountId };
+				? { ...payload, ...bulkBackgroundFields() }
+				: { ...payload, whatsapp_account_id: waAccountId, ...bulkBackgroundFields() };
 
 			const data = await post<WASendBulkResult>(url, body);
 			toast({
@@ -1431,11 +1605,13 @@ export const useWhatsAppCloud = () => {
 			});
 			return data;
 		} catch (err) {
+			if (err instanceof WABulkJobNoticeError) throw err; // the page explains these
 			const msg = err instanceof Error ? err.message : "Category send failed";
 			toast({ title: "Send failed", description: msg, variant: "destructive" });
 			throw err;
 		} finally {
 			setIsLoading(false);
+			setBulkProgress(null);
 		}
 	};
 
@@ -1451,8 +1627,8 @@ export const useWhatsAppCloud = () => {
 				: buildApiUrl(WA.SEND_BY_USER_IDS_AUTO);
 
 			const body = waAccountId
-				? payload
-				: { ...payload, whatsapp_account_id: waAccountId };
+				? { ...payload, ...bulkBackgroundFields() }
+				: { ...payload, whatsapp_account_id: waAccountId, ...bulkBackgroundFields() };
 
 			const data = await post<WASendBulkResult>(url, body);
 			toast({
@@ -1461,11 +1637,13 @@ export const useWhatsAppCloud = () => {
 			});
 			return data;
 		} catch (err) {
+			if (err instanceof WABulkJobNoticeError) throw err; // the page explains these
 			const msg = err instanceof Error ? err.message : "Send by user IDs failed";
 			toast({ title: "Send failed", description: msg, variant: "destructive" });
 			throw err;
 		} finally {
 			setIsLoading(false);
+			setBulkProgress(null);
 		}
 	};
 
@@ -1481,8 +1659,8 @@ export const useWhatsAppCloud = () => {
 				: buildApiUrl(WA.SEND_BY_DATE_RANGE_AUTO);
 
 			const body = waAccountId
-				? payload
-				: { ...payload, whatsapp_account_id: waAccountId };
+				? { ...payload, ...bulkBackgroundFields() }
+				: { ...payload, whatsapp_account_id: waAccountId, ...bulkBackgroundFields() };
 
 			const data = await post<WASendBulkResult>(url, body);
 			toast({
@@ -1491,11 +1669,13 @@ export const useWhatsAppCloud = () => {
 			});
 			return data;
 		} catch (err) {
+			if (err instanceof WABulkJobNoticeError) throw err; // the page explains these
 			const msg = err instanceof Error ? err.message : "Date range send failed";
 			toast({ title: "Send failed", description: msg, variant: "destructive" });
 			throw err;
 		} finally {
 			setIsLoading(false);
+			setBulkProgress(null);
 		}
 	};
 
@@ -1753,6 +1933,7 @@ export const useWhatsAppCloud = () => {
 
 	return {
 		isLoading,
+		bulkProgress,
 		sendSingle,
 		sendBulk,
 		getUsers,

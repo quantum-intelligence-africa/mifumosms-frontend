@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { ButtonLink, H2, Section, SitePage, btnClass, focusRing } from "../Layout";
 import { Reveal } from "../Reveal";
 import { useSiteLang } from "../i18n";
-import { DemoInvitation } from "./Home";
+import { DemoInvitation } from "../CommonSections";
 
 /** Public API docs (unchanged from the previous developer page). */
 const DOCS_URL = "https://docs-sms.mifumolabs.com/";
@@ -32,7 +32,7 @@ function CodeCard() {
     }
   };
   return (
-    <div className="overflow-hidden rounded-3xl bg-[#0B1B3F] shadow-xl shadow-[#0B1B3F]/20">
+    <div className="overflow-hidden rounded-3xl bg-[#08134B] shadow-xl shadow-[#08134B]/20">
       <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
         <span className="text-sm font-semibold text-white">send-sms.http</span>
         <button
@@ -113,7 +113,7 @@ export default function Developers() {
         <div className="mx-auto max-w-[1320px] overflow-hidden rounded-2xl bg-[#EEF3FB]">
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:py-20">
             <div className="min-w-0">
-              <h1 id="dev-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B1B3F] sm:text-5xl">
+              <h1 id="dev-title" className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#08134B] sm:text-5xl">
                 {tr("Send SMS from your own software", "Tuma SMS kutoka kwenye mfumo wako")}
               </h1>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -139,13 +139,13 @@ export default function Developers() {
         <ol className="mt-10 grid gap-5 md:grid-cols-3">
           {steps.map(({ icon: Icon, title, body }, i) => (
             <li key={title}>
-              <Reveal delay={i * 80} className="h-full rounded-2xl border border-[#E3E7EE] p-6">
+              <Reveal delay={i * 80} className="h-full rounded-2xl border border-[#E2E8F0] p-6">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A5CDB] text-sm font-bold text-white">{i + 1}</span>
-                  <Icon className="h-5 w-5 text-[#0A5CDB]" aria-hidden />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#7000FF] text-sm font-bold text-white">{i + 1}</span>
+                  <Icon className="h-5 w-5 text-[#7000FF]" aria-hidden />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold text-[#0B1B3F]">{title}</h3>
-                <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
+                <h3 className="mt-4 text-lg font-semibold text-[#08134B]">{title}</h3>
+                <p className="mt-2 leading-relaxed text-[#475569]">{body}</p>
               </Reveal>
             </li>
           ))}
@@ -158,10 +158,10 @@ export default function Developers() {
         </Reveal>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {features.map(({ icon: Icon, title, body }, i) => (
-            <Reveal key={title} delay={i * 80} className="rounded-2xl border border-[#E3E7EE] bg-white p-6">
-              <Icon className="h-7 w-7 text-[#0A5CDB]" aria-hidden />
-              <h3 className="mt-4 font-semibold text-[#0B1B3F]">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4B5565]">{body}</p>
+            <Reveal key={title} delay={i * 80} className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+              <Icon className="h-7 w-7 text-[#7000FF]" aria-hidden />
+              <h3 className="mt-4 font-semibold text-[#08134B]">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#475569]">{body}</p>
             </Reveal>
           ))}
         </div>
@@ -173,14 +173,14 @@ export default function Developers() {
         </Reveal>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {pillars.map(({ icon: Icon, title, body }, i) => (
-            <Reveal key={title} delay={i * 80} className="rounded-2xl border border-[#E3E7EE] p-6">
-              <h3 className="text-xl font-semibold text-[#0B1B3F]">{title}</h3>
-              <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
+            <Reveal key={title} delay={i * 80} className="rounded-2xl border border-[#E2E8F0] p-6">
+              <h3 className="text-xl font-semibold text-[#08134B]">{title}</h3>
+              <p className="mt-2 leading-relaxed text-[#475569]">{body}</p>
             </Reveal>
           ))}
         </div>
         <Reveal className="mt-10">
-          <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className={cn("inline-flex items-center gap-2 font-semibold text-[#0A5CDB] hover:underline", focusRing)}>
+          <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className={cn("inline-flex items-center gap-2 font-semibold text-[#7000FF] hover:underline", focusRing)}>
             <BookOpen className="h-4 w-4" aria-hidden /> {tr("Open the full API documentation", "Fungua nyaraka kamili za API")}
           </a>
         </Reveal>

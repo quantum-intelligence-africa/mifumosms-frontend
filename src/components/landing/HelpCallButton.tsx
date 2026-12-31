@@ -59,7 +59,7 @@ export function HelpCallButton() {
 
   if (!info) return null;
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 sm:bottom-5 sm:right-5">
       {open && (
         <div role="dialog" aria-label={T.title} className="w-[min(92vw,22rem)] rounded-2xl border bg-white p-4 text-slate-900 shadow-xl">
           <div className="mb-2 flex items-start justify-between gap-3">
@@ -74,7 +74,7 @@ export function HelpCallButton() {
           <div className="space-y-2">
             {info.web_path && (
               <a href={info.web_path} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 rounded-xl border p-3 hover:bg-slate-50">
-                <Globe className="mt-0.5 h-5 w-5 text-blue-600" />
+                <Globe className="mt-0.5 h-5 w-5 text-[#7000FF]" />
                 <span>
                   <span className="block text-sm font-medium">{T.web}</span>
                   <span className="block text-xs text-slate-500">{T.webHint}</span>
@@ -83,7 +83,7 @@ export function HelpCallButton() {
             )}
             <div className="flex items-center gap-2 rounded-xl border p-3">
               <a href={`tel:${info.phone}`} className="flex flex-1 items-start gap-3">
-                <Phone className="mt-0.5 h-5 w-5 text-blue-600" />
+                <Phone className="mt-0.5 h-5 w-5 text-[#7000FF]" />
                 <span>
                   <span className="block text-sm font-medium">{T.phone}</span>
                   <span className="block text-base font-semibold tracking-wide">{local(info.phone)}</span>
@@ -100,7 +100,7 @@ export function HelpCallButton() {
               </button>
             </div>
             <a href={SUPPORT.phoneHref} className="flex items-start gap-3 rounded-xl border p-3 hover:bg-slate-50">
-              <PhoneCall className="mt-0.5 h-5 w-5 text-blue-600" />
+              <PhoneCall className="mt-0.5 h-5 w-5 text-[#7000FF]" />
               <span>
                 <span className="block text-sm font-medium">{T.support}</span>
                 <span className="block text-base font-semibold tracking-wide">{SUPPORT.phoneDisplay}</span>
@@ -119,9 +119,12 @@ export function HelpCallButton() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+        aria-expanded={open}
+        aria-label={T.button}
+        className="flex h-12 w-12 items-center justify-center gap-2 rounded-full bg-[#7000FF] text-sm sm:h-auto sm:w-auto sm:px-5 sm:py-3 font-semibold text-white shadow-lg hover:bg-[#5B00D6] focus:outline-none focus:ring-2 focus:ring-[#7000FF] focus:ring-offset-2"
       >
-        <Headphones className="h-5 w-5" />{T.button}
+        <Headphones className="h-5 w-5" aria-hidden />
+        <span className="hidden sm:inline">{T.button}</span>
       </button>
     </div>
   );

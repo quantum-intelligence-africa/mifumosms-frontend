@@ -113,8 +113,8 @@ export const SMSVerificationCode: React.FC<SMSVerificationCodeProps> = ({
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader className="text-center">
-        <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <Phone className="w-8 h-8 text-blue-600" />
+        <div className="w-16 h-16 bg-[#F5EEFF] rounded-full flex items-center justify-center mx-auto mb-4">
+          <Phone className="w-8 h-8 text-[#7000FF]" />
         </div>
         <CardTitle className="text-xl font-bold text-gray-900">
           {t("auth.sms_verification.title")}
@@ -141,7 +141,7 @@ export const SMSVerificationCode: React.FC<SMSVerificationCodeProps> = ({
               placeholder={t("auth.common.enter_6digit_code")}
               value={code}
               onChange={handleCodeChange}
-              className="h-12 text-center text-lg font-mono tracking-widest border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+              className="h-12 text-center text-lg font-mono tracking-widest border-2 border-gray-200 focus:border-[#7000FF] focus:ring-2 focus:ring-[#7000FF]"
               maxLength={6}
               disabled={isLoading || isLocked}
             />
@@ -170,7 +170,7 @@ export const SMSVerificationCode: React.FC<SMSVerificationCodeProps> = ({
 
           <Button
             type="submit"
-            className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+            className="w-full h-12 bg-[#7000FF] hover:bg-[#5B00D6] text-white font-semibold"
             disabled={code.length < 4 || isLoading || isLocked}
           >
             {isLoading ? (

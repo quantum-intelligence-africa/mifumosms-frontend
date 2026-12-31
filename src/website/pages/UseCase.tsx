@@ -3,7 +3,7 @@ import { ButtonLink, H2, Section, SitePage, Tag } from "../Layout";
 import { Reveal } from "../Reveal";
 import { useSiteLang } from "../i18n";
 import { useUseCase } from "./useCases";
-import { Faqs } from "./Home";
+import { Faqs } from "../CommonSections";
 
 /**
  * One industry use-case page, rendered from the `useCases` config. Transport has
@@ -27,10 +27,10 @@ export default function UseCase() {
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-14 pt-12 sm:px-6 lg:grid-cols-2 lg:items-center lg:pb-20 lg:pt-16">
           <div>
             <Tag>{uc.industry}</Tag>
-            <h1 id="usecase-title" className="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0B1B3F] sm:text-5xl">
+            <h1 id="usecase-title" className="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-[#08134B] sm:text-5xl">
               {uc.title}
             </h1>
-            <p className="mt-5 text-lg leading-relaxed text-[#4B5565]">{uc.intro}.</p>
+            <p className="mt-5 text-lg leading-relaxed text-[#475569]">{uc.intro}.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ButtonLink to={demoLink}>{tr("Book a demo", "Omba onyesho")}</ButtonLink>
               <ButtonLink to="/products/call-center" variant="secondary">
@@ -39,7 +39,7 @@ export default function UseCase() {
             </div>
           </div>
           <div className="flex aspect-[3/2] items-center justify-center rounded-3xl bg-[#EEF3FB]">
-            <Icon className="h-24 w-24 text-[#0A5CDB]" aria-hidden strokeWidth={1.5} />
+            <Icon className="h-24 w-24 text-[#7000FF]" aria-hidden strokeWidth={1.5} />
           </div>
         </div>
       </section>
@@ -51,9 +51,9 @@ export default function UseCase() {
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {uc.needs.map(({ icon: NeedIcon, title, body }, i) => (
             <Reveal key={title} delay={i * 80}>
-              <div className="h-full rounded-2xl border border-[#E3E7EE] bg-white p-6">
-                <h3 className="text-xl font-semibold text-[#0B1B3F]">{title}</h3>
-                <p className="mt-2 leading-relaxed text-[#4B5565]">{body}</p>
+              <div className="h-full rounded-2xl border border-[#E2E8F0] bg-white p-6">
+                <h3 className="text-xl font-semibold text-[#08134B]">{title}</h3>
+                <p className="mt-2 leading-relaxed text-[#475569]">{body}</p>
               </div>
             </Reveal>
           ))}
@@ -62,7 +62,7 @@ export default function UseCase() {
 
       <Section labelledBy="usecase-cta-title">
         <Reveal>
-          <div className="rounded-3xl border border-[#E3E7EE] bg-[#F5F6F8] px-6 py-12 text-center sm:px-12">
+          <div className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFF] px-6 py-12 text-center sm:px-12">
             <H2 id="usecase-cta-title">{uc.ctaTitle}</H2>
             <div className="mt-8 flex justify-center">
               <ButtonLink to={demoLink}>{tr("Book a demo", "Omba onyesho")}</ButtonLink>

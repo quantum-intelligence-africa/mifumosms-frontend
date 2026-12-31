@@ -1,85 +1,118 @@
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Section, focusRing } from "./Layout";
-import { Reveal } from "./Reveal";
+import { focusRing } from "./Layout";
 import { useSiteLang } from "./i18n";
 
 /**
- * Partners we provide our solutions to — a single bordered logo grid (like a
- * wall of clients) with every business we power, ending with a "Your business
- * next" call-to-action cell. Logos show their colour and lift on hover.
+ * "Trusted by growing businesses": one row of the businesses SENDA really
+ * serves. Only add a business here once it has agreed to be shown.
+ *
+ * To change the row, edit PARTNERS below: name, logo file (in
+ * public/website/partners/), website, optional alt text and display order.
  */
-type Logo = { name: string; src: string; href: string; /** app-icon style: rounded tile */ icon?: boolean };
+export type Partner = {
+  name: string;
+  logo: string;
+  url: string;
+  /** Text read by screen readers; defaults to the name. */
+  alt?: string;
+  /** Lower numbers show first. */
+  order: number;
+  /** App-icon style logo: shown as a rounded tile. */
+  icon?: boolean;
+};
 
-const PARTNERS: Logo[] = [
-  { name: "Swahilies", src: "/website/partners/swahilies.png", href: "https://www.swahilies.com/" },
-  { name: "Ijuka Luxury Coach", src: "/website/partners/ijuka.png", href: "https://ijukaluxury.co.tz/" },
-  { name: "Harvest Point", src: "/website/partners/harvestpoint.png", href: "https://harvestpoint.co.tz/" },
-  { name: "Magige Lens", src: "/website/partners/magigelens.png", href: "https://magigelens.co.tz/" },
-  { name: "TangaYetu", src: "/website/partners/tangayetu.png", href: "https://tz.linkedin.com/company/tangayetu/" },
-  { name: "Swahilies Pepea", src: "/website/partners/swahilies-pepea.png", href: "https://play.google.com/store/apps/details?id=com.swahiliespepea.app", icon: true },
-  { name: "Kuza", src: "/website/partners/kuza.png", href: "https://play.google.com/store/apps/details?id=com.kuza.com", icon: true },
-  { name: "Kinara Copilot", src: "/website/partners/kinara.svg", href: "http://kinaracopilot.com/", icon: true },
-  { name: "Ankara MFI", src: "/website/partners/ankara.png", href: "https://play.google.com/store/apps/details?id=com.ankaraapp.com", icon: true },
+export const PARTNERS: Partner[] = [
+  { order: 1, name: "Swahilies", logo: "/website/partners/swahilies.png", url: "https://www.swahilies.com/" },
+  { order: 2, name: "Ijuka Luxury Coach", logo: "/website/partners/ijuka.png", url: "https://ijukaluxury.co.tz/" },
+  { order: 3, name: "Harvest Point", logo: "/website/partners/harvestpoint.png", url: "https://harvestpoint.co.tz/" },
+  { order: 4, name: "Magige Lens", logo: "/website/partners/magigelens.png", url: "https://magigelens.co.tz/" },
+  { order: 5, name: "TangaYetu", logo: "/website/partners/tangayetu.png", url: "https://tz.linkedin.com/company/tangayetu/" },
+  { order: 6, name: "Swahilies Pepea", logo: "/website/partners/swahilies-pepea.png", url: "https://play.google.com/store/apps/details?id=com.swahiliespepea.app", icon: true },
+  { order: 7, name: "Kuza", logo: "/website/partners/kuza.png", url: "https://play.google.com/store/apps/details?id=com.kuza.com", icon: true },
+  { order: 8, name: "Kinara Copilot", logo: "/website/partners/kinara.svg", url: "http://kinaracopilot.com/", icon: true },
+  { order: 9, name: "Ankara MFI", logo: "/website/partners/ankara.png", url: "https://play.google.com/store/apps/details?id=com.ankaraapp.com", icon: true },
 ];
 
-const CELL = "flex items-center justify-center border-b border-r border-[#E7EAF0] p-6 sm:p-8";
-
-function LogoCell({ logo }: { logo: Logo }) {
+function PartnerLogo({ p, hidden }: { p: Partner; hidden?: boolean }) {
   return (
-    <li>
+    <li className="flex flex-shrink-0 items-center px-7 sm:px-10" aria-hidden={hidden || undefined}>
       <a
-        href={logo.href}
+        href={p.url}
         target="_blank"
         rel="noreferrer"
-        aria-label={logo.name}
-        className={cn(CELL, "group h-28 transition sm:h-32", focusRing)}
+        tabIndex={hidden ? -1 : undefined}
+        className={cn("group flex h-16 items-center justify-center rounded-lg", focusRing)}
       >
         <img
-          src={logo.src}
-          alt={logo.name}
-          className={cn(
-            "w-auto object-contain transition duration-300 group-hover:scale-105",
-            logo.icon ? "max-h-16 rounded-2xl shadow-sm ring-1 ring-black/5 sm:max-h-20" : "max-h-14 max-w-[80%] sm:max-h-16",
-          )}
-          loading="lazy"
+          src={p.logo}
+          alt={hidden ? "" : (p.alt ?? p.name)}
+          decoding="async"
           draggable={false}
+          className={cn(
+            "w-auto object-contain transition duration-300 group-hover:scale-105 motion-reduce:transition-none",
+            p.icon ? "h-14 rounded-2xl shadow-sm ring-1 ring-black/5" : "h-14 max-w-[170px] mix-blend-multiply",
+          )}
         />
       </a>
     </li>
   );
 }
 
-export function Partners() {
+export function Partners({ partners = PARTNERS }: { partners?: Partner[] }) {
   const { tr } = useSiteLang();
+  const list = [...partners].sort((a, b) => a.order - b.order);
+  if (list.length === 0) return null;
+  // The row is laid out twice and slides left by exactly one copy, so it loops with no jump.
   return (
-    <Section grey labelledBy="partners-title">
-      <Reveal>
-        <h2 id="partners-title" className="text-center text-xl font-bold tracking-tight text-[#0B1B3F] sm:text-2xl">
-          {tr("Businesses we power", "Biashara tunazohudumia")}
+    <section aria-labelledby="partners-title" className="bg-[#F8FAFF]">
+      <style>{`
+        @keyframes senda-partners-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .senda-partners-track { animation: senda-partners-slide 38s linear infinite; }
+        .senda-partners:hover .senda-partners-track, .senda-partners:focus-within .senda-partners-track { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .senda-partners-track { animation: none; } .senda-partners { overflow-x: auto; } }
+      `}</style>
+      <div className="mx-auto flex max-w-[1320px] flex-col gap-4 px-5 py-6 sm:px-8 lg:flex-row lg:items-center lg:gap-8">
+        <h2 id="partners-title" className="flex-shrink-0 text-center text-base font-medium text-[#08134B] lg:text-left">
+          {tr("Trusted by growing businesses", "Inaaminiwa na biashara zinazokua")}
         </h2>
-      </Reveal>
-      <Reveal delay={80}>
-        <div className="mt-8 overflow-hidden rounded-3xl border-l border-t border-[#E7EAF0] bg-white">
-          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-            {PARTNERS.map((p) => (
-              <LogoCell key={p.name} logo={p} />
-            ))}
-            <li>
-              <Link
-                to="/book-demo?source=partners"
-                className={cn(CELL, "group h-28 bg-[#F6F8FD] transition hover:bg-[#EEF3FF] sm:h-32", focusRing)}
+        {/* Phones: a tidy grid of equal tiles. Wider screens: the sliding row. */}
+        <ul className="grid grid-cols-3 gap-2 sm:hidden">
+          {list.map((p) => (
+            <li key={p.name}>
+              <a
+                href={p.url}
+                target="_blank"
+                rel="noreferrer"
+                className={cn("flex h-16 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white px-3", focusRing)}
               >
-                <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#0B1B3F]">
-                  {tr("Your business next", "Biashara yako inafuata")}
-                  <ArrowRight className="h-4 w-4 text-[#0A5CDB] transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </span>
-              </Link>
+                <img
+                  src={p.logo}
+                  alt={p.alt ?? p.name}
+                  decoding="async"
+                  draggable={false}
+                  className={cn("max-w-full object-contain", p.icon ? "h-10 w-10 rounded-xl" : "max-h-10")}
+                />
+              </a>
             </li>
+          ))}
+        </ul>
+        <div
+          className="senda-partners hidden min-w-0 flex-1 overflow-hidden sm:block"
+          style={{
+            maskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)",
+            WebkitMaskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)",
+          }}
+        >
+          <ul className="senda-partners-track flex w-max items-center">
+            {list.map((p) => (
+              <PartnerLogo key={p.name} p={p} />
+            ))}
+            {list.map((p) => (
+              <PartnerLogo key={p.name + "-copy"} p={p} hidden />
+            ))}
           </ul>
         </div>
-      </Reveal>
-    </Section>
+      </div>
+    </section>
   );
 }

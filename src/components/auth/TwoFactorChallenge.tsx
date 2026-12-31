@@ -93,7 +93,7 @@ export function TwoFactorChallenge({ challenge, invitationToken, onVerified, onB
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4 sm:p-6">
       <form onSubmit={verify} className="w-full max-w-md space-y-5 rounded-xl bg-white p-6 shadow sm:p-8" noValidate>
         <div className="flex flex-col items-center gap-2 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600"><MailCheck className="h-6 w-6" /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5EEFF] text-[#7000FF]"><MailCheck className="h-6 w-6" /></span>
           <h1 className="text-2xl font-bold text-gray-900">{t("tf.title")}</h1>
           <p className="text-sm text-gray-600">{t("tf.sent", { email: challenge.maskedEmail })}</p>
         </div>
@@ -133,7 +133,7 @@ export function TwoFactorChallenge({ challenge, invitationToken, onVerified, onB
             type="button"
             onClick={() => void resend()}
             disabled={cooldown > 0 || !!busy || done}
-            className="font-medium text-blue-600 underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline"
+            className="font-medium text-[#7000FF] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline"
           >
             {busy === "resend" ? t("tf.resending") : cooldown > 0 ? t("tf.resend_in", { seconds: cooldown }) : t("tf.resend")}
           </button>

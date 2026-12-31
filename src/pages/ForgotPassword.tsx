@@ -235,9 +235,9 @@ const ForgotPassword = () => {
                 required
                 className={authInputClass}
               />
-              <div className="space-y-1 text-xs text-[#4B5565]">
+              <div className="space-y-1 text-xs text-[#475569]">
                 <p>{t("auth.forgot_password.phone_hint")}</p>
-                <p className="font-medium text-[#0A5CDB]">{t("auth.forgot_password.phone_formats_hint")}</p>
+                <p className="font-medium text-[#7000FF]">{t("auth.forgot_password.phone_formats_hint")}</p>
               </div>
             </div>
 
@@ -293,12 +293,12 @@ const ForgotPassword = () => {
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#4B5565] ${focusRing}`}
+                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#475569] ${focusRing}`}
                 >
                   {showNewPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
-              <p className="text-xs text-[#4B5565]">{t("auth.forgot_password.password_min_length_hint")}</p>
+              <p className="text-xs text-[#475569]">{t("auth.forgot_password.password_min_length_hint")}</p>
             </div>
 
             <div className="space-y-1.5">
@@ -316,7 +316,7 @@ const ForgotPassword = () => {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#4B5565] ${focusRing}`}
+                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#475569] ${focusRing}`}
                 >
                   {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
@@ -367,13 +367,13 @@ const ForgotPassword = () => {
   const getStepIcon = () => {
     switch (step) {
       case 'phone':
-        return <Phone className="w-8 h-8 text-blue-600" />;
+        return <Phone className="w-8 h-8 text-[#7000FF]" />;
       case 'verification':
-        return <MessageSquare className="w-8 h-8 text-blue-600" />;
+        return <MessageSquare className="w-8 h-8 text-[#7000FF]" />;
       case 'reset':
         return <CheckCircle className="w-8 h-8 text-green-600" />;
       default:
-        return <Phone className="w-8 h-8 text-blue-600" />;
+        return <Phone className="w-8 h-8 text-[#7000FF]" />;
     }
   };
 
@@ -400,15 +400,15 @@ const ForgotPassword = () => {
 
   const aside = (
     <div>
-      <h2 className="max-w-md text-3xl font-extrabold leading-tight tracking-tight text-[#0B1B3F] xl:text-4xl">
+      <h2 className="max-w-md text-3xl font-extrabold leading-tight tracking-tight text-[#08134B] xl:text-4xl">
         {step === 'phone' && t("auth.forgot_password.side_panel_phone_title")}
         {step === 'verification' && t("auth.forgot_password.side_panel_verification_title")}
         {step === 'reset' && t("auth.forgot_password.side_panel_reset_title")}
       </h2>
       <ul className="mt-8 space-y-4">
         {asideBullets[step].map((item) => (
-          <li key={item} className="flex items-start gap-3 text-[15px] leading-relaxed text-[#4B5565]">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#0A5CDB] text-white">
+          <li key={item} className="flex items-start gap-3 text-[15px] leading-relaxed text-[#475569]">
+            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#7000FF] text-white">
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span>{item}</span>
@@ -422,7 +422,7 @@ const ForgotPassword = () => {
     <AuthShell title={getStepTitle()} subtitle={getStepDescription()} aside={aside}>
       {renderStep()}
 
-      <p className="mt-6 border-t border-[#E3E7EE] pt-5 text-center text-sm text-[#4B5565]">
+      <p className="mt-6 border-t border-[#E2E8F0] pt-5 text-center text-sm text-[#475569]">
         {t("auth.common.remember_your_password")}{" "}
         <Link to="/login" className={authLinkClass}>
           {t("auth.common.sign_in")}

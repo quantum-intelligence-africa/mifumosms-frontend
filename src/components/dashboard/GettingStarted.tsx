@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowRight,
   ArrowLeft,
   Check,
   Hash,
@@ -327,7 +326,6 @@ export function GettingStarted({
                 className="h-9 px-4 rounded-xl text-[12.5px] font-semibold shadow-sm"
               >
                 {t("common.continue")}
-                <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             ) : currentStep.key === "sender_id_requested" ? (
               <Button
@@ -335,7 +333,6 @@ export function GettingStarted({
                 className="h-9 px-4 rounded-xl text-[12.5px] font-semibold shadow-md"
               >
                 {t("dashboard.getting_started.request_sender_id_button")}
-                <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             ) : (
               <span className="text-[12.5px] font-semibold text-foreground/50 px-2">{t("dashboard.getting_started.all_set_short")}</span>
@@ -443,7 +440,6 @@ function ContactsBody({
               {t("dashboard.getting_started.import_from_phone_desc")}
             </p>
           </div>
-          <ArrowRight className="w-4 h-4 text-foreground/40 flex-shrink-0" />
         </button>
       ) : (
         <button
@@ -458,7 +454,6 @@ function ContactsBody({
               {t("dashboard.getting_started.add_manually_desc")}
             </p>
           </div>
-          <ArrowRight className="w-4 h-4 text-foreground/40 flex-shrink-0" />
         </button>
       )}
 

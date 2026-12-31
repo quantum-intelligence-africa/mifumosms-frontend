@@ -7,8 +7,8 @@ import { ButtonLink, H2, Section, SitePage, Tag, focusRing } from "../Layout";
 import { SUPPORT, fmtTZS, useContent, type Plan } from "../content";
 import { useSiteLang } from "../i18n";
 import { Reveal } from "../Reveal";
-import { SmsCalculator, TierCards } from "./BulkSms";
-import { Faqs } from "./Home";
+import { SmsCalculator, TierCards } from "../PriceBlocks";
+import { Faqs } from "../CommonSections";
 
 type TabKey = "sms" | "whatsapp" | "calls";
 
@@ -89,19 +89,19 @@ function CallCenterPlans() {
     <>
       {/* The one-time fee comes first: it applies to every package below. */}
       <Reveal className="mb-8">
-        <div className="grid gap-6 rounded-2xl border border-[#E3E7EE] bg-[#F5F6F8] p-6 md:grid-cols-[1fr_1.4fr] md:items-center">
+        <div className="grid gap-6 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFF] p-6 md:grid-cols-[1fr_1.4fr] md:items-center">
           <div>
-            <h3 className="flex items-center gap-2 text-lg font-semibold text-[#0B1B3F]">
-              <Rocket className="h-5 w-5 text-[#0A5CDB]" aria-hidden /> {tr("One-time onboarding fee", "Ada ya kuanza (mara moja)")}
+            <h3 className="flex items-center gap-2 text-lg font-semibold text-[#08134B]">
+              <Rocket className="h-5 w-5 text-[#7000FF]" aria-hidden /> {tr("One-time onboarding fee", "Ada ya kuanza (mara moja)")}
             </h3>
-            <p className="mt-1 text-2xl font-bold text-[#0B1B3F]">
+            <p className="mt-1 text-2xl font-bold text-[#08134B]">
               {ONBOARDING_FEE.amount !== null ? fmtTZS(ONBOARDING_FEE.amount) : tr("Amount to be confirmed", "Kiasi kitathibitishwa")}
             </p>
           </div>
-          <ul className="grid gap-2 text-sm text-[#3F4A5A] sm:grid-cols-3">
+          <ul className="grid gap-2 text-sm text-[#475569] sm:grid-cols-3">
             {ONBOARDING_FEE.covers.map((c) => (
               <li key={c} className="flex gap-2 rounded-xl bg-white p-3">
-                <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
+                <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#7000FF]" aria-hidden />
                 {c}
               </li>
             ))}
@@ -115,7 +115,7 @@ function CallCenterPlans() {
               <div
                 className={cn(
                   "relative flex w-full flex-col rounded-2xl border bg-white p-5",
-                  p.recommended ? "border-2 border-[#0A5CDB] shadow-lg shadow-[#0A5CDB]/10" : "border-[#E3E7EE]",
+                  p.recommended ? "border-2 border-[#7000FF] shadow-lg shadow-[#7000FF]/10" : "border-[#E2E8F0]",
                 )}
               >
                 {p.recommended && (
@@ -123,35 +123,35 @@ function CallCenterPlans() {
                     <Tag>{tr("Recommended", "Inapendekezwa")}</Tag>
                   </span>
                 )}
-                <h3 className="text-xl font-bold text-[#0B1B3F]">{p.name}</h3>
+                <h3 className="text-xl font-bold text-[#08134B]">{p.name}</h3>
                 <div className="mt-4 min-h-[56px]">
                   {p.price !== null ? (
                     <>
-                      <p className="text-2xl font-bold tabular-nums text-[#0B1B3F]">{fmtTZS(p.price)}</p>
-                      <p className="text-xs text-[#5B6575]">{tr("per month, billed monthly", "kwa mwezi, hulipwa kila mwezi")}</p>
+                      <p className="text-2xl font-bold tabular-nums text-[#08134B]">{fmtTZS(p.price)}</p>
+                      <p className="text-xs text-[#475569]">{tr("per month, billed monthly", "kwa mwezi, hulipwa kila mwezi")}</p>
                     </>
                   ) : p.pending ? (
                     <>
-                      <p className="text-lg font-bold text-[#0B1B3F]">{tr("Price coming soon", "Bei itatangazwa hivi karibuni")}</p>
+                      <p className="text-lg font-bold text-[#08134B]">{tr("Price coming soon", "Bei itatangazwa hivi karibuni")}</p>
                       <Tag tone="amber">{tr("To be confirmed", "Itathibitishwa")}</Tag>
                     </>
                   ) : (
-                    <p className="text-lg font-bold text-[#0B1B3F]">{tr("Quoted for you", "Bei maalum kwako")}</p>
+                    <p className="text-lg font-bold text-[#08134B]">{tr("Quoted for you", "Bei maalum kwako")}</p>
                   )}
                 </div>
-                <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-[#0B1B3F]">
-                  <Users className="h-4 w-4 text-[#0A5CDB]" aria-hidden /> {p.agents}
+                <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-[#08134B]">
+                  <Users className="h-4 w-4 text-[#7000FF]" aria-hidden /> {p.agents}
                 </p>
-                <ul className="mt-3 flex-1 space-y-2 text-sm text-[#3F4A5A]">
+                <ul className="mt-3 flex-1 space-y-2 text-sm text-[#475569]">
                   {p.features.map((f) => (
                     <li key={f} className="flex gap-2">
-                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#0A5CDB]" aria-hidden />
+                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#7000FF]" aria-hidden />
                       {f}
                     </li>
                   ))}
                 </ul>
-                <p className="mt-4 flex items-center gap-2 border-t border-[#EEF0F4] pt-3 text-xs text-[#4B5565]">
-                  <Headphones className="h-3.5 w-3.5 text-[#0A5CDB]" aria-hidden /> {p.support}
+                <p className="mt-4 flex items-center gap-2 border-t border-[#EEF0F4] pt-3 text-xs text-[#475569]">
+                  <Headphones className="h-3.5 w-3.5 text-[#7000FF]" aria-hidden /> {p.support}
                 </p>
                 <ButtonLink
                   to={`/book-demo?plan=${p.key}&source=pricing`}
@@ -221,13 +221,13 @@ export default function Pricing() {
     <SitePage title={tr("Pricing — SENDA", "Bei — SENDA")}>
       <section className="bg-white" aria-labelledby="pricing-title">
         <div className="mx-auto max-w-6xl px-4 pb-6 pt-14 sm:px-6 lg:pt-16">
-          <h1 id="pricing-title" className="text-4xl font-extrabold tracking-tight text-[#0B1B3F] sm:text-5xl">
+          <h1 id="pricing-title" className="text-4xl font-extrabold tracking-tight text-[#08134B] sm:text-5xl">
             {tr("Simple prices in Tanzanian shillings", "Bei rahisi kwa shilingi za Kitanzania")}
           </h1>
           <div
             role="tablist"
             aria-label={tr("Product pricing", "Bei za huduma")}
-            className="mt-8 inline-flex flex-wrap rounded-full border border-[#E3E7EE] bg-white p-1 shadow-sm"
+            className="mt-8 inline-flex flex-wrap rounded-full border border-[#E2E8F0] bg-white p-1 shadow-sm"
           >
             {tabs.map(({ key, label, icon: Icon }) => (
               <button
@@ -241,7 +241,7 @@ export default function Pricing() {
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-semibold transition-colors sm:px-5",
                   focusRing,
-                  tab === key ? "bg-[#0B1B3F] text-white" : "text-[#3F4A5A] hover:bg-[#F1F4F9]",
+                  tab === key ? "bg-[#08134B] text-white" : "text-[#475569] hover:bg-[#F1F4F9]",
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden /> {label}
@@ -255,7 +255,7 @@ export default function Pricing() {
         <div id="pricing-panel" role="tabpanel" aria-labelledby={`ptab-${tab}`}>
           {tab === "sms" && (
             <>
-              <p className="mb-8 text-[#4B5565]">
+              <p className="mb-8 text-[#475569]">
                 {tr(
                   "Buy SMS credits when you need them. No contract, no setup fee, minimum purchase 1,000 SMS.",
                   "Nunua salio la SMS unapohitaji. Hakuna mkataba wala ada ya kuanzisha, kiwango cha chini ni SMS 1,000.",
@@ -269,7 +269,7 @@ export default function Pricing() {
           )}
           {tab === "whatsapp" && (
             <>
-              <p className="mb-8 text-[#4B5565]">
+              <p className="mb-8 text-[#475569]">
                 {tr(
                   "Pay as you go per message sent. Volume discounts apply automatically. Prices exclude VAT.",
                   "Lipa kwa kila ujumbe unaotumwa. Punguzo la kiasi linatumika kiotomatiki. Bei hazijumuishi VAT.",
@@ -289,9 +289,9 @@ export default function Pricing() {
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {supportCards.map((c, i) => (
             <Reveal key={c.title} delay={i * 80}>
-              <div className="h-full rounded-2xl border border-[#E3E7EE] bg-white p-6">
-                <h3 className="text-lg font-semibold text-[#0B1B3F]">{c.title}</h3>
-                <p className="mt-2 leading-relaxed text-[#4B5565]">{c.body}</p>
+              <div className="h-full rounded-2xl border border-[#E2E8F0] bg-white p-6">
+                <h3 className="text-lg font-semibold text-[#08134B]">{c.title}</h3>
+                <p className="mt-2 leading-relaxed text-[#475569]">{c.body}</p>
               </div>
             </Reveal>
           ))}
@@ -303,7 +303,7 @@ export default function Pricing() {
             target="_blank"
             rel="noreferrer"
             className={cn(
-              "inline-flex items-center justify-center gap-2 rounded-xl border border-[#0A5CDB] bg-white px-5 py-3 text-[15px] font-semibold text-[#0A5CDB] hover:bg-[#EFF4FF]",
+              "inline-flex items-center justify-center gap-2 rounded-xl border border-[#7000FF] bg-white px-5 py-3 text-[15px] font-semibold text-[#7000FF] hover:bg-[#F5EEFF]",
               focusRing,
             )}
           >

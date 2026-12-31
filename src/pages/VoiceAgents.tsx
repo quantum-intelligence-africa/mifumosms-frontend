@@ -3,7 +3,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
 import {
   Mic, Plus, Phone, GitBranch, PhoneCall, FileAudio, Settings2,
-  CheckCircle2, ArrowRight,
+  CheckCircle2, 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -310,7 +310,6 @@ export default function VoiceAgents() {
                           className="w-full h-9 text-[13px] font-medium gap-2"
                         >
                           {isSubmitting ? t("voice.copilots.submitting") : t("voice.copilots.request_access")}
-                          <ArrowRight className="w-3.5 h-3.5 ml-auto" strokeWidth={2} />
                         </Button>
                       </form>
                     </>

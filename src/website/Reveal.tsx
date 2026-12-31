@@ -8,11 +8,15 @@ import { cn } from "@/lib/utils";
  */
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  // Already visible when rendered at build time (so the static page shows its content without any
+  // script) and on the first mount over that static page (so nothing fades out and back in).
+  const [shown, setShown] = useState(
+    () => typeof window === "undefined" || (window as { __SENDA_PRERENDERED?: boolean }).__SENDA_PRERENDERED === true,
+  );
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || shown) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduce || typeof IntersectionObserver === "undefined") {
       setShown(true);

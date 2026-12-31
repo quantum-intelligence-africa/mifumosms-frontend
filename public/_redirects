@@ -5,4 +5,4 @@
 # it is the manifest for the current set of hashed chunks.
 
 # Handle all routes by serving index.html (static files are served automatically if they exist)
-/*    /index.html   200
+/*    /app.html   200
