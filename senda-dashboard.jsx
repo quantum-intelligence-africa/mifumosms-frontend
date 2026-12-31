@@ -19036,6 +19036,135 @@ function VoiceAsrTab() {
   );
 }
 
+// Voice Test (SENDA staff): hear SENDA's own Swahili voices and pick one. Lists the voices the voice server has, then
+// speaks a sentence in the chosen one. The key goes only to the SENDA server, which forwards it; nothing is saved there.
+function VoiceTtsTab() {
+  const DEFAULT_TEXT = 'Karibu SENDA. Asante kwa kupiga simu. Tafadhali subiri kidogo, mhudumu wetu atakuhudumia hivi punde.';
+  const [url, setUrl] = useState(() => { try { return localStorage.getItem('senda_tts_test_url') || ''; } catch { return ''; } });
+  const [key, setKey] = useState('');
+  const [voices, setVoices] = useState([]);
+  const [voice, setVoice] = useState('');
+  const [text, setText] = useState(DEFAULT_TEXT);
+  const [busy, setBusy] = useState('');       // '' | 'voices' | 'speak'
+  const [error, setError] = useState('');
+  const [clips, setClips] = useState([]);     // newest first: { id, voiceLabel, text, src, seconds }
+  const clipsRef = useRef([]);
+  useEffect(() => { clipsRef.current = clips; }, [clips]);
+  useEffect(() => () => { clipsRef.current.forEach(c => URL.revokeObjectURL(c.src)); }, []);
+
+  const post = (body) => {
+    const token = getToken();
+    return fetch(`${VOICE_BASE_URL}/voice/admin/tts-test/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ url: url.trim(), key: key.trim(), ...body }),
+      credentials: 'include',
+    });
+  };
+
+  const loadVoices = async () => {
+    setBusy('voices'); setError('');
+    try {
+      const res = await post({});
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(body?.detail || `Request failed (${res.status}).`); return; }
+      setVoices(body.voices || []);
+      setVoice(v => (body.voices || []).some(x => x.id === v) ? v : (body.default || body.voices?.[0]?.id || ''));
+      try { localStorage.setItem('senda_tts_test_url', url.trim()); } catch {}
+      if (!(body.voices || []).length) setError('The voice server has no voices installed.');
+    } catch {
+      setError('Could not reach the server.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const speak = async () => {
+    setBusy('speak'); setError('');
+    try {
+      const res = await post({ text: text.trim(), voice });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(body?.detail || `Request failed (${res.status}).`);
+        return;
+      }
+      const blob = await res.blob();
+      const label = voices.find(v => v.id === voice)?.label || voice;
+      setClips(prev => [{ id: Date.now(), voiceLabel: label, text: text.trim(), src: URL.createObjectURL(blob), seconds: res.headers.get('X-Seconds') }, ...prev].slice(0, 8));
+    } catch {
+      setError('Could not reach the server.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const lbl = { display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' };
+  return (
+    <div style={{ maxWidth: 820 }}>
+      <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 4px', color: 'var(--text)' }}>SENDA voices — listen and choose</h2>
+      <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 16px' }}>
+        Paste the voice server URL and key, load the voices, then pick one and listen to any sentence in it. Each sentence takes
+        about a minute to generate on the current server. Earlier clips stay below so you can compare voices side by side.
+      </p>
+
+      <div className="senda-card" style={{ padding: 18, display: 'grid', gap: 14 }}>
+        <label style={lbl}>
+          Voice server URL
+          <input className="senda-input" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://…/tts-api" />
+        </label>
+        <label style={lbl}>
+          API key (X-API-Key)
+          <input className="senda-input" type="password" value={key} onChange={e => setKey(e.target.value)} placeholder="paste the voice server key" autoComplete="off" />
+        </label>
+        <div>
+          <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{ border: '1px solid var(--line)' }}
+                  disabled={!!busy || !url.trim()} onClick={loadVoices}>
+            {busy === 'voices' ? 'Loading…' : voices.length ? 'Reload voices' : 'Load voices'}
+          </button>
+        </div>
+
+        {voices.length > 0 && (
+          <>
+            <div style={lbl}>
+              Voice
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {voices.map(v => (
+                  <button key={v.id} type="button" onClick={() => setVoice(v.id)} disabled={!!busy}
+                          style={{ padding: '8px 14px', borderRadius: 99, fontSize: 13, fontWeight: 600, cursor: busy ? 'default' : 'pointer',
+                                   border: `1px solid ${voice === v.id ? '#2563eb' : 'var(--line)'}`,
+                                   background: voice === v.id ? '#dbeafe' : 'transparent', color: voice === v.id ? '#1d4ed8' : 'var(--text)' }}>
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label style={lbl}>
+              Sentence to speak ({text.trim().length}/300)
+              <textarea className="senda-input" rows={3} maxLength={300} value={text} onChange={e => setText(e.target.value)} style={{ resize: 'vertical', fontFamily: 'inherit' }} />
+            </label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <button type="button" className="senda-btn senda-btn-sm" disabled={!!busy || !voice || !text.trim()} onClick={speak}>
+                <Sparkles style={{ width: 15, height: 15 }} />{busy === 'speak' ? 'Generating… (about a minute)' : 'Listen'}
+              </button>
+              {busy === 'speak' && <span style={{ fontSize: 12, color: 'var(--muted)' }}>Keep this tab open.</span>}
+            </div>
+          </>
+        )}
+
+        {error && <div style={{ color: '#dc2626', fontSize: 13 }}>{error}</div>}
+
+        {clips.map(c => (
+          <div key={c.id} className="senda-card" style={{ padding: 14, background: 'var(--tint)' }}>
+            <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>{c.voiceLabel}{c.seconds ? <span style={{ fontWeight: 400, color: 'var(--muted)' }}> · generated in {c.seconds}s</span> : null}</div>
+            <div style={{ fontSize: 12.5, color: 'var(--muted)', marginBottom: 8 }}>{c.text}</div>
+            <audio controls src={c.src} style={{ width: '100%' }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // Caller Names (SENDA staff): backfill contact names for numbers already in an organization's call history. The live
 // lookup+save only runs on NEW calls, so old call history shows bare numbers until a backfill fills them. Pick an
 // organization, start a run, and watch it progress; the work runs in the background on the voice service.
@@ -26084,6 +26213,7 @@ const NAV_GROUPS = [
     ]},
     { label: 'Analytics', items: [
       { id:'voiceasr',       Icon:Sparkles,    label:'ASR Test'         },
+      { id:'voicetts',       Icon:Sparkles,    label:'Voice Test'       },
       { id:'voicehealth',    Icon:Sparkles,    label:'Call Health'      },
       { id:'voicespeech',    Icon:Sparkles,    label:'Speech Services'  },
       { id:'voiceusage',     Icon:BarChart3,   label:'Voice Usage'      },
@@ -31542,6 +31672,7 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
     voicerecordings: <VoiceRecordingsTab/>,
     callerbackfill: <CallerBackfillTab/>,
     voiceasr:       <VoiceAsrTab/>,
+    voicetts:       <VoiceTtsTab/>,
     voicehealth:    <VoiceCallHealthTab/>,
     voicespeech:    <VoiceSpeechServicesTab/>,
     voiceusage:     <VoiceUsageTab/>,
