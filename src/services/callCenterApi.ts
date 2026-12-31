@@ -569,6 +569,8 @@ export interface PlanInfo {
   max_agents: number | null;
   max_numbers: number | null;
   max_ivr_menus: number | null;
+  /** Missing from servers that don't limit departments yet. */
+  max_departments?: number | null;
   included_minutes: number | null;
   included_outbound_minutes: number | null;
   features: string[];
@@ -588,7 +590,7 @@ export interface PlanStatus {
   plan: PlanInfo | null;
   current_period: { start: string; end: string };
   subscription: { status: string; period_start: string | null; period_end: string | null } | null;
-  usage: { agents: Meter; numbers: Meter; menus: Meter; inbound_minutes: Meter; outbound_minutes: Meter };
+  usage: { agents: Meter; numbers: Meter; menus: Meter; departments?: Meter; inbound_minutes: Meter; outbound_minutes: Meter };
   flags: PlanFlags;
   warnings: string[];
   plans: PlanInfo[];
@@ -636,6 +638,9 @@ export interface PlanQuote {
   action: "new" | "renew" | "upgrade" | "downgrade";
   price: string;
   credit: string;
+  /** What the plan itself costs now, and the annual setup fee added when it is owed; total is both. */
+  plan_total?: string;
+  annual_fee?: string;
   total: string;
   currency: string;
   period_days: number;

@@ -1,8 +1,9 @@
 // Call-center packages: what each includes, which one the organization is on,
-// how much of it is used, and a request button. There is no online payment — a
-// request is activated by SENDA once the payment is confirmed.
+// how much of it is used, and buying, renewing or changing it with mobile money.
+// Minutes, purchases, receipts and alerts live on the Billing & usage page.
 import { appLocale } from "@/utils/appLocale";
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { AlertCircle, AlertTriangle, Check, Clock, FileText, Gift, Loader2, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,6 @@ import { ccKey } from "@/i18n/callCenter";
 import { PageFrame } from "@/components/callcenter/PageFrame";
 import { PlanCheckoutDialog } from "@/components/callcenter/PlanCheckoutDialog";
 import { InvoiceDialog } from "@/components/callcenter/InvoiceDialog";
-import { VoiceUsageCard } from "@/components/callcenter/VoiceUsageCard";
 import {
   callCenterApi, describeError,
   type InvoiceRow, type Meter, type PlanInfo, type PlanRequest, type PlanStatus, type SubscriptionState,
@@ -84,7 +84,8 @@ export default function CallCenterPlans() {
       const price = Number(plan.price ?? 0);
       if (plan.key === paidLive.plan.key) return { label: t("cc.plans.renew"), disabled: false };
       if (price < livePrice) {
-        return { label: t("cc.plans.locked_downgrade", { date: paidLive.period_end ? new Date(paidLive.period_end).toLocaleDateString(appLocale()) : "" }), disabled: true };
+        // The checkout says when it starts, or that it has to wait for the current period to end.
+        return { label: t("cc.plans.switch_down"), disabled: false };
       }
       return { label: t("cc.plans.upgrade"), disabled: false };
     }
@@ -116,7 +117,10 @@ export default function CallCenterPlans() {
           <TrialOrExpiryBanner live={live} t={t} />
 
           <UsageCard status={status} />
-          <VoiceUsageCard />
+          <p className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
+            {t("bill.plans_moved")}
+            <Button size="sm" variant="outline" asChild><Link to="/call-center/billing">{t("bill.open_billing")}</Link></Button>
+          </p>
 
           {!onSubscription && status.plan && (
             <p className="text-sm text-muted-foreground">{t("cc.plans.default_note", { plan: status.plan.name })}</p>
@@ -248,6 +252,7 @@ function planLines(plan: PlanInfo, t: Translate): string[] {
     plan.max_ivr_menus === null ? t("cc.plans.unlimited_menus") : t("cc.plans.menus", { n: fmt(plan.max_ivr_menus) }),
     plan.included_minutes === null ? t("cc.plans.unlimited_minutes") : t("cc.plans.minutes", { n: fmt(plan.included_minutes) }),
   ];
+  if (plan.max_departments) lines.splice(1, 0, t("cc.plans.departments", { n: fmt(plan.max_departments) }));
   if (plan.included_outbound_minutes) lines.push(t("cc.plans.minutes_out", { n: fmt(plan.included_outbound_minutes) }));
   if (plan.feature_flags?.smart_routing) lines.push(t("cc.plans.feat_routing"));
   if (plan.feature_flags?.working_hours) lines.push(t("cc.plans.feat_hours"));
@@ -260,6 +265,7 @@ function UsageCard({ status }: { status: PlanStatus }) {
     [t("cc.plans.use_agents"), status.usage.agents],
     [t("cc.plans.use_numbers"), status.usage.numbers],
     [t("cc.plans.use_menus"), status.usage.menus],
+    ...(status.usage.departments?.limit ? ([[t("cc.plans.use_departments"), status.usage.departments]] as Array<[string, Meter]>) : []),
     [t("cc.plans.use_inbound"), status.usage.inbound_minutes],
     ...(status.usage.outbound_minutes.limit !== null || status.usage.outbound_minutes.used > 0
       ? ([[t("cc.plans.use_outbound"), status.usage.outbound_minutes]] as Array<[string, Meter]>)
