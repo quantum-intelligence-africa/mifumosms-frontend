@@ -55,7 +55,7 @@ export const blEn = {
   "bill.row_locked": "Purchased, locked",
   "bill.row_total": "Total you can use",
   "bill.of": "{{left}} of {{total}}",
-  "bill.no_limit": "No limit",
+  "bill.no_limit": "Not limited",
   "bill.shared_note": "{{n}} of the purchased minutes work for both incoming and outgoing calls, so they appear in both columns.",
   "bill.never_expire": "Included minutes are used first and reset each period. Purchased minutes never expire.",
   "bill.locked_subscription": "{{n}} purchased minutes are locked because your plan has ended. Renew and they unlock at once.",

@@ -3609,6 +3609,7 @@ const CC_LIMIT_FIELDS = [
   ['max_agents',                'Agents'],
   ['max_numbers',               'Business numbers'],
   ['max_ivr_menus',             'IVR menus'],
+  ['max_departments',           'Departments (teams)'],
   ['included_minutes',          'Inbound minutes / period'],
   ['included_outbound_minutes', 'Outbound minutes / period'],
 ];
@@ -3866,7 +3867,7 @@ function CcPlanEditor({ plan, onClose, onSaved, onLogout }) {
   const isNew = !!plan.__new;
   const [f, setF] = useState(() => isNew
     ? { key:'', name:'', tagline:'', price:'', currency:'TZS', billing_cycle:'monthly', is_custom:false, is_popular:false, is_active:true, sort_order:100,
-        max_agents:'', max_numbers:'', max_ivr_menus:'', included_minutes:'', included_outbound_minutes:'', features:'', feature_flags:{} }
+        max_agents:'', max_numbers:'', max_ivr_menus:'', max_departments:'', included_minutes:'', included_outbound_minutes:'', features:'', feature_flags:{} }
     : { ...plan, price: plan.price ?? '', features: (plan.features || []).join('\n'),
         ...Object.fromEntries(CC_LIMIT_FIELDS.map(([k]) => [k, plan[k] ?? ''])) });
   const [busy, setBusy] = useState(false);
@@ -15194,6 +15195,16 @@ function CreditAlertsTab() {
 // ─── Net Profit: SMS, sender IDs and call center on their own, then all together ───────────────
 // Each product is compared only with its own cost. The costs are admin-set rates (what we pay upstream), applied to every month shown. A product with no
 // rate yet shows its revenue but no cost/profit (never a fake 100% margin), and the combined total says its cost is incomplete.
+const CallCenterBilling = React.lazy(() => import('./src/admin/CallCenterBilling.jsx'));
+function CallCenterBillingTab() {
+  const { showToast, onLogout } = React.useContext(AppContext);
+  return (
+    <React.Suspense fallback={<LoadingState label="Loading billing..."/>}>
+      <CallCenterBilling adminFetch={adminFetch} voiceAdminFetch={voiceAdminFetch} getToken={getToken} baseUrl={BASE_URL} TenantPicker={CcTenantPicker} onLogout={onLogout} showToast={showToast}/>
+    </React.Suspense>
+  );
+}
+
 function CallCenterTopUpAdminTab() {
   const { showToast, onLogout } = React.useContext(AppContext);
   const [cfg, setCfg] = useState(null);
@@ -26434,6 +26445,7 @@ const NAV_GROUPS = [
       { id:'voiceproviders', Icon:Phone,       label:'Voice Providers'  },
       { id:'aiproviders',    Icon:Sparkles,    label:'AI Provider'      },
       { id:'callcenterplans', Icon:CreditCard, label:'Call Center Plans' },
+      { id:'ccbilling',      Icon:DollarSign,  label:'Call Center Billing' },
       { id:'cctopups',       Icon:Wallet,      label:'CC Top-ups'       },
     ]},
   ]},
@@ -31858,6 +31870,7 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
     deletionrequests:<DeletionRequestsTab/>,
     demorequests:<DemoRequestsTab/>,
     callcenterplans:<CallCenterPlansTab/>,
+    ccbilling:    <CallCenterBillingTab/>,
     cctopups:     <CallCenterTopUpAdminTab/>,
     comingsoon:   <ComingSoonTab/>,
     mobileapp:    <MobileAppTab/>,

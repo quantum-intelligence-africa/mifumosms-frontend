@@ -56,7 +56,7 @@ export const blSw: Record<keyof typeof blEn, string> = {
   "bill.row_locked": "Zilizonunuliwa, zimefungwa",
   "bill.row_total": "Jumla unayoweza kutumia",
   "bill.of": "{{left}} kati ya {{total}}",
-  "bill.no_limit": "Hakuna kikomo",
+  "bill.no_limit": "Haina kikomo",
   "bill.shared_note": "Dakika {{n}} kati ya zilizonunuliwa zinatumika kwa simu zinazoingia na zinazotoka, hivyo zinaonekana kwenye safu zote mbili.",
   "bill.never_expire": "Dakika za mpango hutumika kwanza na huanza upya kila kipindi. Dakika ulizonunua haziishi muda.",
   "bill.locked_subscription": "Dakika {{n}} ulizonunua zimefungwa kwa sababu mpango wako umeisha. Huisha na zitafunguka mara moja.",

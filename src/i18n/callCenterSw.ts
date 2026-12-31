@@ -891,7 +891,7 @@ export const ccSw: Record<keyof typeof ccEn, string> = {
   "cc.usage.used_of": "Dakika {{used}} kati ya {{limit}} zimetumika",
   "cc.usage.remaining": "Zimebaki dakika {{n}}",
   "cc.usage.held": "Dakika {{n}} zimehifadhiwa kwa simu zinazoendelea",
-  "cc.usage.no_allowance": "Mpango wako haujaweka kiwango cha dakika.",
+  "cc.usage.no_allowance": "Mpango wako hauna kikomo hapa.",
   "cc.usage.active_calls": "Simu {{n}} zinaendelea sasa",
   "cc.usage.notices": "Taarifa",
   "cc.usage.mark_read": "Weka zote kuwa zimesomwa",

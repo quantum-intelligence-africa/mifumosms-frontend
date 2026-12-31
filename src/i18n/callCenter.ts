@@ -911,7 +911,7 @@ export const ccEn = {
   "cc.usage.used_of": "{{used}} of {{limit}} min used",
   "cc.usage.remaining": "{{n}} min left",
   "cc.usage.held": "{{n}} min held for calls in progress",
-  "cc.usage.no_allowance": "No minute allowance is set for your plan.",
+  "cc.usage.no_allowance": "Not limited by your plan.",
   "cc.usage.active_calls": "{{n}} calls in progress now",
   "cc.usage.notices": "Notices",
   "cc.usage.mark_read": "Mark all as read",
