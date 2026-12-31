@@ -1617,7 +1617,7 @@ const SenderNames = () => {
                         <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t("contacts.actions_for", { name: isUnified ? unifiedSender.sender_id : sender.sender_name })}>
                                 <MoreVertical className="w-4 h-4" />
                               </Button>
                             </DropdownMenuTrigger>
@@ -1767,7 +1767,7 @@ const SenderNames = () => {
                               </div>
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-9 w-9 flex-shrink-0 rounded-full -mr-1 -mt-1">
+                                  <Button variant="ghost" size="icon" className="h-9 w-9 flex-shrink-0 rounded-full -mr-1 -mt-1" aria-label={t("contacts.actions_for", { name: senderId })}>
                                     <MoreVertical className="w-[18px] h-[18px]" />
                                   </Button>
                                 </DropdownMenuTrigger>

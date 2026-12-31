@@ -142,6 +142,7 @@ export function RecentCampaigns({ campaigns = [] }: RecentCampaignsProps) {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 flex-shrink-0"
+                      aria-label={t("contacts.actions_for", { name: campaign.name })}
                       onClick={(e) => e.stopPropagation()}
                     >
                       <MoreHorizontal className="w-4 h-4" />

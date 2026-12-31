@@ -42,6 +42,32 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 	marketing_emails: true,
 };
 
+// The header and its phone menu both use this hook and are mounted again on every page, so the
+// answer is shared for a few minutes instead of being downloaded on each page change. The key is
+// the signed-in user, so one account never sees another's settings; saving clears it.
+const CACHE_MS = 5 * 60 * 1000;
+type PreferencesResponse = Awaited<ReturnType<typeof apiClient.getPreferences>>;
+let cached: { key: string; at: number; response: Promise<PreferencesResponse> } | null = null;
+
+const cacheKey = () => localStorage.getItem('user') || sessionStorage.getItem('user') || '';
+
+function loadSharedPreferences(): Promise<PreferencesResponse> {
+	const key = cacheKey();
+	if (cached && key && cached.key === key && Date.now() - cached.at < CACHE_MS) return cached.response;
+	const entry = { key, at: Date.now(), response: apiClient.getPreferences() };
+	cached = entry;
+	const drop = () => { if (cached === entry) cached = null; };
+	entry.response.then((r) => { if (!r.success) drop(); }, drop);
+	return entry.response;
+}
+
+const savePreferences: typeof apiClient.updatePreferences = (prefs) => {
+	cached = null;
+	return apiClient.updatePreferences(prefs).finally(() => { cached = null; });
+};
+
+const storedLanguage = () => localStorage.getItem('language-preference') as 'en' | 'sw' | null;
+
 export function usePreferences(): UsePreferencesReturn {
 	const { theme, setTheme } = useTheme();
 	const { language, setLanguage } = useLanguage();
@@ -86,9 +112,9 @@ export function usePreferences(): UsePreferencesReturn {
 				}
 			} else {
 				// Set defaults if API fails
-				setPreferences(DEFAULT_PREFERENCES);
+				setPreferences({ ...DEFAULT_PREFERENCES, language: storedLanguage() || DEFAULT_PREFERENCES.language });
 				// Only apply language, not theme
-				setLanguage(DEFAULT_PREFERENCES.language);
+				setLanguage(storedLanguage() || DEFAULT_PREFERENCES.language);
 			}
 		} catch (err) {
 			const errorMsg = err instanceof Error ? err.message : 'Failed to load preferences';
@@ -120,7 +146,7 @@ export function usePreferences(): UsePreferencesReturn {
 				setIsLoading(true);
 				setError(null);
 
-				const response = await apiClient.getPreferences();
+				const response = await loadSharedPreferences();
 				if (!isMounted) return; // Don't update if component unmounted
 
 				if (response.success && response.data) {
@@ -151,9 +177,9 @@ export function usePreferences(): UsePreferencesReturn {
 					}
 				} else {
 					// Set defaults if API fails
-					setPreferences(DEFAULT_PREFERENCES);
+					setPreferences({ ...DEFAULT_PREFERENCES, language: storedLanguage() || DEFAULT_PREFERENCES.language });
 					// Only set language, not theme
-					setLanguage(DEFAULT_PREFERENCES.language);
+					setLanguage(storedLanguage() || DEFAULT_PREFERENCES.language);
 				}
 			} catch (err) {
 				if (!isMounted) return;
@@ -202,7 +228,7 @@ export function usePreferences(): UsePreferencesReturn {
 				);
 
 				// Save to API
-				const response = await apiClient.updatePreferences({
+				const response = await savePreferences({
 					theme: newTheme,
 					language: preferences?.language,
 					timezone: preferences?.timezone,
@@ -251,7 +277,7 @@ export function usePreferences(): UsePreferencesReturn {
 				);
 
 				// Save to API
-				const response = await apiClient.updatePreferences({
+				const response = await savePreferences({
 					language: newLanguage,
 					theme: preferences?.theme,
 					timezone: preferences?.timezone,
@@ -300,7 +326,7 @@ export function usePreferences(): UsePreferencesReturn {
 				localStorage.setItem('timezone-preference', newTimezone);
 
 				// Save to API
-				const response = await apiClient.updatePreferences({
+				const response = await savePreferences({
 					timezone: newTimezone,
 					language: preferences?.language,
 					theme: preferences?.theme,
@@ -407,7 +433,7 @@ export function usePreferences(): UsePreferencesReturn {
 				);
 
 				// Save to API
-				const response = await apiClient.updatePreferences({
+				const response = await savePreferences({
 					language: newLanguage || preferences?.language,
 					theme: newTheme || preferences?.theme,
 					timezone: otherPrefs.timezone || preferences?.timezone,

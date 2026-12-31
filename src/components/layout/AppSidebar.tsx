@@ -250,7 +250,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
     },
     { id: "calling", label: t("nav.group.calling"), modes: ["callcenter"] as ProductMode[], items: callingItems },
     // Contacts are shared by SMS and the call center alike.
-    { id: "customers", label: t("nav.group.customers"), items: showAll ? [{ name: t("nav.contacts"), href: services.sms ? "/messaging/contacts" : "/contacts", icon: Users }] : [] },
+    { id: "customers", label: t("nav.group.customers"), items: showAll ? [{ name: t("nav.contacts"), href: services.sms ? "/messaging/contacts" : "/contacts", icon: Users, matchPaths: ["/contacts", "/messaging/contacts"] }] : [] },
     {
       id: "automation",
       label: t("nav.group.automation"),

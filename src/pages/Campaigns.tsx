@@ -150,7 +150,7 @@ const Campaigns = () => {
   const [selectedCampaignIds, setSelectedCampaignIds] = useState<Set<string>>(new Set());
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
 
   const searchParamsToObject = useCallback(() => Object.fromEntries(searchParams.entries()), [searchParams]);
@@ -214,7 +214,7 @@ const Campaigns = () => {
   const {
     contacts,
     isLoading: contactsLoading,
-  } = useContacts();
+  } = useContacts({ auto: isEditMode && isCampaignDetailsOpen }); // only the edit form lists contacts
 
   const performWithRefreshing = useCallback(async (callback: () => Promise<void>): Promise<void> => {
     setIsRefreshing(true);
@@ -659,24 +659,22 @@ const Campaigns = () => {
         <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-          <main className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-3 lg:p-6">
-            <div className="max-w-[1600px] mx-auto space-y-6">
-              {/* Loading skeletons */}
-              <div className="flex items-center justify-between">
-                <Skeleton className="h-8 w-64" />
-                <Skeleton className="h-10 w-32" />
+          <main className="flex-1 overflow-y-auto overflow-x-hidden">
+            <div className="max-w-3xl mx-auto w-full max-w-full px-3 sm:px-5 pt-3 sm:pt-4 pb-6 space-y-3.5" role="status" aria-busy="true">
+              <header className="min-w-0">
+                <h1 className="text-xl font-bold tracking-tight text-foreground">
+                  {language === "sw" ? "Kampeni" : "Campaigns"}
+                </h1>
+                <p className="mt-0.5 text-sm text-foreground/60">
+                  {language === "sw" ? "Dhibiti na fuatilia kampeni zako" : "Track and manage your campaigns"}
+                </p>
+              </header>
+              <div className="grid grid-cols-3 gap-2">
+                {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-[76px]" />)}
               </div>
-
-              <div className="grid grid-cols-3 gap-2 lg:gap-6">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="h-24 lg:h-32" />
-                ))}
-              </div>
-
-              <div className="space-y-4">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Skeleton key={i} className="h-24" />
-                ))}
+              <Skeleton className="h-14" />
+              <div className="space-y-2">
+                {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12" />)}
               </div>
             </div>
           </main>
@@ -959,7 +957,7 @@ const Campaigns = () => {
                                </div>
                                <DropdownMenu>
                                  <DropdownMenuTrigger asChild>
-                                   <Button variant="ghost" size="icon" className="h-6 w-6 flex-shrink-0">
+                                   <Button variant="ghost" size="icon" aria-label={t("contacts.actions_for", { name: campaign.name })} className="h-9 w-9 -my-1.5 flex-shrink-0">
                                      <MoreVertical className="w-3 h-3" />
                                    </Button>
                                  </DropdownMenuTrigger>
@@ -1189,7 +1187,7 @@ const Campaigns = () => {
                             <div className="col-span-1">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-7 w-7">
+                            <Button variant="ghost" size="icon" aria-label={t("contacts.actions_for", { name: campaign.name })} className="h-8 w-8">
                                     <MoreVertical className="w-3 h-3" />
                               </Button>
                             </DropdownMenuTrigger>

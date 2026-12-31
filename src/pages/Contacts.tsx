@@ -1517,14 +1517,18 @@ if (isFirstLoad) {
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col overflow-hidden">
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <div className="flex-1 overflow-hidden">
-          <div className="h-full p-3 lg:p-6">
-            <div className="max-w-[1600px] mx-auto h-full flex flex-col">
-              <div className="flex items-center justify-center h-full">
-                <div className="text-center">
-                  <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" />
-                  <p className="text-text-subtle">{t("pg.Contacts.0315")}</p>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-premium app-shell-main">
+          <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4 lg:h-full" role="status" aria-busy="true">
+            <div className={`max-w-3xl lg:max-w-[1600px] mx-auto w-full ${isMobile ? "" : "lg:h-full"} flex flex-col`}>
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-4 lg:mb-5 gap-3">
+                <div>
+                  <h1 className="text-xl font-bold tracking-tight text-foreground">{t("contacts")}</h1>
+                  <p className="mt-0.5 text-sm text-foreground/60">{t("pg.Contacts.0315")}</p>
                 </div>
+              </div>
+              <Skeleton className="h-9 w-full mb-5" />
+              <div className="space-y-2">
+                {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
               </div>
             </div>
           </div>

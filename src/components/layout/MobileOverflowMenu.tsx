@@ -140,7 +140,7 @@ export function MobileOverflowMenu({ open, onClose }: MobileOverflowMenuProps) {
         ? [
             {
               key: "dial",
-              label: "Piga simu",
+              label: t("dashboard.quick_actions.make_call"),
               icon: PhoneOutgoing,
               onClick: () => {
                 onClose();
@@ -236,8 +236,9 @@ export function MobileOverflowMenu({ open, onClose }: MobileOverflowMenuProps) {
     <div
       className={[
         "md:hidden fixed inset-0 z-[200]",
-        "transition-opacity duration-200",
-        open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
+        "transition-[opacity,visibility] duration-200",
+        // invisible also takes the closed menu out of the keyboard and screen reader order
+        open ? "visible opacity-100 pointer-events-auto" : "invisible opacity-0 pointer-events-none",
       ].join(" ")}
       aria-hidden={!open}
       role="dialog"
