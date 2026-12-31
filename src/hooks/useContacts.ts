@@ -64,6 +64,9 @@ export const useContacts = ({ auto = true }: { auto?: boolean } = {}) => {
       });
       if (seq !== requestSeq.current) return;
 
+      // Deleting everything on the last page leaves that page empty (the server answers 404): show the first one.
+      if (response.status === 404 && (query.page || 1) > 1) return await fetchContacts({ ...query, page: 1 });
+
       // Handle response
       if (response.success && response.data) {
         let results = response.data.results || [];

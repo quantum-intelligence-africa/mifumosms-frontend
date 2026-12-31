@@ -299,6 +299,9 @@ const Dashboard = () => {
   // With call analytics, the minute cards and Active numbers belong to that section (same numbers, shown once); the grid at the
   // top keeps everything else. Without it (no analytics access) nothing moves.
   // While the access check is still running the voice layout is assumed, so the page does not jump when it answers.
+  // Until the server says which of the two layouts applies, only placeholders are shown: drawing one and then
+  // switching to the other made the whole page jump.
+  const layoutKnown = !showIvr || !callAnalytics.isLoading;
   const callLayout = analyticsShown || (showIvr && callAnalytics.isLoading);
   const callSectionCards: MetricProps[] = callLayout ? [...planCards, activeNumbersCard] : [];
   const showCreditsStrip = showSms || !showIvr;
@@ -337,7 +340,7 @@ const Dashboard = () => {
                     </div>
 
                     {/* Account overview: credits (with a warning only when they run low), sender names, numbers. */}
-                    {widgetOn("metrics") && (isLoading ? (
+                    {widgetOn("metrics") && (isLoading || !layoutKnown ? (
                       <OverviewSkeleton cards={(showCreditsStrip ? 1 : 0) + (showSms ? 1 : 0) + (numbersInStrip ? 1 : 0) + metricCards.length} />
                     ) : (
                       <AccountOverview
@@ -357,7 +360,8 @@ const Dashboard = () => {
                     {/* 1-3. Call analytics first: its KPIs, the minute cards and Active numbers, then Call Activity Over Time with
                         Quick Actions beside it (stacked on tablets and phones), then the Live Call Center. The component asks the
                         server whether this person may see it and renders nothing otherwise; SMS-only users never mount it. */}
-                    {showIvr && widgetOn("call_analytics") && (
+                    {!layoutKnown ? <Skeleton className="h-[480px] rounded-xl" /> : (<>
+                    {showIvr && widgetOn("call_analytics") && callLayout && (
                       <Suspense fallback={<Skeleton className="h-72 rounded-xl" />}>
                         <CallAnalyticsPreview
                           minuteCards={callSectionCards.length > 0 && widgetOn("metrics") ? (
@@ -427,6 +431,7 @@ const Dashboard = () => {
                         </div>
                       </details>
                     )}
+                    </>)}
                   </>
                 )}
 
