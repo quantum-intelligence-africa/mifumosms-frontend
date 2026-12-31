@@ -22241,6 +22241,7 @@ const AI_PROVIDER_TYPES = [
   { value: 'gemini', label: 'Google Gemini (transcription & analysis — strong on Swahili/English mixing)' },
   { value: 'soniox', label: 'Soniox (call transcription — code-switching)' },
   { value: 'speechmatics', label: 'Speechmatics (call transcription — East African accents)' },
+  { value: 'senda', label: 'SENDA Swahili (our own speech model — call transcription)' },
 ];
 
 const AI_CREDENTIAL_FIELDS = {
@@ -22286,6 +22287,11 @@ const AI_CREDENTIAL_FIELDS = {
     { key: 'base_url',  label: 'API base URL (optional)', placeholder: 'https://api.soniox.com' },
     { key: 'asr_cost_per_audio_minute', label: 'Speech cost per audio minute (optional)', type: 'number' },
     { key: 'cost_currency',             label: 'Cost currency (optional)', placeholder: 'USD' },
+    { key: 'asr_inactive', label: 'Do not use it by default (keep it only as a "re-run with another model" choice)', type: 'checkbox' },
+  ],
+  senda: [
+    { key: 'api_key',   label: 'Speech server key', required: true, secret: true },
+    { key: 'base_url',  label: 'Speech server address (https)', required: true, placeholder: 'https://asr.example.com' },
     { key: 'asr_inactive', label: 'Do not use it by default (keep it only as a "re-run with another model" choice)', type: 'checkbox' },
   ],
   speechmatics: [
