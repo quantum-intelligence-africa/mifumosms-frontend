@@ -18986,6 +18986,9 @@ function VoiceAsrTab() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
 
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+
   const callAsr = async (withFile) => {
     setBusy(withFile ? 'transcribe' : 'health');
     setError('');
@@ -19003,12 +19006,34 @@ function VoiceAsrTab() {
         credentials: 'include',
       });
       const body = await res.json().catch(() => ({}));
+      if (!alive.current) return;
       if (!res.ok) { setError(body?.detail || `Request failed (${res.status}).`); return; }
-      if (withFile) setResult(body); else setHealth(body);
+      if (!withFile) { setHealth(body); return; }
+      // Transcribing outlasts a web request, so the server does it in the background and we ask until it is ready.
+      const giveUpAt = Date.now() + 20 * 60 * 1000;
+      while (alive.current) {
+        let answer = null;
+        try {
+          const now = getToken();
+          answer = await fetch(`${VOICE_BASE_URL}/voice/admin/asr-test/?job=${body.job}`, {
+            headers: now ? { Authorization: `Bearer ${now}` } : {}, credentials: 'include',
+          });
+        } catch { /* a network blip: ask again */ }
+        if (!alive.current) return;
+        if (answer && answer.status !== 202 && answer.status < 500) {
+          const done = await answer.json().catch(() => ({}));
+          if (!alive.current) return;
+          if (answer.ok && done.status === 'done') setResult(done);
+          else setError(done?.detail || `Request failed (${answer.status}).`);
+          return;
+        }
+        if (Date.now() > giveUpAt) { setError('The transcription is taking too long. Try a shorter clip.'); return; }
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
     } catch {
-      setError('Could not reach the server.');
+      if (alive.current) setError('Could not reach the server.');
     } finally {
-      setBusy('');
+      if (alive.current) setBusy('');
     }
   };
 
@@ -19057,6 +19082,11 @@ function VoiceAsrTab() {
           <button type="button" className="senda-btn senda-btn-sm" disabled={!!busy || !file} onClick={() => callAsr(true)}>
             <Sparkles style={{ width: 15, height: 15 }} />{busy === 'transcribe' ? 'Transcribing…' : 'Transcribe'}
           </button>
+          <p style={{ fontSize: 12, color: 'var(--muted)', margin: '6px 0 0' }}>
+            {busy === 'transcribe'
+              ? 'Working in the background. Keep this page open; the text appears here when it is ready.'
+              : 'Takes about as long as the recording itself: a 2-minute call needs about 2 minutes. Up to 10 minutes of audio.'}
+          </p>
         </div>
 
         {error && <div style={{ color: '#dc2626', fontSize: 13 }}>{error}</div>}
