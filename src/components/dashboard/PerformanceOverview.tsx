@@ -1,10 +1,9 @@
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart3, TrendingUp, Clock, BarChart, LineChart, PieChart } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { appLocale } from "@/utils/appLocale";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
   BarChart as RechartsBarChart,
@@ -72,13 +71,8 @@ type LegendItem = {
 
 export function PerformanceOverview({ performance }: PerformanceOverviewProps) {
   const [chartType, setChartType] = useState<ChartType>('bar');
-  const navigate = useNavigate();
   const isMobile = useIsMobile();
   const { t } = useLanguage();
-
-  const handleViewDetailedAnalytics = () => {
-    navigate('/analytics');
-  };
 
   // Transform sent-message volume data for Bar/Line charts.
   const currentChartData = performance?.charts?.message_volume ?
@@ -104,9 +98,9 @@ export function PerformanceOverview({ performance }: PerformanceOverviewProps) {
   // Get colors from API or use defaults
   const messageVolumeColor = (() => {
     const bgColor = performance?.charts?.message_volume?.backgroundColor;
-    if (Array.isArray(bgColor)) return bgColor[0] || '#8B7FE8';
+    if (Array.isArray(bgColor)) return bgColor[0] || 'hsl(var(--primary))';
     if (typeof bgColor === 'string') return bgColor;
-    return '#8B7FE8';
+    return 'hsl(var(--primary))';
   })();
 
   // Get labels from API
@@ -163,7 +157,7 @@ export function PerformanceOverview({ performance }: PerformanceOverviewProps) {
           <div key={`${item.label}-${index}`} className="flex items-center gap-1.5">
             <span
               className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: item.color || '#8B7FE8' }}
+              style={{ backgroundColor: item.color || 'hsl(var(--primary))' }}
             />
             <span className="font-medium">{item.label}</span>
             {item.description && (
@@ -382,9 +376,6 @@ export function PerformanceOverview({ performance }: PerformanceOverviewProps) {
           {t("dashboard.performance.title")}
         </h3>
         <div className="flex items-center gap-2.5">
-          <Badge variant="outline" className="text-[11px] font-medium px-2 py-0.5">
-            {hasData ? t("dashboard.performance.data.real") : t("dashboard.performance.data.loading")}
-          </Badge>
           <Select value={chartType} onValueChange={(value: ChartType) => setChartType(value)}>
             <SelectTrigger className="w-24 sm:w-28 h-7 text-xs">
               <SelectValue />
@@ -423,21 +414,12 @@ export function PerformanceOverview({ performance }: PerformanceOverviewProps) {
             <p className="text-xs text-text-subtle">
               {hasData
                 ? t("dashboard.performance.summary", {
-                    total: performance.metrics.total_messages,
+                    total: (performance.metrics.total_messages ?? 0).toLocaleString(appLocale()),
                   })
                 : t("dashboard.performance.summary_loading")}
             </p>
           </div>
         )}
-      </div>
-
-      <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-border-subtle">
-        {/* <button
-          onClick={handleViewDetailedAnalytics}
-          className="w-full text-xs text-primary hover:text-primary-dark transition-smooth text-center"
-        >
-          View detailed analytics
-        </button> */}
       </div>
     </Card>
   );

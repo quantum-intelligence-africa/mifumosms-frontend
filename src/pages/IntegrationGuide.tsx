@@ -118,10 +118,10 @@ const IntegrationGuide = () => {
             <Card className="glass border border-border-subtle overflow-hidden">
               <CardContent className="p-0">
                 <div className="p-3 sm:p-4 lg:p-5 bg-background">
-                  <h1 className="font-heading text-lg sm:text-xl lg:text-2xl font-bold tracking-tight">
+                  <h1 className="text-xl font-bold tracking-tight text-foreground">
                     External Integration API Reference
                   </h1>
-                  <p className="mt-1.5 text-xs sm:text-sm text-foreground/80 max-w-4xl">
+                  <p className="mt-0.5 text-sm text-foreground/60">
                     Documentation for standard external users, Partner/Pertina resellers, and AI/Voice Copilots. Excludes internal admin flows.
                   </p>
                   <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">

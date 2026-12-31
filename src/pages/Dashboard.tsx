@@ -150,41 +150,11 @@ function AccountOverview({
   );
 }
 
-// ─── Skeleton ─────────────────────────────────────────────────────────────────
-function DashboardSkeleton({ sidebarOpen, setSidebarOpen }: { sidebarOpen: boolean; setSidebarOpen: (v: boolean) => void }) {
+// Same grid and card height as AccountOverview, so the page does not move when the figures arrive.
+function OverviewSkeleton({ cards }: { cards: number }) {
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
-      <div className="flex-shrink-0 h-full bg-card dark:bg-background border-r border-border dark:border-border/60">
-        <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      </div>
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="p-2 sm:p-3 md:p-4 w-full overflow-x-hidden">
-            <div className="max-w-full px-1 mx-auto space-y-4 sm:space-y-5">
-              {/* Welcome skeleton */}
-              <Skeleton className="h-16 sm:h-20 rounded-2xl" />
-
-              {/* Metrics skeleton */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-1 sm:gap-1.5 md:gap-2 overflow-x-hidden">
-                {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[100px] sm:h-[120px] rounded-xl" />)}
-              </div>
-
-              {/* Middle section skeleton */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-1.5 sm:gap-2 md:gap-2.5 overflow-x-hidden">
-                <Skeleton className="h-48 rounded-xl" />
-                <Skeleton className="lg:col-span-2 h-48 rounded-xl" />
-              </div>
-
-              {/* Activity section skeleton */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-1.5 sm:gap-2 md:gap-2.5 overflow-x-hidden">
-                <Skeleton className="h-52 rounded-xl" />
-                <Skeleton className="h-52 rounded-xl" />
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]" aria-hidden="true">
+      {Array.from({ length: cards }).map((_, i) => <Skeleton key={i} className="h-[118px] rounded-lg" />)}
     </div>
   );
 }
@@ -225,8 +195,6 @@ const Dashboard = () => {
     }
   }, [user?.id, showTutorial]);
 
-  if (isLoading) return <DashboardSkeleton sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />;
-
   const approvedSenderIds = senderIds?.filter((id) => id.status?.toLowerCase() === "approved").length ?? 0;
 
   // Metric cards are tailored to what the user can actually act on: SMS
@@ -237,7 +205,7 @@ const Dashboard = () => {
     ? [
         {
           title: t("dashboard.metric.total_messages"),
-          value: metrics?.total_messages?.value?.toLocaleString(appLocale()) || "0",
+          value: metrics?.total_messages?.value?.toLocaleString(appLocale()) || (isLoading ? "–" : "0"),
           description: metrics?.total_messages?.description || t("dashboard.metric.last_30_days"),
           icon: MessageSquare,
           accentBg: "bg-blue-50",
@@ -245,7 +213,7 @@ const Dashboard = () => {
         },
         {
           title: t("dashboard.metric.active_contacts"),
-          value: metrics?.active_contacts?.value?.toLocaleString(appLocale()) || "0",
+          value: metrics?.active_contacts?.value?.toLocaleString(appLocale()) || (isLoading ? "–" : "0"),
           description: metrics?.active_contacts?.description || t("dashboard.metric.engaged_this_month"),
           icon: Users,
           accentBg: "bg-emerald-50",
@@ -364,12 +332,14 @@ const Dashboard = () => {
                   <>
                     {/* Welcome Section — hidden on mobile (already shown in the top bar) */}
                     <div className="hidden md:block pb-1">
-                      <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("pg.Dashboard.0998")} {user?.first_name || user?.full_name || t("pg.Dashboard.0999")}</h1>
-                      <p className="text-sm text-muted-foreground">{t("dashboard.welcome_sub")}</p>
+                      <h1 className="text-xl font-bold tracking-tight text-foreground">{t("pg.Dashboard.0998")} {user?.first_name || user?.full_name || t("pg.Dashboard.0999")}</h1>
+                      <p className="mt-0.5 text-sm text-foreground/60">{t("dashboard.welcome_sub")}</p>
                     </div>
 
                     {/* Account overview: credits (with a warning only when they run low), sender names, numbers. */}
-                    {widgetOn("metrics") && (
+                    {widgetOn("metrics") && (isLoading ? (
+                      <OverviewSkeleton cards={(showCreditsStrip ? 1 : 0) + (showSms ? 1 : 0) + (numbersInStrip ? 1 : 0) + metricCards.length} />
+                    ) : (
                       <AccountOverview
                         credits={metrics?.current_credits?.value}
                         showCredits={showCreditsStrip}
@@ -382,7 +352,7 @@ const Dashboard = () => {
                         onSenders={() => navigate("/messaging/sender-names")}
                         onNumbers={() => navigate("/voice/numbers")}
                       />
-                    )}
+                    ))}
 
                     {/* 1-3. Call analytics first: its KPIs, the minute cards and Active numbers, then Call Activity Over Time with
                         Quick Actions beside it (stacked on tablets and phones), then the Live Call Center. The component asks the

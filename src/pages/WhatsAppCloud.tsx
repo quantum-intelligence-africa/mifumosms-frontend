@@ -5453,8 +5453,8 @@ export default function WhatsAppCloud() {
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <WhatsAppIcon className="w-6 h-6 text-white" />
                 <div className="min-w-0 flex-1">
-                  <h1 className="text-[20px] sm:text-2xl font-bold text-foreground leading-tight tracking-tight">{t("whatsapp.cloud.page_title")}</h1>
-                  <p className="text-[12px] sm:text-sm text-foreground/60 mt-0.5">{t("whatsapp.cloud.page_subtitle")}</p>
+                  <h1 className="text-xl font-bold tracking-tight text-foreground">{t("whatsapp.cloud.page_title")}</h1>
+                  <p className="mt-0.5 text-sm text-foreground/60">{t("whatsapp.cloud.page_subtitle")}</p>
                 </div>
               </div>
 

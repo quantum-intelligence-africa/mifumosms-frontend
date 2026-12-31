@@ -24,8 +24,7 @@ import {
   RefreshCw,
   X,
   Target,
-  DollarSign,
-  Info
+  DollarSign
 } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
@@ -40,7 +39,6 @@ import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -723,10 +721,10 @@ const Campaigns = () => {
               {/* Compact header */}
             <header className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h1 className="text-[16px] sm:text-lg font-semibold text-foreground leading-tight tracking-tight">
+                <h1 className="text-xl font-bold tracking-tight text-foreground">
                   {language === "sw" ? "Kampeni" : "Campaigns"}
                 </h1>
-                <p className="text-[12px] text-foreground/60 mt-0.5">
+                <p className="mt-0.5 text-sm text-foreground/60">
                   {language === "sw" ? "Dhibiti na fuatilia kampeni zako" : "Track and manage your campaigns"}
                 </p>
               </div>
@@ -800,22 +798,16 @@ const Campaigns = () => {
               </div>
             )}
 
-            {/* Campaign Management Info */}
-            <Alert className="border-blue-200 bg-blue-50 p-3">
-              <Info className="h-4 w-4 text-blue-600" />
-              <AlertDescription className="text-[12px] sm:text-[13px] text-blue-900">
-                <span className="font-semibold">Campaign Management:</span> Create single or recurring campaigns. SMS costs 18 TZS per segment (160 characters).
-                <span className="ml-2 font-semibold">Recurring campaigns</span> execute on your schedule and deduct credits each time.
-                <span className="ml-2">
-                  <button
-                    onClick={() => navigate('/integration-guide#campaign-management')}
-                    className="font-semibold text-blue-700 hover:text-blue-800 underline cursor-pointer"
-                  >
-                    View guide
-                  </button>
-                </span>
-              </AlertDescription>
-            </Alert>
+            <p className="text-[13px] text-muted-foreground">
+              {language === "sw" ? "Kampeni zinazojirudia hukata salio kila zinapotumwa." : "Recurring campaigns use credits each time they run."}{" "}
+              <button
+                type="button"
+                onClick={() => navigate('/integration-guide#campaign-management')}
+                className="font-medium text-primary hover:underline"
+              >
+                {language === "sw" ? "Soma mwongozo" : "View guide"}
+              </button>
+            </p>
 
               {/* Filters */}
             <Card>

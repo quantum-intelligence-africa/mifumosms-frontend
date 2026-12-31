@@ -1,5 +1,6 @@
 import { Home, Send as SendIcon, Tag, Users, Settings } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { prefetchRoute } from "@/lib/routeChunks";
 import { useNavigate } from "react-router-dom";
 import { usePageMeta, TabKey } from "@/hooks/usePageMeta";
 import { useServices } from "@/hooks/useServices";
@@ -60,6 +61,7 @@ export function MobileTabBar() {
               <button
                 type="button"
                 onClick={() => navigate(t.href)}
+                onPointerDown={() => prefetchRoute(t.href)}
                 aria-current={active ? "page" : undefined}
                 aria-label={t.label}
                 className="flex-1 h-full flex flex-col items-center justify-center gap-1 relative transition-colors duration-150"

@@ -1,7 +1,6 @@
 import { MessageSquare, Send, Users, CheckCircle, Activity } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboard } from "@/hooks/useDashboard";
 import { useNavigate } from "react-router-dom";
@@ -65,12 +64,6 @@ export function ActivityFeed() {
         <h3 className="font-heading text-base font-semibold text-foreground">
           {t("dashboard.activity.title")}
         </h3>
-        <Badge variant="outline" className="text-[11px] font-medium px-2 py-0.5 bg-success/10 text-success border-success/20">
-          <div className="flex items-center gap-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-            {t("dashboard.activity.live")}
-          </div>
-        </Badge>
       </div>
 
       <div className="space-y-2">

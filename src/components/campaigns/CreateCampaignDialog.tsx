@@ -214,9 +214,9 @@ export function CreateCampaignDialog({ children, onSuccess, open: externalOpen, 
   // for why this is backed by localStorage rather than being a plain ref.
   const pendingNewDraftIdRef = useRef<string | null>(readPendingNewDraftId());
 
-  const { createCampaign, updateCampaign, startCampaign } = useCampaigns();
-  const { contacts, isLoading: contactsLoading } = useContacts();
-  const { senderNames, loading: sendersLoading } = useSenderNames();
+  const { createCampaign, updateCampaign, startCampaign } = useCampaigns({ auto: false });
+  const { contacts, isLoading: contactsLoading } = useContacts({ auto: open }); // the dialog is mounted on every visit; load only once it opens
+  const { senderNames, loading: sendersLoading } = useSenderNames({ auto: open });
   const showContactsEmptyState = !contactsLoading && contacts.length === 0;
 
   // Filter usable sender names - handle both SenderNameRequest and UnifiedSenderName response types.

@@ -1243,10 +1243,10 @@ const SendSMS = () => {
             <MessagesSubNav />
             {/* Page header — iOS-style large title */}
             <header>
-              <h1 className="font-heading text-[20px] sm:text-2xl font-bold text-foreground leading-tight tracking-tight">
+              <h1 className="text-xl font-bold tracking-tight text-foreground">
                 {language === "sw" ? "Tuma SMS" : "Send SMS"}
               </h1>
-              <p className="text-[12.5px] sm:text-sm text-foreground/60 mt-0.5">
+              <p className="mt-0.5 text-sm text-foreground/60">
                 {language === "sw" ? "SMS moja kwa moja, wengi, au sehemu" : "Choose how you'd like to send."}
               </p>
             </header>

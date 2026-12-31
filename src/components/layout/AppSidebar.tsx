@@ -45,8 +45,9 @@ import type { ComponentType, SVGAttributes } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { apiClient } from "@/lib/api";
+import { prefetchRoute } from "@/lib/routeChunks";
 import { ccKey } from "@/i18n/callCenter";
 import { getCallCenterSections, pathMatches } from "@/components/layout/callCenterSections";
 import { useAuth } from "@/contexts/AuthContext";
@@ -104,6 +105,11 @@ interface AppSidebarProps {
 const COLLAPSE_KEY = "senda_sidebar_collapsed";
 const MODE_KEY = "senda_product_mode";
 
+// Every page mounts its own copy of this menu, so what the person opened and how far they scrolled
+// is kept here; otherwise each page change closed their groups and jumped back to the top.
+let rememberedGroups: Record<string, boolean> = {};
+let rememberedScroll = 0;
+
 // Two products share one app: Messaging (SMS + WhatsApp + their dashboards) and Call Center (voice).
 // Accounts with both can switch; single-product accounts are locked to the one they have.
 type ProductMode = "messaging" | "callcenter";
@@ -119,7 +125,13 @@ interface NavSection {
 export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [openGroups, setOpenGroupsState] = useState<Record<string, boolean>>(rememberedGroups);
+  const setOpenGroups = (update: (prev: Record<string, boolean>) => Record<string, boolean>) =>
+    setOpenGroupsState((prev) => (rememberedGroups = update(prev)));
+  const navRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (navRef.current) navRef.current.scrollTop = rememberedScroll;
+  }, []);
   // A narrow icon rail on desktop (remembered), and a quick filter over every menu entry.
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; }
@@ -315,6 +327,8 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
       <button
         key={item.name}
         onClick={() => handleNavigation(item.href)}
+        onPointerEnter={() => prefetchRoute(item.href)}
+        onFocus={() => prefetchRoute(item.href)}
         aria-current={active ? "page" : undefined}
         className={[
           "w-full flex items-center rounded-md text-left tracking-tight transition-colors duration-100",
@@ -516,7 +530,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
         )}
 
         {/* ── Navigation ───────────────────────────────── */}
-        <nav className="flex-1 overflow-y-auto px-2 py-1 scrollbar-none" aria-label={t("app.name")}>
+        <nav ref={navRef} onScroll={(e) => { rememberedScroll = e.currentTarget.scrollTop; }} className="flex-1 overflow-y-auto px-2 py-1 scrollbar-none" aria-label={t("app.name")}>
           {needle ? (
             <div className="space-y-0.5">
               {results.length === 0 ? <p className="px-3 py-2 text-xs text-muted-foreground">{t("ai.tk.empty")}</p> : results.map((item) => leaf(item))}
@@ -525,7 +539,8 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
             navSections.map((sec, i) => {
               const body = <div className="space-y-0.5">{sec.items.map((item) => (item.children?.length ? group(item) : leaf(item)))}</div>;
               // The rail shows every entry; the full menu gives each category a dropdown that starts closed (except the one holding the current page); a click opens it.
-              if (collapsed || sec.id === "overview") {
+              // A category with one entry shows that entry itself: a dropdown would only add a click.
+              if (collapsed || sec.id === "overview" || (sec.items.length === 1 && !sec.items[0].children)) {
                 return <div key={sec.id} className={i === 0 ? "" : collapsed ? "mt-2 border-t border-border/60 pt-2" : "mt-3"}>{body}</div>;
               }
               const key = `section:${sec.id}`;
@@ -583,7 +598,8 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
               <TooltipTrigger asChild>
                 <button
                   onClick={logout}
-                  className="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-md text-foreground/40 dark:text-foreground/30 opacity-0 group-hover:opacity-100 hover:text-destructive dark:hover:text-destructive hover:bg-destructive/10 dark:hover:bg-destructive/20 transition-all duration-100"
+                  aria-label={t("pg.AppSidebar.0965")}
+                  className="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-md text-foreground/60 hover:text-destructive dark:hover:text-destructive hover:bg-destructive/10 dark:hover:bg-destructive/20 transition-colors duration-100"
                 >
                   <LogOut className="w-3.5 h-3.5" strokeWidth={2} />
                 </button>

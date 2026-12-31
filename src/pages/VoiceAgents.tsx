@@ -202,10 +202,10 @@ export default function VoiceAgents() {
 
             {/* iOS large-title header */}
             <header className="mb-4">
-              <h1 className="text-[20px] sm:text-2xl font-bold text-foreground leading-tight tracking-tight">
+              <h1 className="text-xl font-bold tracking-tight text-foreground">
                 {t("voice.copilots.title")}
               </h1>
-              <p className="text-[12.5px] sm:text-sm text-foreground/60 mt-0.5">
+              <p className="mt-0.5 text-sm text-foreground/60">
                 {t("voice.copilots.subtitle")}
               </p>
             </header>

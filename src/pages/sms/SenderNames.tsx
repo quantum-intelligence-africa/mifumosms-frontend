@@ -1142,10 +1142,10 @@ const SenderNames = () => {
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 lg:gap-4">
                 <div>
-                  <h1 className="font-heading text-base sm:text-lg lg:text-xl xl:text-2xl font-bold text-foreground mb-1 sm:mb-1.5">
+                  <h1 className="text-xl font-bold tracking-tight text-foreground">
                     {t('sender_names')}
                   </h1>
-                  <p className="text-xs sm:text-sm lg:text-base text-text-subtle">
+                  <p className="mt-0.5 text-sm text-foreground/60">
                     {t('manage_sender_ids')}
                   </p>
                 </div>
@@ -1212,10 +1212,10 @@ const SenderNames = () => {
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 lg:gap-4">
                 <div>
-                  <h1 className="font-heading text-base sm:text-lg lg:text-xl xl:text-2xl font-bold text-foreground mb-1 sm:mb-1.5">
+                  <h1 className="text-xl font-bold tracking-tight text-foreground">
                     {t('sender_names')}
                   </h1>
-                  <p className="text-xs sm:text-sm lg:text-base text-text-subtle">
+                  <p className="mt-0.5 text-sm text-foreground/60">
                     {t('manage_sender_ids')}
                   </p>
                 </div>
@@ -1387,10 +1387,10 @@ const SenderNames = () => {
             {/* Page header */}
             <header className="flex items-end justify-between gap-3">
               <div className="min-w-0">
-                <h1 className="font-heading text-[20px] sm:text-2xl font-bold text-foreground leading-tight tracking-tight">
+                <h1 className="text-xl font-bold tracking-tight text-foreground">
                   {t('sender_names')}
                 </h1>
-                <p className="text-[12.5px] sm:text-sm text-foreground/60 mt-0.5">
+                <p className="mt-0.5 text-sm text-foreground/60">
                   {t('manage_sender_ids')}
                 </p>
               </div>
@@ -1408,7 +1408,7 @@ const SenderNames = () => {
             {/* Primary CTA - Request button */}
             <Button
               onClick={() => setShowRequestDialog(true)}
-              className="w-full h-11 rounded-2xl text-[14px] font-semibold shadow-md"
+              className="w-full sm:w-auto sm:self-start h-11 sm:h-9 text-[14px] sm:text-sm font-semibold"
             >
               <Plus className="w-4 h-4 mr-2" strokeWidth={2.4} />
               {t("pg.SenderNames.0550")}

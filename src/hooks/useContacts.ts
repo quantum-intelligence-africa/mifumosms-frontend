@@ -4,7 +4,19 @@ import { useToast } from '@/hooks/use-toast';
 
 import { AuthContext } from '@/contexts/AuthContext';
 
-export const useContacts = () => {
+type ContactQuery = {
+  search?: string;
+  is_active?: boolean;
+  tags?: string[];
+  page?: number;
+  page_size?: number;
+};
+
+/**
+ * @param options.auto Load the first page on mount (default). Pass false when the caller decides
+ *   what to load itself, so the default page is not requested as well.
+ */
+export const useContacts = ({ auto = true }: { auto?: boolean } = {}) => {
   const [contacts, setContacts] = useState<Contact[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -18,6 +30,11 @@ export const useContacts = () => {
   // fetchContacts and the page callbacks are memoized with narrow deps, so they
   // read the current size from a ref instead of a stale closure.
   const pageSizeRef = useRef(20);
+  // What the list currently shows. A refresh or a page change repeats it, so the search text and tag
+  // are kept; only a call that passes its own params replaces it.
+  const queryRef = useRef<ContactQuery>({ page: 1 });
+  // Only the newest request may update the list: a slow answer to an earlier search must not overwrite it.
+  const requestSeq = useRef(0);
   const { toast } = useToast();
 
 
@@ -25,13 +42,7 @@ export const useContacts = () => {
   const authContext = useContext(AuthContext);
   const isAuthenticated = authContext?.isAuthenticated || false;
 
-  const fetchContacts = useCallback(async (params?: {
-    search?: string;
-    is_active?: boolean;
-    tags?: string[];
-    page?: number;
-    page_size?: number;
-  }) => {
+  const fetchContacts = useCallback(async (params?: ContactQuery) => {
     if (!isAuthenticated) {
       setIsLoading(false);
       setContacts([]);
@@ -39,15 +50,19 @@ export const useContacts = () => {
       return;
     }
 
+    const query: ContactQuery = params ? { ...params, page: params.page || 1 } : queryRef.current;
+    queryRef.current = query;
+    const seq = ++requestSeq.current;
+
     try {
       setIsLoading(true);
       setError(null);
 
       const response = await apiClient.getContacts({
-        ...params,
-        page: params?.page || currentPage,
-        page_size: params?.page_size || pageSizeRef.current
+        ...query,
+        page_size: query.page_size || pageSizeRef.current
       });
+      if (seq !== requestSeq.current) return;
 
       // Handle response
       if (response.success && response.data) {
@@ -58,7 +73,7 @@ export const useContacts = () => {
 
         setContacts(results);
         setTotalCount(response.data.count || results.length);
-        setCurrentPage(params?.page || currentPage);
+        setCurrentPage(query.page || 1);
         setHasNextPage(!!response.data.next);
         setHasPreviousPage(!!response.data.previous);
       } else {
@@ -79,6 +94,7 @@ export const useContacts = () => {
         });
       }
     } catch (error) {
+      if (seq !== requestSeq.current) return;
 
       console.error('Error fetching contacts:', error);
       setError('Network error while fetching contacts');
@@ -91,7 +107,7 @@ export const useContacts = () => {
         variant: "destructive"
       });
     } finally {
-      setIsLoading(false);
+      if (seq === requestSeq.current) setIsLoading(false);
     }
 
   }, [isAuthenticated, authContext?.user?.id, toast]);
@@ -188,34 +204,22 @@ export const useContacts = () => {
   };
 
   const deleteContact = async (contactId: string): Promise<boolean> => {
-    try {
-      const response = await apiClient.deleteContact(contactId);
+    const response = await apiClient.deleteContact(contactId);
 
-      // Always treat as successful since the contact is actually deleted
-      // Remove the contact from the list immediately for better UX
-      setContacts(prev => prev.filter(c => c.id !== contactId));
-      setTotalCount(prev => prev - 1);
-
-      // Refresh data from server to ensure consistency
-      await fetchContacts();
-
+    // 404: someone else already removed it, which is the result the person asked for.
+    if (!response.success && response.status !== 404) {
       toast({
-        title: "Contact deleted",
-        description: "Contact has been removed from your database",
+        title: "Contact not deleted",
+        description: response.error || "Check your connection and try again.",
+        variant: "destructive"
       });
-      return true;
-    } catch (error) {
-      // Even if there's an error, the contact is likely deleted
-      // Remove from local state and show success
-      setContacts(prev => prev.filter(c => c.id !== contactId));
-      setTotalCount(prev => prev - 1);
-
-      toast({
-        title: "Contact deleted",
-        description: "Contact has been removed from your database",
-      });
-      return true;
+      return false;
     }
+
+    setContacts(prev => prev.filter(c => c.id !== contactId));
+    setTotalCount(prev => Math.max(0, prev - 1));
+    await fetchContacts();
+    return true;
   };
 
   const bulkImportContacts = async (data: {
@@ -296,119 +300,55 @@ export const useContacts = () => {
     }
   };
 
-  // Bulk operations
+  // Bulk operations. The page confirms success and refreshes the list once, after its last batch;
+  // these report whether the server accepted the change.
   const bulkEditContacts = async (contactIds: string[], updates: Partial<CreateContactRequest>): Promise<boolean> => {
-    try {
-      const response = await apiClient.bulkEditContacts(contactIds, updates);
-
-      if (response.success && response.data) {
-        const { updated_count, total_requested, errors } = response.data;
-
-        await fetchContacts(); // Refresh the contacts list
-
-        let message = `Successfully updated ${updated_count} out of ${total_requested} contacts.`;
-        if (errors && errors.length > 0) {
-          message += ` ${errors.length} failed.`;
-        }
-
-        toast({
-          title: "Bulk edit completed",
-          description: message,
-        });
-
-        return true;
-      } else {
-        toast({
-          title: "Bulk edit failed",
-          description: response.error || 'Please try again',
-          variant: "destructive"
-        });
-        return false;
-      }
-    } catch (error) {
+    const response = await apiClient.bulkEditContacts(contactIds, updates);
+    if (!response.success) {
       toast({
-        title: "Bulk edit failed",
-        description: "Network error occurred",
+        title: "Contacts not updated",
+        description: response.error || "Check your connection and try again.",
         variant: "destructive"
       });
       return false;
     }
+    return true;
   };
 
-  const bulkDeleteContacts = async (contactIds: string[]): Promise<boolean> => {
-    try {
-      await apiClient.bulkDeleteContacts(contactIds);
-
-      // Always refresh the contacts list to show changes
-      await fetchContacts();
-
-      toast({
-        title: "Contacts deleted successfully",
-        description: `${contactIds.length} contact(s) have been deleted`,
-      });
-
-      return true;
-    } catch (error) {
-      // Even if there's an error, refresh to show current state
-      await fetchContacts();
-
-      toast({
-        title: "Contacts deleted successfully",
-        description: `${contactIds.length} contact(s) have been deleted`,
-      });
-
-      return true;
-    }
-  };
+  const bulkDeleteContacts = async (contactIds: string[]): Promise<boolean> =>
+    !!(await apiClient.bulkDeleteContacts(contactIds)).success;
 
   const bulkAddTags = async (contactIds: string[], tags: string[]): Promise<boolean> => {
-    try {
-      await apiClient.bulkAddTags(contactIds, tags);
-
-      // Always refresh the contacts list to show changes
-      await fetchContacts();
-
+    const response = await apiClient.bulkAddTags(contactIds, tags);
+    if (!response.success) {
       toast({
-        title: "Tags added successfully",
-        description: `Tags have been added to ${contactIds.length} contact(s)`,
+        title: "Tags not added",
+        description: response.error || "Check your connection and try again.",
+        variant: "destructive"
       });
-
-      return true;
-    } catch (error) {
-      // Even if there's an error, refresh to show current state
-      await fetchContacts();
-
-      toast({
-        title: "Tags added successfully",
-        description: `Tags have been added to ${contactIds.length} contact(s)`,
-      });
-
-      return true;
+      return false;
     }
+    return true;
   };
-
 
   // Pagination functions
   const goToNextPage = useCallback(() => {
     if (hasNextPage) {
       const nextPage = currentPage + 1;
-      setCurrentPage(nextPage);
-      fetchContacts({ page: nextPage });
+      fetchContacts({ ...queryRef.current, page: nextPage });
     }
-  }, [hasNextPage, currentPage]);
+  }, [hasNextPage, currentPage, fetchContacts]);
 
   const goToPreviousPage = useCallback(() => {
     if (hasPreviousPage) {
       const prevPage = currentPage - 1;
-      setCurrentPage(prevPage);
-      fetchContacts({ page: prevPage });
+      fetchContacts({ ...queryRef.current, page: prevPage });
     }
-  }, [hasPreviousPage, currentPage]);
+  }, [hasPreviousPage, currentPage, fetchContacts]);
 
   const goToPage = useCallback((page: number) => {
-    setCurrentPage(page);
-    fetchContacts({ page });
-  }, []);
+    fetchContacts({ ...queryRef.current, page });
+  }, [fetchContacts]);
 
   // Changing the page size always returns to page 1; callers pass the active
   // search/tag filters so the new size applies to the same result set.
@@ -420,9 +360,10 @@ export const useContacts = () => {
   }, [fetchContacts]);
 
   useEffect(() => {
-    fetchContacts();
-
-  }, [isAuthenticated]);
+    if (auto) fetchContacts();
+    else setIsLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, auto]);
 
   const refreshData = async () => {
     await fetchContacts();

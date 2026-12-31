@@ -3,7 +3,8 @@ import { apiClient } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 
 import { appLocale } from "@/utils/appLocale";
-export const useCampaigns = () => {
+/** @param options.auto Load the list on mount (default). Pass false to use only the actions. */
+export const useCampaigns = ({ auto = true }: { auto?: boolean } = {}) => {
   const [campaigns, setCampaigns] = useState<Array<{
     id: string;
     name: string;
@@ -84,6 +85,7 @@ export const useCampaigns = () => {
     page?: number;
     page_size?: number;
   }) => {
+    if (!auto) return; // actions only: whoever shows the list refreshes it
     try {
       setIsLoading(true);
       setError(null);
@@ -416,6 +418,7 @@ export const useCampaigns = () => {
   };
 
   useEffect(() => {
+    if (!auto) return;
     fetchAllData();
 
     // Check for campaign action success messages after page load

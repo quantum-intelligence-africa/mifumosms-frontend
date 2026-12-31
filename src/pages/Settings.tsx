@@ -3229,10 +3229,10 @@ const Settings = () => {
             <div className="max-w-[1600px] mx-auto flex flex-col">
               {/* Header — desktop only; mobile uses the per-page context */}
               <div className="hidden md:block mb-2.5 sm:mb-3 lg:mb-4 xl:mb-5">
-                <h1 className="font-heading text-base sm:text-lg lg:text-xl xl:text-2xl font-bold text-foreground">
+                <h1 className="text-xl font-bold tracking-tight text-foreground">
                   {t("pg.Settings.0200")}
                 </h1>
-                <p className="text-xs sm:text-sm lg:text-base text-text-subtle">
+                <p className="mt-0.5 text-sm text-foreground/60">
                   {t("pg.Settings.0201")}
                 </p>
               </div>

@@ -133,6 +133,7 @@ const [selectedTags, setSelectedTags] = useState<string[]>([]);
 const [tagInput, setTagInput] = useState<string>("");
 const [isBulkActionLoading, setIsBulkActionLoading] = useState(false);
 const [isSelectingAll, setIsSelectingAll] = useState(false);
+const hasLoadedRef = useRef(false);
 // True once the user picks "select all N matching filters" for an audience too
 // large to materialize as an explicit id list (see SELECT_ALL_EXPLICIT_MAX below).
 // selectedContacts stays empty in this mode — Send SMS/WhatsApp, Add Tag and Delete
@@ -228,7 +229,9 @@ const handleDeleteContact = async () => {
 if (!contactToDelete) return;
 
 try {
-await deleteContact(contactToDelete.id);
+const deleted = await deleteContact(contactToDelete.id);
+if (!deleted) return; // the reason is already on screen; keep the dialog open to retry
+if (isMobile) setMobileAllContacts(prev => prev.filter(c => c.id !== contactToDelete.id));
 setContactToDelete(null);
 setIsDeleteDialogOpen(false);
 toast({
@@ -237,7 +240,6 @@ description: t("pg.Contacts.0460", { name: contactToDelete.name }),
 });
 } catch (error) {
 console.error('Failed to delete contact:', error);
-// Don't show error message since delete is working
 }
 };
 
@@ -269,7 +271,7 @@ const predefinedTags = [
     goToNextPage,
     goToPreviousPage,
     goToPage
-  } = useContacts();
+  } = useContacts({ auto: false });
 
 const location = useLocation();
 
@@ -327,14 +329,10 @@ setIsCreateDialogOpen(true);
 }
 }, [location.search]);
 
-// Fetch contacts on component mount
+// The phone layout browses its own bounded list; the server-side search effect below serves both layouts.
 useEffect(() => {
-    if (isMobile) {
-      fetchAllContactsForMobile();
-      return;
-    }
-    fetchContacts();
-}, [fetchContacts, isMobile, fetchAllContactsForMobile]);
+    if (isMobile) fetchAllContactsForMobile();
+}, [isMobile, fetchAllContactsForMobile]);
 
 // Large contact book on mobile: tell the user once that browse shows the most
 // recent ones and search finds the rest.
@@ -355,36 +353,40 @@ const mobileSearching = isMobile && searchQuery.trim().length > 0;
 const contactsForView = isMobile ? (mobileSearching ? contacts : mobileAllContacts) : contacts;
 
 // Get all unique tags from displayed contacts source
-const allTags = Array.from(new Set((contactsForView || []).flatMap(c => c.tags).filter(tag => tag && tag.trim() !== "")));
+// Tags already seen stay in the list, so choosing one does not remove the others from the menu.
+const seenTagsRef = useRef(new Set<string>());
+(contactsForView || []).forEach(c => c.tags.forEach(tag => { if (tag && tag.trim() !== "") seenTagsRef.current.add(tag); }));
+const allTags = Array.from(seenTagsRef.current).sort();
 
-// For client-side filtering (when not using server-side search)
-const filteredContacts = (contactsForView || []).filter(contact => {
-const matchesSearch = contact.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-contact.phone_e164.includes(searchQuery) ||
-(contact.email && contact.email.toLowerCase().includes(searchQuery.toLowerCase()));
-
-const matchesTag = filterTag === "all" || contact.tags.includes(filterTag);
-
-return matchesSearch && matchesTag;
-});
+// Search results are shown as the server returned them. Filtering them again here hid valid matches,
+// such as a number typed as 0712... that is stored as +255712...
+const filteredContacts = (contactsForView || []).filter(
+  contact => filterTag === "all" || contact.tags.includes(filterTag)
+);
 
 // Handle search with debouncing for better performance. Both mobile and desktop
 // now search server-side, so a large contact book is fully searchable without
 // loading it all into the browser.
+// The tag is sent too: filtering only the loaded page missed tagged contacts on every other page.
+const lastSearchRef = useRef(searchQuery);
 useEffect(() => {
+const load = () => fetchContacts({
+  page: 1,
+  search: searchQuery.trim() || undefined,
+  tags: filterTag !== "all" ? [filterTag] : undefined,
+});
+// Wait for a pause only while someone is typing; the first load and a tag choice run at once.
+if (lastSearchRef.current === searchQuery) {
+  load();
+  return;
+}
 const timeoutId = setTimeout(() => {
-  if (searchQuery.trim()) {
-    // Use server-side search for better performance with large datasets
-    fetchContacts({ search: searchQuery.trim() });
-  } else {
-    // Reset to first page when clearing search
-    fetchContacts({ page: 1 });
-  }
-}, 500); // 500ms debounce
+  lastSearchRef.current = searchQuery;
+  load();
+}, 350);
 
 return () => clearTimeout(timeoutId);
-// eslint-disable-next-line react-hooks/exhaustive-deps
-}, [searchQuery, isMobile]);
+}, [searchQuery, filterTag, fetchContacts]);
 
 // Page-size choices are capped at 200: beyond that, rendering live table rows
 // (no row virtualization yet) makes the browser — especially low-end phones —
@@ -1505,8 +1507,11 @@ const confirmBulkDelete = async () => {
   }
 };
 
-// Show loading state
-if (isLoading) {
+// Only the very first load replaces the page. Later loads keep it in place, so the search box keeps
+// its focus and the rows stay visible until the new ones arrive.
+const isFirstLoad = isLoading && !hasLoadedRef.current;
+if (!isLoading) hasLoadedRef.current = true;
+if (isFirstLoad) {
   return (
     <div className="flex h-screen bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
@@ -1571,11 +1576,11 @@ return (
 {/* iOS large-title header */}
 <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-4 lg:mb-5 gap-3">
 <div>
-<h1 className="font-heading text-[24px] sm:text-3xl font-bold text-foreground leading-tight tracking-tight">
+<h1 className="text-xl font-bold tracking-tight text-foreground">
 {t('contacts')}
 </h1>
-<p className="text-[13px] sm:text-sm text-foreground/60 mt-1">
-{t('manage_customer_database')} · {totalCount || 0} {t('total')}
+<p className="mt-0.5 text-sm text-foreground/60">
+{(totalCount || 0).toLocaleString(appLocale())} {t('total')}
 </p>
 </div>
 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:gap-3 w-full lg:w-auto">
@@ -1622,8 +1627,7 @@ size="sm"
 ) : (
 <RefreshCw className="w-3 h-3 mr-1" />
 )}
-<span className="hidden sm:inline">{t("pg.Settings.0134")}</span>
-<span className="sm:hidden">↻</span>
+<span className="sr-only sm:not-sr-only">{t("pg.Settings.0134")}</span>
 </Button>
 <Button
 variant="outline"
@@ -2072,7 +2076,7 @@ disabled={isBulkActionLoading}
                 </button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0 rounded-full -mr-1">
+                    <Button variant="ghost" size="icon" aria-label={t("contacts.actions_for", { name: contact.name })} className="h-10 w-10 flex-shrink-0 rounded-full -mr-1">
                       <MoreVertical className="w-[17px] h-[17px]" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -2113,8 +2117,8 @@ disabled={isBulkActionLoading}
 
 {/* Contacts Table — desktop+ only */}
 <Card className={`hidden lg:block flex-1 glass border-0 overflow-hidden`}>
-<div className={"overflow-auto h-full scrollbar-premium"}>
-{(isLoading || (isMobile && isLoadingMobileAllContacts)) ? (
+<div aria-busy={isLoading} className={`overflow-auto h-full scrollbar-premium transition-opacity ${isLoading ? "opacity-60" : ""}`}>
+{isLoading && contacts.length === 0 ? (
 <div className="p-4 lg:p-6 space-y-4">
 {Array.from({ length: Math.min(pageSize, 20) }).map((_, i) => (
 <Skeleton key={i} className="h-12 lg:h-16 w-full" />
@@ -2129,7 +2133,8 @@ disabled={isBulkActionLoading}
 <Checkbox
 checked={filteredContacts.length > 0 && (selectAllMatchingFilter || filteredContacts.every(contact => selectedIdSet.has(contact.id)))}
 onCheckedChange={handleSelectAll}
-className="h-3 w-3 sm:h-4 sm:w-4"
+aria-label={t("contacts.select_page")}
+className="h-4 w-4"
 />
 </TableHead>
 <TableHead className="text-xs sm:text-sm font-semibold text-foreground py-3 sm:py-4">{t("pg.Contacts.0350")}</TableHead>
@@ -2151,8 +2156,9 @@ onClick={() => setSelectedContact(contact)}
 <TableCell onClick={(e) => e.stopPropagation()} className="py-3 sm:py-4">
 <Checkbox
 checked={isContactChecked(contact.id)}
+aria-label={t("contacts.select_one", { name: contact.name })}
 onCheckedChange={(checked) => handleSelectContact(contact.id, checked as boolean)}
-className="h-3 w-3 sm:h-4 sm:w-4"
+className="h-4 w-4"
 />
 </TableCell>
 <TableCell className="py-3 sm:py-4">
@@ -2220,7 +2226,7 @@ className="h-3 w-3 sm:h-4 sm:w-4"
 <TableCell onClick={(e) => e.stopPropagation()} className="py-3 sm:py-4">
 <DropdownMenu>
 <DropdownMenuTrigger asChild>
-<Button variant="ghost" size="icon">
+<Button variant="ghost" size="icon" aria-label={t("contacts.actions_for", { name: contact.name })}>
 <MoreVertical className="w-4 h-4" />
 </Button>
 </DropdownMenuTrigger>
@@ -2369,7 +2375,7 @@ setIsDeleteDialogOpen(true);
 
             // Show pages around current page
             for (let i = startPage; i <= endPage; i++) {
-              if (i !== 1 && i !== totalPages) {
+              if ((i !== 1 || startPage === 1) && (i !== totalPages || endPage === totalPages)) {
                 pages.push(
                   <Button
                     key={i}
@@ -2451,7 +2457,7 @@ setIsDeleteDialogOpen(true);
 
 <div className="flex items-center justify-between mb-3 sm:mb-4">
   <h3 className="font-heading text-base sm:text-lg font-semibold">{t("pg.Contacts.0363")}</h3>
-  <Button variant="ghost" size="icon" onClick={() => setSelectedContact(null)}>
+  <Button variant="ghost" size="icon" aria-label={t("common.close")} onClick={() => setSelectedContact(null)}>
     <X className="w-4 h-4" />
   </Button>
 </div>

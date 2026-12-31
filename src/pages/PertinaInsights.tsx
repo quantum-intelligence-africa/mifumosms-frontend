@@ -239,12 +239,12 @@ const PertinaInsights = () => {
                 <p className="text-xs font-semibold text-primary">
                   {language === "sw" ? "Maarifa ya Mshirika" : "Partner Insights"}
                 </p>
-                <h1 className="font-heading text-base sm:text-lg font-bold text-foreground">
+                <h1 className="text-xl font-bold tracking-tight text-foreground">
                   {language === "sw"
                     ? "Fuatilia afya ya salio la washirika wako sehemu moja."
                     : "Monitor your partners' credit health in one place."}
                 </h1>
-                <p className="text-sm text-muted-foreground mt-0.5 max-w-2xl">
+                <p className="mt-0.5 text-sm text-foreground/60">
                   {language === "sw"
                     ? "Pata salio za hivi karibuni na takwimu za matumizi kwa mshirika mmoja au wote kwa bonyezo moja."
                     : "Fetch the latest balances and usage stats per partner or across all partners with a single click."}

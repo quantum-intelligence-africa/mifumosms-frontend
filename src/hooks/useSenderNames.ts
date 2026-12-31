@@ -17,7 +17,8 @@ const calculateStatsFromSenderNames = (senderNames: SenderNameRequest[]): Sender
 	};
 };
 
-export function useSenderNames() {
+/** @param options.auto Load on mount (default). Pass false until the data is needed. */
+export function useSenderNames({ auto = true }: { auto?: boolean } = {}) {
 	const [senderNames, setSenderNames] = useState<SenderNameRequest[]>([]);
 	const [stats, setStats] = useState<SenderNameStats | null>(null);
 	const [loading, setLoading] = useState(false); // Start as false to allow immediate render
@@ -311,6 +312,7 @@ export function useSenderNames() {
 	};
 
 	useEffect(() => {
+		if (!auto) return;
 		requestsCompleted.current = false;
 
 		// Fetch both sender names and stats using unified endpoint
@@ -332,7 +334,8 @@ export function useSenderNames() {
 		}, 35000); // 35 second timeout (longer than API 30s timeout)
 
 		return () => clearTimeout(timeout);
-	}, []);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [auto]);
 
 	// Recalculate stats whenever senderNames changes
 	useEffect(() => {

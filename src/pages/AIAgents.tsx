@@ -1482,10 +1482,10 @@ export default function AIAgents() {
           <div className="max-w-4xl mx-auto w-full px-3 sm:px-5 pt-3 sm:pt-4 pb-6">
             {/* Header — iOS large title */}
             <header className="mb-4">
-              <h1 className="text-[20px] sm:text-2xl font-bold text-foreground leading-tight tracking-tight">
+              <h1 className="text-xl font-bold tracking-tight text-foreground">
                 {t("pages.ai_agents.header.title" as any)}
               </h1>
-              <p className="text-[12.5px] sm:text-sm text-foreground/60 mt-0.5">
+              <p className="mt-0.5 text-sm text-foreground/60">
                 {t("pages.ai_agents.header.subtitle" as any)}
               </p>
             </header>

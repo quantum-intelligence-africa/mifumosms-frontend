@@ -384,10 +384,10 @@ const PertinaIntegrationContent = () => {
         <main className="flex-1 overflow-y-auto overflow-x-hidden app-shell-main px-3 sm:px-5 pt-3 sm:pt-4 pb-6 text-sm text-foreground">
           <div className="max-w-[1600px] mx-auto w-full space-y-3.5">
             <header>
-              <h1 className="font-heading text-[20px] sm:text-2xl font-bold leading-tight tracking-tight">
+              <h1 className="text-xl font-bold tracking-tight text-foreground">
                 {language === "sw" ? "Rejea ya Ujumuishaji wa Mshirika" : "Partner Integration Reference"}
               </h1>
-              <p className="text-[12.5px] sm:text-sm text-foreground/65 mt-0.5 max-w-2xl">
+              <p className="mt-0.5 text-sm text-foreground/60">
                 {language === "sw"
                   ? "Kila kitu unachohitaji kuunganisha endpoints za Mshirika kwenye dashibodi, kuanzia mipangilio ya API hadi mifano ya maombi ya salio na takwimu za matumizi."
                   : "Everything you need to wire the Partner integration endpoints into the dashboard, from API configuration to example requests for credit balance and usage statistics."}

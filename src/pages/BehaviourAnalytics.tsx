@@ -235,11 +235,11 @@ export default function BehaviourAnalytics() {
               {/* Header */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-4 gap-3">
                 <div>
-                  <h1 className="font-heading text-lg sm:text-xl lg:text-2xl font-bold flex items-center gap-2">
+                  <h1 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
                     <Activity className="w-5 h-5 text-primary" />
                     {tx("Analytics & User Behaviour", "Takwimu & Tabia za Watumiaji")}
                   </h1>
-                  <p className="text-xs sm:text-sm text-text-subtle">
+                  <p className="mt-0.5 text-sm text-foreground/60">
                     {tx(
                       "How your team and customers actually use SENDA.",
                       "Jinsi timu na wateja wako wanavyotumia SENDA."

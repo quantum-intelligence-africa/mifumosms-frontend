@@ -174,10 +174,10 @@ const NotificationsPage = () => {
           <div className="p-2.5 sm:p-3.5 lg:p-5 max-w-3xl mx-auto w-full">
             {/* Desktop header (mobile header lives in the top bar context) */}
             <div className="hidden md:block mb-3">
-              <h1 className="font-heading text-lg lg:text-xl font-bold text-foreground leading-tight">
+              <h1 className="text-xl font-bold tracking-tight text-foreground">
                 {t("notifications.page.title")}
               </h1>
-              <p className="text-sm text-foreground/60 mt-0.5">
+              <p className="mt-0.5 text-sm text-foreground/60">
                 {t("notifications.page.subtitle")}
               </p>
             </div>

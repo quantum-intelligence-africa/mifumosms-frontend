@@ -165,10 +165,10 @@ const Sent = () => {
               <MessagesSubNav />
               {/* Header */}
               <div className="mb-3 sm:mb-4 lg:mb-5 xl:mb-6">
-                <h1 className="font-heading text-lg sm:text-xl lg:text-2xl xl:text-3xl font-bold text-foreground">
+                <h1 className="text-xl font-bold tracking-tight text-foreground">
                   {t("sms.sent.title")}
                 </h1>
-                <p className="text-xs sm:text-sm lg:text-base text-text-subtle">
+                <p className="mt-0.5 text-sm text-foreground/60">
                   {t("sms.sent.subtitle")}
                 </p>
               </div>

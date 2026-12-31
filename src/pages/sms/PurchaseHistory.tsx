@@ -367,10 +367,10 @@ const PurchaseHistory = () => {
           <div className="max-w-3xl lg:max-w-[1600px] mx-auto w-full px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 pb-6 space-y-3.5">
             {/* Header — iOS large title */}
             <header>
-              <h1 className="font-heading text-[20px] sm:text-2xl font-bold text-foreground leading-tight tracking-tight">
+              <h1 className="text-xl font-bold tracking-tight text-foreground">
                 {t('purchase_history')}
               </h1>
-              <p className="text-[12.5px] sm:text-sm text-foreground/60 mt-0.5">
+              <p className="mt-0.5 text-sm text-foreground/60">
                 {t('view_all_credit_purchases')}
               </p>
             </header>

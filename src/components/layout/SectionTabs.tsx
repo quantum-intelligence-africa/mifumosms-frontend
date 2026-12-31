@@ -5,6 +5,7 @@ import { useDialer } from "@/contexts/DialerContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/hooks/useLanguage";
 import { ccKey } from "@/i18n/callCenter";
+import { prefetchRoute } from "@/lib/routeChunks";
 import { cn } from "@/lib/utils";
 import { useMissedSummary } from "@/hooks/useMissedSummary";
 import { getCallCenterSections, pathMatches, sectionForPath } from "@/components/layout/callCenterSections";
@@ -22,7 +23,7 @@ export function SectionTabs() {
   const currentHref = section.tabs.filter((tab) => pathMatches(pathname, tab.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
-    <nav aria-label={t(ccKey(section.labelKey))} className="flex shrink-0 items-center gap-2 border-b border-border-subtle bg-background px-2 sm:px-3 lg:px-6">
+    <nav aria-label={t(ccKey(section.labelKey))} className="flex shrink-0 items-center gap-2 border-b border-border-subtle bg-background px-2 pr-14 sm:px-3 sm:pr-14 md:pr-3 lg:px-6">
       <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto py-1.5 pr-2 [scrollbar-width:none]">
         {section.tabs.length > 1 && section.tabs.map((tab) => {
           const active = tab.href === currentHref;
@@ -30,6 +31,8 @@ export function SectionTabs() {
             <Link
               key={tab.href}
               to={tab.href}
+              onPointerEnter={() => prefetchRoute(tab.href)}
+              onFocus={() => prefetchRoute(tab.href)}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] transition-colors",
@@ -52,10 +55,11 @@ export function SectionTabs() {
       <button
         type="button"
         onClick={() => openDialer()}
-        className="my-1.5 flex shrink-0 items-center gap-1.5 rounded-md bg-green-600 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-green-700"
+        aria-label={t("pg.AppSidebar.0963")}
+        className="my-1.5 flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-green-600 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-green-700"
       >
         <PhoneOutgoing className="h-3.5 w-3.5" strokeWidth={2.2} />
-        {t("pg.AppSidebar.0963")}
+        <span className="hidden sm:inline">{t("pg.AppSidebar.0963")}</span>
       </button>
     </nav>
   );

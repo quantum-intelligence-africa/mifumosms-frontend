@@ -467,16 +467,16 @@ const Templates = () => {
               {/* Header */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-3 sm:mb-4 lg:mb-5 xl:mb-6 gap-2 sm:gap-3 lg:gap-4">
                 <div>
-                  <h1 className="font-heading text-lg sm:text-xl lg:text-2xl xl:text-3xl font-bold text-foreground">
+                  <h1 className="text-xl font-bold tracking-tight text-foreground">
                     {t("templates.title")}
                   </h1>
-                  <p className="text-xs sm:text-sm lg:text-base text-text-subtle">
+                  <p className="mt-0.5 text-sm text-foreground/60">
                     {t("templates.subtitle")}
                   </p>
                 </div>
                 <Button size="sm" className="text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3" onClick={openCreate}>
-                  <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                  <span className="hidden sm:inline">{t("templates.new_template")}</span>
+                  <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" />
+                  {t("templates.new_template")}
                 </Button>
               </div>
 
@@ -599,7 +599,7 @@ const Templates = () => {
                               )}
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                                  <Button variant="ghost" size="icon" className="h-7 w-7 lg:h-8 lg:w-8">
+                                  <Button variant="ghost" size="icon" aria-label={t("contacts.actions_for", { name: template.name })} className="h-9 w-9 lg:h-8 lg:w-8">
                                     <MoreVertical className="w-3 h-3 lg:w-4 lg:h-4" />
                                   </Button>
                                 </DropdownMenuTrigger>
@@ -891,7 +891,7 @@ const Templates = () => {
           <div className="p-4 lg:p-6 border-b border-border-subtle">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-heading text-base lg:text-lg font-semibold">{t("templates.details_title")}</h3>
-              <Button variant="ghost" size="icon" onClick={() => setSelectedTemplate(null)} className="h-8 w-8">
+              <Button variant="ghost" size="icon" onClick={() => setSelectedTemplate(null)} aria-label={t("common.close")} className="h-8 w-8">
                 <X className="w-4 h-4" />
               </Button>
             </div>

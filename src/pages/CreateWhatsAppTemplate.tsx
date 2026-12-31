@@ -327,8 +327,8 @@ export default function CreateWhatsAppTemplate() {
             <header className="flex items-center gap-3 mb-3 sm:mb-5">
               <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#25D366]" />
               <div className="min-w-0">
-                <h1 className="text-lg sm:text-xl font-bold leading-tight">{t("whatsapp.create_template_page.title")}</h1>
-                <p className="text-[12px] sm:text-sm text-foreground/60 leading-snug">
+                <h1 className="text-xl font-bold tracking-tight text-foreground">{t("whatsapp.create_template_page.title")}</h1>
+                <p className="mt-0.5 text-sm text-foreground/60">
                   {t("whatsapp.create_template_page.subtitle")}
                 </p>
               </div>

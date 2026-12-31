@@ -102,8 +102,8 @@ export default function VoiceOverview() {
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 lg:p-5">
           <div className="mx-auto max-w-5xl">
             {/* Header: title + range */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-lg font-semibold tracking-tight text-foreground">Overview</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3 pr-11 md:pr-0">
+              <h1 className="text-xl font-bold tracking-tight text-foreground">Overview</h1>
               <div className="flex items-center gap-0.5 rounded-lg border border-border bg-card p-0.5">
                 {RANGES.map((r) => (
                   <button

@@ -20,6 +20,7 @@ import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { SectionTabs } from "@/components/layout/SectionTabs";
 import { MobileMoreButton } from "@/components/layout/MobileMoreButton";
 import { useTabSwipeNavigation } from "@/hooks/useTabSwipeNavigation";
+import { useOnline } from "@/hooks/useOnline";
 import { useUserAvatar } from "@/hooks/useUserAvatar";
 
 interface AppHeaderProps {
@@ -34,6 +35,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
   const { language, setLanguage, t } = useLanguage();
   const { updateTheme } = usePreferences();
   const { avatar } = useUserAvatar();
+  const online = useOnline();
 
   // Wire up swipe-left/right tab navigation on mobile.
   useTabSwipeNavigation();
@@ -79,6 +81,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
   if (isMobile) {
     return (
       <>
+        {!online && <p role="status" className="shrink-0 bg-destructive px-4 py-2 pr-14 text-xs font-medium text-destructive-foreground">{t("status.offline")}</p>}
         <SectionTabs />
         <MobileMoreButton />
         <MobileTabBar />
@@ -90,7 +93,10 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
   return (
     <>
     <header className="sticky top-0 h-12 sm:h-14 lg:h-16 glass border-b border-border-subtle flex items-center justify-between px-2 sm:px-3 lg:px-6 z-50 backdrop-blur-xl">
-      <div className="flex-1" />
+      {/* Shown only when it matters. The old "Online" pill was always on, even without a connection. */}
+      <div className="min-w-0 flex-1" role="status">
+        {!online && <span className="text-[13px] font-medium text-destructive">{t("status.offline")}</span>}
+      </div>
 
       <div className="flex items-center gap-2 lg:gap-3">
         <Button
@@ -109,6 +115,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
           variant="outline"
           size="sm"
           onClick={handleLanguageToggle}
+          aria-label={language === "sw" ? "Badili lugha kuwa Kiingereza" : "Switch language to Swahili"}
           className="h-8 px-2 text-[10px] sm:text-xs rounded-lg border-border-subtle bg-background/80 hover:bg-accent"
         >
           <span className="font-semibold tracking-wide">
@@ -170,14 +177,6 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success/10 border border-success/20">
-          <div className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
-          </div>
-          <span className="text-[11px] font-medium text-success">{t("status.online")}</span>
-        </div>
       </div>
     </header>
     <SectionTabs />
