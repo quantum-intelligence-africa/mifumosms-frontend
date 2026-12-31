@@ -19051,8 +19051,12 @@ function VoiceTtsTab() {
   const [error, setError] = useState('');
   const [clips, setClips] = useState([]);     // newest first: { id, voiceLabel, text, src, seconds }
   const clipsRef = useRef([]);
+  const aliveRef = useRef(true);
   useEffect(() => { clipsRef.current = clips; }, [clips]);
-  useEffect(() => () => { clipsRef.current.forEach(c => URL.revokeObjectURL(c.src)); }, []);
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => { aliveRef.current = false; clipsRef.current.forEach(c => URL.revokeObjectURL(c.src)); };
+  }, []);
 
   const call = (path, method, body) => {
     const token = getToken();
@@ -19107,12 +19111,25 @@ function VoiceTtsTab() {
   const speak = async () => {
     setBusy('speak'); setError('');
     try {
-      const res = await call('/voice/admin/tts-test/', 'POST', { text: text.trim(), voice });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        setError(body?.detail || `Request failed (${res.status}).`);
-        return;
+      // Making the audio outlasts a web request, so the server makes it in the background and we ask until it is ready.
+      const started = await call('/voice/admin/tts-test/', 'POST', { text: text.trim(), voice });
+      const info = await started.json().catch(() => ({}));
+      if (!started.ok || !info.job) { setError(info?.detail || `Request failed (${started.status}).`); return; }
+      const giveUpAt = Date.now() + 6 * 60 * 1000;
+      let res = null;
+      while (aliveRef.current && !res) {
+        let answer = null;
+        try { answer = await call(`/voice/admin/tts-test/?job=${info.job}`, 'GET'); } catch { /* a network blip: ask again */ }
+        if (answer && answer.ok && (answer.headers.get('content-type') || '').includes('audio')) { res = answer; break; }
+        if (answer && answer.status !== 202 && answer.status < 500) {
+          const body = await answer.json().catch(() => ({}));
+          setError(body?.detail || `Request failed (${answer.status}).`);
+          return;
+        }
+        if (Date.now() > giveUpAt) { setError('The audio is taking too long. Press Listen again in a few minutes.'); return; }
+        await new Promise(resolve => setTimeout(resolve, 3000));
       }
+      if (!res) return;
       const blob = await res.blob();
       const label = voices.find(v => v.id === voice)?.label || voice;
       setClips(prev => {
@@ -19206,7 +19223,7 @@ function VoiceTtsTab() {
               </label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <button type="button" className="senda-btn senda-btn-sm" disabled={!!busy || !voice || !text.trim()} onClick={speak}>
-                  <Sparkles style={{ width: 15, height: 15 }} />{busy === 'speak' ? 'Generating… (about a minute)' : 'Listen'}
+                  <Sparkles style={{ width: 15, height: 15 }} />{busy === 'speak' ? 'Making the audio… (1–2 minutes)' : 'Listen'}
                 </button>
                 <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{ border: '1px solid var(--line)' }}
                         disabled={!!busy || !voice || voice === conn.voice} onClick={choose}>
