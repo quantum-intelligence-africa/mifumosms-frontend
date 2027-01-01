@@ -2,7 +2,7 @@
 // behind a single entry and are reached through a row of tabs at the top of each page:
 //
 //   Calls    — Call history · Call log · Recordings
-//   Manage   — Teams · Agents · Plans & usage
+//   Manage   — Teams · Agents · Plans · Billing & usage
 //   Set up   — Phone numbers · IVR flows · Audio prompts · Transfer numbers · AI insights
 //
 // Both the sidebar and the tab strip read this one list, so they can never disagree.
@@ -57,7 +57,7 @@ export function getCallCenterSections(user: User | null | undefined): CallCenter
         ...(cc && isCallCenterSupervisor(user) ? [{ labelKey: "cc.nav.teams", href: "/call-center/teams" }] : []),
         ...(cc && isCallCenterAdmin(user) ? [{ labelKey: "cc.nav.agents", href: "/call-center/agents" }] : []),
         ...(cc && isCallCenterAdmin(user) ? [{ labelKey: "ai.nav.assistant", href: "/call-center/ai-assistant" }] : []),
-        ...(cc && isCallCenterAdmin(user) ? [{ labelKey: "cc.nav.plans", href: "/call-center/plans" }] : []),
+        ...(cc && isCallCenterAdmin(user) ? [{ labelKey: "cc.nav.plans", href: "/call-center/plans" }, { labelKey: "bill.nav", href: "/call-center/billing" }] : []),
       ],
     },
     {

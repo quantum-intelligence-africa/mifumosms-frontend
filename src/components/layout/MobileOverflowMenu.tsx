@@ -173,7 +173,8 @@ export function MobileOverflowMenu({ open, onClose }: MobileOverflowMenuProps) {
         ? [{ key: "cc-agents", label: t("cc.nav.agents"), icon: Headphones, onClick: () => go("/call-center/agents") }]
         : []),
       ...(isCallCenterAdmin(user)
-        ? [{ key: "cc-plans", label: t("cc.nav.plans"), icon: CreditCard, onClick: () => go("/call-center/plans") }]
+        ? [{ key: "cc-plans", label: t("cc.nav.plans"), icon: CreditCard, onClick: () => go("/call-center/plans") },
+           { key: "cc-billing", label: t("bill.nav"), icon: CreditCard, onClick: () => go("/call-center/billing") }]
         : []),
     ],
   };

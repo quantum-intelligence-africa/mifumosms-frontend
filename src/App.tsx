@@ -123,6 +123,7 @@ const CallCenterMissed = lazy(() => import("./pages/callcenter/MissedCalls"));
 const CallCenterHistory = lazy(() => import("./pages/callcenter/History"));
 const CallCenterAIAssistant = lazy(() => import("./pages/callcenter/AIAssistant"));
 const CallCenterTickets = lazy(() => import("./pages/callcenter/Tickets"));
+const CallCenterBilling = lazy(() => import("./pages/callcenter/Billing"));
 const CallCenterPlans = lazy(() => import("./pages/callcenter/Plans"));
 const WhatsAppCloud = lazy(() => import("./pages/WhatsAppCloud"));
 const CreateWhatsAppTemplate = lazy(() => import("./pages/CreateWhatsAppTemplate"));
@@ -379,6 +380,13 @@ const AppContent = () => {
                   <CallCenterAgents />
                 </ProtectedRoute>
               } />
+              <Route path="/call-center/billing" element={
+                <ProtectedRoute requireCallCenter="admin" comingSoonKey="voice_ivr">
+                  <CallCenterBilling />
+                </ProtectedRoute>
+              } />
+              {/* Links in the low-credit messages the server has sent */}
+              <Route path="/billing/sms/purchase" element={<Navigate to="/sms/purchase" replace />} />
               <Route path="/call-center/plans" element={
                 <ProtectedRoute requireCallCenter="admin" comingSoonKey="voice_ivr">
                   <CallCenterPlans />

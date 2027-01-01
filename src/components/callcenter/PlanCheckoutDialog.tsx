@@ -163,9 +163,14 @@ export function PlanCheckoutDialog({ plan, onOpenChange, onPaid, onRequestInstea
                     {Number(quote.credit) > 0 && (
                       <div className="flex justify-between text-green-700 dark:text-green-400"><span>{t("cc.pay.line_credit")}</span><span>− {money(quote.credit, quote.currency)}</span></div>
                     )}
+                    {Number(quote.annual_fee ?? 0) > 0 && (
+                      <div className="flex justify-between"><span>{t("bill.plan_fee_line_short")}</span><span>{money(quote.annual_fee ?? 0, quote.currency)}</span></div>
+                    )}
                     <div className="flex justify-between border-t pt-1 font-semibold"><span>{t("cc.pay.total")}</span><span>{money(quote.total, quote.currency)}</span></div>
                     <p className="pt-1 text-xs text-muted-foreground">
-                      {quote.action === "renew" ? t("cc.pay.note_renew", { date: dateOnly(quote.current_period_end) })
+                      {quote.blocked ? <span className="font-medium text-amber-700 dark:text-amber-300">{t("cc.plans.locked_downgrade", { date: dateOnly(quote.current_period_end) })}</span>
+                        : quote.action === "downgrade" ? t("bill.note_downgrade", { date: dateOnly(quote.current_period_end) })
+                        : quote.action === "renew" ? t("cc.pay.note_renew", { date: dateOnly(quote.current_period_end) })
                         : quote.action === "upgrade" ? t("cc.pay.note_upgrade") : t("cc.pay.note_new")}
                     </p>
                   </div>

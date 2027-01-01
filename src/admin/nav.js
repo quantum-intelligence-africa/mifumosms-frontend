@@ -45,7 +45,7 @@ export const NAV_GROUPS = [
     { Icon: CreditCard, label: 'Transactions', pages: [['transactions', 'Transactions']] },
     { Icon: Receipt, label: 'Sender ID Payments', pages: [['senderidpayments', 'Sender ID Payments']] },
     { Icon: Wallet, label: 'Customer Balances', pages: [['creditalerts', 'Customer Balances']] },
-    { Icon: Clock, label: 'Minute Top-ups', pages: [['cctopups', 'Minute Top-ups']] },
+    { Icon: Clock, label: 'Voice Minutes', pages: [['ccbilling', 'Billing and packages'], ['cctopups', 'Top-ups and links']] },
     { Icon: Package, label: 'Plans & Packages', pages: [['packages', 'SMS packages'], ['callcenterplans', 'Call center plans']] },
     { Icon: Coins, label: 'Net Profit', pages: [['netprofit', 'Net Profit']] },
   ]},

@@ -2176,6 +2176,11 @@ class ApiClient {
     return this.request(`/billing/call-center/checkout/${subscriptionId}/`);
   }
 
+  /** The billing pages' endpoints under /billing/call-center/ (see services/billingApi.ts). */
+  async callCenterBilling<T>(path: string, method: 'GET' | 'POST' | 'PUT' = 'GET', body?: unknown): Promise<ApiResponse<T>> {
+    return this.request<T>(`/billing/call-center/${path}`, method === 'GET' ? {} : { method, body: JSON.stringify(body ?? {}) });
+  }
+
   async listCallCenterInvoices(): Promise<ApiResponse<unknown>> {
     return this.request('/billing/call-center/invoices/');
   }

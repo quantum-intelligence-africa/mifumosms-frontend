@@ -6,6 +6,7 @@ import { pgEn } from "@/i18n/pages";
 import { aiEn } from "@/i18n/aiAgent";
 import { tfEn } from "@/i18n/twoFactor";
 import { pkEn } from "@/i18n/passkeys";
+import { blEn } from "@/i18n/billing";
 
 const en = {
   ...ccEn,
@@ -14,6 +15,7 @@ const en = {
   ...aiEn,
   ...tfEn,
   ...pkEn,
+  ...blEn,
   "app.name": "SENDA",
   "app.tagline": "Communication Hub",
   "tutorial.title": "Welcome to SENDA",

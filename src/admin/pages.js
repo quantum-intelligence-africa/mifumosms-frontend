@@ -25,6 +25,7 @@ const LOADERS = {
   demorequests: () => import('./pages/DemoRequests'),
   callcenterplans: () => import('./pages/CallCenterPlans'),
   cctopups: () => import('./pages/CallCenterTopUpAdmin'),
+  ccbilling: () => import('./pages/VoiceBilling'),
   comingsoon: () => import('./pages/ComingSoon'),
   mobileapp: () => import('./pages/MobileApp'),
   waotp: () => import('./pages/WaOtp'),

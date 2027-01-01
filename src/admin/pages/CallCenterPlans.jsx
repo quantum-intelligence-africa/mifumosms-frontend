@@ -28,6 +28,7 @@ const CC_LIMIT_FIELDS = [
   ['max_agents',                'Agents'],
   ['max_numbers',               'Business numbers'],
   ['max_ivr_menus',             'IVR menus'],
+  ['max_departments',           'Departments (teams)'],
   ['included_minutes',          'Inbound minutes / period'],
   ['included_outbound_minutes', 'Outbound minutes / period'],
 ];
@@ -285,7 +286,7 @@ function CcPlanEditor({ plan, onClose, onSaved, onLogout }) {
   const isNew = !!plan.__new;
   const [f, setF] = useState(() => isNew
     ? { key:'', name:'', tagline:'', price:'', currency:'TZS', billing_cycle:'monthly', is_custom:false, is_popular:false, is_active:true, sort_order:100,
-        max_agents:'', max_numbers:'', max_ivr_menus:'', included_minutes:'', included_outbound_minutes:'', features:'', feature_flags:{} }
+        max_agents:'', max_numbers:'', max_ivr_menus:'', max_departments:'', included_minutes:'', included_outbound_minutes:'', features:'', feature_flags:{} }
     : { ...plan, price: plan.price ?? '', features: (plan.features || []).join('\n'),
         ...Object.fromEntries(CC_LIMIT_FIELDS.map(([k]) => [k, plan[k] ?? ''])) });
   const [busy, setBusy] = useState(false);
@@ -384,7 +385,7 @@ function CcActivateDialog({ sub, onClose, onConfirm }) {
 }
 
 // Pick an organization from the full list (newest sign-ups included); typing narrows it.
-function CcTenantPicker({ onPick, onLogout }) {
+export function CcTenantPicker({ onPick, onLogout }) {
   const PAGE = 50;
   const [q, setQ] = useState('');
   const [rows, setRows] = useState([]);

@@ -1,8 +1,9 @@
 // Call-center packages: what each includes, which one the organization is on,
-// how much of it is used, and a request button. There is no online payment — a
-// request is activated by SENDA once the payment is confirmed.
+// how much of it is used, calling minutes and buying more of them, and buying,
+// renewing or changing the plan with mobile money.
 import { appLocale } from "@/utils/appLocale";
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AlertCircle, AlertTriangle, Check, Clock, FileText, Gift, Loader2, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,12 +16,16 @@ import { apiClient } from "@/lib/api";
 import { ccKey } from "@/i18n/callCenter";
 import { PageFrame } from "@/components/callcenter/PageFrame";
 import { PlanCheckoutDialog } from "@/components/callcenter/PlanCheckoutDialog";
+import { useBillT } from "@/components/billing/common";
+import { BuyMinutesDialog, ReceiptDialog, type ReceiptRef } from "@/components/billing/dialogs";
+import { Transactions } from "@/components/billing/Transactions";
+import { useMinuteWallet, VoiceMinutes } from "@/components/billing/VoiceMinutes";
 import { InvoiceDialog } from "@/components/callcenter/InvoiceDialog";
-import { VoiceUsageCard } from "@/components/callcenter/VoiceUsageCard";
 import {
   callCenterApi, describeError,
   type InvoiceRow, type Meter, type PlanInfo, type PlanRequest, type PlanStatus, type SubscriptionState,
 } from "@/services/callCenterApi";
+import type { MinutePool } from "@/services/billingApi";
 
 const SALES_EMAIL = "support@mifumosms.com"; // the existing support address; swap for a sales inbox if you have one
 
@@ -32,6 +37,7 @@ function formatPrice(plan: Pick<PlanInfo, "price" | "currency">): string {
 export default function CallCenterPlans() {
   const { t } = useLanguage();
   const { toast } = useToast();
+  const b = useBillT();
   const [status, setStatus] = useState<PlanStatus | null>(null);
   const [pending, setPending] = useState<PlanRequest | null>(null);
   const [sub, setSub] = useState<SubscriptionState | null>(null);
@@ -41,6 +47,14 @@ export default function CallCenterPlans() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [requesting, setRequesting] = useState<string | null>(null);
+
+  const { wallet, failed: walletFailed, reload: reloadWallet } = useMinuteWallet();
+  const [params, setParams] = useSearchParams(); // ?buy=minutes opens the purchase (links in low-balance notices)
+  const [buying, setBuying] = useState<{ pool?: MinutePool } | null>(params.get("buy") === "minutes" ? {} : null);
+  const [receipt, setReceipt] = useState<ReceiptRef | null>(null);
+  const [bought, setBought] = useState(0);
+  const closeBuying = () => { setBuying(null); if (params.has("buy")) setParams({}, { replace: true }); };
+  const minutesPaid = useCallback(() => { setBought((n) => n + 1); void reloadWallet(); }, [reloadWallet]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -84,7 +98,8 @@ export default function CallCenterPlans() {
       const price = Number(plan.price ?? 0);
       if (plan.key === paidLive.plan.key) return { label: t("cc.plans.renew"), disabled: false };
       if (price < livePrice) {
-        return { label: t("cc.plans.locked_downgrade", { date: paidLive.period_end ? new Date(paidLive.period_end).toLocaleDateString(appLocale()) : "" }), disabled: true };
+        // The checkout says when it starts, or that it has to wait for the current period to end.
+        return { label: t("cc.plans.switch_down"), disabled: false };
       }
       return { label: t("cc.plans.upgrade"), disabled: false };
     }
@@ -116,7 +131,7 @@ export default function CallCenterPlans() {
           <TrialOrExpiryBanner live={live} t={t} />
 
           <UsageCard status={status} />
-          <VoiceUsageCard />
+          <VoiceMinutes wallet={wallet} failed={walletFailed} onRetry={() => void reloadWallet()} onBuy={(pool) => setBuying({ pool })} />
 
           {!onSubscription && status.plan && (
             <p className="text-sm text-muted-foreground">{t("cc.plans.default_note", { plan: status.plan.name })}</p>
@@ -171,6 +186,11 @@ export default function CallCenterPlans() {
           </div>
           <p className="text-xs text-muted-foreground">{t("cc.plans.how")}</p>
 
+          <section>
+            <h2 className="mb-2 text-base font-semibold">{b("history_title")}</h2>
+            <Transactions minutes reloadKey={bought} onReceipt={setReceipt} onChanged={() => void reloadWallet()} />
+          </section>
+
           <Card>
             <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><FileText className="h-4 w-4" />{t("cc.invoices.title")}</CardTitle></CardHeader>
             <CardContent>
@@ -203,6 +223,11 @@ export default function CallCenterPlans() {
         onPaid={() => void load()}
         onRequestInstead={(plan) => void request(plan)}
       />
+      <BuyMinutesDialog
+        open={!!buying} pool={buying?.pool} planActive={!status || !sub || !!live} onClose={closeBuying} onPaid={minutesPaid}
+        onReceipt={(r) => { closeBuying(); setReceipt(r); }}
+      />
+      <ReceiptDialog target={receipt} onClose={() => setReceipt(null)} />
       <InvoiceDialog subscriptionId={invoiceId} onClose={() => setInvoiceId(null)} />
     </PageFrame>
   );
@@ -248,6 +273,7 @@ function planLines(plan: PlanInfo, t: Translate): string[] {
     plan.max_ivr_menus === null ? t("cc.plans.unlimited_menus") : t("cc.plans.menus", { n: fmt(plan.max_ivr_menus) }),
     plan.included_minutes === null ? t("cc.plans.unlimited_minutes") : t("cc.plans.minutes", { n: fmt(plan.included_minutes) }),
   ];
+  if (plan.max_departments) lines.splice(1, 0, t("cc.plans.departments", { n: fmt(plan.max_departments) }));
   if (plan.included_outbound_minutes) lines.push(t("cc.plans.minutes_out", { n: fmt(plan.included_outbound_minutes) }));
   if (plan.feature_flags?.smart_routing) lines.push(t("cc.plans.feat_routing"));
   if (plan.feature_flags?.working_hours) lines.push(t("cc.plans.feat_hours"));
@@ -260,10 +286,7 @@ function UsageCard({ status }: { status: PlanStatus }) {
     [t("cc.plans.use_agents"), status.usage.agents],
     [t("cc.plans.use_numbers"), status.usage.numbers],
     [t("cc.plans.use_menus"), status.usage.menus],
-    [t("cc.plans.use_inbound"), status.usage.inbound_minutes],
-    ...(status.usage.outbound_minutes.limit !== null || status.usage.outbound_minutes.used > 0
-      ? ([[t("cc.plans.use_outbound"), status.usage.outbound_minutes]] as Array<[string, Meter]>)
-      : []),
+    ...(status.usage.departments?.limit ? ([[t("cc.plans.use_departments"), status.usage.departments]] as Array<[string, Meter]>) : []),
   ];
   return (
     <Card>
@@ -274,7 +297,8 @@ function UsageCard({ status }: { status: PlanStatus }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {status.warnings.map((w) => (
+        {/* Minute warnings are in the voice minutes card, which also knows the purchased ones. */}
+        {status.warnings.filter((w) => !w.includes("_minutes_")).map((w) => (
           <p key={w} className="flex items-start gap-2 rounded-md bg-amber-50 p-2.5 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             {t(ccKey(`cc.plans.warn_${w.replace("_minutes_used_up", "_used").replace("_minutes_almost_used", "_almost")}`))}
