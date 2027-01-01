@@ -3,12 +3,15 @@ import { useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { useLanguage } from '@/hooks/useLanguage';
+import { isAndroid } from '@/utils/androidApp';
 
 export function InstallAppPrompt() {
   const { canInstall, installed, recentlyDismissed, prompt, dismiss } = useInstallPrompt();
   const { t } = useLanguage();
   const { pathname } = useLocation();
 
+  // On Android the app from Google Play is recommended instead (AndroidAppBanner): never two suggestions at once.
+  if (isAndroid()) return null;
   // The Team Inbox is a full-height chat: on a phone this card would sit on top of the message box.
   if (installed || !canInstall || recentlyDismissed || pathname.startsWith('/conversations')) return null;
 

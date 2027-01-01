@@ -1,3 +1,4 @@
+import { InboxPushSettings } from "@/components/pwa/InboxPushSettings";
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { logger } from "@/utils/logger";
@@ -1524,6 +1525,7 @@ const Settings = () => {
                 </Button>
               </CardContent>
             </Card>
+            <InboxPushSettings />
           </div>
         );
 

@@ -3,7 +3,7 @@
 import { SendPanel } from "@/components/team-inbox/SendPanel";
 import { tr } from "@/i18n/waCampaigns";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
-import { AlertTriangle, ArrowLeft, Check, CheckCheck, FileText, Inbox, LayoutTemplate, MoreVertical, Plus, Loader2, MessageSquare, Paperclip, Phone, RefreshCw, Reply, Search, Send, StickyNote, UserCheck, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bell, BellOff, Check, CheckCheck, FileText, Inbox, LayoutTemplate, MoreVertical, Plus, Loader2, MessageSquare, Paperclip, Phone, RefreshCw, Reply, Search, Send, StickyNote, UserCheck, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CallButton } from "@/components/whatsapp-calls/CallButton";
 import { CallsPanel } from "@/components/whatsapp-calls/CallsPanel";
@@ -50,6 +50,7 @@ const TEXT = {
     removeFile: "Ondoa faili", captionPlaceholder: "Ongeza maelezo (si lazima) kisha tuma", sendFiles: "Tuma faili", notSentFile: "Haikutumwa. Ambatisha tena.",
     allShort: "Yote", mineShort: "Yangu", unassignedShort: "Hayajapewa", details: "Maelezo ya mazungumzo", assignedYou: "Umepewa wewe", customerNumber: "Namba",
     template: "Tuma kiolezo", replyShort: "Andika ujumbe", react: "Weka hisia", removeReaction: "Ondoa", templateTag: "Kiolezo", reactFailed: "Hisia haikutumwa.",
+    mute: "Zima arifa", unmute: "Washa arifa tena", mutedOn: "Hutapata arifa za mazungumzo haya.", mutedOff: "Utapata arifa za mazungumzo haya tena.",
   },
   en: {
     title: "Team Inbox", chats: "Chats", calls: "Calls", replyTo: "Reply to this message", replyingTo: "Replying to", cancelReply: "Cancel reply", original: "Original message", all: "All conversations", mine: "My conversations", unassigned: "Unassigned", open: "Open", pending: "Pending", resolved: "Resolved", archived: "Archived",
@@ -68,6 +69,7 @@ const TEXT = {
     removeFile: "Remove file", captionPlaceholder: "Add a caption (optional), then send", sendFiles: "Send files", notSentFile: "Not sent. Attach it again.",
     allShort: "All", mineShort: "Mine", unassignedShort: "Unassigned", details: "Conversation details", assignedYou: "Assigned to you", customerNumber: "Number",
     template: "Send a template", replyShort: "Type a message", react: "React", removeReaction: "Remove", templateTag: "Template", reactFailed: "The reaction was not sent.",
+    mute: "Mute notifications", unmute: "Turn notifications back on", mutedOn: "You will not be notified about this conversation.", mutedOff: "You will be notified about this conversation again.",
   },
 } as const;
 
@@ -278,7 +280,7 @@ const TeamInbox = () => {
           if (first.success && first.data) { lastEvent.current = first.data.last_id; ok(); } else failed();
           return;
         }
-        const res = await teamInboxApi.events(lastEvent.current);
+        const res = await teamInboxApi.events(lastEvent.current, document.hasFocus() ? activeRef.current : null);
         if (!res.success || !res.data) { failed(); return; }
         ok();
         const { events, last_id } = res.data;
@@ -287,6 +289,7 @@ const TeamInbox = () => {
           void loadCounts();
           void loadList(1);
           const id = activeRef.current;
+          if (id && events.some((e) => e.thread_id === id && e.type === "message_in")) void teamInboxApi.markRead(id); // it is on screen
           if (id && events.some((e) => e.thread_id === id)) { void refreshActive(id); void teamInboxApi.notes(id).then((n) => { if (n.success && n.data) setNotes(n.data.results); }); }
         } else if (activeRef.current) {
           const d = await teamInboxApi.detail(activeRef.current); // typing indicators are not events
@@ -424,6 +427,15 @@ const TeamInbox = () => {
     if (error) toast({ title: error, variant: "destructive" });
     if (activeId) void refreshActive(activeId);
     void loadList(1);
+  };
+
+  const toggleMute = async () => {
+    if (!activeId || !detail) return;
+    const res = await teamInboxApi.mute(activeId, !detail.muted);
+    if (!res.success || !res.data) { fail(res); return; }
+    const muted = res.data.muted;
+    setDetail((d) => (d ? { ...d, muted } : d));
+    toast({ title: muted ? T.mutedOn : T.mutedOff });
   };
 
   const retry = async (m: InboxMessage) => {
@@ -712,6 +724,11 @@ const TeamInbox = () => {
               <p className="truncate text-sm font-semibold">{label(active)}</p>
               <p className="truncate text-xs text-muted-foreground">{isMobile ? assignedLine : `+${active.customer_phone}`}</p>
             </div>
+            {!isMobile && detail?.muted !== undefined && (
+              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => void toggleMute()} aria-pressed={detail.muted} aria-label={detail.muted ? T.unmute : T.mute} title={detail.muted ? T.unmute : T.mute}>
+                {detail.muted ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+              </Button>
+            )}
             {calling.enabled && <CallButton threadId={active.id} name={label(active)} phone={active.customer_phone} windowOpen={active.window_open} />}
             {isMobile ? (
               <>
@@ -770,6 +787,11 @@ const TeamInbox = () => {
                     <SelectContent>{(["open", "pending", "resolved", "archived"] as ThreadStatus[]).map((st) => <SelectItem key={st} value={st}>{T[st]}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
+                {detail?.muted !== undefined && (
+                  <Button variant="outline" className="w-full justify-start" onClick={() => void toggleMute()}>
+                    {detail.muted ? <Bell className="mr-2 h-4 w-4" /> : <BellOff className="mr-2 h-4 w-4" />}{detail.muted ? T.unmute : T.mute}
+                  </Button>
+                )}
                 {perms?.can_note && (
                   <Button variant="outline" className="w-full justify-start" onClick={() => { setDetailsOpen(false); setMode("note"); window.setTimeout(() => composerRef.current?.focus(), 250); }}>
                     <StickyNote className="mr-2 h-4 w-4" />{T.note}{notes.length ? ` (${notes.length})` : ""}

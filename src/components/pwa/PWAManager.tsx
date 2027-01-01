@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   attachSubscriptionChangeListener,
@@ -6,6 +7,7 @@ import {
   enablePushNotifications,
   getNotificationPermission,
   isPushSupported,
+  onNotificationOpened,
   registerServiceWorker,
   softPromptDismissedRecently,
 } from '@/lib/pushClient';
@@ -24,12 +26,16 @@ export function PWAManager() {
   const [showSoftPrompt, setShowSoftPrompt] = useState(false);
   const wasAuthenticatedRef = useRef(false);
   const enableAttemptedRef = useRef(false);
+  const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
 
   useEffect(() => {
     if (!isPushSupported()) return;
     registerServiceWorker();
     const detach = attachSubscriptionChangeListener();
-    return detach;
+    const stop = onNotificationOpened((path) => navigateRef.current(path));
+    return () => { detach(); stop(); };
   }, []);
 
   // React to auth transitions.

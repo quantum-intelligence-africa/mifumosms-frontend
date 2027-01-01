@@ -20,6 +20,7 @@ import {
   Users,
   Send as SendIcon,
   Server,
+  Smartphone,
   Sun,
   Tag,
   User as UserIcon,
@@ -27,6 +28,8 @@ import {
   Megaphone,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { useHostBranding } from "@/contexts/BrandingContext";
+import { canSuggestAndroidApp, PLAY_STORE_URL } from "@/utils/androidApp";
 import type { ComponentType, SVGAttributes } from "react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useEffect } from "react";
@@ -112,6 +115,7 @@ export function MobileOverflowMenu({ open, onClose }: MobileOverflowMenuProps) {
   };
 
   const services = useServices();
+  const { branded } = useHostBranding();
   const callCenterOnly = hasIvrAccess(user) && !services.sms;
   const inboxOnly = services.inboxOnly;
   const inboxSection: MenuSection = {
@@ -191,6 +195,8 @@ export function MobileOverflowMenu({ open, onClose }: MobileOverflowMenuProps) {
     items: [
       { key: "notifications", label: "Notifications", icon: Bell, onClick: () => go("/notifications") },
       { key: "profile", label: "Profile", icon: UserIcon, onClick: () => go("/settings") },
+      // The lasting place for the app link once the banner has been closed.
+      ...(canSuggestAndroidApp() && !branded ? [{ key: "android-app", label: "Android App", icon: Smartphone, onClick: () => window.open(PLAY_STORE_URL, "_blank", "noopener,noreferrer") }] : []),
     ],
   };
 

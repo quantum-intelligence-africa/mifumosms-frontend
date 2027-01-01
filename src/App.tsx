@@ -20,6 +20,7 @@ import { useBehaviourTracker } from "@/hooks/useBehaviourTracker";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/layout/PullToRefreshIndicator";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { OrganizationFromLink } from "@/components/team-inbox/OrganizationFromLink";
 import { PWAManager } from "@/components/pwa/PWAManager";
 // Call screens and the unpaid-invoice reminder are only ever shown to a signed-in user, so they load
 // after the first paint instead of inside the script every public visitor must download first.
@@ -406,9 +407,11 @@ const AppContent = () => {
                 </ProtectedRoute>
               } />
               <Route path="/conversations" element={
-                <ProtectedRoute requireFeature="team_inbox">
-                  <Conversations />
-                </ProtectedRoute>
+                <OrganizationFromLink>
+                  <ProtectedRoute requireFeature="team_inbox">
+                    <Conversations />
+                  </ProtectedRoute>
+                </OrganizationFromLink>
               } />
               <Route path="/contacts" element={
                 <ProtectedRoute>

@@ -2,6 +2,7 @@
 // which business and which conversations they may see, so nothing here sends a business id.
 import { apiClient, type ApiResponse } from "@/lib/api";
 import { API_CONFIG } from "@/config/api";
+import { pushDeviceId } from "@/lib/pushClient";
 
 const BASE = "/team-inbox";
 
@@ -58,6 +59,8 @@ export interface ThreadDetail {
   permissions: Permissions;
   typing: string[];
   recent_reply: { name: string; at: string } | null;
+  /** This person gets no notifications about this conversation (sent by newer servers only). */
+  muted?: boolean;
 }
 /** `unread` (conversations with a customer message this person has not read) is sent by newer servers only. */
 export interface Counts { all: number; mine: number; unassigned: number; unread?: number; open: number; pending: number; resolved: number; archived: number }
@@ -146,7 +149,12 @@ export const teamInboxApi = {
   markRead: (id: string) => post<unknown>(`/threads/${id}/read/`),
   typing: (id: string) => post<unknown>(`/threads/${id}/typing/`),
   // The change feed. Without `after` it only reports where the feed is now; with it, everything newer.
-  events: (after?: number) => apiClient.call<{ last_id: number; events: InboxEventRow[] }>(`${BASE}/events/${after === undefined ? "" : `?after=${after}`}`),
+  /** `viewing` is the conversation this browser has on screen: the server then sends this browser no notification about it. */
+  events: (after?: number, viewing?: string | null) => {
+    const device = viewing ? pushDeviceId() : "";
+    return apiClient.call<{ last_id: number; events: InboxEventRow[] }>(`${BASE}/events/${qs({ after, ...(device ? { viewing: viewing!, device } : {}) })}`);
+  },
+  mute: (id: string, muted: boolean) => post<{ muted: boolean }>(`/threads/${id}/mute/`, { muted }),
   members: () => apiClient.call<{ results: Array<Person & { role: string }> }>(`${BASE}/members/`),
   settings: () => apiClient.call<InboxSettings>(`${BASE}/settings/`),
   saveSettings: (patch: Partial<InboxSettings>) => apiClient.call<InboxSettings>(`${BASE}/settings/`, { method: "PATCH", body: JSON.stringify(patch) }),

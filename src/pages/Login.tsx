@@ -72,10 +72,14 @@ const Login = () => {
     document.documentElement.setAttribute("data-theme", "light");
   }, []);
 
+  // The page that asked for the sign-in, with what was in its address (a tapped notification names a conversation there).
+  const wanted = location.state?.from as { pathname?: string; search?: string } | undefined;
+  const cameFrom = wanted?.pathname ? `${wanted.pathname}${wanted.search ?? ""}` : "";
+
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      const from = nextPath || location.state?.from?.pathname || "/dashboard";
+      const from = nextPath || cameFrom || "/dashboard";
       navigate(from, { replace: true });
     }
   }, [isAuthenticated, navigate, location, nextPath]);
@@ -149,7 +153,7 @@ const Login = () => {
           description: t("auth.login.toast_login_success_desc")
         });
 
-        const from = nextPath || location.state?.from?.pathname || "/dashboard";
+        const from = nextPath || cameFrom || "/dashboard";
         navigate(from, { replace: true });
       } else if (result.requiresVerification && result.pendingToken) {
         setVerification({

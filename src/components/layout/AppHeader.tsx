@@ -22,6 +22,7 @@ import { SectionTabs } from "@/components/layout/SectionTabs";
 import { MobileMoreButton } from "@/components/layout/MobileMoreButton";
 import { useTabSwipeNavigation } from "@/hooks/useTabSwipeNavigation";
 import { useOnline } from "@/hooks/useOnline";
+import { AndroidAppBanner } from "@/components/pwa/AndroidAppBanner";
 import { useUserAvatar } from "@/hooks/useUserAvatar";
 
 interface AppHeaderProps {
@@ -83,6 +84,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
     return (
       <>
         {!online && <p role="status" className="shrink-0 bg-destructive px-4 py-2 pr-14 text-xs font-medium text-destructive-foreground">{t("status.offline")}</p>}
+        <AndroidAppBanner area="app" />
         <AccountNotice />
     <SectionTabs />
         <MobileMoreButton />
@@ -94,6 +96,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
   // Desktop layout (unchanged), plus the section tabs when on a Call Center & IVR page.
   return (
     <>
+    <AndroidAppBanner area="app" />
     <header className="sticky top-0 h-12 sm:h-14 lg:h-16 glass border-b border-border-subtle flex items-center justify-between px-2 sm:px-3 lg:px-6 z-50 backdrop-blur-xl">
       {/* Shown only when it matters. The old "Online" pill was always on, even without a connection. */}
       <div className="min-w-0 flex-1" role="status">

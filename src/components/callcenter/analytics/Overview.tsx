@@ -109,7 +109,7 @@ export function Kpis({ filters, drillDown }: { filters: AnalyticsFilters; drillD
   const k = s.kpis;
   // Customer figures come from the newer voice backend; until it is live every card falls back to the per-call figure instead of breaking.
   const ct = k.customers_total ?? k.total_calls, ca = k.customers_answered ?? k.answered, cm = k.customers_missed ?? k.missed;
-  const car = k.customer_answer_rate ?? k.answer_rate, cmr = k.customer_missed_rate ?? k.missed_rate;
+  const cmr = k.customer_missed_rate ?? k.missed_rate;
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-6">
@@ -121,7 +121,6 @@ export function Kpis({ filters, drillDown }: { filters: AnalyticsFilters; drillD
         <KpiCard label={t("an.k_customers_missed")} value={fmtNum(cm.value)} definition={cm.definition} change={cm.change} goodWhenUp={false} tone="text-red-600" onClick={() => drillDown({ filter: "missed" })}
           extra={t("an.k_customers_missed_extra", { calls: k.missed.value ?? 0 })} />
         <KpiCard label={t("an.k_failed")} value={fmtNum(k.failed.value)} definition={k.failed.definition} change={k.failed.change} goodWhenUp={false} tone="text-orange-600" onClick={() => drillDown({ filter: "failed" })} />
-        <KpiCard label={t("an.k_cust_answer_rate")} value={fmtPct(car.value, 1)} definition={car.definition} change={car.change} points />
         <KpiCard label={t("an.k_cust_missed_rate")} value={fmtPct(cmr.value, 1)} definition={cmr.definition} change={cmr.change} points goodWhenUp={false} />
         <KpiCard label={t("an.k_talk")} value={fmtSeconds(k.avg_talk_seconds.value)} definition={k.avg_talk_seconds.definition} change={k.avg_talk_seconds.change} />
         <KpiCard label={t("an.k_total_talk")} value={fmtSeconds(k.total_talk_seconds.value)} definition={k.total_talk_seconds.definition} change={k.total_talk_seconds.change} />

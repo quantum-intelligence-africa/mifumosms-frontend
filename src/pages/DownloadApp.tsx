@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "@/hooks/use-toast";
+import { PLAY_STORE_URL } from "@/utils/androidApp";
 
 function detectIOS(): boolean {
   if (typeof navigator === "undefined") return false;
@@ -61,6 +62,19 @@ const DownloadApp = () => {
             {t("pwa.download_page.subtitle")}
           </p>
         </div>
+
+        {/* The Android app, from its official Google Play page */}
+        {!isIOS && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-gray-900">{t("pwa.download_page.android_title")}</p>
+              <p className="mt-0.5 text-xs text-gray-600">{t("pwa.download_page.android_desc")}</p>
+            </div>
+            <Button asChild>
+              <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">{t("pwa.download_page.android_button")}</a>
+            </Button>
+          </div>
+        )}
 
         {/* Action card */}
         <div className="mt-8 rounded-2xl border border-white/60 bg-white/80 p-6 shadow-xl backdrop-blur-sm sm:p-8">

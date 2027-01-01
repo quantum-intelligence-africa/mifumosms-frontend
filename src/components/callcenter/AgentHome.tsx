@@ -62,8 +62,7 @@ export function AgentHome({ workspace }: { workspace: Workspace }) {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={Phone} tone="bg-blue-50 text-blue-600 dark:bg-blue-950" value={today.total} label={t("cc.workspace.calls_today")}
           hint={perf.outbound > 0 ? t("cc.workspace.outbound_today", { count: perf.outbound }) : undefined} />
-        <Kpi icon={PhoneCall} tone="bg-green-50 text-green-600 dark:bg-green-950" value={today.answered} label={t("cc.workspace.answered")}
-          hint={perf.answer_rate === null ? t("cc.workspace.answer_rate_none") : t("cc.workspace.answer_rate", { rate: perf.answer_rate })} />
+        <Kpi icon={PhoneCall} tone="bg-green-50 text-green-600 dark:bg-green-950" value={today.answered} label={t("cc.workspace.answered")} />
         <Kpi icon={PhoneMissed} tone="bg-red-50 text-red-600 dark:bg-red-950" value={today.missed} label={t("cc.workspace.missed")}
           hint={perf.follow_ups_open > 0 ? t("cc.workspace.follow_ups", { count: perf.follow_ups_open }) : t("cc.workspace.follow_ups_none")}
           hintTone={perf.follow_ups_open > 0 ? "font-medium text-red-600" : undefined} />

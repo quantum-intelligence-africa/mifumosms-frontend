@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Workflow, Phone, PhoneCall, Sparkles, Voicemail, ChevronRight,
-  PhoneIncoming, PhoneMissed, PhoneOff, Percent, Clock,
+  PhoneIncoming, PhoneMissed, PhoneOff, Clock,
 } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
@@ -35,7 +35,6 @@ function filtersFor(key: RangeKey): AnalyticsFilters {
 }
 
 const nf = new Intl.NumberFormat();
-const pct = (ratio: number | null) => (ratio == null ? "—" : `${Math.round(ratio * 100)}%`);
 const mmss = (s: number | null) => {
   if (!s) return "0:00";
   const m = Math.floor(s / 60);
@@ -157,9 +156,9 @@ export default function VoiceOverview() {
                 </div>
 
                 {/* KPI cards */}
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
                   {loading && !summary ? (
-                    Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-[76px] animate-pulse rounded-lg border border-border bg-card" />)
+                    Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-[76px] animate-pulse rounded-lg border border-border bg-card" />)
                   ) : (
                     <>
                       <Kpi
@@ -173,7 +172,6 @@ export default function VoiceOverview() {
                       <Kpi icon={PhoneIncoming} label="Answered" value={nf.format(k?.answered.value ?? 0)} accent="text-emerald-600" />
                       <Kpi icon={PhoneMissed} label="Missed" value={nf.format(k?.missed.value ?? 0)} accent="text-destructive" />
                       <Kpi icon={PhoneOff} label="Failed" value={nf.format(k?.failed.value ?? 0)} accent="text-muted-foreground" />
-                      <Kpi icon={Percent} label="Answer rate" value={pct(k?.answer_rate.value ?? null)} />
                       <Kpi icon={Clock} label="Avg talk" value={mmss(k?.avg_talk_seconds.value ?? null)} />
                     </>
                   )}

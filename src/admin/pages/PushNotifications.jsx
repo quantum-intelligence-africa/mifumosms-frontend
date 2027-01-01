@@ -33,6 +33,44 @@ function PushPill({ map, value }) {
   );
 }
 
+const fmtTime = (iso) => {
+  if (!iso) return '—';
+  try { return fmtDate(iso); } catch { return iso; }
+};
+
+// One Team Inbox notification on each of the person's devices. "Accepted" is what Google, Apple or the browser's push service answered;
+// "Received" appears only when the device itself confirmed it.
+function PushDevices({ logId }) {
+  const { onLogout } = React.useContext(AppContext);
+  const [rows, setRows] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    adminFetch(`/api/notifications/admin/push-logs/${logId}/devices/`, {}, onLogout)
+      .then(r => { if (!gone) { if (r.success) setRows(r.data); else setFailed(true); } })
+      .catch(() => { if (!gone) setFailed(true); });
+    return () => { gone = true; };
+  }, [logId, onLogout]);
+  if (failed) return <span style={{fontSize:12,color:RED}}>The device list could not be loaded.</span>;
+  if (!rows) return <Spinner size={14} color={BRAND}/>;
+  if (!rows.length) return <span style={{fontSize:12,color:'#64748b'}}>No device was tried for this notification.</span>;
+  return (
+    <table className="senda-table" style={{background:'#fff'}}>
+      <thead><tr><th>Device</th><th>Channel</th><th>Status</th><th>Attempts</th><th>Last attempt</th><th>Received</th><th>Answer</th></tr></thead>
+      <tbody>
+        {rows.map(d => (
+          <tr key={d.id}>
+            <td>{d.device || 'Not named'}</td><td>{d.channel_display}</td><td style={{fontWeight:600}}>{d.status_display}</td><td>{d.attempts}</td>
+            <td style={{whiteSpace:'nowrap'}}>{d.attempted_at ? fmtTime(d.attempted_at) : '—'}</td>
+            <td style={{whiteSpace:'nowrap'}}>{d.delivered_at ? fmtTime(d.delivered_at) : 'Not confirmed'}</td>
+            <td style={{fontSize:12,color:'#475569',overflowWrap:'anywhere'}}>{d.error || d.provider_response || '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function PushBroadcastModal({ onClose, onSent, editing }) {
@@ -237,6 +275,7 @@ export function PushNotificationsTab() {
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState(null);
   const [resendingId, setResendingId] = useState(null);
+  const [openId, setOpenId] = useState(null); // the Team Inbox notification whose devices are shown
   const [showCompose, setShowCompose] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState(null);
   const [schedules, setSchedules] = useState([]);
@@ -318,10 +357,6 @@ export function PushNotificationsTab() {
     }
   };
 
-  const fmtTime = (iso) => {
-    if (!iso) return '—';
-    try { return fmtDate(iso); } catch { return iso; }
-  };
 
   const statCards = stats ? [
     { title:'Pushes (7 days)', value:Number(stats.last_7_days||0).toLocaleString(), desc:`${Number(stats.today||0).toLocaleString()} today · ${Number(stats.total||0).toLocaleString()} all-time`, icon:Bell, accent:BRAND },
@@ -426,7 +461,8 @@ export function PushNotificationsTab() {
               </thead>
               <tbody>
                 {rows.map(r => (
-                  <tr key={r.id}>
+                  <React.Fragment key={r.id}>
+                  <tr>
                     <td style={{whiteSpace:'nowrap',color:'#64748b'}}>
                       <div style={{fontSize:12}}>{fmtTime(r.created_at)}</div>
                       <div style={{fontSize:12,color:'#64748b'}}>{r.time_ago}</div>
@@ -457,10 +493,14 @@ export function PushNotificationsTab() {
                     <td><PushPill map={PUSH_SOURCE_STYLE} value={r.source}/></td>
                     <td><PushPill map={PUSH_STATUS_STYLE} value={r.status}/></td>
                     <td style={{whiteSpace:'nowrap',color:'#475569',fontSize:12}}>
-                      {r.devices_delivered}/{r.devices_targeted}
+                      {r.category === 'inbox' ? (
+                        <button className="senda-btn senda-btn-ghost senda-btn-sm" aria-expanded={openId===r.id} onClick={()=>setOpenId(openId===r.id ? null : r.id)}>
+                          {r.devices_delivered}/{r.devices_targeted} {openId===r.id ? 'Hide' : 'Show'}
+                        </button>
+                      ) : `${r.devices_delivered}/${r.devices_targeted}`}
                     </td>
                     <td style={{textAlign:'right',whiteSpace:'nowrap'}}>
-                      {(r.status === 'failed' || r.status === 'sent') && r.user_email && (
+                      {r.category !== 'inbox' && (r.status === 'failed' || r.status === 'sent') && r.user_email && (
                         <button className="senda-btn senda-btn-ghost senda-btn-sm" disabled={resendingId===r.id}
                           onClick={()=>handleResend(r.id)} title="Resend this push">
                           {resendingId===r.id ? <Spinner size={13} color={BRAND}/> : <RefreshCw size={13} strokeWidth={2.2}/>}
@@ -469,6 +509,8 @@ export function PushNotificationsTab() {
                       )}
                     </td>
                   </tr>
+                  {openId===r.id && <tr><td colSpan={7} style={{background:'#F8FAFC'}}><PushDevices logId={r.id}/></td></tr>}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>

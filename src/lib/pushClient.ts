@@ -1,6 +1,8 @@
 import { API_CONFIG, buildApiUrl } from '@/config/api';
 
 const SUBSCRIBED_ENDPOINT_KEY = 'senda_push_endpoint';
+const DEVICE_KEY = 'senda_push_device';
+const REGISTER_AGAIN_MS = 12 * 60 * 60 * 1000;
 const PERMISSION_PROMPT_DISMISSED_KEY = 'senda_push_soft_dismissed_at';
 
 function urlB64ToUint8Array(base64: string): Uint8Array {
@@ -18,6 +20,29 @@ function authHeaders(): Record<string, string> {
   };
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
+}
+
+function signedInUser(): string {
+  try {
+    const raw = localStorage.getItem('user') || sessionStorage.getItem('user');
+    return raw ? String(JSON.parse(raw)?.id ?? '') : '';
+  } catch {
+    return '';
+  }
+}
+
+/** What the server was last told about this browser: its address, whose it is, and when. */
+function registered(): { endpoint?: string; user?: string; at?: number } {
+  try {
+    return JSON.parse(localStorage.getItem(SUBSCRIBED_ENDPOINT_KEY) || '{}') || {};
+  } catch {
+    return {}; // saved by an older version: register once more
+  }
+}
+
+/** The id the server gave this browser for notifications; empty when it has none. */
+export function pushDeviceId(): string {
+  return localStorage.getItem(DEVICE_KEY) || '';
 }
 
 export function isPushSupported(): boolean {
@@ -50,8 +75,9 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
   if (!isPushSupported()) return null;
   try {
     const existing = await navigator.serviceWorker.getRegistration('/');
-    if (existing) return existing;
-    return await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const reg = existing ?? await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    void navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: 'API_BASE', url: new URL(buildApiUrl(''), window.location.origin).href.replace(/\/+$/, '') }));
+    return reg;
   } catch (err) {
     console.warn('[push] service worker registration failed:', err);
     return null;
@@ -82,7 +108,9 @@ async function postSubscription(subscription: PushSubscription): Promise<boolean
       body: JSON.stringify(subscription.toJSON()),
     });
     if (res.ok) {
-      localStorage.setItem(SUBSCRIBED_ENDPOINT_KEY, subscription.endpoint);
+      const body = await res.json().catch(() => null);
+      localStorage.setItem(SUBSCRIBED_ENDPOINT_KEY, JSON.stringify({ endpoint: subscription.endpoint, user: signedInUser(), at: Date.now() }));
+      if (body?.subscription_id) localStorage.setItem(DEVICE_KEY, String(body.subscription_id));
       return true;
     }
     return false;
@@ -129,8 +157,10 @@ export async function enablePushNotifications(opts: { requestPermission?: boolea
     }
   }
 
-  const lastEndpoint = localStorage.getItem(SUBSCRIBED_ENDPOINT_KEY);
-  if (lastEndpoint !== subscription.endpoint) {
+  // Told again when somebody else signs in on this browser (the notifications must follow the person), and twice a day so the server
+  // knows the browser is still in use.
+  const last = registered();
+  if (last.endpoint !== subscription.endpoint || last.user !== signedInUser() || Date.now() - (last.at ?? 0) > REGISTER_AGAIN_MS) {
     const ok = await postSubscription(subscription);
     if (!ok) return { ok: false, reason: 'subscribe-failed', subscription };
   }
@@ -162,6 +192,7 @@ export async function disablePushNotifications(): Promise<void> {
     }
   } finally {
     localStorage.removeItem(SUBSCRIBED_ENDPOINT_KEY);
+    localStorage.removeItem(DEVICE_KEY);
   }
 }
 
@@ -190,6 +221,19 @@ export function attachSubscriptionChangeListener(): () => void {
     } catch (err) {
       console.warn('[push] failed to re-post rotated subscription:', err);
     }
+  };
+  navigator.serviceWorker.addEventListener('message', onMessage);
+  return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+}
+
+/** A tapped notification asks the open page to go somewhere, so nothing in progress is lost. Only places inside SENDA are accepted. */
+export function onNotificationOpened(go: (path: string) => void): () => void {
+  if (!isPushSupported()) return () => {};
+  const onMessage = (event: MessageEvent) => {
+    const url = event.data?.type === 'OPEN_URL' ? event.data.url : null;
+    if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) return;
+    event.ports[0]?.postMessage('ok');
+    go(url);
   };
   navigator.serviceWorker.addEventListener('message', onMessage);
   return () => navigator.serviceWorker.removeEventListener('message', onMessage);

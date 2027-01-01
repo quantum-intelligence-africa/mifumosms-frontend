@@ -1,3 +1,4 @@
+import { AndroidAppBanner } from "@/components/pwa/AndroidAppBanner";
 import { ReactNode, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -232,6 +233,7 @@ export function SitePage({ children, title }: { children: ReactNode; title: stri
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">
         {tr("Skip to content", "Ruka hadi maudhui")}
       </a>
+      <AndroidAppBanner area="site" />
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />

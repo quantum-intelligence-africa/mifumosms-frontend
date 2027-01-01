@@ -16,6 +16,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboard } from "@/hooks/useDashboard";
+import { InboxPushSettings } from "@/components/pwa/InboxPushSettings";
 import { PushSettingsCard } from "@/components/pwa/PushSettingsCard";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -195,8 +196,9 @@ const NotificationsPage = () => {
             </div>
 
             {/* Push notification settings */}
-            <div className="mb-3">
+            <div className="mb-3 space-y-3">
               <PushSettingsCard />
+              <InboxPushSettings />
             </div>
 
             {/* Search */}
