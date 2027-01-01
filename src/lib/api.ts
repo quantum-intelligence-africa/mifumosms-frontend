@@ -634,13 +634,30 @@ export interface AnalyticsOverview {
 }
 
 // Sender Name Types
+/** Where a request stands. `key` picks the translated label; the provider is never named. */
+export interface SenderProgress {
+  key: string;
+  label: string;
+  message: string;
+}
+
+export interface SenderStatusEvent {
+  status: string;
+  note: string;
+  changed_at: string;
+}
+
 export interface SenderNameRequest {
+  sample_content?: string;
+  progress?: SenderProgress | null;
+  status_history?: SenderStatusEvent[];
+  payment_status?: string;
   id: string;
   sender_name: string;
   use_case: string;
   supporting_documents: string[];
   supporting_documents_count: number;
-  status: "pending" | "approved" | "rejected" | "requires_changes" | "verifying" | "awaiting_payment";
+  status: "pending" | "approved" | "rejected" | "requires_changes" | "verifying" | "awaiting_payment" | "processing" | "active" | "cancelled";
   admin_notes: string;
   reviewed_by: number | null;
   reviewed_by_name: string;
@@ -673,7 +690,7 @@ export interface ChangeDetails {
 export interface UnifiedSenderName {
   id: string;
   sender_id: string;
-  status: "active" | "inactive" | "pending" | "suspended" | "approved" | "rejected" | "requires_changes" | "verifying";
+  status: "active" | "inactive" | "pending" | "suspended" | "approved" | "rejected" | "requires_changes" | "verifying" | "awaiting_payment" | "processing" | "cancelled";
   created_at: string;
   source: "provider" | "SenderIDRequest" | "SMSSenderID";
   updated_at?: string;
@@ -683,6 +700,7 @@ export interface UnifiedSenderName {
   rejection_reason?: string;
   requires_changes?: boolean;
   change_details?: ChangeDetails;
+  progress?: SenderProgress | null;
 }
 
 export interface UnifiedSenderNamesResponse {
@@ -1011,7 +1029,7 @@ export interface CustomSMSCalculation {
 }
 
 export interface SenderRequestPayment {
-  order_id: string;
+  reference?: string | null;
   amount: string;
   status: string;
   payment_url?: string;
@@ -5261,49 +5279,6 @@ class ApiClient {
       }
 
       return await this.handleResponse<SenderRequestPaymentResponse>(response);
-    } catch (error) {
-      return {
-        success: false,
-        error: 'Network error: ' + (error instanceof Error ? error.message : 'Unknown error'),
-        status: 0
-      };
-    }
-  }
-
-  // Check payment status for a sender ID request
-  // GET /api/v1/zenopay-status/?order_id=<ORDER_ID>
-  async checkSenderPaymentStatus(orderId: string): Promise<ApiResponse<{
-    status: string;
-    order_id: string;
-    remote?: {
-      order_id: string;
-      amount: string;
-      payment_status: string;
-      transid: string;
-      channel: string;
-      msisdn: string;
-      timestamp: string;
-    };
-  }>> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/v1/zenopay-status/?order_id=${encodeURIComponent(orderId)}`, {
-        method: 'GET',
-        headers: this.getHeaders()
-      });
-
-      return await this.handleResponse<{
-        status: string;
-        order_id: string;
-        remote?: {
-          order_id: string;
-          amount: string;
-          payment_status: string;
-          transid: string;
-          channel: string;
-          msisdn: string;
-          timestamp: string;
-        };
-      }>(response);
     } catch (error) {
       return {
         success: false,

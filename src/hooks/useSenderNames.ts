@@ -8,12 +8,12 @@ const calculateStatsFromSenderNames = (senderNames: SenderNameRequest[]): Sender
 
 	return {
 		total_requests: safeSenderNames.length,
-		pending_requests: safeSenderNames.filter(s => s.status === 'pending').length,
+		pending_requests: safeSenderNames.filter(s => s.status === 'pending' || s.status === 'processing').length,
 		approved_requests: safeSenderNames.filter(s => s.status === 'approved').length,
 		rejected_requests: safeSenderNames.filter(s => s.status === 'rejected').length,
 		requires_changes_requests: safeSenderNames.filter(s => s.status === 'requires_changes').length,
 		my_requests: safeSenderNames.length,
-		my_pending_requests: safeSenderNames.filter(s => s.status === 'pending').length,
+		my_pending_requests: safeSenderNames.filter(s => s.status === 'pending' || s.status === 'processing').length,
 	};
 };
 
@@ -31,15 +31,16 @@ export function useSenderNames({ auto = true }: { auto?: boolean } = {}) {
 	// Ensure senderNames is always an array
 	const safeSenderNames = Array.isArray(senderNames) ? senderNames : [];
 
-	const fetchSenderNames = async (useUnified: boolean = false, tenantId?: string) => {
+	/** @param silent Refresh in the background: no loading state. Rows already shown stay if it fails. */
+	const fetchSenderNames = async (useUnified: boolean = false, tenantId?: string, silent: boolean = false) => {
 		if (!isAuthenticated) {
 			setLoading(false);
 			return;
 		}
 
 		try {
-			setLoading(true);
-			setError(null);
+			if (!silent) setLoading(true);
+			if (!silent) setError(null);
 
 			const response = useUnified
 				? await apiClient.getUnifiedSenderNames(tenantId)
@@ -108,6 +109,7 @@ export function useSenderNames({ auto = true }: { auto?: boolean } = {}) {
 				});
 			} else {
 				console.error('Failed to fetch sender names:', response.error, 'Status:', response.status);
+				if (silent) return;
 				if (response.status === 403) {
 					setError('You do not have permission to access sender names. Please contact your administrator.');
 				} else if (response.status === 401) {
@@ -115,14 +117,12 @@ export function useSenderNames({ auto = true }: { auto?: boolean } = {}) {
 				} else {
 					setError(response.error || 'Failed to fetch sender names');
 				}
-				setSenderNames([]); // Ensure it's always an array
 			}
 		} catch (err) {
 			console.error('Error fetching sender names:', err);
-			setError(err instanceof Error ? err.message : 'An error occurred');
-			setSenderNames([]); // Ensure it's always an array
+			if (!silent) setError(err instanceof Error ? err.message : 'An error occurred');
 		} finally {
-			setLoading(false);
+			if (!silent) setLoading(false);
 			requestsCompleted.current = true;
 		}
 	};
@@ -183,15 +183,8 @@ export function useSenderNames({ auto = true }: { auto?: boolean } = {}) {
 			});
 
 			if (response.success && response.data) {
-				// Add the new request to the list immediately for better UX
-				setSenderNames(prev => {
-					const currentList = Array.isArray(prev) ? prev : [];
-					return [response.data!, ...currentList];
-				});
-
-				// Refresh data from server to ensure consistency
-				await fetchSenderNames();
-				await fetchStats();
+				// Reload the same list the page shows
+				await fetchSenderNames(true, undefined, true);
 
 				return { success: true, data: response.data };
 			} else {
@@ -217,15 +210,8 @@ export function useSenderNames({ auto = true }: { auto?: boolean } = {}) {
 			const response = await apiClient.updateSenderNameRequest(requestId, data);
 
 			if (response.success && response.data) {
-				// Update the request in the list immediately for better UX
-				setSenderNames(prev => {
-					const currentList = Array.isArray(prev) ? prev : [];
-					return currentList.map(req => req.id === requestId ? response.data! : req);
-				});
-
-				// Refresh data from server to ensure consistency
-				await fetchSenderNames();
-				await fetchStats();
+				// Reload the same list the page shows
+				await fetchSenderNames(true, undefined, true);
 
 				return { success: true, data: response.data };
 			} else {
@@ -271,9 +257,8 @@ export function useSenderNames({ auto = true }: { auto?: boolean } = {}) {
 					return currentList.filter(req => req.id !== actualRequestId && req.sender_name !== requestId);
 				});
 
-				// Refresh data from server to ensure consistency
-				await fetchSenderNames();
-				await fetchStats();
+				// Reload the same list the page shows
+				await fetchSenderNames(true, undefined, true);
 
 				return { success: true };
 			} else {
@@ -345,9 +330,9 @@ export function useSenderNames({ auto = true }: { auto?: boolean } = {}) {
 		}
 	}, [senderNames]);
 
-	const refreshData = async () => {
-		await fetchSenderNames(true); // Use unified endpoint
-		await fetchStats();
+	const refreshData = async ({ silent = false }: { silent?: boolean } = {}) => {
+		await fetchSenderNames(true, undefined, silent); // Use unified endpoint
+		if (!silent) await fetchStats();
 	};
 
 	const fetchSenderNamesByTenant = async (tenantId: string) => {

@@ -51,6 +51,16 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -63,7 +73,38 @@ import { DataTablePagination } from "@/components/ui/DataTablePagination";
 import { PAGE_SIZE_CHOICES } from "@/components/ui/ListPager";
 
 import { appLocale } from "@/utils/appLocale";
-type SenderStatus = "approved" | "pending" | "verifying" | "rejected" | "suspended" | "requires_changes" | "active" | "awaiting_payment" | "cancelled" | "inactive";
+type SenderStatus = "approved" | "pending" | "verifying" | "rejected" | "suspended" | "requires_changes" | "active" | "awaiting_payment" | "cancelled" | "inactive" | "processing";
+
+/** Requests the customer may still remove (the server enforces the same list). */
+const DELETABLE = ["pending", "requires_changes", "awaiting_payment", "cancelled", "rejected"];
+const EDITABLE = ["pending", "requires_changes"];
+const IN_PROGRESS = ["pending", "processing"];
+const PAYMENT_POLL_MS = 5000;
+const PAYMENT_POLL_MAX = 24; // 2 minutes
+const LIST_REFRESH_MS = 60000;
+
+/** Progress step of a row. Older rows and provider rows carry only a status. */
+const progressKey = (sender: { status: string; progress?: { key: string } | null }): string =>
+  sender.progress?.key ??
+  ({ pending: "under_review", verifying: "under_review", active: "approved", requires_changes: "action_required" } as Record<string, string>)[sender.status] ??
+  sender.status;
+
+const BLUE = "bg-blue-50 border-blue-200 text-blue-700";
+const GREEN = "bg-green-50 border-green-200 text-green-700";
+const RED = "bg-red-50 border-red-200 text-red-700";
+const AMBER = "bg-amber-50 border-amber-200 text-amber-700";
+const STATUS_LOOK: Record<string, { icon: typeof Clock; tone: string }> = {
+  awaiting_payment: { icon: CreditCard, tone: "bg-orange-50 border-orange-200 text-orange-700" },
+  under_review: { icon: Clock, tone: BLUE },
+  processing: { icon: Clock, tone: BLUE },
+  submitting: { icon: Clock, tone: BLUE },
+  submitted: { icon: Clock, tone: BLUE },
+  approved: { icon: Check, tone: GREEN },
+  rejected: { icon: X, tone: RED },
+  suspended: { icon: Ban, tone: RED },
+  action_required: { icon: AlertTriangle, tone: AMBER },
+  cancelled: { icon: Ban, tone: "bg-gray-50 border-gray-200 text-gray-700" },
+};
 
 interface PaymentData {
   requested_sender_id: string;
@@ -122,11 +163,6 @@ const SenderNames = () => {
         setShowDetailsDialog(false);
         setShowPaymentDialog(false);
         setSubmitting(false);
-        // Clear payment polling
-        setPaymentPolling(prev => {
-          if (prev) clearInterval(prev);
-          return null;
-        });
       }
     };
 
@@ -136,11 +172,6 @@ const SenderNames = () => {
       window.removeEventListener('page-navigate', handlePageNavigate);
       abortControllerRef.current.abort();
       isMountedRef.current = false;
-      // Cleanup payment polling
-      setPaymentPolling(prev => {
-        if (prev) clearInterval(prev);
-        return null;
-      });
     };
   }, []);
 
@@ -226,96 +257,25 @@ const SenderNames = () => {
     })
   );
 
-  const safeGetStatusIcon = getStatusIcon || ((status: SenderStatus) => {
-    switch (status) {
-      case "approved": return <Check className="w-4 h-4 text-green-600" />;
-      case "active": return <Check className="w-4 h-4 text-green-600" />;
-      case "pending": return <Clock className="w-4 h-4 text-blue-600" />;
-      case "verifying": return <Clock className="w-4 h-4 text-blue-600" />;
-      case "rejected": return <X className="w-4 h-4 text-red-600" />;
-      case "suspended": return <Ban className="w-4 h-4 text-red-600" />;
-      case "requires_changes": return <AlertTriangle className="w-4 h-4 text-amber-600" />;
-      case "awaiting_payment": return <CreditCard className="w-4 h-4 text-orange-600" />;
-      case "cancelled": return <Ban className="w-4 h-4 text-gray-600" />;
-      default: return <Clock className="w-4 h-4 text-blue-600" />;
-    }
-  });
+  const statusLabel = (key: string) => t(`sender_status.${key}` as Parameters<typeof t>[0]);
 
-  // Add back the getStatusBadge function that was accidentally removed
-  const getStatusBadge = (status: SenderStatus) => {
-    const statusConfig: Record<string, { label: string; bgColor: string; textColor: string; borderColor: string }> = {
-      approved: {
-        label: "Approved",
-        bgColor: "bg-green-50",
-        textColor: "text-green-700",
-        borderColor: "border-green-200"
-      },
-      active: {
-        label: "Active",
-        bgColor: "bg-green-50",
-        textColor: "text-green-700",
-        borderColor: "border-green-200"
-      },
-      pending: {
-        label: "Pending",
-        bgColor: "bg-blue-50",
-        textColor: "text-blue-700",
-        borderColor: "border-blue-200"
-      },
-      verifying: {
-        label: "Verifying",
-        bgColor: "bg-blue-50",
-        textColor: "text-blue-700",
-        borderColor: "border-blue-200"
-      },
-      rejected: {
-        label: "Rejected",
-        bgColor: "bg-red-50",
-        textColor: "text-red-700",
-        borderColor: "border-red-200"
-      },
-      suspended: {
-        label: "Suspended",
-        bgColor: "bg-red-50",
-        textColor: "text-red-700",
-        borderColor: "border-red-200"
-      },
-      requires_changes: {
-        label: "Requires Changes",
-        bgColor: "bg-amber-50",
-        textColor: "text-amber-700",
-        borderColor: "border-amber-200"
-      },
-      awaiting_payment: {
-        label: "Awaiting Payment",
-        bgColor: "bg-orange-50",
-        textColor: "text-orange-700",
-        borderColor: "border-orange-200"
-      },
-      cancelled: {
-        label: "Cancelled",
-        bgColor: "bg-gray-50",
-        textColor: "text-gray-700",
-        borderColor: "border-gray-200"
-      }
-    };
-
-    // Default fallback config
-    const defaultConfig = {
-      label: status ? status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' ') : 'Unknown',
-      bgColor: "bg-gray-50",
-      textColor: "text-gray-700",
-      borderColor: "border-gray-200"
-    };
-
-    const config = statusConfig[status] || defaultConfig;
-
+  const getStatusBadge = (sender: SenderNameRequest | UnifiedSenderName) => {
+    const key = progressKey(sender);
+    const { icon: Icon, tone } = STATUS_LOOK[key] ?? { icon: Clock, tone: "bg-gray-50 border-gray-200 text-gray-700" };
     return (
-      <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border ${config.bgColor} ${config.borderColor} text-sm font-medium`}>
-        {safeGetStatusIcon(status as SenderStatus)}
-        <span className={config.textColor}>{config.label}</span>
-      </div>
+      <span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm font-medium ${tone}`}>
+        <Icon className="w-4 h-4" />
+        {STATUS_LOOK[key] ? statusLabel(key) : key.replace(/_/g, " ")}
+      </span>
     );
+  };
+
+  /** One line that says what happens next, or why the name was not accepted. */
+  const getStatusMessage = (sender: SenderNameRequest | UnifiedSenderName) => {
+    const key = progressKey(sender);
+    const reason = sender.change_details?.reason || sender.rejection_reason;
+    if (reason && (key === "rejected" || key === "action_required")) return reason;
+    return STATUS_LOOK[key] && key !== "approved" ? t(`sender_status.${key}.message` as Parameters<typeof t>[0]) : "";
   };
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showRequestDialog, setShowRequestDialog] = useState(false);
@@ -333,22 +293,23 @@ const SenderNames = () => {
   const trimmedRequestedSenderId = requestedSenderId.trim().toLowerCase();
   const existingAwaitingPayment = trimmedRequestedSenderId
     ? senderNames.find(
-        (s) => s.status === "awaiting_payment" && s.sender_name?.trim().toLowerCase() === trimmedRequestedSenderId
+        (s) => s.status === "awaiting_payment" && (s.sender_name || (s as unknown as UnifiedSenderName).sender_id)?.trim().toLowerCase() === trimmedRequestedSenderId
       )
     : undefined;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMountedRef = useRef(true);
   const abortControllerRef = useRef(new AbortController());
-  const pollAttemptsRef = useRef(0);
-  const paymentPollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const busyRef = useRef(false); // blocks a second click before the button is re-rendered as disabled
+  const detailsIdRef = useRef<string | null>(null);
   const [editingSender, setEditingSender] = useState<SenderNameRequest | null>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editSenderName, setEditSenderName] = useState("");
   const [editSampleContent, setEditSampleContent] = useState("");
   const [editSelectedFiles, setEditSelectedFiles] = useState<File[]>([]);
-  const [selectedSender, setSelectedSender] = useState<SenderNameRequest | UnifiedSenderName | null>(null);
+  const [selectedSender, setSelectedSender] = useState<SenderNameRequest | null>(null);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
-  const [senderIdDetails, setSenderIdDetails] = useState<UnifiedSenderName | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<SenderNameRequest | UnifiedSenderName | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [loadingSenderIdDetails, setLoadingSenderIdDetails] = useState(false);
   const [tenantFilter, setTenantFilter] = useState<string>("");
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
@@ -358,14 +319,10 @@ const SenderNames = () => {
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [paymentData, setPaymentData] = useState<PaymentData | null>(null);
-  const [paymentPolling, setPaymentPolling] = useState<NodeJS.Timeout | null>(null);
 
-  // Payment status dialog (after redirect from payment gateway)
-  const [showPaymentStatusDialog, setShowPaymentStatusDialog] = useState(false);
-  const [paymentStatus, setPaymentStatus] = useState<'checking' | 'success' | 'failed'>('checking');
-  const [paymentStatusMessage, setPaymentStatusMessage] = useState<string>("");
-  const [pollAttempts, setPollAttempts] = useState(0);
-  const maxPollAttempts = 24; // 2 minutes with 5-second intervals
+  // Request whose payment is being confirmed (kept across a page reload)
+  const [payingRequestId, setPayingRequestId] = useState<string | null>(() => localStorage.getItem('sender_request_id'));
+  const [checkingPayment, setCheckingPayment] = useState(false);
 
   // Payment pending state (when payment_url is null)
   const [showPaymentPendingDialog, setShowPaymentPendingDialog] = useState(false);
@@ -423,205 +380,92 @@ const SenderNames = () => {
     return () => { cancelled = true; };
   }, []);
 
-  // Check for payment return from payment gateway
-  useEffect(() => {
-    const orderId = localStorage.getItem('sender_request_order_id');
+  const trackPayment = (requestId: string) => {
+    localStorage.setItem('sender_request_id', requestId);
+    setPayingRequestId(requestId);
+  };
 
-    if (orderId && paymentStatus === 'checking' && paymentStatusMessage) {
-      // Start polling for payment status
-      if (paymentPollIntervalRef.current) {
-        clearInterval(paymentPollIntervalRef.current);
-      }
+  const stopTrackingPayment = () => {
+    localStorage.removeItem('sender_request_id');
+    localStorage.removeItem('sender_request_order_id');
+    setPayingRequestId(null);
+  };
 
-      paymentPollIntervalRef.current = setInterval(async () => {
-        if (!isMountedRef.current) {
-          if (paymentPollIntervalRef.current) clearInterval(paymentPollIntervalRef.current);
-          return;
-        }
-
-        pollAttemptsRef.current += 1;
-        setPollAttempts(pollAttemptsRef.current);
-
-        const response = await apiClient.checkSenderPaymentStatus(orderId);
-
-        if (response.success && response.data) {
-          const remoteStatus = response.data.remote?.payment_status?.toUpperCase();
-
-          if (remoteStatus === 'COMPLETED' || remoteStatus === 'SUCCESS') {
-            // Payment successful
-            if (paymentPollIntervalRef.current) clearInterval(paymentPollIntervalRef.current);
-
-            // Clear stored data
-            localStorage.removeItem('sender_request_order_id');
-            localStorage.removeItem('sender_request_id');
-
-            // Reset poll attempts
-            pollAttemptsRef.current = 0;
-
-            // Show success notification
-            toast({
-              title: t("pg.SenderNames.0508"),
-              description: t("pg.SenderNames.0509"),
-            });
-
-            // Hide the payment status dialog immediately
-            setShowPaymentStatusDialog(false);
-            setPaymentStatus('checking');
-            setPaymentStatusMessage("");
-            setPollAttempts(0);
-
-            // Refresh sender names and data immediately
-            await refreshData();
-          } else if (remoteStatus === 'FAILED' || remoteStatus === 'CANCELLED') {
-            // Payment failed
-            if (paymentPollIntervalRef.current) clearInterval(paymentPollIntervalRef.current);
-            setPaymentStatus('failed');
-            setPaymentStatusMessage('Payment failed. Your request has been cancelled. Please try again.');
-
-            // Clear stored data
-            localStorage.removeItem('sender_request_order_id');
-            localStorage.removeItem('sender_request_id');
-
-            // Reset poll attempts
-            pollAttemptsRef.current = 0;
-
-            // Show error notification
-            toast({
-              title: t("pg.SenderNames.0510"),
-              description: t("pg.SenderNames.0511"),
-              variant: "destructive"
-            });
-          }
-        }
-
-        // Stop polling after max attempts
-        if (pollAttemptsRef.current >= maxPollAttempts) {
-          if (paymentPollIntervalRef.current) clearInterval(paymentPollIntervalRef.current);
-          setPaymentStatus('success');
-          setPaymentStatusMessage('Payment request submitted. Your request will be processed shortly.');
-          pollAttemptsRef.current = 0;
-
-          // Show notification
-          toast({
-            title: t("pg.SenderNames.0512"),
-            description: t("pg.SenderNames.0513"),
-          });
-        }
-      }, 5000); // Poll every 5 seconds
+  /** Ask our server whether the request is paid. Returns true when there is a final answer. */
+  const checkPayment = async (requestId: string): Promise<boolean> => {
+    const response = await apiClient.getRequestDetails(requestId);
+    if (!isMountedRef.current) return true;
+    if (response.status === 404) {
+      stopTrackingPayment();
+      return true;
     }
+    if (!response.success || !response.data) return false;
+    const { status, payment_status } = response.data.data ?? response.data;
+    const failed = status === 'cancelled' || (status === 'awaiting_payment' && /^(failed|expired|cancell?ed|voided)$/i.test(payment_status ?? ''));
+    if (status === 'awaiting_payment' && !failed) return false;
 
-    return () => {
-      if (paymentPollIntervalRef.current && paymentStatus === 'checking') {
-        clearInterval(paymentPollIntervalRef.current);
-        paymentPollIntervalRef.current = null;
-      }
-    };
-  }, [paymentStatus, paymentStatusMessage, refreshData, toast]);
+    stopTrackingPayment();
+    setShowPaymentPendingDialog(false);
+    toast({
+      title: t(failed ? "pg.SenderNames.0510" : "pg.SenderNames.0508"),
+      description: t(failed ? "pg.SenderNames.0511" : "pg.SenderNames.0509"),
+      variant: failed ? "destructive" : "default",
+    });
+    await refreshData({ silent: true });
+    return true;
+  };
 
-  // Initialize payment status check on mount if returning from payment
+  const checkPaymentRef = useRef(checkPayment);
+  checkPaymentRef.current = checkPayment;
+  const refreshRef = useRef(refreshData);
+  refreshRef.current = refreshData;
+
+  // Follow the payment until the server has an answer
   useEffect(() => {
-    const orderId = localStorage.getItem('sender_request_order_id');
-    if (orderId && paymentStatus === 'checking' && !paymentStatusMessage) {
-      // Start polling silently in the background (don't show dialog yet)
-      pollAttemptsRef.current = 0;
-      setPollAttempts(0);
-      setPaymentStatusMessage('Checking payment status...');
-    }
-  }, [paymentStatus, paymentStatusMessage]);
-
-  // Fetch sender ID details when details dialog opens
-  useEffect(() => {
-    const fetchSenderIdDetails = async () => {
-      if (!showDetailsDialog || !selectedSender) {
-        setSenderIdDetails(null);
+    if (!payingRequestId) return;
+    let attempts = 0;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      attempts += 1;
+      const done = await checkPaymentRef.current(payingRequestId);
+      if (stopped || done) return;
+      if (attempts >= PAYMENT_POLL_MAX) {
+        // Not paid yet: the request stays listed as awaiting payment.
+        stopTrackingPayment();
         return;
       }
-
-      setLoadingSenderIdDetails(true);
-      try {
-        // Get the sender name to search for
-        const senderName = 'sender_name' in selectedSender
-          ? selectedSender.sender_name
-          : selectedSender.sender_id;
-
-        // Get the sender ID for matching
-        const senderId = 'id' in selectedSender ? selectedSender.id : undefined;
-
-        // Fetch unified sender names
-        const response = await apiClient.getUnifiedSenderNames();
-
-        if (response.success && response.data && response.data.data && Array.isArray(response.data.data)) {
-          // Find matching sender by sender_id or id
-          const details = response.data.data.find((item: UnifiedSenderName) =>
-            item.sender_id === senderName || (senderId && item.id === senderId)
-          );
-          if (details) {
-            setSenderIdDetails(details);
-          }
-        }
-      } catch (error) {
-        logger.warn('Failed to fetch sender ID details:', error);
-      } finally {
-        setLoadingSenderIdDetails(false);
-      }
+      timer = setTimeout(tick, PAYMENT_POLL_MS);
     };
+    timer = setTimeout(tick, PAYMENT_POLL_MS);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [payingRequestId]);
 
-    fetchSenderIdDetails();
-  }, [showDetailsDialog, selectedSender]);
-
-
-
+  // Keep the status current while a request is being reviewed or registered
+  const hasOpenRequest = senderNames.some(s => IN_PROGRESS.includes(s.status));
+  useEffect(() => {
+    if (!hasOpenRequest) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') refreshRef.current({ silent: true });
+    }, LIST_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [hasOpenRequest]);
 
   const handleViewDetails = async (sender: SenderNameRequest | UnifiedSenderName) => {
-    try {
-      // For unified senders, we can only show the available data
-      const isUnified = 'tenant_name' in sender;
-      if (isUnified) {
-        const unifiedSender = sender as UnifiedSenderName;
-        // Create a compatible object for the details dialog
-        const compatibleSender = {
-          id: `${unifiedSender.sender_id}-${unifiedSender.tenant_id}`,
-          sender_name: unifiedSender.sender_id,
-          status: unifiedSender.status,
-          use_case: unifiedSender.tenant_name || 'N/A',
-          created_at: unifiedSender.created_at,
-          updated_at: unifiedSender.updated_at,
-          supporting_documents: [],
-          supporting_documents_count: 0,
-          rejection_reason: unifiedSender.rejection_reason,
-          requires_changes: unifiedSender.requires_changes,
-          change_details: unifiedSender.change_details,
-          sample_content: unifiedSender.sample_content,
-          admin_notes: '',
-          reviewed_by: null,
-          reviewed_by_name: '',
-          reviewed_at: null,
-          created_by: 0,
-          created_by_name: ''
-        };
-        setSelectedSender(compatibleSender as unknown as SenderNameRequest);
-        setShowDetailsDialog(true);
-        return;
-      }
+    // Show what the list already has, then add the full request (review notes, history)
+    const row = sender as SenderNameRequest & UnifiedSenderName;
+    const base = { ...row, sender_name: row.sender_name || row.sender_id } as SenderNameRequest;
+    detailsIdRef.current = row.id;
+    setSelectedSender(base);
+    setShowDetailsDialog(true);
+    if (row.source && row.source !== "SenderIDRequest") return;
 
-      // For legacy senders, try to fetch fresh details
-      const legacySender = sender as SenderNameRequest;
-      const result = await getSenderName(legacySender.id);
-      if (result.success && result.data) {
-        setSelectedSender(result.data);
-        setShowDetailsDialog(true);
-      } else {
-        logger.warn('Failed to fetch sender details');
-        // Fallback to using existing data
-        setSelectedSender(legacySender);
-        setShowDetailsDialog(true);
-      }
-    } catch (error) {
-      logger.warn('Error fetching sender details');
-      // Fallback to using existing data
-      setSelectedSender(sender as unknown as SenderNameRequest);
-      setShowDetailsDialog(true);
-    }
+    setLoadingSenderIdDetails(true);
+    const result = await getSenderName(row.id);
+    if (!isMountedRef.current || detailsIdRef.current !== row.id) return;
+    const request = result.data?.data ?? result.data;
+    if (result.success && request) setSelectedSender({ ...base, ...request });
+    setLoadingSenderIdDetails(false);
   };
 
   const handleEditRequest = (sender: SenderNameRequest | UnifiedSenderName) => {
@@ -735,6 +579,16 @@ const SenderNames = () => {
     }
   };
 
+  const closeRequestDialog = () => {
+    setRequestedSenderId("");
+    setPhoneNumber("");
+    setSampleContent("");
+    setSenderNamePurpose("");
+    setRequestType("custom");
+    handleRemoveAllFiles();
+    setShowRequestDialog(false);
+  };
+
   const handleRemoveFile = (index: number) => {
     setKycDocuments(prev => prev.filter((_, i) => i !== index));
   };
@@ -808,8 +662,9 @@ const SenderNames = () => {
   };
 
   const confirmSenderPayment = async () => {
-    if (!paymentData) return;
+    if (!paymentData || busyRef.current) return;
 
+    busyRef.current = true;
     setPaymentProcessing(true);
 
     try {
@@ -879,12 +734,10 @@ const SenderNames = () => {
 
         // The response should have payment object and either payment_required flag or payment exists
         if (paymentResponseData && (paymentResponseData.payment_required || paymentResponseData.payment)) {
-          const orderId = paymentResponseData.payment?.order_id;
+          const orderId = paymentResponseData.payment?.reference || '';
           const amount = paymentResponseData.payment?.amount;
 
-          // Store the order ID for status checking
-          localStorage.setItem('sender_request_order_id', orderId);
-          localStorage.setItem('sender_request_id', senderRequestId);
+          trackPayment(senderRequestId);
 
           if (paymentResponseData.payment?.payment_url) {
             // Redirect to payment page
@@ -901,6 +754,7 @@ const SenderNames = () => {
             // Payment URL is null - show pending dialog with order details
             setPaymentProcessing(false);
             setShowPaymentDialog(false);
+            closeRequestDialog();
             setPendingPaymentOrderId(orderId);
             setPendingPaymentAmount(amount);
             setShowPaymentPendingDialog(true);
@@ -925,6 +779,8 @@ const SenderNames = () => {
           variant: "destructive"
         });
       }
+       } finally {
+      busyRef.current = false;
     }
   };
 
@@ -939,6 +795,8 @@ const SenderNames = () => {
       return;
     }
 
+    if (busyRef.current) return;
+    busyRef.current = true;
     setRepayProcessing(true);
 
     try {
@@ -954,12 +812,10 @@ const SenderNames = () => {
 
         // The response should have payment object
         if (repayResponseData && (repayResponseData.payment_required || repayResponseData.payment)) {
-          const orderId = repayResponseData.payment?.order_id;
+          const orderId = repayResponseData.payment?.reference || '';
           const amount = repayResponseData.payment?.amount;
 
-          // Store the order ID for status checking
-          localStorage.setItem('sender_request_order_id', orderId);
-          localStorage.setItem('sender_request_id', repayRequestId);
+          trackPayment(repayRequestId);
 
           if (repayResponseData.payment?.payment_url) {
             // Redirect to payment page
@@ -1000,6 +856,8 @@ const SenderNames = () => {
           variant: "destructive"
         });
       }
+       } finally {
+      busyRef.current = false;
     }
   };
 
@@ -1009,38 +867,18 @@ const SenderNames = () => {
     setShowRepayDialog(true);
   };
 
-  const handleDeleteRequest = async (sender: SenderNameRequest | UnifiedSenderName) => {
-    try {
-      // Always use the UUID from the id field for deletion
-      const idToDelete = sender.id;
-
-      const result = await deleteSenderName(idToDelete);
-
-      if (isMountedRef.current) {
-        if (result.success) {
-          toast({
-            title: t("pg.SenderNames.0539"),
-            description: t("pg.SenderNames.0540"),
-          });
-          // Refresh the page data to show updated list
-          await refreshData();
-        } else {
-          toast({
-            title: t("pg.SenderNames.0541"),
-            description: result.error || "Failed to delete sender name request",
-            variant: "destructive"
-          });
-        }
-      }
-    } catch (error) {
-      if (isMountedRef.current) {
-        toast({
-          title: t("pg.SenderNames.0541"),
-          description: t("pg.SenderNames.0542"),
-          variant: "destructive"
-        });
-      }
-    }
+  const handleDeleteRequest = async () => {
+    if (!deleteTarget || busyRef.current) return;
+    busyRef.current = true;
+    setDeleting(true);
+    const result = await deleteSenderName(deleteTarget.id);
+    busyRef.current = false;
+    if (!isMountedRef.current) return;
+    setDeleting(false);
+    setDeleteTarget(null);
+    toast(result.success
+      ? { title: t("pg.SenderNames.0539"), description: t("pg.SenderNames.0540") }
+      : { title: t("pg.SenderNames.0541"), description: result.error || t("pg.SenderNames.0542"), variant: "destructive" });
   };
 
   const handleRequestDefaultSender = async () => {
@@ -1184,24 +1022,7 @@ const SenderNames = () => {
     );
   }
 
-  if (loading) {
-    return (
-      <div className="flex h-screen bg-background">
-        <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <AppHeader onMenuClick={() => setSidebarOpen(true)} />
-          <div className="flex-1 flex items-center justify-center">
-            <div className="flex items-center gap-2">
-              <Loader2 className="w-6 h-6 animate-spin" />
-              <span>{t('loading_sender_names')}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
+  if (error && safeSenderNames.length === 0) {
     return (
       <div className="flex h-screen bg-background overflow-hidden">
         <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
@@ -1334,7 +1155,7 @@ const SenderNames = () => {
                        </p>
                      )}
                      <div className="flex gap-2">
-                       <Button onClick={() => window.location.reload()} variant="outline">
+                       <Button onClick={() => refreshData()} variant="outline">
                          {t("pg.Contacts.0317")}
                        </Button>
                        {error?.includes('permission') && (
@@ -1369,10 +1190,11 @@ const SenderNames = () => {
   }
 
   // Stat numbers for the redesigned hero
-  const statsTotal = stats?.total_requests || safeSenderNames.length || 0;
-  const statsPending = stats?.pending_requests || safeSenderNames.filter(s => s.status === 'pending').length || 0;
-  const statsApproved = stats?.approved_requests || safeSenderNames.filter(s => s.status === 'approved').length || 0;
-  const statsRejected = stats?.rejected_requests || safeSenderNames.filter(s => s.status === 'rejected').length || 0;
+  const count = (...statuses: string[]) => safeSenderNames.filter(s => statuses.includes(s.status)).length;
+  const statsTotal = safeSenderNames.length;
+  const statsPending = count('pending', 'processing');
+  const statsApproved = count('approved', 'active');
+  const statsRejected = count('rejected');
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
@@ -1605,7 +1427,12 @@ const SenderNames = () => {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell>{getStatusBadge(sender.status as SenderStatus)}</TableCell>
+                        <TableCell>
+                          {getStatusBadge(sender)}
+                          {getStatusMessage(sender) && (
+                            <p className="mt-1 max-w-[260px] text-xs text-text-subtle line-clamp-2">{getStatusMessage(sender)}</p>
+                          )}
+                        </TableCell>
                         <TableCell>
                           <div className="max-w-xs truncate text-text-subtle text-sm">
                             {isUnified ? unifiedSender.tenant_name : (legacySender.use_case || "—")}
@@ -1626,30 +1453,29 @@ const SenderNames = () => {
                                 <Eye className="w-4 h-4 mr-2" />
                                 {t("pg.SenderNames.0568")}
                               </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => handleOpenRepayDialog(sender)}
-                                disabled={sender.status !== "pending" && sender.status !== "awaiting_payment"}
-                              >
-                                <CreditCard className="w-4 h-4 mr-2" />
-                                {sender.status === "awaiting_payment" ? t("pg.SenderNames.0569") : sender.status === "pending" ? t("pg.SenderNames.0570") : t("pg.SenderNames.0571")}
-                              </DropdownMenuItem>
+                              {sender.status === "awaiting_payment" && (
+                                <DropdownMenuItem onClick={() => handleOpenRepayDialog(sender)}>
+                                  <CreditCard className="w-4 h-4 mr-2" />
+                                  {t("pg.SenderNames.0569")}
+                                </DropdownMenuItem>
+                              )}
                               <DropdownMenuItem
                                 onClick={() => handleEditRequest(sender)}
-                                disabled={sender.status !== "pending" && sender.status !== "requires_changes"}
+                                disabled={!EDITABLE.includes(sender.status)}
                               >
                                 <Edit className="w-4 h-4 mr-2" />
                                 {sender.status === "pending" || sender.status === "requires_changes" ? t("pg.Contacts.0367") : t("pg.SenderNames.0572")}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="text-destructive"
-                                onClick={() => handleDeleteRequest(sender)}
+                                onClick={() => setDeleteTarget(sender)}
                                 disabled={
-                                  !["pending", "requires_changes", "awaiting_payment", "cancelled"].includes(sender.status)
+                                  !DELETABLE.includes(sender.status)
                                 }
                               >
                                 <Trash2 className="w-4 h-4 mr-2" />
                                 {
-                                  ["pending", "requires_changes", "awaiting_payment", "cancelled"].includes(sender.status)
+                                  DELETABLE.includes(sender.status)
                                     ? t("pg.SenderNames.0573")
                                     : t("pg.SenderNames.0574")
                                 }
@@ -1762,7 +1588,10 @@ const SenderNames = () => {
                                 </h3>
                                 {/* Status badge */}
                                 <div className="mt-2">
-                                  {getStatusBadge(sender.status as SenderStatus)}
+                                  {getStatusBadge(sender)}
+                                  {getStatusMessage(sender) && (
+                                    <p className="mt-1.5 text-[12px] text-foreground/60 leading-snug line-clamp-2">{getStatusMessage(sender)}</p>
+                                  )}
                                 </div>
                               </div>
                               <DropdownMenu>
@@ -1776,16 +1605,15 @@ const SenderNames = () => {
                                     <Eye className="w-4 h-4 mr-2" />
                                     {t("pg.SenderNames.0568")}
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() => handleOpenRepayDialog(sender)}
-                                    disabled={sender.status !== "pending" && sender.status !== "awaiting_payment"}
-                                  >
-                                    <CreditCard className="w-4 h-4 mr-2" />
-                                    {sender.status === "awaiting_payment" ? t("pg.SenderNames.0569") : sender.status === "pending" ? t("pg.SenderNames.0570") : t("pg.SenderNames.0571")}
-                                  </DropdownMenuItem>
+                                  {sender.status === "awaiting_payment" && (
+                                    <DropdownMenuItem onClick={() => handleOpenRepayDialog(sender)}>
+                                      <CreditCard className="w-4 h-4 mr-2" />
+                                      {t("pg.SenderNames.0569")}
+                                    </DropdownMenuItem>
+                                  )}
                                   <DropdownMenuItem
                                     onClick={() => handleEditRequest(sender)}
-                                    disabled={sender.status !== "pending" && sender.status !== "requires_changes"}
+                                    disabled={!EDITABLE.includes(sender.status)}
                                   >
                                     <Edit className="w-4 h-4 mr-2" />
                                     {isUnified ?
@@ -1795,13 +1623,13 @@ const SenderNames = () => {
                                   </DropdownMenuItem>
                                   <DropdownMenuItem
                                     className="text-destructive"
-                                    onClick={() => handleDeleteRequest(sender)}
+                                    onClick={() => setDeleteTarget(sender)}
                                     disabled={
-                                      !["pending", "requires_changes", "awaiting_payment", "cancelled"].includes(sender.status)
+                                      !DELETABLE.includes(sender.status)
                                     }
                                   >
                                     <Trash2 className="w-4 h-4 mr-2" />
-                                    {["pending", "requires_changes", "awaiting_payment", "cancelled"].includes(sender.status) ? t("pg.SenderNames.0573") : t("pg.SenderNames.0574")}
+                                    {DELETABLE.includes(sender.status) ? t("pg.SenderNames.0573") : t("pg.SenderNames.0574")}
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>
                               </DropdownMenu>
@@ -1855,21 +1683,7 @@ const SenderNames = () => {
             </div>
 
             {/* Request Dialog */}
-            <Dialog open={showRequestDialog} onOpenChange={(open) => {
-              if (!open) {
-                // Reset form when closing
-                setRequestedSenderId("");
-                setPhoneNumber("");
-                setSampleContent("");
-                setSenderNamePurpose("");
-                setRequestType("custom");
-                setKycDocuments([]);
-                if (fileInputRef.current) {
-                  fileInputRef.current.value = '';
-                }
-              }
-              setShowRequestDialog(open);
-            }}>
+            <Dialog open={showRequestDialog} onOpenChange={(open) => (open ? setShowRequestDialog(true) : closeRequestDialog())}>
               <DialogContent className="max-w-[95vw] sm:max-w-md md:max-w-lg max-h-[92vh] flex flex-col overflow-hidden p-0 rounded-2xl border-border/60 bg-card">
                 {/* Hero header — full design, smaller text */}
                 <div className="relative overflow-hidden border-b border-border/60 dark:border-border/40 bg-primary/8 dark:bg-primary/15 px-4 pt-3.5 pb-3 flex-shrink-0">
@@ -1941,7 +1755,7 @@ const SenderNames = () => {
                     <div className="rounded-lg bg-primary/[0.06] dark:bg-primary/10 border border-primary/20 dark:border-primary/30 px-2.5 py-2 flex items-start gap-1.5">
                       <CreditCard className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.2} />
                       <p className="text-[11px] text-foreground/80 leading-snug">
-                        {t("pg.SenderNames.0590")} <span className="font-semibold">{existingAwaitingPayment.sender_name}</span> {t("pg.SenderNames.0591")}
+                        {t("pg.SenderNames.0590")} <span className="font-semibold">{requestedSenderId.trim()}</span> {t("pg.SenderNames.0591")}
                       </p>
                     </div>
                   )}
@@ -2204,115 +2018,25 @@ const SenderNames = () => {
               </DialogContent>
             </Dialog>
 
-            {/* Payment Status Dialog (After redirect from payment gateway) */}
-            <Dialog open={showPaymentStatusDialog} onOpenChange={(open) => {
-              if (!open && paymentStatus !== 'checking') {
-                setShowPaymentStatusDialog(false);
-                setPaymentStatus('checking');
-                setPaymentStatusMessage("");
-                setPollAttempts(0);
-              }
-            }}>
-              <DialogContent className="glass max-w-md max-h-[95vh] overflow-y-auto p-4 sm:p-6 rounded-lg">
-                <DialogHeader className="pb-4">
-                  <DialogTitle className="text-lg sm:text-xl">
-                    {paymentStatus === 'checking' && t("pg.SenderNames.0626")}
-                    {paymentStatus === 'success' && t("pg.SenderNames.0508")}
-                    {paymentStatus === 'failed' && t("pg.SenderNames.0510")}
-                  </DialogTitle>
-                </DialogHeader>
-
-                <div className="space-y-4">
-                  {/* Status Visual */}
-                  <div className="flex justify-center py-4">
-                    {paymentStatus === 'checking' && (
-                      <div className="flex flex-col items-center gap-3">
-                        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                        <p className="text-sm text-text-subtle">{t("pg.SenderNames.0627")}</p>
-                      </div>
-                    )}
-                    {paymentStatus === 'success' && (
-                      <div className="flex flex-col items-center gap-3">
-                        <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center animate-in scale-in">
-                          <Check className="w-8 h-8 text-green-600" />
-                        </div>
-                      </div>
-                    )}
-                    {paymentStatus === 'failed' && (
-                      <div className="flex flex-col items-center gap-3">
-                        <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center animate-in scale-in">
-                          <X className="w-8 h-8 text-red-600" />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Status Message */}
-                  <Card className={`p-3 sm:p-4 ${
-                    paymentStatus === 'checking' ? 'bg-blue-50 border-blue-200' :
-                    paymentStatus === 'success' ? 'bg-green-50 border-green-200' :
-                    'bg-red-50 border-red-200'
-                  }`}>
-                    <p className={`text-sm text-center ${
-                      paymentStatus === 'checking' ? 'text-blue-700' :
-                      paymentStatus === 'success' ? 'text-green-700' :
-                      'text-red-700'
-                    }`}>
-                      {paymentStatusMessage}
-                    </p>
-                  </Card>
-
-                  {/* Polling Progress */}
-                  {paymentStatus === 'checking' && (
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs text-text-subtle">
-                        <span>{t("pg.SenderNames.0628")}</span>
-                        <span>{pollAttempts}/{maxPollAttempts}</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-1">
-                        <div
-                          className="bg-primary h-1 rounded-full transition-all duration-300"
-                          style={{ width: `${(pollAttempts / maxPollAttempts) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Additional Info */}
-                  {paymentStatus === 'success' && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
-                      <p className="text-xs sm:text-sm text-blue-700">
-                        <span className="font-medium">{t("pg.SenderNames.0629")}</span> {t("pg.SenderNames.0630")}
-                      </p>
-                    </div>
-                  )}
-
-                  {paymentStatus === 'failed' && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-md p-3">
-                      <p className="text-xs sm:text-sm text-amber-700">
-                        {t("pg.SenderNames.0631")}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {paymentStatus !== 'checking' && (
-                  <DialogFooter className="pt-4">
-                    <Button
-                      onClick={() => {
-                        setShowPaymentStatusDialog(false);
-                        setPaymentStatus('checking');
-                        setPaymentStatusMessage("");
-                        setPollAttempts(0);
-                      }}
-                      className="w-full"
-                    >
-                      {paymentStatus === 'success' ? t("pg.Contacts.0397") : t("pg.Contacts.0317")}
-                    </Button>
-                  </DialogFooter>
-                )}
-              </DialogContent>
-            </Dialog>
+            <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open && !deleting) setDeleteTarget(null); }}>
+              <AlertDialogContent className="max-w-[95vw] sm:max-w-md rounded-lg">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t("sender_status.delete.title", { name: deleteTarget ? ('sender_id' in deleteTarget ? deleteTarget.sender_id : deleteTarget.sender_name) : "" })}</AlertDialogTitle>
+                  <AlertDialogDescription>{t("sender_status.delete.body")}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={deleting}>{t("pg.Settings.0120")}</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={deleting}
+                    onClick={(e) => { e.preventDefault(); handleDeleteRequest(); }}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    {deleting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    {t("pg.SenderNames.0573")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
 
             <Dialog open={showPaymentPendingDialog} onOpenChange={setShowPaymentPendingDialog}>
               <DialogContent className="glass max-w-sm w-[95vw] max-h-[90vh] overflow-y-auto p-3 sm:p-5 rounded-lg">
@@ -2380,21 +2104,28 @@ const SenderNames = () => {
                       {t('sender_names.payment.copy_order_id')}
                     </Button>
                     <Button
-                      onClick={() => {
-                        // Show success message
-                        toast({
-                          title: t("pg.SenderNames.0632"),
-                          description: t("pg.SenderNames.0633"),
-                        });
-
-                        // Hard refresh the entire system after a brief delay
-                        setTimeout(() => {
-                          window.location.reload();
-                        }, 1000);
+                      disabled={checkingPayment}
+                      onClick={async () => {
+                        if (!payingRequestId) {
+                          setShowPaymentPendingDialog(false);
+                          refreshData({ silent: true });
+                          return;
+                        }
+                        setCheckingPayment(true);
+                        const done = await checkPayment(payingRequestId);
+                        setCheckingPayment(false);
+                        // Not confirmed yet: say so and keep following it in the background
+                        if (!done) {
+                          setShowPaymentPendingDialog(false);
+                          toast({
+                            title: t("pg.SenderNames.0632"),
+                            description: t("pg.SenderNames.0633"),
+                          });
+                        }
                       }}
                       className="h-8 sm:h-9 text-xs sm:text-sm w-full bg-amber-600 hover:bg-amber-700 text-white"
                     >
-                      ✓ {t('sender_names.payment.complete')}
+                      {checkingPayment ? <Loader2 className="w-4 h-4 animate-spin" /> : <>✓ {t('sender_names.payment.complete')}</>}
                     </Button>
                   </div>
                 </div>
@@ -2642,15 +2373,18 @@ const SenderNames = () => {
                     <div className="text-center mb-4 sm:mb-6">
                       <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full mb-3">
                         <span className="text-lg sm:text-xl font-bold text-primary">
-                          {('sender_name' in selectedSender ? selectedSender.sender_name : selectedSender.sender_id).charAt(0).toUpperCase()}
+                          {selectedSender.sender_name.charAt(0).toUpperCase()}
                         </span>
                       </div>
                       <h3 className="font-semibold text-foreground text-sm sm:text-base mb-2">
-                        {'sender_name' in selectedSender ? selectedSender.sender_name : selectedSender.sender_id}
+                        {selectedSender.sender_name}
                       </h3>
                       <div className="flex items-center justify-center">
-                        {getStatusBadge(selectedSender.status as SenderStatus)}
+                        {getStatusBadge(selectedSender)}
                       </div>
+                      {getStatusMessage(selectedSender) && selectedSender.status !== "awaiting_payment" && selectedSender.status !== "requires_changes" && (
+                        <p className={`mt-2 text-xs sm:text-sm ${selectedSender.status === "rejected" ? "text-red-700 dark:text-red-400" : "text-text-subtle"}`}>{getStatusMessage(selectedSender)}</p>
+                      )}
                     </div>
 
                     {/* Auto-Cancel Warning for Awaiting Payment */}
@@ -2723,13 +2457,11 @@ const SenderNames = () => {
                           <Button
                             onClick={() => {
                               setShowDetailsDialog(false);
-                              if (selectedSender) {
-                                const sender = selectedSender as unknown as SenderNameRequest & UnifiedSenderName;
-                                setEditingSender(selectedSender as SenderNameRequest);
-                                setEditSenderName('sender_name' in selectedSender ? selectedSender.sender_name : '');
-                                setEditSampleContent(senderIdDetails?.sample_content || '');
-                                setShowEditDialog(true);
-                              }
+                              setEditingSender(selectedSender);
+                              setEditSenderName(selectedSender.sender_name);
+                              setEditSampleContent(selectedSender.sample_content || selectedSender.use_case || '');
+                              setEditSelectedFiles([]);
+                              setShowEditDialog(true);
                             }}
                             className="w-full sm:w-auto h-8 text-xs sm:text-sm bg-amber-600 hover:bg-amber-700 text-white"
                           >
@@ -2740,34 +2472,12 @@ const SenderNames = () => {
                       </Card>
                     )}
 
-                    {/* Basic Information */}
-                    <div className="space-y-3 sm:space-y-4">
-                      <h4 className="font-medium text-sm sm:text-base text-foreground">{t("pg.SenderNames.0672")}</h4>
-                      {loadingSenderIdDetails ? (
-                        <div className="flex items-center justify-center py-4">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                          <p className="text-xs sm:text-sm text-muted-foreground ml-2">{t("pg.SenderNames.0673")}</p>
-                        </div>
-                      ) : senderIdDetails ? (
-                        <div className="space-y-1">
-                          <Label className="text-xs sm:text-sm font-medium text-text-subtle">{t("pg.SenderNames.0580")}</Label>
-                          <div className="p-2 sm:p-3 bg-muted/30 rounded-lg font-mono text-xs sm:text-sm break-all">
-                            {senderIdDetails.sender_id}
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="p-3 sm:p-4 bg-muted/20 rounded-lg text-xs sm:text-sm text-muted-foreground">
-                          {t("pg.SenderNames.0674")}
-                        </div>
-                      )}
-                    </div>
-
                     {/* Sample Content */}
-                    {senderIdDetails?.sample_content && (
+                    {selectedSender.sample_content && (
                       <div className="space-y-1">
                         <Label className="text-xs sm:text-sm font-medium text-text-subtle">{t("pg.SenderNames.0675")}</Label>
                         <div className="p-2 sm:p-3 bg-muted/30 rounded-lg text-xs sm:text-sm whitespace-pre-wrap break-words">
-                          {senderIdDetails.sample_content}
+                          {selectedSender.sample_content}
                         </div>
                       </div>
                     )}
@@ -2819,17 +2529,44 @@ const SenderNames = () => {
                       </div>
                     )}
 
+                    {/* Status history */}
+                    {loadingSenderIdDetails ? (
+                      <div className="flex items-center justify-center py-2">
+                        <Loader2 className="w-4 h-4 animate-spin text-primary" aria-label={t("pg.SenderNames.0673")} />
+                      </div>
+                    ) : (selectedSender.status_history?.length ?? 0) > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="font-medium text-sm sm:text-base text-foreground">{t("sender_status.history")}</h4>
+                        <ol className="space-y-2 border-l border-border pl-3">
+                          {selectedSender.status_history!.map((event, index) => {
+                            const key = progressKey({ status: event.status });
+                            return (
+                              <li key={`${event.changed_at}-${index}`} className="text-xs sm:text-sm">
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                                  <span className="font-medium text-foreground">{STATUS_LOOK[key] ? statusLabel(key) : event.status.replace(/_/g, " ")}</span>
+                                  <time className="text-xs text-text-subtle" dateTime={event.changed_at}>
+                                    {new Date(event.changed_at).toLocaleString(appLocale(), { dateStyle: "medium", timeStyle: "short" })}
+                                  </time>
+                                </div>
+                                {event.note && <p className="text-xs text-text-subtle mt-0.5">{event.note}</p>}
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      </div>
+                    )}
+
                     {/* Timestamps */}
                     <div className="space-y-1">
                       <h4 className="font-medium text-sm sm:text-base text-foreground">{t("pg.SenderNames.0681")}</h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm text-text-subtle">
                       <div>
                         <Label className="text-[9px]">{t("pg.Contacts.0353")}</Label>
-                          <p className="text-[9px] sm:text-xs">{senderIdDetails ? safeFormatDate(senderIdDetails.created_at) : safeFormatDate(selectedSender?.created_at || '')}</p>
+                          <p className="text-[9px] sm:text-xs">{safeFormatDate(selectedSender.created_at)}</p>
                       </div>
                       <div>
                         <Label className="text-[9px]">{t("pg.SenderNames.0682")}</Label>
-                          <p className="text-[9px] sm:text-xs">{senderIdDetails ? safeFormatDate(senderIdDetails.updated_at) : safeFormatDate(selectedSender?.updated_at || '')}</p>
+                          <p className="text-[9px] sm:text-xs">{safeFormatDate(selectedSender.updated_at || selectedSender.created_at)}</p>
                         </div>
                       </div>
                     </div>
