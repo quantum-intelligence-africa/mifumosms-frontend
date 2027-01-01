@@ -360,7 +360,7 @@ export function PushNotificationsTab() {
 
   const statCards = stats ? [
     { title:'Pushes (7 days)', value:Number(stats.last_7_days||0).toLocaleString(), desc:`${Number(stats.today||0).toLocaleString()} today · ${Number(stats.total||0).toLocaleString()} all-time`, icon:Bell, accent:BRAND },
-    { title:'Delivery rate', value:`${stats.delivery_rate ?? 0}%`, desc:`${Number(stats.devices_delivered||0).toLocaleString()} of ${Number(stats.devices_targeted||0).toLocaleString()} devices reached`, icon:CheckCircle2, accent:GREEN },
+    { title:'Accepted rate', value:`${stats.delivery_rate ?? 0}%`, desc:`${Number(stats.devices_delivered||0).toLocaleString()} of ${Number(stats.devices_targeted||0).toLocaleString()} devices accepted by the push service`, icon:CheckCircle2, accent:GREEN },
     { title:'Failed', value:Number(stats.failed||0).toLocaleString(), desc:`${Number(stats.skipped||0).toLocaleString()} skipped (recipient has no device)`, icon:XCircle, accent:RED },
     { title:'Active devices', value:Number(stats.active_subscriptions||0).toLocaleString(), desc:`${Number(stats.subscribed_users||0).toLocaleString()} users subscribed`, icon:Users, accent:VIOLET },
   ] : [];
