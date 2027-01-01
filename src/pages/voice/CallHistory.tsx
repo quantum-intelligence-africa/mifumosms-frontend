@@ -5,7 +5,7 @@
 import { PageSizeSelect, usePageSize } from "@/components/ui/ListPager";
 import { appLocale } from "@/utils/appLocale";
 import { useCallback, useEffect, useRef, useState, Fragment } from "react";
-import { Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, PhoneCall, PhoneIncoming, PhoneOutgoing, PhoneMissed, AlertCircle, RefreshCw, Search, Sparkles } from "lucide-react";
+import { Trash2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, PhoneCall, PhoneIncoming, PhoneOutgoing, PhoneMissed, AlertCircle, RefreshCw, Search, Sparkles, Loader2 } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { Button } from "@/components/ui/button";
@@ -31,11 +31,13 @@ import { cn } from "@/lib/utils";
 import { CallAnalysisPanel } from "@/components/callcenter/CallAnalysisPanel";
 import { AiSessionPanel } from "@/components/callcenter/AiSessionPanel";
 import { useAuth } from "@/contexts/AuthContext";
+import { forgetLists, recallList, rememberList } from "@/lib/recentLists";
 import { isCallCenterSupervisor } from "@/utils/roleUtils";
 import type { AnalysisJobFull } from "@/services/callCenterApi";
 
 interface PaginatedResponse<T> {
-  count: number;
+  /** null when the rows were asked for without the total (`total=skip`); the total then comes from its own request. */
+  count: number | null;
   next: string | null;
   previous: string | null;
   results: T[];
@@ -170,6 +172,9 @@ const outcomeLabelKey = (raw: string): Parameters<T>[0] | null => {
   }
 };
 
+/** A list that has not answered after this long shows its error and "Try again" instead of placeholders that never end. */
+const LIST_TIMEOUT_MS = 20_000;
+
 const OUTCOME_LABELS = ["answered", "missed", "voicemail", "abandoned", "rejected", "failed"];
 
 const outcomeLabel = (call: CallSummary, t: T) => {
@@ -187,7 +192,10 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useAuth();
   const [calls, setCalls] = useState<CallSummary[]>([]);
-  const [count, setCount] = useState(0);
+  // null = not known yet: the rows are shown first and the total is filled in when its own request answers
+  const [count, setCount] = useState<number | null>(null);
+  // true while rows on screen are being replaced by a fresh copy (a remembered list, or the previous filter's rows)
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = usePageSize("voice-calls");
   const [hasNext, setHasNext] = useState(false);
@@ -250,6 +258,9 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
   tRef.current = t;
   const reqSeqRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  const shownRef = useRef(0);
+  shownRef.current = calls.length;
+  const listPrefix = `calls|${user?.id ?? ""}|`;
   const fetchCalls = useCallback(
     async (pageNum: number, append: boolean, quiet = false) => {
       // quiet: refresh the rows in place (no loading skeleton, nothing collapses) after an action such as Analyze
@@ -257,9 +268,6 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
       const ctrl = new AbortController();
       abortRef.current = ctrl;
       const seq = ++reqSeqRef.current;
-      if (append) setIsLoadingMore(true);
-      else if (!quiet) setIsLoading(true);
-      if (!quiet) setError(null);
       const params = new URLSearchParams({ page: String(pageNum), page_size: String(pageSize), group: "caller" });
       if (tab === "inbound" || tab === "outbound") params.set("direction", tab);
       if (tab === "answered") params.set("outcome", "answered");
@@ -268,20 +276,60 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
       if (search) params.set("q", search);
       if (agentId !== "all") params.set("agent", agentId);
       if (sentiment !== "any") params.set("sentiment", sentiment);
-      const res = await voiceApi.get<PaginatedResponse<CallSummary>>(`/voice/calls/?${params}`, { signal: ctrl.signal });
+      const listKey = `${listPrefix}${params}`;
+      if (append) setIsLoadingMore(true);
+      else if (!quiet) {
+        // A list seen in the last few minutes is shown at once and marked as updating; otherwise rows already on screen stay,
+        // dimmed, until the new ones arrive. The placeholders are only for a first load with nothing to show.
+        const kept = recallList<{ calls: CallSummary[]; count: number | null; hasNext: boolean }>(listKey);
+        if (kept) {
+          setCalls(kept.calls);
+          setCount(kept.count);
+          setHasNext(kept.hasNext);
+          setPage(pageNum);
+          setIsLoading(false);
+          setIsRefreshing(true);
+        } else if (shownRef.current > 0) {
+          setCount(null);
+          setIsRefreshing(true);
+        } else {
+          setIsLoading(true);
+        }
+      }
+      if (!quiet) setError(null);
+      // The rows come without the total (the server answers faster that way); the total follows from its own request.
+      const res = await voiceApi.get<PaginatedResponse<CallSummary>>(`/voice/calls/?${params}&total=skip`, { signal: ctrl.signal, timeoutMs: LIST_TIMEOUT_MS });
       if (seq !== reqSeqRef.current || res.cancelled) return;
       if (res.success && res.data) {
-        setCalls((prev) => (append ? [...prev, ...res.data!.results] : res.data!.results));
-        setCount(res.data.count);
-        setHasNext(Boolean(res.data.next));
+        const rows = res.data.results;
+        const next = Boolean(res.data.next);
+        let total = res.data.count;
+        setCalls((prev) => (append ? [...prev, ...rows] : rows));
+        setHasNext(next);
         setPage(pageNum);
-      } else if (!quiet) {
-        setError(res.error || tRef.current("voice.calls.error_loading"));
+        if (typeof total === "number") setCount(total);
+        else if (!next && pageNum === 1) setCount((total = rows.length)); // the whole list is on screen: nothing to ask
+        else if (!quiet && !append) setCount(null);
+        if (!append) rememberList(listKey, { calls: rows, count: total, hasNext: next });
+        setIsLoading(false);
+        setIsLoadingMore(false);
+        setIsRefreshing(false);
+        if (typeof total !== "number") {
+          const counted = await voiceApi.get<{ count: number }>(`/voice/calls/?${params}&total=only`, { signal: ctrl.signal, timeoutMs: LIST_TIMEOUT_MS });
+          if (seq !== reqSeqRef.current || counted.cancelled) return;
+          if (counted.success && typeof counted.data?.count === "number") {
+            setCount(counted.data.count);
+            if (!append) rememberList(listKey, { calls: rows, count: counted.data.count, hasNext: next });
+          }
+        }
+        return;
       }
+      if (!quiet) setError(res.error || tRef.current("voice.calls.error_loading"));
       setIsLoading(false);
       setIsLoadingMore(false);
+      setIsRefreshing(false);
     },
-    [tab, range, search, agentId, sentiment, pageSize],
+    [tab, range, search, agentId, sentiment, pageSize, listPrefix],
   );
 
   useEffect(() => {
@@ -292,10 +340,13 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
   // The global dialer (sidebar "Piga simu") announces finished calls so this
   // list picks them up without a manual refresh. Refresh in place so rows stay visible.
   useEffect(() => {
-    const refresh = () => fetchCalls(1, false, true);
+    const refresh = () => {
+      forgetLists(listPrefix); // a new call makes every remembered list of calls out of date
+      fetchCalls(1, false, true);
+    };
     window.addEventListener(CALL_ENDED_EVENT, refresh);
     return () => window.removeEventListener(CALL_ENDED_EVENT, refresh);
-  }, [fetchCalls]);
+  }, [fetchCalls, listPrefix]);
 
   useEffect(() => {
     setSelectedCallIds(new Set());
@@ -338,6 +389,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
       t("voice.calls.delete_done", { count: res.data.deleted }) + (res.data.skipped_live ? ` · ${t("voice.calls.delete_skipped_live", { count: res.data.skipped_live })}` : ""),
     );
     setDetails({});
+    forgetLists(listPrefix);
     await fetchCalls(1, false);
   };
 
@@ -355,6 +407,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
           : t(res.data.reason === "busy" ? "voice.calls.analysis_busy" : "voice.calls.analysis_done"),
       );
       setSelectedCallIds(new Set());
+      forgetLists(listPrefix);
       await fetchCalls(1, false, true);
       // refresh only the calls that were opened, in place, so the open rows stay open
       const opened = Object.keys(details).filter((id) => callIds.includes(id));
@@ -436,7 +489,8 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
               <div>
                 <h1 className="text-xl font-bold tracking-tight text-foreground">{t("nav.calls")}</h1>
                 <p className="mt-0.5 text-sm text-foreground/60">
-                  {isLoading ? t("voice.calls.loading") : t("voice.calls.count_subtitle", { count })}
+                  {isLoading ? t("voice.calls.loading") : count === null ? t("voice.calls.counting") : t("voice.calls.count_subtitle", { count: count.toLocaleString() })}
+                  {isRefreshing && <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground" role="status"><Loader2 className="h-3 w-3 animate-spin" />{t("voice.calls.updating")}</span>}
                 </p>
               </div>
               <div className="inline-flex rounded-lg border border-border bg-card p-0.5" role="group" aria-label={t("voice.calls.range_group_label")}>
@@ -509,8 +563,8 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
               {deletionAllowed && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2">
                   <p className="text-xs text-foreground/80">{t("voice.calls.delete_allowed_until", { time: new Date(deleteUntil as string).toLocaleString(appLocale(), { dateStyle: "medium", timeStyle: "short" }) })}</p>
-                  <Button size="sm" variant="outline" disabled={!count} onClick={() => { setDeleteText(""); setDeleteMode("matching"); }}>
-                    <Trash2 className="mr-1.5 h-3.5 w-3.5" />{t("voice.calls.delete_matching", { count })}
+                  <Button size="sm" variant="outline" disabled={!count || isRefreshing} onClick={() => { setDeleteText(""); setDeleteMode("matching"); }}>
+                    <Trash2 className="mr-1.5 h-3.5 w-3.5" />{t("voice.calls.delete_matching", { count: count ?? 0 })}
                   </Button>
                 </div>
               )}
@@ -576,7 +630,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
             )}
 
             {!error && !isLoading && calls.length > 0 && (
-              <Card className="overflow-hidden p-0">
+              <Card className={cn("overflow-hidden p-0 transition-opacity", isRefreshing && "pointer-events-none opacity-60")} aria-busy={isRefreshing}>
                 <div className="overflow-x-auto">
                   {/* w-auto so columns size to content and pack left: no giant empty AI-summary gap pushing
                       Sentiment/Actions off-screen. Any slack sits as trailing space on the right instead. */}
@@ -983,7 +1037,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
                 <PageSizeSelect value={pageSize} onChange={setPageSize} disabled={isLoading || isLoadingMore} />
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span className="tabular-nums">
-                    {(page - 1) * pageSize + 1}–{(page - 1) * pageSize + calls.length} of {count.toLocaleString()}
+                    {(page - 1) * pageSize + 1}–{(page - 1) * pageSize + calls.length}{count !== null && ` of ${count.toLocaleString()}`}
                   </span>
                   <div className="flex items-center gap-1">
                     <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Previous page" disabled={page <= 1 || isLoading || isLoadingMore} onClick={() => fetchCalls(page - 1, false)}>
@@ -1007,7 +1061,7 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
             <DialogDescription>
               {deleteMode === "selected"
                 ? t("voice.calls.delete_body_selected", { count: selectedCallIds.size })
-                : t("voice.calls.delete_body_matching", { count })}
+                : t("voice.calls.delete_body_matching", { count: count ?? 0 })}
             </DialogDescription>
           </DialogHeader>
           <Input value={deleteText} onChange={(e) => setDeleteText(e.target.value)} placeholder={t("voice.calls.delete_type")} aria-label={t("voice.calls.delete_type")} autoComplete="off" />

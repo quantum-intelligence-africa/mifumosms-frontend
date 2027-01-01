@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { forgetLists } from "@/lib/recentLists";
 import { apiClient, User, AuthTokens, LoginRequest } from '@/lib/api';
 import { API_CONFIG } from '@/config/api';
 import { emitAuthenticationError } from '@/utils/authErrorHandler';
@@ -121,6 +122,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const clearUserState = () => {
+    forgetLists(); // lists remembered for quick return visits belong to the person who just left
     setUser(null);
     persistUser(null);
   };

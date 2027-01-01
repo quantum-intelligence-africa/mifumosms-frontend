@@ -36,8 +36,8 @@ export function useVoiceDashboardStats(enabled: boolean): VoiceDashboardStats {
 
     (async () => {
       const [callsRes, missedRes, accountsRes, customersRes] = await Promise.all([
-        voiceApi.get<CountOnly>("/voice/calls/?days=30"),
-        voiceApi.get<CountOnly>("/voice/calls/?days=30&missed=true"),
+        voiceApi.get<CountOnly>("/voice/calls/?days=30&total=only"),
+        voiceApi.get<CountOnly>("/voice/calls/?days=30&missed=true&total=only"),
         voiceApi.get<VoiceAccount[]>("/voice/accounts/"),
         voiceApi.get<{ customers?: { missed: number } }>("/voice/call-center/reports/summary/?days=30"),
       ]);

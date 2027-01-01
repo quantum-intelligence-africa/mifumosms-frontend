@@ -86,6 +86,8 @@ const en = {
   "voice.calls.range_90": "90d",
   "voice.calls.range_all": "All",
   "voice.calls.range_group_label": "Time range",
+  "voice.calls.counting": "Counting calls…",
+  "voice.calls.updating": "Updating…",
   "voice.calls.loading": "Loading…",
   "voice.calls.count_subtitle": "{{count}} calls, recorded and searchable",
   "voice.calls.search_placeholder": "Search callers, topics, transcripts…",

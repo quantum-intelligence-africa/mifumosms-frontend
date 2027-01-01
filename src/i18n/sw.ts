@@ -86,6 +86,8 @@ const sw: Record<string, string> = {
   "voice.calls.range_90": "Siku 90",
   "voice.calls.range_all": "Zote",
   "voice.calls.range_group_label": "Muda",
+  "voice.calls.counting": "Inahesabu simu…",
+  "voice.calls.updating": "Inasasisha…",
   "voice.calls.loading": "Inapakia…",
   "voice.calls.count_subtitle": "Simu {{count}}, zimerekodiwa na zinaweza kutafutwa",
   "voice.calls.search_placeholder": "Tafuta mpiga simu, mada, maandishi ya mazungumzo…",
