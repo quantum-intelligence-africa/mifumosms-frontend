@@ -2,7 +2,7 @@
 // The ids are the addresses (/admin/<id>) and never change: bookmarks and links in emails keep working.
 import {
   Activity, AlertTriangle, BadgeCheck, BarChart3, Bell, Building2, Clock, Coins, CreditCard, Eye, FileCheck, FileText, Gift, Handshake, Headphones,
-  HeartPulse, Inbox, Key, LayoutDashboard, Megaphone, MessageSquare, MousePointerClick, Package, Phone, PhoneCall, Receipt, ScrollText, Settings,
+  Gauge, HeartPulse, Inbox, Key, LayoutDashboard, Megaphone, MessageSquare, MousePointerClick, Package, Phone, PhoneCall, Receipt, ScrollText, Settings,
   SlidersHorizontal, Tag, TrendingUp, Trash2, UserCheck, Users, Wallet,
 } from 'lucide-react';
 
@@ -55,6 +55,8 @@ export const NAV_GROUPS = [
   ]},
   { title: 'Platform', Icon: Settings, entries: [
     { Icon: HeartPulse, label: 'System Health', pages: [['systemhealth', 'System Health']] },
+    { Icon: Gauge, label: 'System Monitoring', needs: 'monitoring', pages: [['monitoring', 'Overview'], ['monitoring/servers', 'Servers'], ['monitoring/services', 'Services'], ['monitoring/database', 'Database'],
+      ['monitoring/api', 'API Performance'], ['monitoring/logs', 'Live Logs'], ['monitoring/errors', 'Errors'], ['monitoring/alerts', 'Alerts'], ['monitoring/storage', 'Storage']] },
     { Icon: Key, label: 'API Management', pages: [['apiaccounts', 'API Management']] },
     { Icon: ScrollText, label: 'Audit Logs', pages: [['auditlog', 'Staff changes'], ['loginactivity', 'Sign-ins']] },
     { Icon: Bell, label: 'Email Reports', pages: [['emailreports', 'Email Reports']] },
@@ -63,8 +65,8 @@ export const NAV_GROUPS = [
 ];
 
 /** What this member of staff may open. The server checks every request again; this only keeps dead ends out of the menu. */
-export function navFor(role) {
-  const may = (e) => !e.superOnly || role === 'super_admin';
+export function navFor(role, granted = {}) {
+  const may = (e) => (!e.superOnly || role === 'super_admin') && (!e.needs || !!granted[e.needs]);
   return NAV_GROUPS.map((g) => ({ ...g, entries: g.entries.filter(may) })).filter((g) => g.entries.length);
 }
 

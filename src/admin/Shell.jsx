@@ -181,8 +181,17 @@ function Page({ children }) {
 export default function Shell({ onLogout, adminInfo, showToast }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const groups = useMemo(() => navFor(adminInfo?.role), [adminInfo?.role]);
   const path = pathname.replace(/^\/admin\/?/, '').replace(/\/$/, '');
+  // System Monitoring is given to each person separately: the server says whether this one has it (super admins always do).
+  const [monitoring, setMonitoring] = useState(adminInfo?.role === 'super_admin');
+  useEffect(() => {
+    if (adminInfo?.role === 'super_admin') { setMonitoring(true); return undefined; }
+    let alive = true;
+    adminFetch('/api/admin/v1/monitoring/access', { keep: true }).then((r) => alive && setMonitoring(!!r?.data?.permissions?.['monitoring.view'])).catch(() => {});
+    return () => { alive = false; };
+  }, [adminInfo?.role]);
+  const onMonitoring = path === 'monitoring' || path.startsWith('monitoring/'); // someone sent here by a link gets the page's own explanation
+  const groups = useMemo(() => navFor(adminInfo?.role, { monitoring: monitoring || onMonitoring }), [adminInfo?.role, monitoring, onMonitoring]);
   const here = placeOf(path, groups);
   const size = useBreakpoint();
   const isMobile = size === 'mobile';

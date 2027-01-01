@@ -28,3 +28,12 @@
 - `analytics/dashboard`, `attention`, `system-health`, `audit-log`
 
 No database migration. Release the server first, then the website.
+
+## System Monitoring (Platform > System Monitoring, `/admin/monitoring/<tab>`)
+Code in `src/admin/monitoring`: `MonitoringPage.jsx` (asks what the person may open, shows the tab), `ServerTabs.jsx` (Overview, Servers, Services, Storage), `DataTabs.jsx` (Database, API Performance, Live Logs, Errors, Alerts), `parts.jsx` (shared).
+- `useLive(path, seconds)` asks now and then every `seconds` while the browser tab is visible, one request at a time, and stops when the page is left. When answers stop coming, `Fresh` says "Not updating" with the time of the shown values and the panels are dimmed. Never show a reading without it.
+- Intervals come from the server (`access.intervals`): resources 5 s, services, database and API 10 s, disks 30 s, logs 3 s.
+- A missing reading is shown as "—" or as the server's own reason. Do not fill gaps with a default number.
+- The menu entry is shown only to people the server says have `monitoring.view` (`needs: 'monitoring'` in `nav.js`). Each tab checks its own permission again and the server checks every request.
+- The voice server is asked directly (`/voice/admin/monitoring/`) for its own resources and the timings of the Calls list.
+- Server side and settings: `docs/SYSTEM_MONITORING.md` in the backend repository. Release the server (and the voice server) first, then the website; until then the page says monitoring is not available yet.

@@ -60,6 +60,7 @@ const LOADERS = {
   senderidpayments: () => import('./pages/SenderIdPayments'),
   auditlog: () => import('./pages/AuditLog'),
   systemhealth: () => import('./pages/SystemHealth'),
+  monitoring: () => import('./monitoring/MonitoringPage'),
   // The behaviour screens; the older reports page is one of its sections.
   userbehaviour: () => import('./behaviour/BehaviourPage'),
 };
