@@ -100,6 +100,12 @@ body{font-family:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,san
 .sa-list > li:last-child{border-bottom:0;}
 .sa-list .end{margin-left:auto;text-align:right;white-space:nowrap;}
 .sa-side-panel{position:fixed;inset:0 0 0 auto;width:min(440px,100vw);z-index:401;display:flex;flex-direction:column;background:#fff;box-shadow:-8px 0 24px rgba(20,26,38,.14);}
+.sa-side-panel.wide{width:min(760px,100vw);}
+.sa-doc{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:#F4F6FA;overflow:auto;}
+.sa-doc > img{display:block;max-width:none;object-fit:contain;}
+.sa-doc-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-bottom:6px;color:var(--muted);}
+.sa-doc-tools span{min-width:42px;text-align:center;}
+.sa-acts{display:inline-flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;}
 .sa-side-panel > header{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px 0 16px;border-bottom:1px solid var(--line);}
 .sa-side-panel > header h2{flex:1;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .sa-side-panel > div{flex:1;overflow:auto;padding:12px 16px 24px;}

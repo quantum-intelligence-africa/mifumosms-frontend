@@ -6,7 +6,7 @@ import { Choice, RangePicker, rangeDates } from '../shared/money';
 const DEFAULTS = { q: '', action: '', range: 'all', from: '', to: '' };
 const KNOWN = {
   'payment.sender_id.verify': 'Sender ID payment checked', 'payment.approve': 'Payment approved', 'payment.refund': 'Payment refunded',
-  'feature.override': 'Feature access changed', 'plan.assign': 'Plan assigned', 'plan.update': 'Plan changed', 'plan.remove': 'Plan removed',
+  'kyc.document.viewed': 'KYC document opened', 'kyc.document.downloaded': 'KYC document downloaded', 'feature.override': 'Feature access changed', 'plan.assign': 'Plan assigned', 'plan.update': 'Plan changed', 'plan.remove': 'Plan removed',
   'plan.suspend': 'Plan suspended', 'plan.reactivate': 'Plan reactivated', 'callcenter.assign': 'Call center plan assigned',
   'callcenter.cancel': 'Call center plan cancelled', 'callcenter.agent_temporary_passwords': 'Agent passwords issued',
 };

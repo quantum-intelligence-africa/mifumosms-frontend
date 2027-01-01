@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AppContext, BRAND, Badge, ErrorState, Facts, fmtDate, fmtTzs, LoadingState, RED, SidePanel, SENDER_ACTION_META, STATUS_META, adminFetch } from '../core';
 import { PaymentStatus } from './money';
+import { KycDownload, KycFile } from './KycFile';
 
 // Every status a sender ID can be moved to. The backend allows any status to follow
 // any other (review is not linear: KYC lands late, rejections get reopened), so the
@@ -45,7 +46,6 @@ export function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
     }
   }, [action, providers.length, onLogout]);
   if (!detail) return null;
-  const isImage = (n) => /\.(png|jpe?g|gif|webp|bmp)$/i.test(n || '');
   const curr    = detail.row.status;
   const allowed = SENDER_TRANSITIONS[curr] || [];
   const actions = onProcess && (
@@ -190,16 +190,9 @@ export function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
                         <div key={i} style={{border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden'}}>
                           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'7px 12px',background:'#f8fafc'}}>
                             <span style={{fontSize:12,color:'#0f172a',fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={fname}>{fname}</span>
-                            {doc.url
-                              ? <a href={doc.url} target="_blank" rel="noopener noreferrer"
-                                  className="senda-btn senda-btn-sm" style={{height:28,fontSize:12,textDecoration:'none',border:`1.5px solid ${BRAND}`,color:BRAND,background:'#fff',whiteSpace:'nowrap'}}>
-                                  Open / Download
-                                </a>
-                              : <span style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>File unavailable</span>}
+                            <KycDownload id={doc.id} name={fname} disabled={!doc.id}/>
                           </div>
-                          {doc.url && (isImage(fname)
-                            ? <img src={doc.url} alt={fname} style={{display:'block',width:'100%',maxHeight:280,objectFit:'contain',background:'#fff'}}/>
-                            : <iframe title={fname} src={doc.url} style={{display:'block',width:'100%',height:320,border:'none',background:'#fff'}}/>)}
+                          {doc.id ? <KycFile id={doc.id} name={fname} height={300}/> : <div className="sa-state">File unavailable</div>}
                         </div>
                       );
                     })}

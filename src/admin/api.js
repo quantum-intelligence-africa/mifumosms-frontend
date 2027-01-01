@@ -128,6 +128,16 @@ export async function saveFile(path, name) {
   saveBlob(await res.blob(), name);
 }
 
+/** A protected file as a Blob, read with the staff sign-in. The Error it throws carries the server's `code`. */
+export async function fetchFile(path, signal) {
+  const res = await send(`${BASE_URL}${path}`, { signal }, 'include');
+  if (res.ok) return res.blob();
+  const body = await res.json().catch(() => null);
+  const error = new Error(body?.error?.message || (res.status === 403 ? 'Your account may not open this document.' : `The server did not answer (${res.status}). Try again in a moment.`));
+  error.code = body?.error?.code || (res.status === 401 || res.status === 403 ? 'NOT_ALLOWED' : 'NO_ANSWER');
+  throw error;
+}
+
 /** Saves a file made in the browser. The memory it takes is given back once the download has started. */
 export function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);

@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { adminFetch, getToken, VOICE_BASE_URL } from './api';
 
-export { adminFetch, voiceAdminFetch, getToken, rememberedFetch, lastAnswer, saveFile, saveBlob, openBlob, LS_KEY, BASE_URL, VOICE_BASE_URL } from './api';
+export { adminFetch, voiceAdminFetch, getToken, rememberedFetch, lastAnswer, saveFile, fetchFile, saveBlob, openBlob, LS_KEY, BASE_URL, VOICE_BASE_URL } from './api';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 // MBT palette: restrained blue accent (used sparingly for focus, links, tabs, charts). Primary surfaces are dark charcoal.
@@ -389,7 +389,7 @@ export function useUrlFilters(defaults) {
 }
 
 /** Details of one row, beside the list. Closes on Escape, on the cross and on a click outside. */
-export function SidePanel({ title, onClose, footer, children }) {
+export function SidePanel({ title, onClose, footer, children, wide }) {
   const box = useRef(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -412,7 +412,7 @@ export function SidePanel({ title, onClose, footer, children }) {
   return createPortal(
     <>
       <div className="sa-veil" style={{ zIndex: 400 }} onClick={onClose}/>
-      <section ref={box} className="sa-side-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+      <section ref={box} className={`sa-side-panel${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
         <header><h2>{title}</h2><button type="button" className="sa-icon" aria-label="Close" onClick={onClose}><X size={18}/></button></header>
         <div>{children}</div>
         {footer && <footer>{footer}</footer>}

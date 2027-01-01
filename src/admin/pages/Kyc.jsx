@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { adminFetch, AppContext, Badge, BRAND, CYAN, ErrorState, fmtDate, fmtDay, GREEN, LoadingState, RED, SENDER_ACTION_META } from '../core';
+import { adminFetch, AppContext, Badge, BRAND, CYAN, ErrorState, fmtDay, GREEN, LoadingState, RED, SENDER_ACTION_META } from '../core';
 import { SenderKycDrawer } from '../shared/SenderKycDrawer';
+import { KycDocumentsList } from './KycDocuments';
 
 // ─── KYC Documents Tab ────────────────────────────────────────────────────────
 // Focused view for reviewing KYC: sender names that were rejected / need changes
@@ -34,133 +35,6 @@ export function KycPage() {
         <TabBtn id="documents" label="All documents" />
       </div>
       {tab === 'senders' ? <KycReviewTab/> : <KycDocumentsList/>}
-    </div>
-  );
-}
-
-// Flat, document-centric list: every uploaded KYC file with search / status /
-// date filters and a download link. Backed by GET /kyc-documents.
-function KycDocumentsList() {
-  const { onLogout } = React.useContext(AppContext);
-  const [search, setSearch]     = useState('');
-  const [debounced, setDebounced] = useState('');
-  const [statusF, setStatusF]   = useState('all');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo]     = useState('');
-  const [page, setPage]         = useState(1);
-  const [items, setItems]       = useState([]);
-  const [meta, setMeta]         = useState({ total:0, page:1, total_pages:1 });
-  const [summary, setSummary]   = useState({ total:0 });
-  const [loading, setLoading]   = useState(true);
-  const [error, setError]       = useState(null);
-  const PER = 20;
-
-  useEffect(() => { const t=setTimeout(()=>{ setDebounced(search.trim()); setPage(1); },350); return ()=>clearTimeout(t); }, [search]);
-
-  const fetchData = useCallback(async () => {
-    setLoading(true); setError(null);
-    try {
-      const qs = new URLSearchParams({ page:String(page), limit:String(PER) });
-      if (statusF !== 'all') qs.set('status', statusF);
-      if (debounced) qs.set('search', debounced);
-      if (dateFrom) qs.set('date_from', dateFrom);
-      if (dateTo) qs.set('date_to', dateTo);
-      const res = await adminFetch(`/kyc-documents?${qs.toString()}`, {}, onLogout);
-      if (!res.success) { setError(res.error?.message || 'Failed to load KYC documents.'); return; }
-      setItems(res.data || []);
-      setMeta(res.meta || { total:0, page, total_pages:1 });
-      setSummary(res.summary || { total:0 });
-    } catch (e) { setError(e.message); }
-    finally { setLoading(false); }
-  }, [statusF, page, debounced, dateFrom, dateTo, onLogout]);
-
-  useEffect(() => { fetchData(); }, [fetchData]);
-
-  const totalPages = meta.total_pages || 1;
-  const total = meta.total || 0;
-  const curPage = meta.page || page;
-
-  return (
-    <div>
-      {/* Filters */}
-      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14,alignItems:'center'}}>
-        <input className="senda-input" placeholder="Search sender, owner, company, file…"
-          value={search} onChange={e=>setSearch(e.target.value)} style={{height:32,fontSize:13,minWidth:240}}/>
-        <select className="senda-input" value={statusF}
-          onChange={e=>{ setStatusF(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}>
-          <option value="all">All statuses</option>
-          <option value="approved">Approved</option>
-          <option value="pending">Pending</option>
-          <option value="processing">Processing</option>
-          <option value="await_payment">Awaiting Payment</option>
-          <option value="require_changes">Require Changes</option>
-          <option value="rejected">Rejected</option>
-          <option value="active">Active</option>
-        </select>
-        <span style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Uploaded</span>
-        <input type="date" className="senda-input" title="Uploaded from"
-          value={dateFrom} onChange={e=>{ setDateFrom(e.target.value); setPage(1); }} style={{width:150}}/>
-        <span style={{fontSize:12,color:'#64748b'}}>–</span>
-        <input type="date" className="senda-input" title="Uploaded to"
-          value={dateTo} onChange={e=>{ setDateTo(e.target.value); setPage(1); }} style={{width:150}}/>
-        {(dateFrom || dateTo) && (
-          <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:32,fontSize:12}}
-            onClick={()=>{ setDateFrom(''); setDateTo(''); setPage(1); }}>Clear dates</button>
-        )}
-        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{height:32,fontSize:12,marginLeft:'auto'}}>Refresh</button>
-      </div>
-
-      {loading ? <LoadingState/> : error ? <ErrorState message={error} onRetry={fetchData}/> : (
-        <div className="senda-card senda-table-wrap" style={{overflow:'hidden'}}>
-          <div style={{padding:'10px 15px',background:'#f8fafc',borderBottom:'1px solid #e2e8f0',fontSize:12.5,color:'#64748b'}}>
-            {(summary.total||0).toLocaleString()} document{summary.total===1?'':'s'}
-          </div>
-          <div style={{overflowX:'auto'}}>
-            <table className="senda-table" style={{minWidth:820}}>
-              <thead>
-                <tr>
-                  <th>Sender ID</th><th>Sender Name</th><th>Owner</th><th>Company</th>
-                  <th>Status</th><th>File</th><th>Uploaded</th><th>Download</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map(d => (
-                  <tr key={d.id}>
-                    <td style={{fontWeight:600,color:BRAND,fontSize:12,whiteSpace:'nowrap'}}>{d.sender_id || '—'}</td>
-                    <td style={{fontWeight:600,color:'#0f172a',fontSize:13}}>{d.sender_name || '—'}</td>
-                    <td style={{fontSize:12,color:'#64748b',maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={d.owner_email||''}>{d.owner_email || '—'}</td>
-                    <td style={{maxWidth:150,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:12}}>{d.company || '—'}</td>
-                    <td><Badge status={d.status}/></td>
-                    <td style={{fontFamily:'monospace',fontSize:12,color:'#475569',maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={d.file_name}>{d.file_name || '—'}</td>
-                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDate(d.uploaded_at)}</td>
-                    <td>
-                      {d.file_url
-                        ? <a href={d.file_url} target="_blank" rel="noreferrer" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:28,fontSize:12,textDecoration:'none'}}>Download</a>
-                        : <span style={{color:'#64748b',fontSize:12}}>—</span>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {items.length === 0 && (
-            <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No KYC documents found.</div>
-          )}
-          {total > 0 && (
-            <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
-              <span style={{fontSize:12,color:'#64748b'}}>
-                {((curPage-1)*PER+1).toLocaleString()}–{Math.min(curPage*PER,total).toLocaleString()} of {total.toLocaleString()} · page {curPage} of {totalPages}
-              </span>
-              <div style={{display:'flex',gap:4,alignItems:'center'}}>
-                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={curPage<=1}
-                  onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:curPage<=1?.4:1}}>Previous</button>
-                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={curPage>=totalPages}
-                  onClick={()=>setPage(p=>Math.min(totalPages,p+1))} style={{opacity:curPage>=totalPages?.4:1}}>Next</button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
