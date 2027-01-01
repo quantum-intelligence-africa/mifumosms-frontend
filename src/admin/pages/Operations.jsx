@@ -50,7 +50,7 @@ export function OperationsTab() {
         </div>
       </div>
 
-      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(320px,1fr))',gap:16}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(320px,100%),1fr))',gap:16}}>
         {OPS_LINKS.map(l => (
           <div key={l.url} className="senda-card" style={{padding:12,display:'flex',flexDirection:'column',gap:12}}>
             <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>

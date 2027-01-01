@@ -153,7 +153,7 @@ function userDetailFields(u) {
     { label:'Joined',    value: u.joined_at ? fmtDate(u.joined_at) : null },
     { label:'Last Seen', value: u.last_seen_at ? fmtDate(u.last_seen_at) : 'Never' },
     { label:'SMS Sent',  value: (u.sms_sent ?? 0).toLocaleString() },
-    { label:'Balance',   value: `${(u.balance ?? 0).toLocaleString()} TZS` },
+    { label:'Balance',   value: `TZS ${(u.balance ?? 0).toLocaleString()}` },
   ];
 }
 
@@ -381,7 +381,7 @@ function IdleBuyersTable({ rows, transactions = [] }) {
                       {days != null && <div style={{fontSize:12,color:AMBER,fontWeight:600}}>{days} d ago</div>}
                     </td>
                     <td style={{fontSize:12,fontWeight:600,color:'#0f172a'}}>{st.count}</td>
-                    <td style={{fontSize:12,fontWeight:600,color:GREEN,whiteSpace:'nowrap'}}>{st.total.toLocaleString()} TZS</td>
+                    <td style={{fontSize:12,fontWeight:600,color:GREEN,whiteSpace:'nowrap'}}>TZS {st.total.toLocaleString()}</td>
                     <td style={{textAlign:'center', fontWeight:600, color: isOpen ? AMBER : '#cbd5e1', userSelect:'none'}}>{isOpen ? '▾' : '▸'}</td>
                   </tr>
                   {isOpen && (
@@ -391,7 +391,7 @@ function IdleBuyersTable({ rows, transactions = [] }) {
                           ...userDetailFields(u),
                           { label:'Days idle',        value: days === null ? 'Never seen' : <span style={{color:AMBER, fontWeight:600}}>{days} days</span> },
                           { label:'Successful purchases', value: st.count },
-                          { label:'Total spent',      value: <span style={{color:GREEN, fontWeight:600}}>{st.total.toLocaleString()} TZS</span> },
+                          { label:'Total spent',      value: <span style={{color:GREEN, fontWeight:600}}>TZS {st.total.toLocaleString()}</span> },
                           { label:'Last purchase',    value: fmtDate(st.lastDate) },
                           { label:'Purchase sources', value: st.sources.size ? [...st.sources].join(', ') : '—' },
                         ]}/>
@@ -1838,7 +1838,7 @@ export function InsightsTab() {
                                   <td style={{fontSize:12,whiteSpace:'nowrap'}}>
                                     {isPaid ? (
                                       <>
-                                        <span style={{fontWeight:600,color:GREEN}}>{stats.totalSpent.toLocaleString()} TZS</span>
+                                        <span style={{fontWeight:600,color:GREEN}}>TZS {stats.totalSpent.toLocaleString()}</span>
                                         <span style={{color:'#64748b',marginLeft:4}}>· {stats.successCount} purchase{stats.successCount !== 1 ? 's' : ''}</span>
                                         {stats.lastDate && <span style={{color:'#64748b',marginLeft:4}}>· last {fmtRelativeDays(stats.lastDate)}</span>}
                                       </>
@@ -2128,9 +2128,9 @@ export function InsightsTab() {
                     const best = revenueSeries.reduce((a,r,i)=> ((r.revenue||r.value||0) > a.amount ? {month:r.month, amount:Number(r.revenue||r.value||0), idx:i} : a), {month:'—', amount:0, idx:-1});
                     return (
                       <DetailGrid fields={[
-                        { label:'Year-to-date',    value: `${item.amount.toLocaleString()} TZS` },
-                        { label:'Avg/active month',value: `${monthAvg.toLocaleString()} TZS` },
-                        { label:'Best month',      value: `${best.month} · ${best.amount.toLocaleString()} TZS` },
+                        { label:'Year-to-date',    value: `TZS ${item.amount.toLocaleString()}` },
+                        { label:'Avg/active month',value: `TZS ${monthAvg.toLocaleString()}` },
+                        { label:'Best month',      value: `${best.month} · TZS ${best.amount.toLocaleString()}` },
                         { label:'Months with revenue', value: `${revenueSeries.filter(r=>(r.revenue||r.value||0)>0).length} of 12` },
                       ]}/>
                     );
@@ -2157,7 +2157,7 @@ export function InsightsTab() {
                   return (
                     <div>
                       <div style={{fontSize:12,color:'#475569',marginBottom:8,fontWeight:600}}>
-                        {item.label} · {monthTx.length} transactions · {buyers.size} unique buyers · avg {avg.toLocaleString()} TZS
+                        {item.label} · {monthTx.length} transactions · {buyers.size} unique buyers · avg TZS {avg.toLocaleString()}
                       </div>
                       {monthTx.length === 0 ? (
                         <div style={{fontSize:12,color:'#64748b'}}>

@@ -271,7 +271,7 @@ function WaBroadcastPanel() {
             {tplState.error && <p style={{...hint,color:'#B3261E'}}>{tplState.error}</p>}
           </div>
           {template && (
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:16,alignItems:'start'}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(300px,100%),1fr))',gap:16,alignItems:'start'}}>
               <div>
                 <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>How it looks</div>
                 <div style={{background:'#e7f5ec',borderRadius:6,padding:12}}>

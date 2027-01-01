@@ -81,7 +81,14 @@ const expired = (onLogout) => {
 export function adminFetch(path, options = {}, onLogout) {
   return request(`main ${path}`, options, async (o) => {
     const res = await send(`${BASE_URL}${path}`, o, 'include');
-    return res.status === 401 ? expired(onLogout) : res.json();
+    if (res.status === 401) return expired(onLogout);
+    try {
+      return await res.json();
+    } catch (e) {
+      // A proxy's own error page (502, 503, 504) is HTML, not an answer.
+      if (e?.name === 'AbortError' || res.ok) throw e;
+      return { success: false, error: { code: 'NO_ANSWER', message: `The server did not answer (${res.status}). Try again in a moment.` } };
+    }
   });
 }
 

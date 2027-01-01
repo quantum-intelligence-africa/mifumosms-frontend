@@ -684,7 +684,7 @@ function ExnSettingsCard({ onLogout, setToast }) {
           <ExnSwitch label="WhatsApp" checked={s.whatsapp_enabled} onChange={v => set('whatsapp_enabled', v)}/>
         </div>
       </div>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))', gap:12 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(300px,100%),1fr))', gap:12 }}>
         <ExnSmsBox label="SMS text: plan ending soon" value={s.sms_text_expiring} onChange={v => set('sms_text_expiring', v)} placeholders={placeholders}/>
         <ExnSmsBox label="SMS text: plan ended" value={s.sms_text_ended} onChange={v => set('sms_text_ended', v)} placeholders={placeholders}/>
       </div>

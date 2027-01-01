@@ -354,7 +354,7 @@ export function PushNotificationsTab() {
           <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:10,display:'flex',alignItems:'center',gap:6}}>
             <Clock size={13} strokeWidth={2.2}/> Recurring schedules ({schedules.length})
           </div>
-          <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'repeat(auto-fill,minmax(300px,1fr))',gap:12}}>
+          <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'repeat(auto-fill,minmax(min(300px,100%),1fr))',gap:12}}>
             {schedules.map(s => (
               <div key={s.id} className="senda-card" style={{padding:'10px 12px',opacity:s.is_active?1:0.6}}>
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:8}}>

@@ -91,7 +91,7 @@ export function WaOtpTab() {
               No active platform WhatsApp number is saved yet. Add one under <b>WhatsApp Credentials</b> (Phone Number ID, access token and WABA ID), then come back.
             </div>
           ) : (
-            <div style={{...card,display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:16,alignItems:'start'}}>
+            <div style={{...card,display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(300px,100%),1fr))',gap:16,alignItems:'start'}}>
               <div>
                 <label style={label} htmlFor="wa-otp-pid">{step(1)}Send from this WhatsApp number</label>
                 <select id="wa-otp-pid" style={input} value={form.phone_number_id}

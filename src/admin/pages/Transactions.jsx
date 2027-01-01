@@ -1,12 +1,12 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Download, RefreshCw, Search } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
-  adminFetch, AppContext, BRAND, ChartTooltip, compactNumber, ErrorState, errorText, Facts, fmtDate, fmtTzs, LoadingState, ORANGE, PageHead, PagerFooter,
+  adminFetch, AppContext, BRAND, ErrorState, errorText, Facts, fmtDate, fmtTzs, LoadingState, ORANGE, PageHead, PagerFooter,
   saveFile, SidePanel, SortHead, StatTiles, useAdminPageSize, useSettled, useUrlFilters,
 } from '../core';
 import { Choice, PaymentStatus, RangePicker, rangeDates } from '../shared/money';
 
+const MonthChart = lazy(() => import('../shared/MonthChart'));
 const DEFAULTS = { q: '', status: '', source: '', type: '', range: '90d', from: '', to: '', sort: 'date', order: 'desc', payment: '' };
 const SOURCES = [
   ['payment_transaction', 'Online payment'], ['purchase', 'SMS package'], ['custom_sms_purchase', 'Custom SMS purchase'],
@@ -72,16 +72,7 @@ function Analysis({ data }) {
       <section className="senda-card w8">
         <div className="sa-panel-head"><h3>Payment trend</h3><span className="sa-note">{trend.unit === 'day' ? 'Per day' : 'Per month'}</span></div>
         <div className="sa-chart" role="img" aria-label={`Payments ${trend.unit === 'day' ? 'per day' : 'per month'}, ${fmtTzs(t.total_revenue)} in total`}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={points}>
-              <CartesianGrid stroke="#EEF0F4" vertical={false}/>
-              <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#55607A' }} axisLine={false} tickLine={false} minTickGap={24}/>
-              <YAxis tickFormatter={compactNumber} tick={{ fontSize: 12, fill: '#55607A' }} axisLine={false} tickLine={false} width={48}/>
-              <Tooltip content={<ChartTooltip/>} cursor={{ fill: '#F3F5F8' }}/>
-              <Bar dataKey="automated" name="Automated" stackId="a" fill={BRAND} maxBarSize={28} isAnimationActive={false}/>
-              <Bar dataKey="manual" name="Manual" stackId="a" fill={ORANGE} maxBarSize={28} isAnimationActive={false}/>
-            </BarChart>
-          </ResponsiveContainer>
+          <Suspense fallback={null}><MonthChart data={points} series={[['automated', 'Automated', BRAND], ['manual', 'Manual', ORANGE]]}/></Suspense>
         </div>
       </section>
       <section className="senda-card w4">

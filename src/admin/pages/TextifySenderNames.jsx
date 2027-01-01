@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, Edit2, RefreshCw, Search, Send, Trash2, Users, X, XCircle } from 'lucide-react';
-import { fmtDay, adminFetch, AppContext, BRAND, FIELD_LABEL, GREEN, PageHead, RED, Spinner, useBreakpoint } from '../core';
+import { fmtDay, adminFetch, AppContext, BRAND, ErrorState, FIELD_LABEL, GREEN, PageHead, RED, Spinner, useBreakpoint } from '../core';
 
 // ─── Textify Sender Names ───────────────────────────────────────────────────
 // Direct CRUD against Textify's own Sender Names API (docs.textify.africa/sender-names)
@@ -270,7 +270,7 @@ export function TextifySenderNamesTab() {
         {loading ? (
           <div style={{padding:'60px 0',display:'flex',justifyContent:'center'}}><Spinner size={26} color={BRAND}/></div>
         ) : error ? (
-          <div style={{padding:'24px 12px',textAlign:'center',color:RED,fontSize:13}}>{error}</div>
+          <ErrorState message={error} onRetry={fetchRows}/>
         ) : rows.length === 0 ? (
           <div style={{padding:'48px 20px',textAlign:'center',color:'#64748b'}}>
             <Send size={28} strokeWidth={1.6} style={{opacity:.4,marginBottom:8}}/>

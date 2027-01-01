@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, Clock, CreditCard, Hourglass, RefreshCw, X, XCircle } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -43,11 +43,14 @@ export function LoadingState({ label = 'Loading…' }) {
   return <div className="sa-state" role="status"><Spinner size={16} color={BRAND}/> {label}</div>;
 }
 
+// A connection library's own words (addresses, retries, traces) mean nothing to staff; the server's log keeps them.
+const readable = (m) => (/ConnectionPool|Max retries|Traceback|ProxyError|Failed to fetch|NetworkError/i.test(String(m)) ? 'The server or provider did not answer.' : m);
+
 export function ErrorState({ message, onRetry }) {
   return (
     <div className="sa-state" role="alert">
       <AlertTriangle size={16} color={AMBER}/>
-      <span><b>Could not load this.</b> {message}</span>
+      <span><b>Could not load this.</b> {readable(message)}</span>
       {onRetry && <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={onRetry}>Try again</button>}
     </div>
   );
@@ -113,7 +116,8 @@ export function SectionHeader({ title, subtitle, actions }) {
 // its actions (shown in the header bar, or above the content on a phone) and, rarely, one short note.
 export function PageHead({ note, children }) {
   const [slot, setSlot] = useState(null);
-  useEffect(() => { setSlot(document.getElementById('sa-header-actions')); }, []);
+  // Before the first paint, so that the buttons never appear in the page first and then jump to the header.
+  useLayoutEffect(() => { setSlot(document.getElementById('sa-header-actions')); }, []);
   const small = useBreakpoint() === 'mobile';
   return (
     <>

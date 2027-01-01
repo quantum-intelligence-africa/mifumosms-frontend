@@ -247,7 +247,7 @@ export function PackagesTab() {
           )}
           {p.total_revenue != null && (
             <div>
-              <div style={{fontSize:14,fontWeight:600,color:GREEN}}>{compactNumber(p.total_revenue)} TZS</div>
+              <div style={{fontSize:14,fontWeight:600,color:GREEN}}>TZS {compactNumber(p.total_revenue)}</div>
               <div style={{fontSize:12,color:'#64748b',fontWeight:600}}>Revenue</div>
             </div>
           )}
@@ -279,10 +279,10 @@ export function PackagesTab() {
 
       {/* ── Cross-channel KPI strip ── */}
       <StatTiles items={[
-          { label:'Total Revenue',    value: compactNumber(totalRev)  + ' TZS',  accent: BRAND   },
-          { label:'SMS Revenue',      value: compactNumber(smsRev)    + ' TZS',  accent: BRAND   },
-          { label:'WhatsApp Revenue', value: compactNumber(waRev)     + ' TZS',  accent: WA_GREEN},
-          { label:'Custom Revenue',   value: compactNumber(custRev)   + ' TZS',  accent: VIOLET  },
+          { label:'Total Revenue',    value: 'TZS ' + compactNumber(totalRev),  accent: BRAND   },
+          { label:'SMS Revenue',      value: 'TZS ' + compactNumber(smsRev),  accent: BRAND   },
+          { label:'WhatsApp Revenue', value: 'TZS ' + compactNumber(waRev),  accent: WA_GREEN},
+          { label:'Custom Revenue',   value: 'TZS ' + compactNumber(custRev),  accent: VIOLET  },
           { label:'Sender ID Revenue',value: 'TZS ' + compactNumber(senderRev),  accent: CYAN    },
           { label:'Total Buyers',     value: totalBuyers.toLocaleString(),        accent: AMBER   },
           { label:'Custom Buyers',    value: custBuyers.toLocaleString(),         accent: ORANGE  },
@@ -525,7 +525,7 @@ export function PackagesTab() {
                   </table>
                 </div>
                 <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',fontSize:12,color:'#64748b'}}>
-                  {effectiveCustomList.length} custom deal{effectiveCustomList.length!==1?'s':''} · {custCompleted} completed · {custPending} pending · {custFailed} failed · Revenue {compactNumber(custRev)} TZS
+                  {effectiveCustomList.length} custom deal{effectiveCustomList.length!==1?'s':''} · {custCompleted} completed · {custPending} pending · {custFailed} failed · Revenue TZS {compactNumber(custRev)}
                 </div>
               </div>
             )
@@ -543,7 +543,7 @@ export function PackagesTab() {
               { label:'Pending',           value: senderPending.toLocaleString(),                accent: AMBER  },
               { label:'Failed',            value: (senderSummary.failed_count ?? 0).toLocaleString(), accent: RED },
               { label:'Revenue (TZS)',     value: compactNumber(senderRev),                      accent: CYAN   },
-              { label:'Current Fee',       value: senderFee?.amount != null ? `${Number(senderFee.amount).toLocaleString()} ${senderFee.currency||'TZS'}` : '—', accent: CYAN   },
+              { label:'Current Fee',       value: senderFee?.amount != null ? `${senderFee.currency||'TZS'} ${Number(senderFee.amount).toLocaleString()}` : '—', accent: CYAN   },
             ]}/>
 
           {/* Sender-reg payments table */}
@@ -577,7 +577,7 @@ export function PackagesTab() {
                 </table>
               </div>
               <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',fontSize:12,color:'#64748b'}}>
-                {senderList.length} request{senderList.length!==1?'s':''} · {senderDone} completed · {senderPending} pending · Revenue {compactNumber(senderRev)} TZS
+                {senderList.length} request{senderList.length!==1?'s':''} · {senderDone} completed · {senderPending} pending · Revenue TZS {compactNumber(senderRev)}
               </div>
             </div>
           )}
@@ -744,7 +744,7 @@ function PackageDetailPanel({ pkg, transactions, accent, onClose }) {
               </table>
             </div>
             <div style={{padding:'8px 12px', borderTop:'1px solid #f1f5f9', fontSize:12, color:'#64748b'}}>
-              {rows.length} purchase{rows.length!==1?'s':''} · {completed.length} completed · {pending.length} pending · {failed.length} failed · Revenue {compactNumber(revenue)} TZS
+              {rows.length} purchase{rows.length!==1?'s':''} · {completed.length} completed · {pending.length} pending · {failed.length} failed · Revenue TZS {compactNumber(revenue)}
             </div>
           </div>
         )}

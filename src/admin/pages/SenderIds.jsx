@@ -378,7 +378,7 @@ export function SenderIdsTab() {
       />
 
       {/* ── Table ── */}
-      {loading ? <LoadingState/> : error ? <ErrorState message={error} onRetry={fetchData}/> : (() => {
+      {loading ? <div className="sa-table-wait"><LoadingState/></div> : error ? <ErrorState message={error} onRetry={fetchData}/> : (() => {
         const pageIds = paginated.map(s => s.id);
         const allPageSelected = pageIds.length > 0 && pageIds.every(id => selected.has(id));
         const toggleSelectAllPage = () => setSelected(prev => {

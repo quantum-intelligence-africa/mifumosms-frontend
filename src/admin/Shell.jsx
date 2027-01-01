@@ -199,7 +199,8 @@ export default function Shell({ onLogout, adminInfo, showToast }) {
   useEffect(() => { if (!here) navigate('/admin/overview', { replace: true }); }, [here, navigate]);
 
   const title = here ? (here.entry.pages.length > 1 ? here.entry.label : here.label) : '';
-  useEffect(() => { if (title) document.title = `SENDA Admin | ${title}`; }, [title]);
+  const tabTitle = here?.id.startsWith('userbehaviour') ? 'User Behaviour' : title; // one title for all its sections
+  useEffect(() => { if (tabTitle) document.title = `SENDA Admin | ${tabTitle}`; }, [tabTitle]);
   const pageId = here ? here.id.split('/')[0] : null;
   useEffect(() => { body.current?.scrollTo({ top: 0 }); }, [pageId]);
 

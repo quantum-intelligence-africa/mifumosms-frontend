@@ -1,17 +1,16 @@
 import React, { lazy, Suspense, useContext, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AppContext, BRAND, ChartTooltip, compactNumber, CYAN, errorText, fmtDate, fmtTzs, LoadingState, PageHead, StatTiles } from '../core';
+import { AppContext, BRAND, CYAN, errorText, fmtDate, fmtTzs, LoadingState, PageHead, StatTiles } from '../core';
 import { PaymentStatus, rangeDates } from '../shared/money';
 import { useKept } from '../overview/useKept';
 import { actionName } from './AuditLog';
 import { HEALTH } from './SystemHealth';
 
 const Figures = lazy(() => import('../overview/Figures').then((m) => ({ default: m.Figures })));
+const MonthChart = lazy(() => import('../shared/MonthChart'));
 const PERIODS = [['today', 'Today', 'today'], ['current_month', 'This month', 'this month'], ['last_month', 'Last month', 'last month'], ['current_year', 'This year', 'this year']];
 const DAYS = { today: 'today', current_month: 'month', last_month: 'last_month', current_year: 'year' };
-const axis = { tick: { fontSize: 12, fill: '#55607A' }, axisLine: false, tickLine: false };
 const ago = (iso) => { const d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d < 1 ? 'today' : d === 1 ? '1 day' : `${d} days`; };
 
 /** A part of the dashboard. It fails or loads on its own, without taking the page with it. */
@@ -64,14 +63,9 @@ function Summary({ period, name }) {
         { label: 'Calls', value: m && !m.calls ? '—' : n(m?.calls?.count), hint: m && (m.calls ? `${n(Math.round(m.calls.minutes))} minutes` : 'Not available'), onClick: () => setActive('calllogs') },
       ]}/>
       <div className="sa-cols">
-        <Panel title="Revenue trend" action={<span className="sa-note">Last 12 months, TZS</span>} span="w8" source={summary}>
+        <Panel title="Revenue trend" action={<span className="sa-note">Last 12 months, TZS</span>} span="w8 tall-wait" source={summary}>
           <div className="sa-chart tall" role="img" aria-label="Revenue per month, last 12 months">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={summary.data?.series.revenue_monthly}>
-                <CartesianGrid stroke="#EEF0F4" vertical={false}/><XAxis dataKey="label" {...axis}/><YAxis tickFormatter={compactNumber} width={48} {...axis}/>
-                <Tooltip content={<ChartTooltip/>} cursor={{ fill: '#F3F5F8' }}/><Bar dataKey="amount" name="Revenue (TZS)" fill={BRAND} maxBarSize={28} isAnimationActive={false}/>
-              </BarChart>
-            </ResponsiveContainer>
+            <Suspense fallback={null}><MonthChart data={summary.data?.series.revenue_monthly} series={[['amount', 'Revenue (TZS)', BRAND]]}/></Suspense>
           </div>
         </Panel>
         <Panel title="Pending approvals" span="w4" source={more} empty={m && !m.pending_approvals.length && 'No sender ID is waiting.'}
@@ -87,13 +81,7 @@ function Summary({ period, name }) {
         </Panel>
         <Panel title="Messaging activity" action={<span className="sa-note">Sent per month</span>} span="w8" source={more}>
           <div className="sa-chart" role="img" aria-label="SMS and WhatsApp messages sent per month, last 12 months">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={m?.messages_monthly}>
-                <CartesianGrid stroke="#EEF0F4" vertical={false}/><XAxis dataKey="label" {...axis}/><YAxis tickFormatter={compactNumber} width={48} {...axis}/>
-                <Tooltip content={<ChartTooltip/>} cursor={{ fill: '#F3F5F8' }}/><Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }}/>
-                <Bar dataKey="sms" name="SMS" stackId="m" fill={BRAND} maxBarSize={28} isAnimationActive={false}/><Bar dataKey="whatsapp" name="WhatsApp" stackId="m" fill={CYAN} maxBarSize={28} isAnimationActive={false}/>
-              </BarChart>
-            </ResponsiveContainer>
+            <Suspense fallback={null}><MonthChart data={m?.messages_monthly} legend series={[['sms', 'SMS', BRAND], ['whatsapp', 'WhatsApp', CYAN]]}/></Suspense>
           </div>
         </Panel>
         <Panel title="System health" span="w4" source={health} action={<Open to="systemhealth">Details</Open>}>
@@ -125,12 +113,7 @@ function Summary({ period, name }) {
         </Panel>
         <Panel title="Customer growth" span="w8" source={summary} action={<span className="sa-note">New customers per month</span>}>
           <div className="sa-chart" role="img" aria-label="New customers per month, last 12 months">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={summary.data?.series.registrations_monthly}>
-                <CartesianGrid stroke="#EEF0F4" vertical={false}/><XAxis dataKey="label" {...axis}/><YAxis allowDecimals={false} width={48} {...axis}/>
-                <Tooltip content={<ChartTooltip/>}/><Area dataKey="count" name="New customers" stroke={BRAND} fill={BRAND} fillOpacity={0.08} strokeWidth={2} isAnimationActive={false}/>
-              </AreaChart>
-            </ResponsiveContainer>
+            <Suspense fallback={null}><MonthChart data={summary.data?.series.registrations_monthly} area series={[['count', 'New customers', BRAND]]}/></Suspense>
           </div>
         </Panel>
         <Panel title="Recent activity" span="w4" source={changes} empty={changes.data && !changes.data.length && 'No change by staff yet.'} action={<Open to="auditlog">Audit log</Open>}>

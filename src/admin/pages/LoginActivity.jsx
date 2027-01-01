@@ -393,7 +393,7 @@ export function LoginActivityTab() {
                     {recencyRows.map(u => {
                       const stale = isStaleNeverLogin(u);
                       return (
-                        <tr key={u.id} style={stale ? {background:'#FDF5F4'} : undefined}
+                        <tr key={u.id}
                           title={u.last_login_at ? fmtDate(u.last_login_at) : 'Has never logged in'}>
                           <td style={{fontWeight:600,color:BRAND,fontSize:12,whiteSpace:'nowrap'}}>{u.id}</td>
                           <td style={{fontSize:12,fontWeight:600,color:'#0f172a',maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{u.name || '—'}</td>
