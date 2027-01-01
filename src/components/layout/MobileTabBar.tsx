@@ -1,13 +1,15 @@
-import { Home, Send as SendIcon, Tag, Users, Settings } from "lucide-react";
+import { Home, Phone, Send as SendIcon, Tag, Users, Settings } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { prefetchRoute } from "@/lib/routeChunks";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { usePageMeta, TabKey } from "@/hooks/usePageMeta";
 import { useServices } from "@/hooks/useServices";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useAuth } from "@/contexts/AuthContext";
+import { getCallCenterRole, hasIvrAccess } from "@/utils/roleUtils";
 
 interface Tab {
-  key: TabKey;
+  key: TabKey | "calls";
   label: string;
   icon: LucideIcon;
   href: string;
@@ -27,8 +29,20 @@ export function MobileTabBar() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const { tab, showTabBar, isPublicRoute } = usePageMeta();
-  const TABS = getTabs(t);
-  const { inboxOnly } = useServices();
+  const { pathname } = useLocation();
+  const { user } = useAuth();
+  const { inboxOnly, sms, callCenter } = useServices();
+  // Without SMS there is nothing to send: a call-center-only account gets Calls in place of Sender and Send.
+  // Agents have no Contacts entry, the same as their sidebar.
+  const callsHref = hasIvrAccess(user) ? "/voice/calls" : "/call-center/history";
+  const TABS: Tab[] = sms
+    ? getTabs(t)
+    : getTabs(t).flatMap((x): Tab[] => {
+        if (x.key === "send") return [];
+        if (x.key === "sender") return callCenter || hasIvrAccess(user) ? [{ key: "calls", label: t("nav.calls"), icon: Phone, href: callsHref }] : [];
+        if (x.key === "contacts") return getCallCenterRole(user) === "agent" ? [] : [{ ...x, href: "/contacts" }];
+        return [x];
+      });
 
   // Someone with only the inbox has none of these SMS tabs; the menu button reaches the inbox and settings.
   if (isPublicRoute || !showTabBar || inboxOnly) return null;
@@ -43,10 +57,10 @@ export function MobileTabBar() {
       ].join(" ")}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="grid grid-cols-5 h-[64px]">
+      <ul className="grid h-[64px]" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
         {TABS.map((t) => {
           const Icon = t.icon;
-          const active = tab === t.key;
+          const active = t.key === "calls" ? pathname.startsWith(t.href) : tab === t.key;
           // Send icon is always primary blue; other tabs colour-cycle on active.
           const iconClass = t.accent
             ? "text-primary"
