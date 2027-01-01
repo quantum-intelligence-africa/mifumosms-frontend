@@ -2,7 +2,7 @@
 // the server decides what each signed-in employee may see and do, the buttons here only reflect that.
 import { SendPanel } from "@/components/team-inbox/SendPanel";
 import { tr } from "@/i18n/waCampaigns";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { AlertTriangle, ArrowLeft, Check, CheckCheck, FileText, Inbox, LayoutTemplate, MoreVertical, Plus, Loader2, MessageSquare, Paperclip, Phone, RefreshCw, Reply, Search, Send, StickyNote, UserCheck, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CallButton } from "@/components/whatsapp-calls/CallButton";
@@ -98,8 +98,10 @@ const TeamInbox = () => {
   // The layout follows the width of the workspace itself (the app sidebar takes a share of the window), not the window: single pane when narrow,
   // list + conversation when there is room, the status rail beside them when there is more, and the customer panel only on wide screens.
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(1200);
-  useEffect(() => {
+  // The first drawing already uses the real width: starting from a desktop width drew the wide layout for a moment on a phone,
+  // and the tabs then pushed the whole list down.
+  const [width, setWidth] = useState(() => (typeof window === "undefined" ? 1200 : window.innerWidth));
+  useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
     const update = () => setWidth(el.clientWidth);

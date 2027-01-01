@@ -485,7 +485,9 @@ export default function CallHistory({ initialTab = "all" }: { initialTab?: Tab }
         <AppHeader onMenuClick={() => setSidebarOpen(true)} />
         <main className={cn("flex-1 overflow-y-auto overflow-x-hidden app-gutter", player.track && "pb-28")}>
           <div className="app-page space-y-3">
-            <header className="flex flex-wrap items-end justify-between gap-3">
+            {/* On phones the period buttons always sit on their own row: sharing a row with the title made them drop down, and the
+                whole list with them, as soon as the count line grew longer than "Loading". */}
+            <header className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
               <div>
                 <h1 className="text-xl font-bold tracking-tight text-foreground">{t("nav.calls")}</h1>
                 <p className="mt-0.5 text-sm text-foreground/60">

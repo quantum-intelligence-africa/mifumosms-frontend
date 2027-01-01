@@ -18,7 +18,7 @@ const RANGES: RangePreset[] = ["today", "last_7", "last_30"];
 function MiniKpis({ filters }: { filters: AnalyticsFilters }) {
   const { t } = useLanguage();
   const q = useSummary(filters);
-  if (q.isLoading) return <div className="grid grid-cols-3 gap-2.5">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>;
+  if (q.isLoading) return <div className="grid grid-cols-3 gap-2.5">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-[102px] rounded-xl lg:h-[88px]" />)}</div>;
   if (!q.data) return null;
   const k = q.data.kpis;
   // Customer figures come from the newer voice backend; until it is live fall back to the per-call figures.

@@ -30,7 +30,9 @@ const PerformanceOverview = lazy(() =>
 );
 import { SenderIds } from "@/components/dashboard/SenderIds";
 // Loaded only for voice users: it pulls in the chart library, which SMS-only accounts never need.
-const CallAnalyticsPreview = lazy(() => import("@/components/dashboard/CallAnalyticsPreview"));
+// The section's code is fetched as soon as the account is known to have calls, not only once the access check has answered.
+const loadCallAnalytics = () => import("@/components/dashboard/CallAnalyticsPreview");
+const CallAnalyticsPreview = lazy(loadCallAnalytics);
 import { useBranding } from "@/contexts/BrandingContext";
 import { MobileHomeHero } from "@/components/layout/MobileHomeHero";
 import { useAuth } from "@/contexts/AuthContext";
@@ -41,6 +43,7 @@ import { useAccess } from "@/hooks/useCallAnalytics";
 import { hasIvrAccess, isCallCenterAdmin } from "@/utils/roleUtils";
 import { useServices } from "@/hooks/useServices";
 import { Skeleton } from "@/components/ui/skeleton";
+import CallSectionPlaceholder from "@/components/dashboard/CallSectionPlaceholder";
 import { useLanguage } from "@/hooks/useLanguage";
 
 import { appLocale } from "@/utils/appLocale";
@@ -169,10 +172,14 @@ function AccountOverview({
 }
 
 // Same grid and card height as AccountOverview, so the page does not move when the figures arrive.
-function OverviewSkeleton({ cards }: { cards: number }) {
+// Same rule as the real strip: on phones only the base cards show (the others are in the hero and the grid below), so the
+// placeholder must not draw more rows there than the strip will have.
+function OverviewSkeleton({ base, extras }: { base: number; extras: number }) {
   return (
-    <div className={overviewGrid(cards)} aria-hidden="true">
-      {Array.from({ length: cards }).map((_, i) => <Skeleton key={i} className="h-[118px] rounded-lg" />)}
+    <div className={overviewGrid(base + extras)} aria-hidden="true">
+      {Array.from({ length: base + extras }).map((_, i) => (
+        <Skeleton key={i} className={`h-[168px] rounded-lg md:h-[129px] ${i >= base ? "hidden md:block" : i === base - 1 && base % 2 === 1 ? "max-md:col-span-2" : ""}`} />
+      ))}
     </div>
   );
 }
@@ -200,6 +207,7 @@ const Dashboard = () => {
   const callAnalytics = useAccess();
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => { if (showIvr) void loadCallAnalytics().catch(() => {}); }, [showIvr]);
 
   useEffect(() => {
     if (!user?.id || !showTutorial) return;
@@ -326,6 +334,12 @@ const Dashboard = () => {
   const numbersInStrip = showIvr && !callLayout;
   const metricCards: MetricProps[] = allMetricCards.filter((c) => !callSectionCards.includes(c) && !(numbersInStrip && c === activeNumbersCard));
 
+  const callMinuteCards = callSectionCards.length > 0 && widgetOn("metrics") ? (
+    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
+      {callSectionCards.map((card) => <Metric key={card.title} {...card} />)}
+    </div>
+  ) : null;
+
   // Live call center board removed from the dashboard per request (reachable from the call-center workspace).
   const liveNode = null;
   const quickActionsNode = widgetOn("quick_actions") ? <QuickActions /> : null;
@@ -358,7 +372,7 @@ const Dashboard = () => {
 
                     {/* Account overview: credits (with a warning only when they run low), sender names, numbers. */}
                     {widgetOn("metrics") && (isLoading || !layoutKnown ? (
-                      <OverviewSkeleton cards={(showCreditsStrip ? 1 : 0) + (showSms ? 1 : 0) + (numbersInStrip ? 1 : 0) + metricCards.length} />
+                      <OverviewSkeleton base={(showCreditsStrip ? 1 : 0) + (showSms ? 1 : 0) + (numbersInStrip ? 1 : 0)} extras={metricCards.length} />
                     ) : (
                       <AccountOverview
                         credits={metrics?.current_credits?.value}
@@ -377,15 +391,11 @@ const Dashboard = () => {
                     {/* 1-3. Call analytics first: its KPIs, the minute cards and Active numbers, then Call Activity Over Time with
                         Quick Actions beside it (stacked on tablets and phones), then the Live Call Center. The component asks the
                         server whether this person may see it and renders nothing otherwise; SMS-only users never mount it. */}
-                    {!layoutKnown ? <Skeleton className="h-[480px] rounded-xl" /> : (<>
+                    {!layoutKnown ? (widgetOn("call_analytics") ? <CallSectionPlaceholder minuteCards={callMinuteCards} /> : <Skeleton className="h-[480px] rounded-xl" />) : (<>
                     {showIvr && widgetOn("call_analytics") && callLayout && (
-                      <Suspense fallback={<Skeleton className="h-72 rounded-xl" />}>
+                      <Suspense fallback={<CallSectionPlaceholder minuteCards={callMinuteCards} />}>
                         <CallAnalyticsPreview
-                          minuteCards={callSectionCards.length > 0 && widgetOn("metrics") ? (
-                            <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
-                              {callSectionCards.map((card) => <Metric key={card.title} {...card} />)}
-                            </div>
-                          ) : null}
+                          minuteCards={callMinuteCards}
                           aside={quickActionsNode}
                           live={liveNode}
                         />
