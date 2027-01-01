@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { visibleInterval } from '../../hooks/useVisibilityInterval';
-import { fmtDate, AppContext, BRAND, errorText, getToken, VOICE_BASE_URL, voiceAdminFetch } from '../core';
+import { fmtDate, AppContext, BRAND, errorText, voiceAdminFetch } from '../core';
+import { AudioFacts, openRecording, RecordingPlayer } from './recordings/RecordingPlayer';
+import { ExportPanel } from './recordings/ExportPanel';
+import './recordings/recordings.css';
 
 // SENDA staff's read-only view of every organization's call logs: IVR path, queue and routing events, who was rung, recordings,
 // AI summary. Calls an organization deleted stay here, marked deleted (the organization no longer sees them).
@@ -73,17 +76,23 @@ export function VoiceRecordingsTab() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
-  const [downloading, setDownloading] = useState(false);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [sound, setSound] = useState('');   // what the file check found: '' = any
+  const [exporting, setExporting] = useState(false);
   const [open, setOpen] = useState({});   // recording id -> its transcript comparison is expanded
   const audio = useRef({});   // recording id -> { original, enhanced } <audio> elements
 
   const load = useCallback(() => {
     const qs = new URLSearchParams({ status, page: String(page), page_size: '25' });
     if (search) qs.set('q', search);
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    if (sound) qs.set('audio', sound);
     return voiceAdminFetch(`/voice/admin/recordings/?${qs}`, {}, onLogout).then(res => {
       if (res.success) { setData(res.data); setError(''); } else setError(errorText(res.error) || 'Could not load the recordings.');
     });
-  }, [status, page, search, onLogout]);
+  }, [status, page, search, from, to, sound, onLogout]);
   useEffect(() => { load(); }, [load]);
   // while copies are being made, or a transcript comparison is running, refresh the list so results appear without a reload
   const waiting = !!data && data.results.some(r => r.status === 'pending' || r.status === 'processing' || r.compare?.status === 'running');
@@ -99,33 +108,15 @@ export function VoiceRecordingsTab() {
     });
   };
 
-  // Download every recording that matches the current filters (all pages, not just the 25 on screen) as one ZIP, foldered by
-  // organization. The endpoint needs the admin bearer token, so we fetch the file ourselves and hand the browser the blob.
-  const downloadZip = async () => {
-    setDownloading(true);
-    try {
-      const params = new URLSearchParams({ status });
-      if (search) params.set('q', search);
-      const token = getToken();
-      const res = await fetch(`${VOICE_BASE_URL}/voice/admin/recordings/download-zip/?${params}`,
-        { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: 'include' });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        showToast?.(body?.detail || (res.status === 403 ? 'Only a super admin can download recordings.' : 'Could not download the recordings.'), 'error');
-        return;
-      }
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = (res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/)?.[1] || 'recordings.zip';
-      document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
-      showToast?.('Your recordings are downloading as a ZIP.', 'success');
-    } catch {
-      showToast?.('Could not download the recordings.', 'error');
-    } finally {
-      setDownloading(false);
-    }
+  // One recording as a file: the server opens it first, so a missing or broken one gives a reason instead of a file that does not play.
+  const saveOne = async (row, version) => {
+    setBusyId(`${row.recording_id}:${version}`);
+    const res = await openRecording(row.recording_id, version, true, onLogout).catch(() => ({ success: false, error: 'The voice server did not answer.' }));
+    setBusyId('');
+    if (!res.success) { showToast?.(String(res.error), 'error'); load(); return; }
+    const a = document.createElement('a');
+    a.href = res.data.download_url; a.rel = 'noreferrer';
+    document.body.appendChild(a); a.click(); a.remove();
   };
 
   const compareTranscripts = (row) => {
@@ -140,7 +131,7 @@ export function VoiceRecordingsTab() {
   const compare = (row, from) => {
     const els = audio.current[row.recording_id] || {};
     const here = els[from], there = els[from === 'original' ? 'enhanced' : 'original'];
-    if (!here || !there) return;
+    if (!here || !there) { showToast?.('Press Play on both versions once, then switch between them.', 'info'); return; }
     const at = here.currentTime;
     here.pause();
     there.currentTime = at;
@@ -172,13 +163,19 @@ export function VoiceRecordingsTab() {
         {chip('not_enhanced', 'Not enhanced', sm?.not_enhanced)}
         {chip('waiting', 'Waiting', sm?.waiting)}
         {chip('failed', 'Failed', sm?.failed)}
-        <input className="senda-input" placeholder="Search a number or organization..." value={q} onChange={e => setQ(e.target.value)} style={{marginLeft:'auto',width:260,height:32,fontSize:13}}/>
-        <button onClick={downloadZip} disabled={downloading || !data?.count} title="Download every recording matching the current filters as one ZIP, foldered by organization"
-          style={{height:32,padding:'0 14px',borderRadius:6,border:'none',whiteSpace:'nowrap',fontSize:12.5,fontWeight:600,
-            background:(downloading || !data?.count) ? '#cbd5e1' : BRAND, color:'#fff', cursor:(downloading || !data?.count) ? 'default' : 'pointer'}}>
-          {downloading ? 'Preparing ZIP…' : `Download all${data?.count ? ` (${data.count})` : ''}`}
-        </button>
+        <button type="button" className="senda-btn senda-btn-primary" style={{marginLeft:'auto'}} aria-expanded={exporting} onClick={() => setExporting(v => !v)}>Export recordings</button>
       </div>
+      <div className="rec-filters">
+        <input className="senda-input" placeholder="Search a number or organization..." aria-label="Search a number or organization" value={q} onChange={e => setQ(e.target.value)}/>
+        <label>From<input type="date" className="senda-input" value={from} max={to || undefined} onChange={e => { setFrom(e.target.value); setPage(1); }}/></label>
+        <label>To<input type="date" className="senda-input" value={to} min={from || undefined} onChange={e => { setTo(e.target.value); setPage(1); }}/></label>
+        <label>Audio file<select className="senda-input" value={sound} onChange={e => { setSound(e.target.value); setPage(1); }}>
+          <option value="">Any</option><option value="valid">Playable</option><option value="short">Shorter than 45 seconds</option><option value="invalid">Not playable</option>
+          <option value="missing">File missing</option><option value="unreachable">Could not be fetched</option><option value="unchecked">Not checked yet</option>
+        </select></label>
+        {(from || to || sound || q) && <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" onClick={() => { setFrom(''); setTo(''); setSound(''); setQ(''); setPage(1); }}>Clear filters</button>}
+      </div>
+      {exporting && <ExportPanel filters={{ status, q: search, from, to, audio: sound }} onClose={() => setExporting(false)} onFinished={load}/>}
 
       {error && <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px',marginBottom:14}}>{error}</div>}
       {!data && !error && <div style={{color:'#64748b',fontSize:13}}>Loading...</div>}
@@ -196,7 +193,8 @@ export function VoiceRecordingsTab() {
             <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:10}}>
               <b style={{fontSize:13,color:'#0f172a'}}>{row.tenant}</b>
               <span style={{fontSize:12.5,color:'#475569'}}>{row.direction === 'outbound' ? 'to' : 'from'} {(row.direction === 'outbound' ? row.to_number : row.from_number) || '-'}</span>
-              <span style={{fontSize:12,color:'#64748b'}}>{row.created_at ? fmtDate(row.created_at) : ''}{row.duration_seconds ? ` · ${Math.floor(row.duration_seconds / 60)}m ${row.duration_seconds % 60}s` : ''}</span>
+              <span style={{fontSize:12,color:'#64748b'}}>{row.created_at ? fmtDate(row.created_at) : ''}{row.duration_seconds ? ` · call ${Math.floor(row.duration_seconds / 60)}m ${row.duration_seconds % 60}s` : ''}</span>
+              <AudioFacts audio={row.audio}/>
               <span style={{marginLeft:'auto',padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,
                 background:ready ? '#E9F5EE' : row.status === 'failed' ? '#FBECEB' : '#f1f5f9',color:ready ? '#14743B' : row.status === 'failed' ? '#B3261E' : '#64748b'}}>
                 {ready ? `Enhanced · ${row.engine}${row.intensity ? ' · ' + row.intensity : ''}` : (statusText[row.status] || 'Not enhanced yet')}
@@ -205,10 +203,10 @@ export function VoiceRecordingsTab() {
             <div style={{display:'flex',gap:16,flexWrap:'wrap'}}>
               <div style={{flex:'1 1 300px',minWidth:260}}>
                 <div style={label}>Original</div>
-                <audio controls preload="none" src={row.original_url} style={{width:'100%',height:32}}
-                  ref={el => { (audio.current[row.recording_id] ||= {}).original = el; }} onPlay={() => onlyOne(row, 'original')}/>
+                <RecordingPlayer id={row.recording_id} version="original" url={row.original_url} audio={row.audio} onDisk={row.on_disk}
+                  register={el => { (audio.current[row.recording_id] ||= {}).original = el; }} onPlay={() => onlyOne(row, 'original')}/>
                 <div style={{display:'flex',gap:12,marginTop:4,fontSize:12}}>
-                  <a href={row.original_download_url} style={{color:BRAND,fontWeight:600}}>Download</a>
+                  <button type="button" onClick={() => saveOne(row, 'original')} disabled={busyId === `${row.recording_id}:original`} style={{border:'none',background:'none',color:BRAND,fontWeight:600,cursor:'pointer',padding:0,fontSize:12}}>{busyId === `${row.recording_id}:original` ? 'Checking the file…' : 'Download'}</button>
                   {ready && <button onClick={() => compare(row, 'original')} style={{border:'none',background:'none',color:BRAND,fontWeight:600,cursor:'pointer',padding:0,fontSize:12}}>Hear the enhanced from here</button>}
                 </div>
               </div>
@@ -216,10 +214,10 @@ export function VoiceRecordingsTab() {
                 <div style={{...label,color:ready ? '#14743B' : '#64748b'}}>Enhanced</div>
                 {ready ? (
                   <>
-                    <audio controls preload="none" src={row.enhanced_url} style={{width:'100%',height:32}}
-                      ref={el => { (audio.current[row.recording_id] ||= {}).enhanced = el; }} onPlay={() => onlyOne(row, 'enhanced')}/>
+                    <RecordingPlayer id={row.recording_id} version="enhanced" url={row.enhanced_url} audio={row.enhanced_audio} onDisk
+                      register={el => { (audio.current[row.recording_id] ||= {}).enhanced = el; }} onPlay={() => onlyOne(row, 'enhanced')}/>
                     <div style={{display:'flex',gap:12,marginTop:4,fontSize:12,alignItems:'center'}}>
-                      <a href={row.enhanced_download_url} style={{color:BRAND,fontWeight:600}}>Download</a>
+                      <button type="button" onClick={() => saveOne(row, 'enhanced')} disabled={busyId === `${row.recording_id}:enhanced`} style={{border:'none',background:'none',color:BRAND,fontWeight:600,cursor:'pointer',padding:0,fontSize:12}}>{busyId === `${row.recording_id}:enhanced` ? 'Checking the file…' : 'Download'}</button>
                       <button onClick={() => compare(row, 'enhanced')} style={{border:'none',background:'none',color:BRAND,fontWeight:600,cursor:'pointer',padding:0,fontSize:12}}>Hear the original from here</button>
                       <button onClick={() => setOpen(o => ({ ...o, [row.recording_id]: !o[row.recording_id] }))} style={{border:'none',background:'none',color:BRAND,fontWeight:600,cursor:'pointer',padding:0,fontSize:12}}>See the impact on the words</button>
                       <button onClick={() => make(row, true)} disabled={busyId === row.recording_id || inProgress} style={{border:'none',background:'none',color:'#64748b',cursor:'pointer',padding:0,fontSize:12,marginLeft:'auto'}}>Make it again</button>

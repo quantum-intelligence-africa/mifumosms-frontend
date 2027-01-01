@@ -1,0 +1,22 @@
+/* Voice recordings (SENDA staff): filters, player slot, export panel. */
+.rec-filters { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; margin-bottom: 14px; }
+.rec-filters > input { width: 260px; max-width: 100%; }
+.rec-filters label, .rec-form label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 600; color: #475569; }
+.rec-slot { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 12.5px; color: #475569; }
+.rec-bad { color: #B3261E; }
+.rec-facts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: #475569; }
+.rec-more { color: #64748b; }
+.rec-export { margin-bottom: 14px; padding: 12px 14px; }
+.rec-export .sa-panel-head { padding: 0 0 8px; margin: 0 0 8px; }
+.rec-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; }
+.rec-form input { width: 170px; }
+.rec-counts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 8px 0; }
+.rec-counts dt { font-size: 12px; color: #64748b; }
+.rec-counts dd { margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+.rec-note.bad { font-size: 13px; color: #B3261E; background: #FDF5F4; border: 1px solid #fecaca; border-radius: 6px; padding: 7px 12px; margin: 8px 0; }
+.rec-h4 { margin: 12px 0 4px; font-size: 13px; }
+.rec-job { border-top: 1px solid #e2e8f0; padding: 8px 0; }
+.rec-job-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: #334155; margin-bottom: 5px; }
+.rec-job-end { margin-left: auto; display: flex; gap: 8px; }
+.sm-track i.t-blue { background: #0A5CDB; }
+@media (max-width: 640px) { .rec-filters > *, .rec-form > * { flex: 1 1 140px; width: auto; } .rec-filters > input { flex-basis: 100%; width: 100%; } .rec-job-end { margin-left: 0; width: 100%; } }
