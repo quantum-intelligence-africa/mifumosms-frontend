@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { fmtDate, AppContext, BRAND, getToken, PagerFooter, todayIso, useAdminPageSize, VOICE_BASE_URL, voiceAdminFetch } from '../core';
+import { fmtDate, AppContext, BRAND, getToken, openBlob, PagerFooter, todayIso, useAdminPageSize, VOICE_BASE_URL, voiceAdminFetch } from '../core';
 
 // Analysis Emails (SENDA staff): per organization, the language of its call-analysis emails and exactly who receives them,
 // and the log of every email sent (who, when, which organization). The organization cannot change or see any of this.
@@ -60,7 +60,7 @@ export function AnalysisEmailsTab() {
       : `days=${sn.period === '7d' ? 7 : 1}&hours=${sn.period === '7d' ? 168 : 24}&date=${todayIso}`;
     const res = await fetch(`${VOICE_BASE_URL}/audio/admin/daily-report/${sn.tenant_id}/?output=pdf&lang=${snLang}&${q}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     if (!res.ok) { showToast?.(res.status === 501 ? 'The PDF library is not installed on the server yet.' : 'Could not build the preview.', 'error'); return; }
-    window.open(URL.createObjectURL(await res.blob()), '_blank');
+    openBlob(await res.blob());
   };
   const snSend = () => {
     if (!sn.tenant_id) { showToast?.('Choose an organization first.', 'error'); return; }
@@ -86,15 +86,14 @@ export function AnalysisEmailsTab() {
     const token = getToken();
     const res = await fetch(`${VOICE_BASE_URL}/audio/admin/email-preview/${edit.tenant_id}/?kind=${kind}&lang=${edit.language}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     if (!res.ok) { showToast?.('Could not build the preview.', 'error'); return; }
-    window.open(URL.createObjectURL(await res.blob()), '_blank');
+    openBlob(await res.blob());
   };
   // Opens the report exactly as it would be sent, without sending anything.
   const preview = async (output, days = 1, hours = 0) => {
     const token = getToken();
     const res = await fetch(`${VOICE_BASE_URL}/audio/admin/daily-report/${edit.tenant_id}/?output=${output}&days=${days}&lang=${edit.language}&date=${new Date().toISOString().slice(0, 10)}${hours ? `&hours=${hours}` : ''}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     if (!res.ok) { showToast?.(res.status === 501 ? 'The PDF library is not installed on the server yet.' : 'Could not build the preview.', 'error'); return; }
-    const blob = await res.blob();
-    window.open(URL.createObjectURL(blob), '_blank');
+    openBlob(await res.blob());
   };
   // Sends the report now (a one-page PDF plus an email) to the addresses assigned to this organization, for the last 24 hours or the last 7 days.
   const sendNow = (period) => {

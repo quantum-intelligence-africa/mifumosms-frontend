@@ -1,602 +1,158 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, Clock, DollarSign, MessageSquare, MoonStar, Tag, UserCheck, UserX, Users, Wallet, XCircle, Zap } from 'lucide-react';
-import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip,
-  XAxis, YAxis,
-} from 'recharts';
-import { StatCard } from '../charts';
-import { adminFetch, AMBER, AppContext, BRAND, ChartTooltip, CYAN, GREEN, LoadingState, ORANGE, RED, SectionHeader, useBreakpoint, VIOLET } from '../core';
+import React, { lazy, Suspense, useContext, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { AppContext, BRAND, ChartTooltip, compactNumber, CYAN, errorText, fmtDate, fmtTzs, LoadingState, PageHead, StatTiles } from '../core';
+import { PaymentStatus, rangeDates } from '../shared/money';
+import { useKept } from '../overview/useKept';
+import { actionName } from './AuditLog';
+import { HEALTH } from './SystemHealth';
 
-// ─── Short-lived response cache (sessionStorage): tabs paint instantly from the
-// last fetched copy while a fresh request runs in the background. Cleared when
-// the browser tab closes; entries expire after 5 minutes either way.
-const SWR_PREFIX = 'senda-admin-cache:';
+const Figures = lazy(() => import('../overview/Figures').then((m) => ({ default: m.Figures })));
+const PERIODS = [['today', 'Today', 'today'], ['current_month', 'This month', 'this month'], ['last_month', 'Last month', 'last month'], ['current_year', 'This year', 'this year']];
+const DAYS = { today: 'today', current_month: 'month', last_month: 'last_month', current_year: 'year' };
+const axis = { tick: { fontSize: 12, fill: '#55607A' }, axisLine: false, tickLine: false };
+const ago = (iso) => { const d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d < 1 ? 'today' : d === 1 ? '1 day' : `${d} days`; };
 
-const SWR_TTL_MS = 5 * 60 * 1000;
-
-function swrRead(key) {
-  try {
-    const raw = sessionStorage.getItem(SWR_PREFIX + key);
-    if (!raw) return null;
-    const { t, v } = JSON.parse(raw);
-    return (Date.now() - t) <= SWR_TTL_MS ? v : null;
-  } catch { return null; }
+/** A part of the dashboard. It fails or loads on its own, without taking the page with it. */
+function Panel({ title, action, span, source, empty, children }) {
+  return (
+    <section className={`senda-card ${span}`}>
+      <div className="sa-panel-head"><h3>{title}</h3>{action}</div>
+      {!source.data ? (
+        <div className="sa-state">{source.error ? <><span>{errorText(source.error)}</span><button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => source.reload()}>Try again</button></> : 'Loading…'}</div>
+      ) : empty ? <div className="sa-empty">{empty}</div> : children}
+    </section>
+  );
 }
 
-function swrWrite(key, v) {
-  try { sessionStorage.setItem(SWR_PREFIX + key, JSON.stringify({ t: Date.now(), v })); } catch { /* storage full or blocked: skip */ }
-}
-
-// ─── Overview Tab ─────────────────────────────────────────────────────────────
-// Money at a glance on the Overview: revenue, cost and profit of SMS, sender ID purchases and the call center (IVR) for the chosen period, with the
-// calculation written out. The figures come from the same worked-out numbers as Billing > Net Profit (/net-profit/period), so the two always agree.
-// Cost needs the three "what it costs us" rates; they can be set right here. Until one is set that product shows revenue only (never a made-up profit).
-function OverviewProfit({ period }) {
-  const { showToast, onLogout } = React.useContext(AppContext);
-  const navigate = useNavigate();
-  const [data, setData]       = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed]   = useState(false);
-  const [rate, setRate]       = useState(null);
-  const [draft, setDraft]     = useState({ sms: '', sender: '', minute: '', number: '' });
-  const [editing, setEditing] = useState(false);
-  const [saving, setSaving]   = useState(false);
-
-  const draftFrom = (r) => ({
-    sms: r.cost_per_segment > 0 ? String(r.cost_per_segment) : '',
-    sender: r.cost_per_sender_id != null ? String(r.cost_per_sender_id) : '',
-    minute: r.cost_per_call_minute != null ? String(r.cost_per_call_minute) : '',
-    number: r.cost_per_phone_number != null ? String(r.cost_per_phone_number) : '',
-  });
-
-  const load = useCallback(() => {
-    setLoading(true);
-    setFailed(false);
-    adminFetch(`/api/admin/v1/net-profit/period?period=${period}`, {}, onLogout)
-      .then(res => {
-        if (res.success) { setData(res.data); setRate(res.data.rates); setDraft(draftFrom(res.data.rates)); }
-        else setFailed(true);
-      }).catch(() => setFailed(true)).finally(() => setLoading(false));
-  }, [period, onLogout]);
-  useEffect(() => { load(); }, [load]);
-
-  const saveRates = async () => {
-    const num = (v) => (v.trim() === '' ? null : parseFloat(v));
-    const body = { cost_per_segment: num(draft.sms) ?? 0, cost_per_sender_id: num(draft.sender), cost_per_call_minute: num(draft.minute), cost_per_phone_number: num(draft.number) };
-    for (const v of Object.values(body)) if (v != null && (isNaN(v) || v < 0)) { showToast?.('Enter numbers of 0 or more, or leave a box empty.', 'error'); return; }
-    setSaving(true);
-    try {
-      const res = await adminFetch('/api/admin/v1/net-profit/cost-rate', { method: 'PATCH', body: JSON.stringify(body) }, onLogout);
-      if (res.success) { showToast?.('Costs saved. Profit is worked out again.', 'success'); setEditing(false); load(); }
-      else showToast?.(res.error?.message || 'Could not save the costs', 'error');
-    } catch { showToast?.('Network error saving the costs', 'error'); }
-    finally { setSaving(false); }
+function Summary({ period, name }) {
+  const { onLogout, setActive } = useContext(AppContext);
+  const [from, to] = rangeDates(DAYS[period]);
+  const sources = {
+    summary: useKept(`/analytics/summary?period=${period}`, onLogout),
+    more: useKept(`/analytics/dashboard?period=${period}`, onLogout),
+    money: useKept(`/analytics/transactions/admin?status=all&limit=6&top_n=1&date_from=${from}&date_to=${to}`, onLogout),
+    health: useKept('/api/admin/v1/system-health', onLogout),
+    waiting: useKept('/api/admin/v1/attention', onLogout),
+    changes: useKept('/api/admin/v1/audit-log?limit=6', onLogout),
   };
-
-  const tzs = (n) => (n == null ? '—' : `TZS ${Math.round(n).toLocaleString()}`);
-  const n0 = (n) => Math.round(n || 0).toLocaleString();
-  const pct = (p) => (p == null ? '—' : `${p}%`);
-  const tone = (p) => (p == null ? '#94a3b8' : p >= 0 ? '#14743B' : '#B3261E');
-  const periodName = (data?.period?.label || { today: 'Today', current_month: 'This month', last_month: 'Last month', current_year: 'This year' }[period] || '').toLowerCase();
-
-  const wrap = { marginBottom:16 };
-  const label = { fontSize:12, fontWeight:600, color: '#64748b', marginBottom: 6 };
-
-  if (loading && !data) {
-    const box = { height: 76, borderRadius:6, background: '#EEF0F4' };
-    return (
-      <div style={wrap}>
-        <div style={label}>Money · Revenue, Cost and Profit</div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 12, marginBottom: 12 }}>{[0, 1, 2, 3].map(i => <div key={i} style={box} />)}</div>
-        <div style={{ ...box, height: 150 }} />
-      </div>
-    );
-  }
-  if (failed || !data) {
-    return (
-      <div style={wrap}>
-        <div style={label}>Money · Revenue, Cost and Profit</div>
-        <div style={{ fontSize: 12, color: '#B3261E' }}>Could not load revenue, cost and profit. <button type="button" onClick={load} style={{ border: 'none', background: 'none', color: BRAND, cursor: 'pointer', fontWeight:600 }}>Try again</button></div>
-      </div>
-    );
-  }
-
-  const t = data.total;
-  const missing = t.missing || [];
-  const names = { sms: 'SMS', sender_id: 'Sender IDs', call_center: 'Call center' };
-  const noRate = <span style={{ color: '#B3261E', fontWeight: 600 }}>No cost set</span>;
-  const showRates = editing || missing.length > 0;
-
-  const rows = [
-    {
-      key: 'sms', name: 'SMS', sec: data.sms,
-      revenue: 'SMS package purchases and custom SMS purchases',
-      cost: data.sms.has_rate ? `${n0(data.sms.segments_sent)} SMS segments sent × TZS ${data.sms.cost_per_segment}` : 'Set the cost per SMS segment',
-    },
-    {
-      key: 'sender_id', name: 'Sender ID purchases', sec: data.sender_id,
-      revenue: 'Sender ID registration fees that customers paid',
-      cost: data.sender_id.has_rate ? `${n0(data.sender_id.count)} paid registrations × TZS ${Math.round(data.sender_id.cost_each).toLocaleString()}` : 'Set the cost of one registration',
-    },
-    {
-      key: 'call_center', name: 'Call center / IVR', sec: data.call_center, numbers: data.call_center.numbers || [], numbersCount: data.call_center.numbers_bought || 0,
-      revenue: 'Call-center plan payments (free trials are not revenue)',
-      cost: !data.call_center.has_minute_rate || !data.call_center.has_number_rate
-        ? `Set the cost ${[!data.call_center.has_minute_rate && 'per call minute', !data.call_center.has_number_rate && 'of one phone number'].filter(Boolean).join(' and ')}`
-        : !data.call_center.data_available ? 'Call minutes or phone numbers could not be read here'
-        : `${n0(data.call_center.minutes)} billable minutes × TZS ${data.call_center.cost_per_minute} + ${n0(data.call_center.numbers_bought)} phone number${data.call_center.numbers_bought === 1 ? '' : 's'} bought × TZS ${Math.round(data.call_center.cost_per_number).toLocaleString()}`,
-    },
+  const { summary, more, money, health, waiting, changes } = sources;
+  const loading = Object.values(sources).some((s) => s.loading);
+  const s = summary.data?.stats, m = more.data, t = money.data?.totals;
+  const n = (v) => (v == null ? '—' : v.toLocaleString());
+  const Open = ({ to: page, search, children }) => <button type="button" className="sa-link" onClick={() => setActive(page, search)}>{children}</button>;
+  const problems = (health.data?.checks || []).filter((c) => c.status === 'warning' || c.status === 'down');
+  const alerts = [
+    ...problems.map((c) => ({ key: c.key, tone: c.status, text: `${c.label}: ${c.detail}`, page: 'systemhealth' })),
+    ...(waiting.data?.items || []).filter((i) => i.page !== 'senderids').map((i) => ({ key: i.page, tone: 'warning', text: i.label, count: i.count, page: i.page, search: i.search })),
+    ...(s?.approved_unpaid_sender_ids.value ? [{ key: 'unpaid', tone: 'warning', text: 'Approved sender IDs without a payment', count: s.approved_unpaid_sender_ids.value, page: 'approvedsenders' }] : []),
   ];
-
-  const bigCard = (title, value, color, sub) => (
-    <div className="senda-card" style={{ padding:12 }}>
-      <div style={{ fontSize:12, color: '#64748b', fontWeight:600}}>{title}</div>
-      <div style={{ fontSize:16, fontWeight:600, color: color || '#0f172a', marginTop: 4 }}>{value}</div>
-      {sub && <div style={{ fontSize:12, color: '#64748b', marginTop: 3 }}>{sub}</div>}
-    </div>
-  );
-  const field = (key, text, ph) => (
-    <div>
-      <label style={{ fontSize:12, color: '#64748b', display: 'block', marginBottom: 4 }}>{text}</label>
-      <input type="number" min="0" step="0.01" value={draft[key]} placeholder={ph} onChange={e => setDraft({ ...draft, [key]: e.target.value })}
-        className="senda-input" style={{ width: 190, height:32 }} />
-    </div>
-  );
 
   return (
-    <div style={{ ...wrap, opacity: loading ? 0.55 : 1, transition: 'opacity .15s' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-        <div style={{ ...label, marginBottom: 0 }}>Money · Revenue, Cost and Profit · {periodName}</div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {!showRates && <button type="button" onClick={() => setEditing(true)} className="senda-btn senda-btn-sm" style={{ border: '1px solid #e2e8f0', background: '#fff', color: '#475569', fontWeight: 600 }}>Edit costs</button>}
-          <button type="button" onClick={() => navigate('/admin/netprofit')} className="senda-btn senda-btn-sm" style={{ border: '1px solid #e2e8f0', background: '#fff', color: '#475569', fontWeight: 600 }}>Month by month →</button>
-        </div>
-      </div>
-
-      <div style={{ fontSize: 12, color: '#475569', lineHeight: 1.55, marginBottom: 10 }}>
-        <b>Profit = Revenue − Cost.</b> Revenue is what customers paid us for each product. Cost is what we pay the providers: the quantity used × the cost you set for it.
-        An estimate, not a check against provider invoices.
-      </div>
-
-      {missing.length > 0 && (
-        <div style={{ fontSize: 12, color: '#92400e', background: '#FDF8EE', border: '1px solid #fde68a', borderRadius:6, padding: '8px 12px', marginBottom: 10 }}>
-          Profit is not shown yet because the cost of <b>{missing.map(k => names[k]).join(', ')}</b> is not set. Enter it below (use 0 if it costs us nothing).
-        </div>
-      )}
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 12, marginBottom: 12 }}>
-        {bigCard('Total revenue', tzs(t.revenue), null, 'All money in, all products')}
-        {bigCard('Total cost', tzs(t.cost), null, missing.length ? 'Only the costs that are set' : 'What we pay providers')}
-        {bigCard('Net profit', t.profit == null ? '—' : tzs(t.profit), tone(t.profit), t.profit == null ? 'Set the missing costs' : 'Revenue − cost')}
-        {bigCard('Margin', pct(t.margin_pct), tone(t.margin_pct), 'Profit ÷ revenue')}
-      </div>
-
-      <div className="senda-card" style={{ overflow: 'hidden', marginBottom: 12 }}>
-        <div className="senda-table-wrap">
-          <table className="senda-table">
-            <thead><tr><th>Category</th><th>Revenue</th><th>Cost</th><th>Profit</th><th>Margin</th><th>How it is worked out</th></tr></thead>
-            <tbody>
-              {rows.map(r => (
-                <tr key={r.key}>
-                  <td style={{ fontWeight:600 }}>{r.name}</td>
-                  <td>{tzs(r.sec.revenue)}</td>
-                  <td>{r.sec.cost == null ? noRate : tzs(r.sec.cost)}</td>
-                  <td style={{ fontWeight:600, color: tone(r.sec.profit) }}>{tzs(r.sec.profit)}</td>
-                  <td>{pct(r.sec.margin_pct)}</td>
-                  <td style={{ fontSize:12, color: '#64748b', minWidth: 230 }}>
-                    <div><b>Revenue:</b> {r.revenue}</div>
-                    <div><b>Cost:</b> {r.cost}{r.sec.cost != null ? ` = ${tzs(r.sec.cost)}` : ''}</div>
-                    {r.key === 'call_center' && r.sec.data_available && (
-                      <div><b>Phone numbers counted:</b> {r.numbers.length === 0 ? 'none added in this period'
-                        : <>{r.numbers.slice(0, 6).map(n => n.number).join(', ')}{r.numbersCount > 6 ? ` and ${r.numbersCount - 6} more` : ''}</>}
-                        <span style={{ color: '#64748b' }}> (from Voice Numbers, each number once)</span></div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              <tr>
-                <td style={{ fontWeight:600 }}>Other</td><td>{tzs(data.other.revenue)}</td><td>—</td><td>—</td><td>—</td>
-                <td style={{ fontSize:12, color: '#64748b' }}>Manual entries staff recorded. Counted in the total, with no cost.</td>
-              </tr>
-              <tr style={{ background: '#f8fafc' }}>
-                <td style={{ fontWeight:600 }}>All together</td><td style={{ fontWeight:600 }}>{tzs(t.revenue)}</td><td style={{ fontWeight:600 }}>{tzs(t.cost)}</td>
-                <td style={{ fontWeight:600, color: tone(t.profit) }}>{tzs(t.profit)}</td><td style={{ fontWeight:600 }}>{pct(t.margin_pct)}</td>
-                <td style={{ fontSize:12, color: '#64748b' }}>SMS + Sender IDs + Call center + Other</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {showRates && (
-        <div className="senda-card" style={{ padding:'10px 12px' }}>
-          <div style={{ fontSize: 13, fontWeight:600, color: '#0f172a', marginBottom: 4 }}>What each product costs us</div>
-          <p style={{ fontSize:12, color: '#64748b', margin: '0 0 10px' }}>
-            The amount we pay upstream. Leave a box empty if you do not know it yet. Changing a value works out cost and profit again for every period.
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
-            {field('sms', 'SMS: cost per segment (TZS)', '13')}
-            {field('sender', 'Sender ID: cost per registration (TZS)', '10000')}
-            {field('minute', 'Call center: cost per minute (TZS)', '17')}
-            {field('number', 'Call center: cost of one phone number (TZS)', '150000')}
-            <button type="button" onClick={saveRates} disabled={saving} className="senda-btn senda-btn-sm"
-              style={{ height:32, border: 'none', background: BRAND, color: '#fff', fontWeight:600, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : 'Save costs'}</button>
-            {missing.length === 0 && <button type="button" onClick={() => { setEditing(false); if (rate) setDraft(draftFrom(rate)); }} className="senda-btn senda-btn-sm" style={{ height:32, border: '1px solid #e2e8f0', background: '#fff', color: '#475569' }}>Cancel</button>}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// One round-trip from /analytics/summary delivers the 20 KPI tiles + 3 monthly
-// series. Auxiliary endpoints (sms/monthly, networks/performance, delivery-rate-trend)
-// supply the SMS-detail charts that aren't part of the summary payload.
-export function OverviewTab() {
-  const { showToast, onLogout } = React.useContext(AppContext);
-  const bp = useBreakpoint();
-  const isMobile = bp === 'mobile';
-
-  const [loading, setLoading]     = useState(true);
-  const [error, setError]         = useState(null);
-  const [period, setPeriod]       = useState('current_year');
-  const [statsData, setStatsData] = useState(null);
-  const [seriesReg, setSeriesReg] = useState([]); // registrations_monthly
-  const [seriesPay, setSeriesPay] = useState([]); // paying_vs_non_paying_monthly
-  const [seriesRev, setSeriesRev] = useState([]); // revenue_monthly
-  const [generatedAt, setGeneratedAt] = useState(null);
-  const [monthlySMS, setMonthlySMS]   = useState([]);
-  const [networkPerf, setNetworkPerf] = useState([]);
-  const [delivRate, setDelivRate]     = useState([]);
-
-  const fetchAll = useCallback(() => {
-    const year = new Date().getFullYear();
-    const cacheKey = `overview:${period}:${year}`;
-    const optional = (p) => p.catch(() => ({ success:false }));
-
-    const apply = ([summary, sms, networks, trend]) => {
-      if (summary.success) {
-        setStatsData(summary.data?.stats || null);
-        const series = summary.data?.series || {};
-        setSeriesReg(series.registrations_monthly || []);
-        setSeriesPay(series.paying_vs_non_paying_monthly || []);
-        setSeriesRev(series.revenue_monthly || []);
-        setGeneratedAt(summary.data?.generated_at || null);
-      }
-      if (sms?.success) setMonthlySMS(sms.data || []);
-      if (networks?.success) {
-        const netColors = [BRAND, GREEN, AMBER, VIOLET, CYAN];
-        setNetworkPerf((networks.data || []).map((n, i) => ({
-          ...n, rate: n.delivery_rate, vol: n.volume, color: netColors[i % netColors.length],
-        })));
-      }
-      if (trend?.success) {
-        setDelivRate((trend.data || []).map(d => ({
-          month: d.month,
-          'Delivery Rate': d.delivery_rate,
-          'MA-3': d.moving_avg_3,
-        })));
-      }
-      if (!summary.success) setError(summary.error?.message || summary.message || 'Failed to load summary.');
-    };
-
-    // Paint instantly from the last fetched copy; the fresh numbers replace it when they arrive.
-    const cached = swrRead(cacheKey);
-    if (cached) { apply(cached); setLoading(false); setError(null); }
-    else { setLoading(true); setError(null); }
-
-    // Per docs: /analytics/summary is the ONLY endpoint the overview should call for KPIs +
-    // the 3 monthly series. Pairing it with /users/growth or /revenue/monthly desyncs totals.
-    Promise.all([
-      adminFetch(`/analytics/summary?period=${period}`, {}, onLogout),
-      optional(adminFetch(`/analytics/sms/monthly?year=${year}`, {}, onLogout)),
-      optional(adminFetch(`/analytics/networks/performance?period=current_month`, {}, onLogout)),
-      optional(adminFetch(`/analytics/sms/delivery-rate-trend?year=${year}&ma_window=3`, {}, onLogout)),
-    ]).then((results) => {
-      apply(results);
-      if (results[0]?.success) swrWrite(cacheKey, results);
-    }).catch(e => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [onLogout, period]);
-
-  useEffect(() => { fetchAll(); }, [fetchAll]);
-
-  // ── Stat helpers ──────────────────────────────────────────────────────────
-  // Per /analytics/summary docs:
-  //   - tiles only carry value/label/description (no change/change_label/change_direction).
-  //   - trends live in `data.series` (12 contiguous months) — render as sparklines.
-  //   - use `value` for math, `label` for display.
-  const s = (key) => statsData?.[key] || null;
-  const sLabel = (key, fallback = '—') => s(key)?.label ?? fallback;
-  const sDesc  = (key, fallback = '')  => s(key)?.description || fallback;
-
-  // Series for the sparklines — supplied by the same /analytics/summary call.
-  const sparkRegistrations = (seriesReg || []);
-  const sparkRevenue       = (seriesRev || []);
-  const sparkPaying        = (seriesPay || []);
-  // Approximate non-paying trend from the same series (total − paying).
-  const sparkNonPaying     = (seriesPay || []).map(r => ({ ...r, non_paying: r.non_paying ?? Math.max((r.total||0) - (r.paying||0), 0) }));
-  // Outbound SMS volume per month — auxiliary, only kept for these sparklines.
-  const sparkSmsSent       = (monthlySMS || []).map(r => ({ ...r, sent: r.sent || r.value || 0 }));
-
-  // Compose the 20-tile catalog. Grouped clusters render with section headers.
-  const userTiles = !statsData ? [] : [
-    { title:'Total Users',         value: sLabel('total_users'),               desc:sDesc('total_users'),               icon:Users,       accent:BRAND,    sparkline:sparkRegistrations, sparkKey:'count' },
-    { title:'Active Users',        value: sLabel('active_users'),              desc:sDesc('active_users'),              icon:UserCheck,   accent:GREEN  },
-    { title:'New · Today',         value: sLabel('registrations_today'),       desc:sDesc('registrations_today',  'New today'),         icon:UserCheck, accent:CYAN, sparkline:sparkRegistrations, sparkKey:'count' },
-    { title:'New · This Week',     value: sLabel('registrations_this_week'),   desc:sDesc('registrations_this_week','ISO week'),        icon:UserCheck, accent:CYAN, sparkline:sparkRegistrations, sparkKey:'count' },
-    { title:'New · This Month',    value: sLabel('registrations_this_month'),  desc:sDesc('registrations_this_month','Calendar month'), icon:UserCheck, accent:CYAN, sparkline:sparkRegistrations, sparkKey:'count' },
-    { title:'Paying Users',        value: sLabel('paying_users'),              desc:sDesc('paying_users'),              icon:DollarSign,  accent:GREEN,    sparkline:sparkPaying,        sparkKey:'paying' },
-    { title:'Non-Paying',          value: sLabel('non_paying_users'),          desc:sDesc('non_paying_users'),          icon:Users,       accent:'#94a3b8',sparkline:sparkNonPaying,     sparkKey:'non_paying' },
-    { title:'Inactive Users',      value: sLabel('inactive_users'),            desc:sDesc('inactive_users'),            icon:UserX,       accent:RED    },
-    { title:'Idle Buyers (>7d)',   value: sLabel('purchasers_inactive_7d'),    desc:sDesc('purchasers_inactive_7d'),    icon:MoonStar,    accent:AMBER  },
-  ];
-
-  const messageTiles = !statsData ? [] : [
-    { title:'SMS Sent',            value: sLabel('sms_sent'),                  desc:sDesc('sms_sent'),                  icon:MessageSquare, accent:VIOLET, sparkline:sparkSmsSent, sparkKey:'sent' },
-    { title:'Failed (Period)',     value: sLabel('failed_messages'),           desc:sDesc('failed_messages'),           icon:AlertTriangle, accent:ORANGE },
-    { title:'Failed (All time)',   value: sLabel('failed_messages_all_time'),  desc:sDesc('failed_messages_all_time','Lifetime'), icon:XCircle,       accent:RED    },
-    { title:'Total Msgs (All time)',value:sLabel('total_messages_all_time'),   desc:sDesc('total_messages_all_time','Outbound, all providers'), icon:MessageSquare, accent:BRAND, sparkline:sparkSmsSent, sparkKey:'sent' },
-    { title:'Fail Rate',           value: sLabel('delivery_fail_rate'),        desc:sDesc('delivery_fail_rate'),        icon:AlertTriangle, accent:RED    },
-    { title:'Avg Delivery',        value: sLabel('avg_delivery_time_seconds'), desc:sDesc('avg_delivery_time_seconds'), icon:Zap,           accent:GREEN  },
-  ];
-
-  const revenueTiles = !statsData ? [] : [
-    { title:'Revenue (Period)',    value: sLabel('revenue_tzs'),               desc:sDesc('revenue_tzs'),               icon:Wallet,    accent:AMBER, sparkline:sparkRevenue, sparkKey:'amount' },
-    { title:'Revenue (All time)',  value: sLabel('total_revenue_all_time'),    desc:sDesc('total_revenue_all_time','Lifetime'), icon:Wallet,    accent:GREEN, sparkline:sparkRevenue, sparkKey:'amount' },
-  ];
-
-  const senderTiles = !statsData ? [] : [
-    { title:'Approved',            value: sLabel('approved_sender_ids'),       desc:sDesc('approved_sender_ids'),       icon:Tag,    accent:CYAN  },
-    { title:'Pending Approvals',   value: sLabel('pending_sender_id_approvals'),desc:sDesc('pending_sender_id_approvals'),icon:Clock, accent:AMBER },
-    { title:'Approved · No Pay',   value: sLabel('approved_unpaid_sender_ids'),desc:sDesc('approved_unpaid_sender_ids'),icon:Tag,    accent:'#0A5CDB' },
-  ];
-
-  // ── Series-derived chart data (already 12 contiguous months from server) ──
-  const regChart = (seriesReg || []).map(r => ({ month: r.label, count: r.count }));
-  const revChart = (seriesRev || []).map(r => ({ month: r.label, revenue: r.amount }));
-  const payChart = (seriesPay || []).map(r => ({
-    month: r.label,
-    Paying: r.paying || 0,
-    'Non-paying': r.non_paying || 0,
-    Total: r.total || 0,
-  }));
-
-  // Period delivery breakdown — derived from stats so it stays consistent with KPI tiles.
-  const periodSent     = s('sms_sent')?.value ?? 0;
-  const periodFailed   = s('failed_messages')?.value ?? 0;
-  const deliveredApprox = Math.max(periodSent - periodFailed, 0);
-  const deliveryPie = [
-    { name:'Delivered', value: deliveredApprox, color: GREEN },
-    { name:'Failed',    value: periodFailed,    color: RED   },
-  ].filter(d => d.value > 0);
-  const totalPie = deliveryPie.reduce((acc, d) => acc + d.value, 0);
-
-  const chartH = isMobile ? 180 : bp === 'tablet' ? 200 : 260;
-
-  if (loading) return <LoadingState label="Loading analytics..."/>;
-
-  return (
-    <div>
-      {error && (
-        <div style={{ padding:'7px 12px', background:'#FCF3E3', border:'1px solid #fde68a', borderRadius:6, marginBottom:16, fontSize:13, color:'#92400e', display:'flex', alignItems:'center', gap:8 }}>
-          <AlertTriangle size={14} strokeWidth={2} color='#92400e' style={{flexShrink:0}}/> {error}
-        </div>
-      )}
-
-      {/* Header: title + period selector */}
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap',marginBottom:14}}>
-        <div>
-          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a'}}>Overview</h3>
-          <p style={{fontSize:12,color:'#64748b',marginTop:2}}>
-            One round-trip from <code style={{fontSize:12,color:'#475569'}}>/analytics/summary</code>
-            {generatedAt && <> · Generated {new Date(generatedAt).toLocaleTimeString()}</>}
-          </p>
-        </div>
-        <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
-          <span style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Period</span>
-          {[
-            { id:'today',         label:'Today' },
-            { id:'current_month', label:'This Month' },
-            { id:'last_month',    label:'Last Month' },
-            { id:'current_year',  label:'This Year' },
-          ].map(p => (
-            <button key={p.id} onClick={() => setPeriod(p.id)}
-              style={{
-                height:28, padding:'0 11px', borderRadius:6, border:'none', cursor:'pointer',
-                fontSize:12, fontWeight:600,
-                background: period === p.id ?'#E3ECFB':'transparent',
-                color:      period === p.id ?'#084BB3':'#55607A',
-              }}>{p.label}</button>
-          ))}
-        </div>
-      </div>
-
-      <OverviewProfit period={period}/>
-
-      {/* ── Users (9 tiles) ─────────────────────────────────────────────── */}
-      <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Users · Registrations · Engagement</div>
-      <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:isMobile?14:18}}>
-        {userTiles.map(c => <StatCard key={c.title} {...c}/>)}
-      </div>
-
-      {/* ── Messages (6 tiles) ─────────────────────────────────────────── */}
-      <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Messages · Delivery Quality</div>
-      <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:isMobile?14:18}}>
-        {messageTiles.map(c => <StatCard key={c.title} {...c}/>)}
-      </div>
-
-      {/* ── Revenue (2 tiles) ──────────────────────────────────────────── */}
-      <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Revenue</div>
-      <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:isMobile?14:18}}>
-        {revenueTiles.map(c => <StatCard key={c.title} {...c}/>)}
-      </div>
-
-      {/* ── Sender IDs (3 tiles) ───────────────────────────────────────── */}
-      <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Sender IDs</div>
-      <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:isMobile?16:24}}>
-        {senderTiles.map(c => <StatCard key={c.title} {...c}/>)}
-      </div>
-
-      {/* Row 1: SMS Volume vs Delivery */}
-      <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'2fr 1fr',gap:isMobile?12:16,marginBottom:isMobile?12:16}}>
-        <div className="senda-card overview-chart-card" style={{padding:12}}>
-          <SectionHeader title="SMS Volume & Delivery Analysis" subtitle="Sent vs Delivered vs Failed — 12-month comparison"/>
-          <div className="chart-h-responsive" style={{height:chartH}}>
+    <>
+      <PageHead>
+        {more.at && !loading && <span className="sa-note hide-mobile">Updated {fmtDate(more.at).slice(-5)}</span>}
+        <button type="button" className="senda-btn senda-btn-ghost" disabled={loading} onClick={() => Object.values(sources).forEach((x) => x.reload(true))}><RefreshCw size={14}/>Refresh</button>
+      </PageHead>
+      <StatTiles items={[
+        { label: 'Total customers', value: n(s?.total_users.value), hint: s && `${n(s.registrations_this_month.value)} new this month`, onClick: () => setActive('users') },
+        { label: 'Revenue', value: t ? fmtTzs(t.total_revenue) : '—', hint: name, onClick: () => setActive('transactions', `?range=${DAYS[period]}`) },
+        { label: 'Transactions', value: n(t?.transaction_count), hint: money.data?.status_counts.pending ? `${n(money.data.status_counts.pending)} more not paid` : name, onClick: () => setActive('transactions', `?range=${DAYS[period]}`) },
+        { label: 'SMS sent', value: n(s?.sms_sent.value), hint: s && `${s.delivery_fail_rate.label} failed`, onClick: () => setActive('smsbysender') },
+        { label: 'WhatsApp messages', value: n(m?.whatsapp.sent), hint: m && (m.whatsapp.failed ? `${n(m.whatsapp.failed)} failed` : name), onClick: () => setActive('whatsapp') },
+        { label: 'Calls', value: m && !m.calls ? '—' : n(m?.calls?.count), hint: m && (m.calls ? `${n(Math.round(m.calls.minutes))} minutes` : 'Not available'), onClick: () => setActive('calllogs') },
+      ]}/>
+      <div className="sa-cols">
+        <Panel title="Revenue trend" action={<span className="sa-note">Last 12 months, TZS</span>} span="w8" source={summary}>
+          <div className="sa-chart tall" role="img" aria-label="Revenue per month, last 12 months">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={monthlySMS} margin={{top:4,right:8,left:0,bottom:0}}>
-                <defs>
-                  <linearGradient id="sentGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={BRAND} stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor={BRAND} stopOpacity={0.02}/>
-                  </linearGradient>
-                  <linearGradient id="delivGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={GREEN} stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor={GREEN} stopOpacity={0.02}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
-                <XAxis dataKey="month" tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <YAxis tickFormatter={v=>`${(v/1000).toFixed(0)}K`} tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <Tooltip content={<ChartTooltip/>}/>
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:12}}/>
-                <Area type="monotone" dataKey="sent" name="Sent" stroke={BRAND} fill="url(#sentGrad)" strokeWidth={2}/>
-                <Area type="monotone" dataKey="delivered" name="Delivered" stroke={GREEN} fill="url(#delivGrad)" strokeWidth={2}/>
-                <Bar dataKey="failed" name="Failed" fill={`${RED}cc`} radius={[3,3,0,0]} barSize={8}/>
-              </ComposedChart>
+              <BarChart data={summary.data?.series.revenue_monthly}>
+                <CartesianGrid stroke="#EEF0F4" vertical={false}/><XAxis dataKey="label" {...axis}/><YAxis tickFormatter={compactNumber} width={48} {...axis}/>
+                <Tooltip content={<ChartTooltip/>} cursor={{ fill: '#F3F5F8' }}/><Bar dataKey="amount" name="Revenue (TZS)" fill={BRAND} maxBarSize={28} isAnimationActive={false}/>
+              </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
-
-        {/* Delivery Pie — derived from period stats (sms_sent − failed_messages) */}
-        <div className="senda-card overview-chart-card" style={{padding:12}}>
-          <SectionHeader title="Delivery Status" subtitle="Period (delivered = sent − failed)"/>
-          <div className="chart-h-responsive" style={{height:chartH}}>
+        </Panel>
+        <Panel title="Pending approvals" span="w4" source={more} empty={m && !m.pending_approvals.length && 'No sender ID is waiting.'}
+          action={s?.pending_sender_id_approvals.value > 0 && <Open to="senderids" search="?status=pending">All {n(s.pending_sender_id_approvals.value)}</Open>}>
+          <ul className="sa-list">
+            {m?.pending_approvals.slice(0, 5).map((r) => (
+              <li key={r.id}>
+                <div style={{ minWidth: 0 }}><Open to="senderids" search={`?request=${r.id}`}>{r.sender_id}</Open><div className="sa-note" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.customer}</div></div>
+                <div className="end sa-note">{ago(r.created_at)}<div>{r.paid ? 'Paid' : 'Not paid'}</div></div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel title="Messaging activity" action={<span className="sa-note">Sent per month</span>} span="w8" source={more}>
+          <div className="sa-chart" role="img" aria-label="SMS and WhatsApp messages sent per month, last 12 months">
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={deliveryPie} cx="50%" cy="50%" innerRadius="55%" outerRadius="80%"
-                  paddingAngle={3} dataKey="value" nameKey="name" isAnimationActive={false}>
-                  {deliveryPie.map((d,i) => <Cell key={i} fill={d.color} stroke="#fff" strokeWidth={2}/>)}
-                </Pie>
-                <Tooltip formatter={(v)=>v.toLocaleString()} contentStyle={{borderRadius:6,border:'none',background:'#1e293b',color:'#f1f5f9'}}/>
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:12}}/>
-              </PieChart>
+              <BarChart data={m?.messages_monthly}>
+                <CartesianGrid stroke="#EEF0F4" vertical={false}/><XAxis dataKey="label" {...axis}/><YAxis tickFormatter={compactNumber} width={48} {...axis}/>
+                <Tooltip content={<ChartTooltip/>} cursor={{ fill: '#F3F5F8' }}/><Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }}/>
+                <Bar dataKey="sms" name="SMS" stackId="m" fill={BRAND} maxBarSize={28} isAnimationActive={false}/><Bar dataKey="whatsapp" name="WhatsApp" stackId="m" fill={CYAN} maxBarSize={28} isAnimationActive={false}/>
+              </BarChart>
             </ResponsiveContainer>
           </div>
-          {totalPie > 0 && (
-            <div style={{display:'flex',justifyContent:'space-around',marginTop:8}}>
-              {deliveryPie.map(d=>(
-                <div key={d.name} style={{textAlign:'center'}}>
-                  <div style={{fontSize:13,fontWeight:600,color:d.color}}>{((d.value/totalPie)*100).toFixed(1)}%</div>
-                  <div style={{fontSize:12,color:'#64748b'}}>{d.name}</div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Row 2: Registrations + Paying vs Non-paying — both from server series */}
-      <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:isMobile?12:16,marginBottom:isMobile?12:16}}>
-        <div className="senda-card overview-chart-card" style={{padding:12}}>
-          <SectionHeader title="Registrations" subtitle="New users per month — last 12 months"/>
-          <div className="chart-h-responsive" style={{height:chartH}}>
+        </Panel>
+        <Panel title="System health" span="w4" source={health} action={<Open to="systemhealth">Details</Open>}>
+          <ul className="sa-list">
+            {(health.data?.checks || []).filter((c) => ['database', 'jobs_general', 'jobs_sms', 'sms', 'whatsapp', 'payments'].includes(c.key)).map((c) => (
+              <li key={c.key} title={c.detail}><span className={`sa-dot ${c.status}`}/><span>{c.label}</span><span className="end sa-note">{HEALTH[c.status][1]}</span></li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel title="Recent transactions" span="w8" source={money} empty={money.data && !money.data.transactions.length && `No transaction ${name}.`} action={<Open to="transactions">All transactions</Open>}>
+          <div className="senda-table-wrap">
+            <table className="senda-table cards">
+              <thead><tr><th>Customer</th><th>Type</th><th className="n">Amount</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+                {money.data?.transactions.map((r) => (
+                  <tr key={`${r.source}:${r.id}`}>
+                    <td data-label="Customer" className="clip">{r.who_purchased}</td><td data-label="Type">{r.type_label}</td><td data-label="Amount" className="n nw">{fmtTzs(r.amount)}</td>
+                    <td data-label="Status"><PaymentStatus status={r.status}/></td><td data-label="Date" className="nw">{fmtDate(r.date)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+        <Panel title="Operational alerts" span="w4" source={health.data ? health : waiting} empty={!alerts.length && 'Nothing needs attention.'}>
+          <ul className="sa-list">
+            {alerts.map((a) => <li key={a.key}><span className={`sa-dot ${a.tone}`}/><Open to={a.page} search={a.search}>{a.text}</Open>{a.count > 0 && <b className="end" style={{ fontWeight: 600 }}>{n(a.count)}</b>}</li>)}
+          </ul>
+        </Panel>
+        <Panel title="Customer growth" span="w8" source={summary} action={<span className="sa-note">New customers per month</span>}>
+          <div className="sa-chart" role="img" aria-label="New customers per month, last 12 months">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={regChart} margin={{top:4,right:8,left:0,bottom:0}}>
-                <defs>
-                  <linearGradient id="regChartGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={BRAND} stopOpacity={0.30}/>
-                    <stop offset="95%" stopColor={BRAND} stopOpacity={0.02}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
-                <XAxis dataKey="month" tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <YAxis allowDecimals={false} tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <Tooltip content={<ChartTooltip/>}/>
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:12}}/>
-                <Area type="monotone" dataKey="count" name="New users" stroke={BRAND} fill="url(#regChartGrad)" strokeWidth={2.5}
-                  dot={{r:3, fill:BRAND, stroke:'#fff', strokeWidth:1.5}} activeDot={{r:5}} isAnimationActive={false}/>
+              <AreaChart data={summary.data?.series.registrations_monthly}>
+                <CartesianGrid stroke="#EEF0F4" vertical={false}/><XAxis dataKey="label" {...axis}/><YAxis allowDecimals={false} width={48} {...axis}/>
+                <Tooltip content={<ChartTooltip/>}/><Area dataKey="count" name="New customers" stroke={BRAND} fill={BRAND} fillOpacity={0.08} strokeWidth={2} isAnimationActive={false}/>
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </div>
-
-        <div className="senda-card overview-chart-card" style={{padding:12}}>
-          <SectionHeader title="Paying vs Non-Paying" subtitle="End-of-month cumulative — last 12 months"/>
-          <div className="chart-h-responsive" style={{height:chartH}}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={payChart} margin={{top:4,right:8,left:0,bottom:0}}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
-                <XAxis dataKey="month" tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <YAxis allowDecimals={false} tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <Tooltip content={<ChartTooltip/>}/>
-                <Legend iconType="square" iconSize={10} wrapperStyle={{fontSize:12}}/>
-                <Bar dataKey="Paying"     stackId="users" fill={GREEN}     radius={[0,0,0,0]} isAnimationActive={false}/>
-                <Bar dataKey="Non-paying" stackId="users" fill={'#cbd5e1'} radius={[3,3,0,0]} isAnimationActive={false}/>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+        </Panel>
+        <Panel title="Recent activity" span="w4" source={changes} empty={changes.data && !changes.data.length && 'No change by staff yet.'} action={<Open to="auditlog">Audit log</Open>}>
+          <ul className="sa-list">
+            {changes.data?.map((c) => <li key={c.id}><div style={{ minWidth: 0 }}>{actionName(c.action)}<div className="sa-note" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.tenant} · {c.actor}</div></div><span className="end sa-note">{fmtDate(c.created_at).slice(0, 6)}</span></li>)}
+          </ul>
+        </Panel>
       </div>
+    </>
+  );
+}
 
-      {/* Row 2b: Revenue monthly — from server series */}
-      <div style={{display:'grid',gridTemplateColumns:'1fr',gap:isMobile?12:16,marginBottom:isMobile?12:16}}>
-        <div className="senda-card overview-chart-card" style={{padding:12}}>
-          <SectionHeader title="Revenue · Last 12 Months" subtitle="From canonical aggregator (matches transactions/admin totals)"/>
-          <div className="chart-h-responsive" style={{height:chartH}}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={revChart} margin={{top:4,right:8,left:0,bottom:0}}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
-                <XAxis dataKey="month" tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <YAxis tickFormatter={v=> v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : String(v)}
-                  tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <Tooltip content={<ChartTooltip/>}/>
-                <Legend iconType="square" iconSize={10} wrapperStyle={{fontSize:12}}/>
-                <Bar dataKey="revenue" name="Revenue (TZS)" fill={AMBER} radius={[4,4,0,0]} isAnimationActive={false}/>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+export function OverviewTab() {
+  const figures = useLocation().pathname.endsWith('/figures');
+  const [period, setPeriod] = useState('current_month');
+  const name = PERIODS.find(([id]) => id === period)[2];
+  return (
+    <div>
+      <div className="sa-actions" role="group" aria-label="Period" style={{ marginBottom: 12, gap: 4 }}>
+        {PERIODS.map(([id, label]) => <button key={id} type="button" className={`senda-btn senda-btn-sm${period === id ? ' is-on' : ''}`} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>)}
       </div>
-
-      {/* Row 3: Delivery Rate Trend + Network Performance */}
-      <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'2fr 1fr',gap:isMobile?12:16}}>
-        <div className="senda-card overview-chart-card" style={{padding:12}}>
-          <SectionHeader title="Delivery Rate Trend (with 3-Month MA)" subtitle="Rate % and moving average overlay — quality monitoring"/>
-          <div className="chart-h-responsive" style={{height:chartH}}>
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={delivRate} margin={{top:4,right:8,left:0,bottom:0}}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
-                <XAxis dataKey="month" tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <YAxis domain={[91,100]} tickFormatter={v=>`${v}%`} tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <Tooltip content={<ChartTooltip suffix="%"/>}/>
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:12}}/>
-                <Bar dataKey="Delivery Rate" fill={`${BRAND}55`} radius={[4,4,0,0]} barSize={16}/>
-                <Line type="monotone" dataKey="MA-3" name="3-Mo Moving Avg" stroke={AMBER} strokeWidth={2.5} dot={false} strokeDasharray="6 3"/>
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="senda-card overview-chart-card" style={{padding:12}}>
-          <SectionHeader title="Network Performance"/>
-          <div style={{display:'flex',flexDirection:'column',gap:12,marginTop:4}}>
-            {networkPerf.map(n=>(
-              <div key={n.network}>
-                <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
-                  <span style={{fontSize:12,fontWeight:600,color:'#334155'}}>{n.network}</span>
-                  <span style={{fontSize:12,fontWeight:600,color:n.color}}>{n.rate}%</span>
-                </div>
-                <div style={{background:'#f1f5f9',borderRadius:99,height:6,overflow:'hidden'}}>
-                  <div style={{width:`${n.rate}%`,background:n.color,height:'100%',borderRadius:99,transition:'width .8s ease'}}/>
-                </div>
-                <div style={{fontSize:12,color:'#64748b',marginTop:2}}>{(n.vol||0).toLocaleString()} SMS</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      {figures ? <Suspense fallback={<LoadingState/>}><Figures period={period} periodName={name}/></Suspense> : <Summary period={period} name={name}/>}
     </div>
   );
 }

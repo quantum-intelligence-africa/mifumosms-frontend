@@ -125,6 +125,7 @@ export function buildOwnerResolver(users = [], partners = []) {
     // ── Non-partner ("our company users"): direct lookup against /users.
     const direct = (ownerId && userByKey.get(ownerId)) || (ownerEmail && userByKey.get(ownerEmail));
     if (direct) return { ...direct, _source: 'direct_user' };
+    if (s.owner_name) return { name: s.owner_name, email: s.owner_email, phone: s.owner_phone, _source: 'direct_user' };
 
     // Last-ditch: maybe the sender name matches a partner customer even though
     // the email isn't a known partner. Try the loose matcher.

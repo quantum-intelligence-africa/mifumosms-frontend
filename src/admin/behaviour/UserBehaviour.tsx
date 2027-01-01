@@ -526,7 +526,6 @@ export default function UserBehaviour({ adminFetch, onLogout, Reports }: { admin
   return (
     <div className="ubx-admin">
       <div className="ubx-head" style={{ marginTop: 0 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>SENDA Admin | User Behaviour</h2>
         {section !== "reports" && (
           <div className="ubx-filters">
             <select aria-label="Period" value={range} onChange={(e) => move({ range: e.target.value, ...(e.target.value === "custom" ? { from, to } : { from: "", to: "" }) })}>

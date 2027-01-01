@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { adminFetch, AppContext, Badge, BRAND, ErrorState, fmtDay, GREEN, LoadingState, RED, SENDER_ACTION_META, STATUS_META, useBreakpoint } from '../core';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { adminFetch, AppContext, Badge, BRAND, ErrorState, fmtDay, GREEN, LoadingState, RED, SENDER_ACTION_META, STATUS_META, useBreakpoint, useUrlFilters } from '../core';
 import { SenderKycDrawer } from '../shared/SenderKycDrawer';
 import { buildOwnerResolver } from '../shared/buildOwnerResolver';
 
@@ -87,11 +87,16 @@ function SenderBulkBar({ count, providers, busy, onApprove, onReject, onClear })
   );
 }
 
+// ?status= chooses the list, ?request=SID-... opens one request: the bell and the payments page link here.
+const DEFAULTS = { status: 'all', request: '' };
+
 export function SenderIdsTab() {
   const { showToast, onLogout } = React.useContext(AppContext);
   const bp = useBreakpoint();
   const tableRef = useRef(null);
-  const [filter, setFilter]           = useState('all');
+  const [link, setLink] = useUrlFilters(DEFAULTS);
+  const filter = link.status in STATUS_META ? link.status : 'all';
+  const setFilter = (status) => setLink({ status });
   const [search, setSearch]           = useState('');
   const [debounced, setDebounced]     = useState('');
   const [items, setItems]             = useState([]);
@@ -100,7 +105,6 @@ export function SenderIdsTab() {
   const [loading, setLoading]         = useState(true);
   const [error, setError]             = useState(null);
   const [page, setPage]               = useState(1);
-  const [users, setUsers]             = useState([]);
   const [partners, setPartners]       = useState([]);
   // Default: exclude partner-network applications (development@swahilies.com et al)
   // so the cards show "our customers". Toggle to include them at any time.
@@ -117,26 +121,23 @@ export function SenderIdsTab() {
   const PER_PAGE = 50;
 
   // Open the detail drawer for one sender ID and fetch its KYC documents + history.
+  const wanted = useRef(null);
   const openDetail = useCallback(async (row) => {
-    setDetail({ row, data:null, loading:true, error:null });
+    wanted.current = row.id;
+    const show = (d) => { if (wanted.current === row.id) setDetail(d); };
+    show({ row, data:null, loading:true, error:null });
     try {
       const res = await adminFetch(`/sender-ids/${encodeURIComponent(row.id)}`, {}, onLogout);
-      if (res.success) setDetail({ row, data: res.data, loading:false, error:null });
-      else setDetail({ row, data:null, loading:false, error: res.error?.message || 'Failed to load details.' });
-    } catch (e) { setDetail({ row, data:null, loading:false, error: e.message }); }
+      if (res.success) show({ row: { ...row, ...res.data }, data: res.data, loading:false, error:null });
+      else show({ row, data:null, loading:false, error: res.error?.message || 'Failed to load details.' });
+    } catch (e) { show({ row, data:null, loading:false, error: e.message }); }
   }, [onLogout]);
+  const closeDetail = () => { wanted.current = null; setDetail(null); if (link.request) setLink({ request: '' }); };
+  useEffect(() => { if (link.request) openDetail({ id: link.request, name: 'Sender ID request' }); }, [link.request, openDetail]);
 
-  // Owner-resolution lookups (users + partners) load once — independent of the
-  // table's paging so an outage there never blocks the sender list.
+  // Partner customers, to name the real owner of a partner's sender ID. An outage here never blocks the list.
   useEffect(() => {
-    const optional = (p) => p.catch(() => ({ success:false }));
-    Promise.all([
-      optional(adminFetch(`/users?limit=500&page=1`, {}, onLogout)),
-      optional(adminFetch(`/partners`, {}, onLogout)),
-    ]).then(([uRes, pRes]) => {
-      if (uRes?.success) setUsers(uRes.data || []);
-      if (pRes?.success) setPartners(pRes.data || []);
-    });
+    adminFetch(`/partners`, {}, onLogout).then((res) => { if (res?.success) setPartners(res.data || []); }).catch(() => {});
   }, [onLogout]);
 
   // Debounce the search box; any new query restarts at page 1.
@@ -152,7 +153,9 @@ export function SenderIdsTab() {
   // 504s. Status / search / audience / provider are all pushed to the server.
   // The all-time summary + audience breakdown ride along on the first page and
   // are reused.
+  const asked = useRef(0);
   const fetchData = useCallback(async () => {
+    const turn = ++asked.current; // only the newest answer may fill the table
     setLoading(true); setError(null);
     try {
       const qs = new URLSearchParams({ page: String(page), limit: String(PER_PAGE) });
@@ -161,6 +164,7 @@ export function SenderIdsTab() {
       if (excludePartner) qs.set('audience', 'direct');
       if (providerFilter) qs.set('provider_id', providerFilter);
       const res = await adminFetch(`/sender-ids?${qs.toString()}`, {}, onLogout);
+      if (turn !== asked.current) return;
       if (!res.success) { setError(res.error?.message || 'Failed to load sender IDs.'); return; }
       setItems(res.data || []);
       setMeta(res.meta || { total:0, page, total_pages:1 });
@@ -169,12 +173,12 @@ export function SenderIdsTab() {
       if (res.summary) {
         setApiSummary(prev => ({ ...res.summary, by_audience: res.summary.by_audience ?? prev?.by_audience }));
       }
-    } catch (e) { setError(e.message); }
-    finally { setLoading(false); }
+    } catch (e) { if (turn === asked.current) setError(e.message); }
+    finally { if (turn === asked.current) setLoading(false); }
   }, [page, filter, debounced, excludePartner, providerFilter, onLogout]);
 
   // Single owner resolver shared by every row.
-  const resolveOwner = React.useMemo(() => buildOwnerResolver(users, partners), [users, partners]);
+  const resolveOwner = useMemo(() => buildOwnerResolver([], partners), [partners]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -386,16 +390,15 @@ export function SenderIdsTab() {
         return (
         <div ref={tableRef} className="senda-card senda-table-wrap" style={{overflow:'hidden',scrollMarginTop:80}}>
           <div style={{overflowX:'auto'}}>
-            <table className="senda-table" style={{minWidth:1140}}>
+            <table className="senda-table" style={{minWidth:940}}>
               <thead>
                 <tr>
                   <th style={{width:34}}>
                     <input type="checkbox" checked={allPageSelected} onChange={toggleSelectAllPage}
                       title="Select all on this page" style={{cursor:'pointer'}}/>
                   </th>
-                  <th>ID</th><th>Sender Name</th><th>Company</th><th>Owner</th><th>Phone</th>
-                  <th>Type</th><th>Network</th><th>SMS Sent</th>
-                  <th>Status</th><th>Provider Status</th><th>Invoice</th><th>Created</th><th>KYC</th>
+                  <th>Sender ID</th><th>Customer</th><th>Owner</th><th>Type</th><th>Provider</th><th className="n">SMS sent</th>
+                  <th>Status</th><th>Created</th><th aria-label="Actions"/>
                 </tr>
               </thead>
               <tbody>
@@ -407,13 +410,13 @@ export function SenderIdsTab() {
                     <td onClick={(e)=>e.stopPropagation()} style={{width:34}}>
                       <input type="checkbox" checked={selected.has(s.id)} onChange={()=>toggleSelect(s.id)} style={{cursor:'pointer'}}/>
                     </td>
-                    <td style={{fontWeight:600,color:BRAND,fontSize:12,whiteSpace:'nowrap'}}>{s.id}</td>
                     <td>
-                      <div style={{fontWeight:600,color:'#0f172a',fontSize:13}}>{s.name}</div>
-                      {s.notes && <div style={{fontSize:12,color:'#92500A',marginTop:1,maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={s.notes}>{s.notes}</div>}
+                      <div style={{fontWeight:600}}>{s.name}</div>
+                      <div className="sa-note nw">{s.id}</div>
+                      {s.notes && <div style={{fontSize:12,color:'#92500A',maxWidth:170,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={s.notes}>{s.notes}</div>}
                     </td>
-                    <td style={{maxWidth:130,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:12}}>{s.company}</td>
-                    <td style={{fontSize:12,color:'#64748b',maxWidth:170,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
+                    <td className="clip" title={s.company}>{s.company}</td>
+                    <td style={{maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
                       <div style={{display:'flex',alignItems:'center',gap:5}}>
                         <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{owner?.name || s.owner_email || '—'}</span>
                         {src === 'partner_customer' && (
@@ -425,35 +428,26 @@ export function SenderIdsTab() {
                             style={{flexShrink:0,fontSize:12,fontWeight:600,padding:'1px 6px',borderRadius:4,background:'#FDF5F4',color:'#B3261E',letterSpacing:'.04em'}}>P?</span>
                         )}
                       </div>
-                      {(owner?.email || s.owner_email) && (
-                        <div style={{fontSize:12,color:'#64748b',marginTop:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{owner?.email || s.owner_email}</div>
-                      )}
+                      <div className="sa-note" style={{overflow:'hidden',textOverflow:'ellipsis'}} title={owner?.email || s.owner_email || undefined}>{owner?.phone || owner?.email || s.owner_email}</div>
                     </td>
-                    <td style={{fontSize:12,color:'#475569',fontFamily:'ui-monospace, Menlo, monospace',whiteSpace:'nowrap'}}>{owner?.phone || '—'}</td>
                     <td><Badge status={(s.type||'').toLowerCase()}/></td>
-                    <td style={{fontSize:12,color:'#475569'}}>{s.network}</td>
-                    <td style={{fontWeight:600}}>{(s.sms_count||0).toLocaleString()}</td>
-                    <td><Badge status={s.status}/></td>
-                    <td style={{fontSize:12}}>
-                      {s.provider_status ? (
-                        <span title={`${s.provider_status.provider}${s.provider_status.raw_status ? ' · ' + s.provider_status.raw_status : ''}`}>
-                          <Badge status={{requested:'pending', declined:'rejected', not_registered:'skipped'}[s.provider_status.raw_status] || s.provider_status.raw_status || 'skipped'}/>
-                        </span>
-                      ) : <span style={{color:'#64748b'}} title="No provider chosen yet">Unassigned</span>}
+                    <td>
+                      {s.provider_status ? <>{s.network}<div className="sa-note nw">{s.provider_status.label}</div></> : <span className="sa-note">Not chosen</span>}
                     </td>
-                    <td style={{fontSize:12,color:'#55607A',fontWeight:s.invoice_no?600:400}}>{s.invoice_no||'—'}</td>
-                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDay(s.created_at)}</td>
+                    <td className="n">{(s.sms_count||0).toLocaleString()}</td>
+                    <td><Badge status={s.status}/>{s.invoice_no && <div className="sa-note nw" style={{maxWidth:130,overflow:'hidden',textOverflow:'ellipsis'}} title={`Invoice ${s.invoice_no}`}>{s.invoice_no}</div>}</td>
+                    <td className="nw">{fmtDay(s.created_at)}</td>
                     <td onClick={(e)=>{ e.stopPropagation(); if (pushMenuId !== s.id) openDetail(s); }} style={{whiteSpace:'nowrap'}}>
                       <div style={{display:'flex',gap:6,alignItems:'center'}}>
-                        <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:28,fontSize:12,whiteSpace:'nowrap'}}>View KYC</button>
+                        <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:28,fontSize:12,whiteSpace:'nowrap'}}>View</button>
                         {(s.status === 'pending' || s.status === 'rejected') && (
                           s.provider_status ? (
                             <button
-                              className="senda-btn senda-btn-sm"
+                              className="senda-btn senda-btn-sm senda-btn-ghost"
                               disabled={pushingId === s.id}
                               onClick={(e)=>{ e.stopPropagation(); pushToProvider(s); }}
                               title={`Submit this sender name to ${s.network} now`}
-                              style={{height:28,fontSize:12,whiteSpace:'nowrap',background:BRAND,color:'#fff',border:`1px solid ${BRAND}`,opacity:pushingId===s.id?.6:1,cursor:pushingId===s.id?'default':'pointer'}}>
+                              >
                               {pushingId === s.id ? 'Pushing…' : `Push to ${s.network}`}
                             </button>
                           ) : pushMenuId === s.id ? (
@@ -468,11 +462,11 @@ export function SenderIdsTab() {
                             </div>
                           ) : (
                             <button
-                              className="senda-btn senda-btn-sm"
+                              className="senda-btn senda-btn-sm senda-btn-ghost"
                               disabled={pushingId === s.id}
                               onClick={(e)=>{ e.stopPropagation(); setPushMenuId(s.id); }}
                               title="Choose a provider to push this sender name to"
-                              style={{height:28,fontSize:12,whiteSpace:'nowrap',background:BRAND,color:'#fff',border:`1px solid ${BRAND}`}}>
+                              >
                               Push ▾
                             </button>
                           )
@@ -583,7 +577,7 @@ export function SenderIdsTab() {
       )}
       </div>
 
-      <SenderKycDrawer detail={detail} onClose={()=>setDetail(null)} onProcess={processSender} processing={processing}/>
+      <SenderKycDrawer detail={detail} onClose={closeDetail} onProcess={processSender} processing={processing}/>
 
     </div>
   );

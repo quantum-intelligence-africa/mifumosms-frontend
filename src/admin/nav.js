@@ -8,7 +8,7 @@ import {
 
 export const NAV_GROUPS = [
   { title: 'Overview', Icon: LayoutDashboard, entries: [
-    { Icon: LayoutDashboard, label: 'Dashboard', pages: [['overview', 'Dashboard']] },
+    { Icon: LayoutDashboard, label: 'Dashboard', pages: [['overview', 'Dashboard'], ['overview/figures', 'All figures']] },
   ]},
   { title: 'Analytics', Icon: BarChart3, entries: [
     { Icon: BarChart3, label: 'Platform Analytics', pages: [['insights', 'Platform Analytics']] },

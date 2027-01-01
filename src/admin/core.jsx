@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Clock, CreditCard, Hourglass, RefreshCw, XCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, Clock, CreditCard, Hourglass, RefreshCw, X, XCircle } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { adminFetch, getToken, VOICE_BASE_URL } from './api';
 
-export { adminFetch, voiceAdminFetch, getToken, rememberedFetch, lastAnswer, LS_KEY, BASE_URL, VOICE_BASE_URL } from './api';
+export { adminFetch, voiceAdminFetch, getToken, rememberedFetch, lastAnswer, saveFile, saveBlob, openBlob, LS_KEY, BASE_URL, VOICE_BASE_URL } from './api';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 // MBT palette: restrained blue accent (used sparingly for focus, links, tabs, charts). Primary surfaces are dark charcoal.
@@ -29,8 +30,8 @@ export const ORANGE  = '#C2611A';
 export function compactNumber(n) {
   if (n == null || Number.isNaN(n)) return '—';
   const abs = Math.abs(n);
-  if (abs >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B`;
-  if (abs >= 1_000_000)     return `${(n / 1_000_000).toFixed(1)}M`;
+  if (abs >= 1_000_000_000) return `${+(n / 1_000_000_000).toFixed(1)}B`;
+  if (abs >= 1_000_000)     return `${+(n / 1_000_000).toFixed(1)}M`;
   return Math.round(n).toLocaleString();
 }
 
@@ -151,6 +152,8 @@ export function Badge({ status }) {
     silver:          ['badge-gray',   'Silver'],
     expired:         ['badge-red',    'Expired'],
     expiring_soon:   ['badge-amber',  'Expiring Soon'],
+    cancelled:       ['badge-gray',   'Cancelled'],
+    refunded:        ['badge-gray',   'Refunded'],
     exhausted:       ['badge-orange', 'Exhausted'],
     skipped:         ['badge-gray',   'Skipped'],
   };
@@ -212,12 +215,15 @@ export function usePagedList(basePath, extraParams, onLogout) {
   const [summary, setSummary] = useState(null);
   const [pageSize, setPageSize] = useAdminPageSize(`list:${basePath}`, 20);
   const paramsKey = JSON.stringify(extraParams);
+  const latest = useRef(0);
 
   const fetchPage = useCallback((p) => {
+    const turn = ++latest.current;   // a slow answer to an earlier filter must not replace a newer one
     setLoading(true); setError(null);
     const qs = new URLSearchParams({ ...extraParams, page: String(p), limit: String(pageSize) });
     return adminFetch(`${basePath}?${qs.toString()}`, {}, onLogout)
       .then(res => {
+        if (turn !== latest.current) return;
         if (res.success) {
           setRows(Array.isArray(res.data) ? res.data : []);
           setHasNext(!!res.meta?.has_next);
@@ -227,12 +233,14 @@ export function usePagedList(basePath, extraParams, onLogout) {
           setError(res.error?.message || 'Failed to load data.');
         }
       })
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false));
+      .catch(e => { if (turn === latest.current) setError(e.message); })
+      .finally(() => { if (turn === latest.current) setLoading(false); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [basePath, paramsKey, onLogout, pageSize]);
 
-  useEffect(() => { setPage(1); }, [paramsKey]);
+  // New filters start at page 1, in the same step, so that the old page number is not asked for first.
+  const [paramsOfPage, setParamsOfPage] = useState(paramsKey);
+  if (paramsOfPage !== paramsKey) { setParamsOfPage(paramsKey); setPage(1); }
   useEffect(() => { fetchPage(page); }, [fetchPage, page]);
 
   return { rows, loading, error, page, setPage, hasNext, count, summary, pageSize, setPageSize, reload: () => fetchPage(page) };
@@ -350,6 +358,82 @@ const DAY_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit'
 const asDate = (d) => { const x = d ? new Date(d) : null; return x && !Number.isNaN(x.getTime()) ? x : null; };
 export const fmtDay = (d) => { const x = asDate(d); return x ? DAY.format(x) : '—'; };
 export const fmtDate = (d) => { const x = asDate(d); return x ? DAY_TIME.format(x) : '—'; };
+
+/** A value that follows `value` once it has stopped changing, so a search asks the server once and not for every letter. */
+export function useSettled(value, ms = 300) {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => { const t = setTimeout(() => setSettled(value), ms); return () => clearTimeout(t); }, [value, ms]);
+  return settled;
+}
+
+/** Filters kept in the address (/admin/page?status=pending), so that a link, a reload and the back button show the same list. */
+export function useUrlFilters(defaults) {
+  const { search, pathname } = useLocation();
+  const navigate = useNavigate();
+  const values = useMemo(() => {
+    const q = new URLSearchParams(search);
+    return Object.fromEntries(Object.entries(defaults).map(([k, v]) => [k, q.get(k) ?? v]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+  const set = useCallback((change) => {
+    const q = new URLSearchParams(window.location.search);
+    for (const [k, v] of Object.entries(change)) { if (v == null || v === '' || v === defaults[k]) q.delete(k); else q.set(k, v); }
+    navigate({ pathname, search: q.toString() }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigate, pathname]);
+  return [values, set];
+}
+
+/** Details of one row, beside the list. Closes on Escape, on the cross and on a click outside. */
+export function SidePanel({ title, onClose, footer, children }) {
+  const box = useRef(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const before = document.activeElement;
+    box.current?.focus();
+    const key = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); close.current(); return; }
+      if (e.key !== 'Tab') return;
+      const stops = [...box.current.querySelectorAll('button:not(:disabled),a[href],input,select,textarea')];
+      const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+      if (document.activeElement === edge || document.activeElement === box.current) {
+        e.preventDefault();
+        (e.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+      }
+    };
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('keydown', key); before?.focus?.({ preventScroll: true }); };
+  }, []);
+  return createPortal(
+    <>
+      <div className="sa-veil" style={{ zIndex: 400 }} onClick={onClose}/>
+      <section ref={box} className="sa-side-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+        <header><h2>{title}</h2><button type="button" className="sa-icon" aria-label="Close" onClick={onClose}><X size={18}/></button></header>
+        <div>{children}</div>
+        {footer && <footer>{footer}</footer>}
+      </section>
+    </>,
+    document.body,
+  );
+}
+
+/** Name and value pairs. Pairs without a value are left out. */
+export function Facts({ items }) {
+  return <dl className="sa-kv">{items.filter(([, v]) => v != null && v !== '').map(([k, v]) => <React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl>;
+}
+
+/** The heading of a column that the server can sort by. */
+export function SortHead({ id, label, filters, setFilters, className }) {
+  const on = filters.sort === id, up = on && filters.order === 'asc';
+  return (
+    <th className={className} aria-sort={on ? (up ? 'ascending' : 'descending') : 'none'}>
+      <button type="button" className="sa-sort" onClick={() => setFilters({ sort: id, order: on && !up ? 'asc' : 'desc' })}>
+        {label}{on && (up ? <ArrowUp size={12}/> : <ArrowDown size={12}/>)}
+      </button>
+    </th>
+  );
+}
 
 // The name a new provider gets until the admin types their own (shared by the provider forms below).
 export const defaultNameFor = (type) => ({ huggingface: 'Hugging Face', elevenlabs: 'ElevenLabs', openai: 'OpenAI', anthropic: 'Anthropic Claude' }[type] || type);

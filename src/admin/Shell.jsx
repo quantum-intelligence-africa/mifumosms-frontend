@@ -231,7 +231,7 @@ export default function Shell({ onLogout, adminInfo, showToast }) {
               <div id="sa-header-actions"/>
               <PopMenu label={total ? `Notifications, ${total} waiting` : 'Notifications'} button={<><Bell size={17} strokeWidth={1.75}/>{total > 0 && <em>{total > 99 ? '99+' : total}</em>}</>}>
                 {attention.length === 0 && <p>Nothing is waiting.</p>}
-                {attention.map((a) => <NavLink key={a.page} entry={{ Icon: Bell, label: a.label, pages: [[a.page]] }} count={a.count} open={open} rail/>)}
+                {attention.map((a) => <NavLink key={a.page} entry={{ Icon: Bell, label: a.label, pages: [[a.page]] }} count={a.count} open={(id) => open(id, a.search || '')} rail/>)}
               </PopMenu>
               <PopMenu label="Your account" button={<span className="sa-avatar">{(adminInfo?.name || adminInfo?.email || 'A').charAt(0).toUpperCase()}</span>}>
                 <p><b>{adminInfo?.name || 'Admin'}</b>{adminInfo?.email}<br/>{adminInfo?.role === 'super_admin' ? 'Super admin' : 'Staff'}</p>

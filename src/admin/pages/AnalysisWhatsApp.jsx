@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { fmtDate, AppContext, BRAND, getToken, todayIso, VOICE_BASE_URL, voiceAdminFetch } from '../core';
+import { fmtDate, AppContext, BRAND, getToken, openBlob, todayIso, VOICE_BASE_URL, voiceAdminFetch } from '../core';
 
 // WhatsApp Reports (SENDA staff): the call-center report sent on WhatsApp as a PDF. Per organization: who receives it, the language, a "send now"
 // for any period, and the log of every WhatsApp sent (who, when, which organization). The organization cannot change or see any of this.
@@ -55,7 +55,7 @@ export function AnalysisWhatsAppTab() {
       : `days=${sn.period === '7d' ? 7 : 1}&hours=${sn.period === '7d' ? 168 : 24}&date=${todayIso}`;
     const res = await fetch(`${VOICE_BASE_URL}/audio/admin/daily-report/${sn.tenant_id}/?output=pdf&lang=${snLang}&${q}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     if (!res.ok) { showToast?.(res.status === 501 ? 'The PDF library is not installed on the server yet.' : 'Could not build the preview.', 'error'); return; }
-    window.open(URL.createObjectURL(await res.blob()), '_blank');
+    openBlob(await res.blob());
   };
   const snSend = () => {
     if (!sn.tenant_id) { showToast?.('Choose an organization first.', 'error'); return; }

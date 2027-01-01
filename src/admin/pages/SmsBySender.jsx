@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Cell } from 'recharts';
 import { AlertTriangle, RefreshCw, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { fmtDate, adminFetch, AppContext, Badge, BASE_URL, BRAND, ErrorState, getToken, GREEN, LoadingState, RED, todayIso } from '../core';
+import { fmtDate, adminFetch, AppContext, Badge, BASE_URL, BRAND, ErrorState, getToken, GREEN, LoadingState, RED, saveBlob, todayIso } from '../core';
 
 // ─── System SMS Log Tab ─────────────────────────────────────────────────────────
 // Browse every logged outbound SMS (SystemOutboundSMSLog) with search + filters.
@@ -376,19 +376,13 @@ function SmsBySenderSummary() {
   const downloadTextifyFailedCsv = () => {
     const rows = [['Phone', 'Status at Textify', 'Reason', 'Created at Textify'], ...((tx.data?.failed) || []).map(f => [f.phone, f.status, f.reason, f.at])];
     const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    link.download = `textify-failed-${detailSender}-${auditDate}.csv`;
-    link.click();
+    saveBlob(new Blob([csv], { type: 'text/csv' }), `textify-failed-${detailSender}-${auditDate}.csv`);
   };
 
   const downloadFailedCsv = () => {
     const rows = [['Phone', 'Reason', 'Time', 'Batch id', 'Also sent in this period'], ...((audit?.failed_recipients) || []).map(f => [f.phone, f.error, f.at, f.message_id, f.also_sent ? `yes (${f.also_sent})` : 'no'])];
     const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    link.download = `failed-${detailSender}-${audit?.date || auditDate}.csv`;
-    link.click();
+    saveBlob(new Blob([csv], { type: 'text/csv' }), `failed-${detailSender}-${audit?.date || auditDate}.csv`);
   };
 
   const doResend = (mid) => {

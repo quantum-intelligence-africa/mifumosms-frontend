@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import { AlertTriangle, DollarSign, Download, MessageSquare, MoonStar, Tag, UserCheck, UserX, Wallet } from 'lucide-react';
-import { adminFetch, AMBER, AppContext, Badge, BRAND, ChartTooltip, compactNumber, CYAN, downloadEngagementCsv, fmtDate, fmtDay, GREEN, LoadingState, ORANGE, RED, useBreakpoint, VIOLET } from '../core';
+import { Download } from 'lucide-react';
+import { adminFetch, AMBER, AppContext, Badge, BRAND, ChartTooltip, compactNumber, CYAN, downloadEngagementCsv, fmtDate, fmtDay, fmtTzs, GREEN, LoadingState, ORANGE, RED, StatTiles, useBreakpoint, VIOLET } from '../core';
 import { buildOwnerResolver } from '../shared/buildOwnerResolver';
 
 // ─── Toggleable chart/table panel (generic) ───────────────────────────────────
@@ -62,13 +62,10 @@ const InsightsChartBox = ({ children, height = 280 }) => (
 );
 
 // Standard axis-title style + helpers — keeps every chart self-explanatory.
-const AXIS_TITLE_STYLE = { fontSize:12, fill: '#475569', fontWeight:600, textAnchor: 'middle' };
 
-const xAxisTitle = (text) => ({ value: text, position: 'insideBottom', offset: -6, style: AXIS_TITLE_STYLE });
 
-const yAxisTitle = (text) => ({ value: text, angle: -90, position: 'insideLeft', offset: 0, style: AXIS_TITLE_STYLE });
 
-const CHART_MARGIN = { top: 10, right: 16, left: 14, bottom: 28 };
+const CHART_MARGIN = { top: 10, right: 16, left: 0, bottom: 4 };
 
 // Click any row to drill into per-row detail. Each item must carry __key
 // (unique) and may optionally set __highlight (light background row).
@@ -946,9 +943,9 @@ export function InsightsTab() {
     Promise.all([
       adminFetch(`/analytics/summary?period=${period}`, {}, onLogout),
       optional(adminFetch(`/analytics/sms/monthly?year=${year}`, {}, onLogout)),
-      adminFetch(`/users?limit=500&page=1`, {}, onLogout),
-      adminFetch(`/sender-ids?status=approved&limit=200&page=1`, {}, onLogout),
-      adminFetch(`/transactions?limit=500&page=1&status=success`, {}, onLogout),
+      adminFetch(`/users?limit=1000&page=1`, {}, onLogout),
+      adminFetch(`/sender-ids?status=approved&limit=500&page=1`, {}, onLogout),
+      adminFetch(`/transactions?limit=1000&page=1&status=completed`, {}, onLogout),
       optional(adminFetch(`/partners`, {}, onLogout)),
     ]).then(([s, ms, u, sid, tx, pr]) => {
       if (s.success) {
@@ -1005,21 +1002,24 @@ export function InsightsTab() {
   const filteredSenderIds = excludePartners ? senderIds.filter(s => !isPartnerSender(s)): senderIds;
   const filteredTx        = excludePartners ? transactions.filter(t => !isPartnerTx(t)) : transactions;
 
+  // With no partner to leave out, the server's figures are the right ones, and they cover every customer.
+  const ownOnly = excludePartners && partnerEmails.size > 0;
+
   // Some KPIs come from the server (which counts ALL users). When excluding partners
   // we recompute the user-related ones client-side so the headline matches the table.
   // Server stats stay authoritative for SMS/revenue (platform-wide metrics anyway).
 
   // 1. Registrations — server-provided when "all", client-derived from joined_at when filtering.
-  const regToday   = excludePartners
+  const regToday   = ownOnly
     ? filteredUsers.filter(u => u.joined_at && (now - new Date(u.joined_at).getTime()) < DAY).length
     : stat('registrations_today');
-  const regWeek    = excludePartners
+  const regWeek    = ownOnly
     ? filteredUsers.filter(u => u.joined_at && (now - new Date(u.joined_at).getTime()) < 7*DAY).length
     : stat('registrations_this_week');
-  const regMonth   = excludePartners
+  const regMonth   = ownOnly
     ? filteredUsers.filter(u => u.joined_at && (now - new Date(u.joined_at).getTime()) < 30*DAY).length
     : stat('registrations_this_month');
-  const totalUsers = excludePartners
+  const totalUsers = ownOnly
     ? filteredUsers.length
     : stat('total_users', usersMeta.total ?? users.length);
 
@@ -1030,7 +1030,7 @@ export function InsightsTab() {
   // including Sender-ID registration fees). UNPAID = no successful transaction ever
   // (only failed attempts, or never paid).
   let paidCount, unpaidCount;
-  if (excludePartners) {
+  if (ownOnly) {
     const buyerIds = new Set();
     filteredTx.forEach(t => {
       const status = String(t.status || '').toLowerCase();
@@ -1054,7 +1054,7 @@ export function InsightsTab() {
     if (!u.last_seen_at) return true;
     return (now - new Date(u.last_seen_at).getTime()) > 7*DAY;
   });
-  const idleBuyersCount = excludePartners ? inactiveBuyers.length : stat('purchasers_inactive_7d');
+  const idleBuyersCount = ownOnly ? inactiveBuyers.length : stat('purchasers_inactive_7d');
 
   // 4. Total messages sent — platform-wide; server is authoritative either way.
   const smsSent      = stat('sms_sent');
@@ -1066,7 +1066,7 @@ export function InsightsTab() {
     if (!u.last_seen_at) return true;
     return (now - new Date(u.last_seen_at).getTime()) > 30*DAY;
   });
-  const inactiveUsersCount = excludePartners ? inactiveUsers.length : stat('inactive_users');
+  const inactiveUsersCount = ownOnly ? inactiveUsers.length : stat('inactive_users');
   const inactivePct = totalUsers ? Math.round((inactiveUsersCount / totalUsers) * 100) : 0;
 
   // 6. Failed messages — derive period delivery breakdown from summary stats.
@@ -1138,7 +1138,7 @@ export function InsightsTab() {
   // (e.g. just Feb→May for a 4-month-old install) and never shows empty leading
   // months. The audience toggle picks which roster (filteredUsers vs all users).
   const regSeries = (() => {
-    const sourceUsers = excludePartners ? filteredUsers : users;
+    const sourceUsers = ownOnly ? filteredUsers : users;
     if (sourceUsers.length === 0) return [];
 
     let earliest = null;
@@ -1199,7 +1199,7 @@ export function InsightsTab() {
   // Revenue series:
   //  - "All" → server's revenue_monthly (canonical, all platform).
   //  - "Our users only" → derive from filteredTx so chart matches the drill-down list.
-  const revenueSeries = excludePartners
+  const revenueSeries = ownOnly
     ? (() => {
         const monthsBack = (seriesRev || []).map(r => ({ year: r.year, month: r.month, label: r.label }));
         const fallback = ['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
@@ -1227,7 +1227,7 @@ export function InsightsTab() {
   // - "All audience" → server-cumulative series (matches all platform users).
   // - "Our users only" → derive from filteredUsers + filteredTx so partner accounts
   //   don't bias the conversion picture.
-  const paidUnpaidSeries = excludePartners
+  const paidUnpaidSeries = ownOnly
     ? (() => {
         // Build per-month sets from filtered transactions, joined to filtered user roster.
         const monthsBack = (seriesPay || []).map(r => ({ year: r.year, month: r.month, label: r.label }));
@@ -1323,17 +1323,6 @@ export function InsightsTab() {
   // ── Render ────────────────────────────────────────────────────────────────
   if (loading) return <LoadingState label="Loading insights…"/>;
 
-  const KPI = ({ Icon, label, value, sub, color }) => (
-    <div className="senda-card" style={{padding:'10px 12px',minHeight:88}}>
-      <div style={{display:'flex',gap:10,alignItems:'flex-start'}}>
-        <div style={{minWidth:0,flex:1}}>
-          <div style={{fontSize:12,fontWeight:600,color:'#64748b',lineHeight:1.2,marginBottom:4}}>{label}</div>
-          <div style={{fontSize:16,fontWeight:600,color:'#0f172a',lineHeight:1,letterSpacing:'-.5px'}}>{value}</div>
-          {sub && <div style={{fontSize:12,color:'#64748b',marginTop:4,lineHeight:1.3}}>{sub}</div>}
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <div>
@@ -1390,18 +1379,17 @@ export function InsightsTab() {
       </div>
 
       {/* ── At-a-glance KPI strip — sourced from stats.<key>.value/.label ── */}
-      <div className="senda-stat-grid">
-        <KPI Icon={UserCheck}     color={BRAND}     label="Registrations · Today"  value={statLabel('registrations_today') || regToday.toLocaleString()} sub={`${regWeek} this week · ${regMonth} this month`}/>
-        <KPI Icon={DollarSign}    color={GREEN}     label="Paying vs Non-Paying"   value={`${paidCount} / ${unpaidCount}`} sub={`${conversionPct}% have paid`}/>
-        <KPI Icon={MoonStar}      color={AMBER}     label="Buyers inactive > 7d"   value={(statLabel('purchasers_inactive_7d') || idleBuyersCount).toLocaleString()} sub="Paying users, no recent login"/>
-        <KPI Icon={UserX}         color={RED}       label="Inactive Users"         value={statLabel('inactive_users') || inactiveUsersCount.toLocaleString()} sub={`${inactivePct}% · last seen > 30d`}/>
-      
-        <KPI Icon={MessageSquare} color={VIOLET}    label="Total Messages Sent"    value={statLabel('sms_sent') || compactNumber(smsSent)} sub={`${compactNumber(smsAllTime)} all time`}/>
-        <KPI Icon={AlertTriangle} color={ORANGE}    label="Failed Messages"        value={statLabel('failed_messages') || failed.toLocaleString()} sub={`${failPct}% fail rate · ${failedAll} all time`}/>
-      
-        <KPI Icon={Wallet}        color={CYAN}      label="Revenue · All Time"     value={statLabel('total_revenue_all_time') || `TZS ${compactNumber(totalRevenue)}`} sub={`TZS ${compactNumber(periodRevenue)} this period`}/>
-        <KPI Icon={Tag}           color={'#0A5CDB'} label="Approved · No Credits"  value={(statLabel('approved_unpaid_sender_ids') || approvedNoPayment.length).toLocaleString()} sub="Approved sender, owner never bought credits"/>
-      </div>
+      <StatTiles items={[
+        { label: 'Registered today', value: regToday.toLocaleString(), hint: `${regWeek} this week, ${regMonth} this month` },
+        { label: 'Paying, not paying', value: `${paidCount.toLocaleString()} / ${unpaidCount.toLocaleString()}`, hint: `${conversionPct}% have paid` },
+        { label: 'Paying, away 7 days', value: (statLabel('purchasers_inactive_7d') || idleBuyersCount).toLocaleString() },
+        { label: 'Not signed in for 30 days', value: statLabel('inactive_users') || inactiveUsersCount.toLocaleString() },
+        { label: 'SMS sent', value: statLabel('sms_sent') || compactNumber(smsSent), hint: `${compactNumber(smsAllTime)} all time` },
+        { label: 'SMS failed', value: statLabel('failed_messages') || failed.toLocaleString(), hint: `${failPct}%, ${failedAll.toLocaleString()} all time` },
+        { label: 'Revenue, all time', value: fmtTzs(totalRevenue), hint: `${fmtTzs(periodRevenue)} this period` },
+        { label: 'Approved, never paid', value: (statLabel('approved_unpaid_sender_ids') || approvedNoPayment.length).toLocaleString() },
+      ]}/>
+      {ownOnly && usersMeta.total > users.length && <p className="sa-note" style={{margin:'-8px 0 16px'}}>Customer charts use the newest {users.length.toLocaleString()} of {usersMeta.total.toLocaleString()} customers and the newest {transactions.length.toLocaleString()} payments.</p>}
 
       {/* ── 8 toggleable panels (chart ⇄ table) ─────────────────────────── */}
       <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:12}}>
@@ -1432,13 +1420,6 @@ export function InsightsTab() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
                   <XAxis
                     dataKey="month"
-                    label={xAxisTitle(
-                      regYearFilter != null
-                        ? `Month (${regYearFilter})`
-                        : visibleRegSeries[0]?.year !== visibleRegSeries[visibleRegSeries.length-1]?.year
-                          ? 'Month (across years)'
-                          : `Month (${visibleRegSeries[0]?.year || yearNow})`
-                    )}
                     tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}
                     interval={0}
                   />
@@ -1446,7 +1427,6 @@ export function InsightsTab() {
                     yAxisId="left"
                     allowDecimals={false}
                     domain={[0, Math.ceil(regMax * 1.2)]}
-                    label={yAxisTitle('New users / month')}
                     tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false} width={56}
                   />
                   <YAxis
@@ -1595,13 +1575,11 @@ export function InsightsTab() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
                 <XAxis
                   dataKey="month"
-                  label={xAxisTitle(`Month (${yearNow})`)}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
                   domain={[0, Math.ceil(paidUnpaidMax * 1.2)]}
-                  label={yAxisTitle('Users')}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false} width={48}
                 />
                 <Tooltip content={<ChartTooltip/>}/>
@@ -1928,16 +1906,13 @@ export function InsightsTab() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
                 <XAxis
                   dataKey="label"
-                  label={xAxisTitle('Days since last login')}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
-                  label={yAxisTitle('Buyers')}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false} width={48}
                 />
                 <Tooltip content={<ChartTooltip/>}/>
-                <Legend iconType="square" iconSize={10} wrapperStyle={{fontSize:12, paddingTop:4}}/>
                 <Bar dataKey="count" name="Idle buyers" fill={AMBER} radius={[4,4,0,0]} barSize={30} isAnimationActive={false}/>
               </BarChart>
             </InsightsChartBox>
@@ -1960,17 +1935,14 @@ export function InsightsTab() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
                 <XAxis
                   dataKey="month"
-                  label={xAxisTitle(`Month (${yearNow})`)}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}
                 />
                 <YAxis
                   tickFormatter={v=>compactNumber(v)}
                   domain={[0, Math.ceil(smsMax * 1.2)]}
-                  label={yAxisTitle('Messages')}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false} width={50}
                 />
                 <Tooltip content={<ChartTooltip/>}/>
-                <Legend iconType="square" iconSize={10} wrapperStyle={{fontSize:12, paddingTop:4}}/>
                 <Bar dataKey="sent" name="Messages sent" fill={VIOLET} radius={[4,4,0,0]} barSize={18} isAnimationActive={false}/>
               </BarChart>
             </InsightsChartBox>
@@ -2035,17 +2007,14 @@ export function InsightsTab() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
                 <XAxis
                   dataKey="label"
-                  label={xAxisTitle('Days since last seen / status')}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}
                   interval={0}
                 />
                 <YAxis
                   allowDecimals={false}
-                  label={yAxisTitle('Users')}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false} width={48}
                 />
                 <Tooltip content={<ChartTooltip/>}/>
-                <Legend iconType="square" iconSize={10} wrapperStyle={{fontSize:12, paddingTop:4}}/>
                 <Bar dataKey="count" name="Inactive users" fill={RED} radius={[4,4,0,0]} barSize={30} isAnimationActive={false}/>
               </BarChart>
             </InsightsChartBox>
@@ -2125,17 +2094,14 @@ export function InsightsTab() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
                 <XAxis
                   dataKey="month"
-                  label={xAxisTitle(`Month (${yearNow})`)}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}
                 />
                 <YAxis
                   tickFormatter={v => v >= 1000000 ? `${(v/1000000).toFixed(1)}M` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : String(v)}
                   domain={[0, Math.ceil(revenueMax * 1.2)]}
-                  label={yAxisTitle('Revenue (TZS)')}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false} width={56}
                 />
                 <Tooltip content={<ChartTooltip/>}/>
-                <Legend iconType="square" iconSize={10} wrapperStyle={{fontSize:12, paddingTop:4}}/>
                 <Bar dataKey="revenue" name="Monthly revenue (TZS)" fill={CYAN} radius={[4,4,0,0]} barSize={18} isAnimationActive={false}/>
               </BarChart>
             </InsightsChartBox>
@@ -2241,16 +2207,13 @@ export function InsightsTab() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false}/>
                 <XAxis
                   dataKey="label"
-                  label={xAxisTitle('Days since approval')}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
-                  label={yAxisTitle('Senders')}
                   tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false} width={48}
                 />
                 <Tooltip content={<ChartTooltip/>}/>
-                <Legend iconType="square" iconSize={10} wrapperStyle={{fontSize:12, paddingTop:4}}/>
                 <Bar dataKey="count" name="Approved · no payment" fill={'#0A5CDB'} radius={[4,4,0,0]} barSize={30} isAnimationActive={false}/>
               </BarChart>
             </InsightsChartBox>

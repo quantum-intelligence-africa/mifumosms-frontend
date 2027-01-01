@@ -111,6 +111,33 @@ export function voiceAdminFetch(path, options = {}, onLogout) {
   });
 }
 
+/** Downloads a file the server makes (an export). Throws an Error with a readable message when it refuses. */
+export async function saveFile(path, name) {
+  const res = await send(`${BASE_URL}${path}`, {}, 'include');
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.error?.message || body?.message || `The file could not be made (${res.status}).`);
+  }
+  saveBlob(await res.blob(), name);
+}
+
+/** Saves a file made in the browser. The memory it takes is given back once the download has started. */
+export function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Opens a file in a new tab. Its memory is given back after a minute; the open tab keeps what it shows. */
+export function openBlob(blob) {
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 const kept = new Map();
 const KEEP_MAX = 40;
 /** The last answer for an address, if it is younger than `ms`. Lives in memory and ends with the tab or the session. */
@@ -118,9 +145,9 @@ export function lastAnswer(path, ms = 5 * 60 * 1000) {
   const hit = kept.get(path);
   return hit && Date.now() - hit.t <= ms ? hit : null;
 }
-/** Like adminFetch, and remembers a good answer for `lastAnswer`. */
-export async function rememberedFetch(path, onLogout) {
-  const res = await adminFetch(path, {}, onLogout);
+/** Like adminFetch, and remembers a good answer for `lastAnswer`. `from` reads another address (a forced refresh) under the same name. */
+export async function rememberedFetch(path, onLogout, from) {
+  const res = await adminFetch(from || path, {}, onLogout);
   if (res?.success) {
     kept.delete(path);
     kept.set(path, { t: Date.now(), v: res });

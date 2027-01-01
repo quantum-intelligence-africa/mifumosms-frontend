@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { fmtDay, AppContext, BRAND, fmtDate, getToken, PageHead, PagerFooter, useAdminPageSize, useBreakpoint, VOICE_BASE_URL, voiceAdminFetch } from '../core';
+import { fmtDay, AppContext, BRAND, fmtDate, getToken, PageHead, PagerFooter, saveBlob, useAdminPageSize, useBreakpoint, VOICE_BASE_URL, voiceAdminFetch } from '../core';
 
 // Voice Usage & Billing Analytics (SENDA staff). Every number comes from the usage ledger and the provider's own end-of-call reports;
 // where something is unknown (the provider's billing step, a plan with no allowance) the page says so instead of guessing.
@@ -22,8 +22,6 @@ export function VoiceUsageTab() {
   const [org, setOrg]         = useState(null);
   const [recipEdit, setRecipEdit] = useState({ emails: '', phones: '' });
   const [adj, setAdj]         = useState({ meter: 'outbound', mode: 'add', minutes: '', reason: '', notify: true });
-  const [policies, setPolicies] = useState([]);
-  const [pol, setPol]         = useState(null);          // policy being edited
   const [cfg, setCfg]         = useState(null);
   const [busy, setBusy]       = useState(false);
   const [rates, setRates]     = useState([]);
@@ -99,7 +97,6 @@ export function VoiceUsageTab() {
     voiceAdminFetch(`/voice/admin/voice-usage/calls/?${q({ page: String(page), page_size: String(PAGE) })}`, {}, onLogout).then(res => { if (res.success) setCalls(res.data); });
   }, [range, from, to, dayVal, monthVal, filter, page, PAGE]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    voiceAdminFetch('/voice/admin/voice-usage/policies/', {}, onLogout).then(res => { if (res.success) setPolicies(res.data || []); });
     voiceAdminFetch('/voice/admin/voice-usage/settings/', {}, onLogout).then(res => { if (res.success) setCfg(res.data); });
     voiceAdminFetch('/voice/admin/voice-usage/billing/', {}, onLogout).then(res => { if (res.success) setBillCfg(res.data); });
     loadRatesAndRequests();
@@ -188,8 +185,7 @@ export function VoiceUsageTab() {
     const token = getToken();
     const res = await fetch(`${VOICE_BASE_URL}/voice/admin/voice-usage/calls/?${q({ export: 'csv' })}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     if (!res.ok) { showToast?.('Could not export.', 'error'); return; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(await res.blob()); a.download = 'voice-usage.csv'; a.click();
+    saveBlob(await res.blob(), 'voice-usage.csv');
   };
   const reconcileNow = () => {
     setBusy(true);
@@ -211,12 +207,6 @@ export function VoiceUsageTab() {
       showToast?.(res.data?.notified ? 'Saved. The organization was emailed.' : 'Adjustment saved and recorded.', 'success');
       setAdj({ meter: adj.meter, mode: adj.mode, minutes: '', reason: '', notify: adj.notify });
       voiceAdminFetch(`/voice/admin/voice-usage/organization/${orgId}/`, {}, onLogout).then(r => { if (r.success) setOrg(r.data); });
-    });
-  };
-  const savePolicy = () => {
-    voiceAdminFetch('/voice/admin/voice-usage/policies/', { method: 'PUT', body: JSON.stringify(pol) }, onLogout).then(res => {
-      if (!res.success) { showToast?.(errText(res, 'Could not save the policy (check the values).'), 'error'); return; }
-      setPolicies(res.data || []); setPol(null); showToast?.('Billing policy saved. New calls use it; past calls keep the version they were billed under.', 'success');
     });
   };
   const saveCfg = () => {

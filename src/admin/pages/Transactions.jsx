@@ -1,406 +1,211 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, CreditCard, DollarSign, Wallet, Zap } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { fmtDay, fmtDate, adminFetch, AppContext, Badge, BRAND, ChartTooltip, compactNumber, CYAN, fmtTzs, GREEN, LoadingState, ORANGE, SectionHeader, todayIso, useBreakpoint, VIOLET } from '../core';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Download, RefreshCw, Search } from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  adminFetch, AppContext, BRAND, ChartTooltip, compactNumber, ErrorState, errorText, Facts, fmtDate, fmtTzs, LoadingState, ORANGE, PageHead, PagerFooter,
+  saveFile, SidePanel, SortHead, StatTiles, useAdminPageSize, useSettled, useUrlFilters,
+} from '../core';
+import { Choice, PaymentStatus, RangePicker, rangeDates } from '../shared/money';
 
-// ─── Transactions Tab ─────────────────────────────────────────────────────────
-// Source slug → label + accent (per /analytics/transactions/admin docs).
-const TXN_SOURCE_META = {
-  payment_transaction:      { label:'Direct Gateway',             color: BRAND     },
-  purchase:                 { label:'SMS Package Purchase',       color: GREEN     },
-  custom_sms_purchase:      { label:'Custom SMS Purchase',        color: VIOLET    },
-  senderid_request_payment: { label:'Sender ID Reg Fee',          color: CYAN      },
-  manual_activity_log:      { label:'Manual Entry',               color: ORANGE    },
-  zenopay_payment:          { label:'Zenopay (Legacy)',           color: '#64748b' },
-};
+const DEFAULTS = { q: '', status: '', source: '', type: '', range: '90d', from: '', to: '', sort: 'date', order: 'desc', payment: '' };
+const SOURCES = [
+  ['payment_transaction', 'Online payment'], ['purchase', 'SMS package'], ['custom_sms_purchase', 'Custom SMS purchase'],
+  ['senderid_request_payment', 'Sender ID fee'], ['manual_activity_log', 'Recorded by staff'], ['zenopay_payment', 'Older gateway'],
+];
+const SOURCE_NAME = Object.fromEntries(SOURCES);
+const TYPES = [['sms', 'SMS credits'], ['whatsapp', 'WhatsApp credits'], ['sender_id', 'Sender ID'], ['call_center', 'Call center'], ['other', 'Other']];
+const STATUSES = [['completed', 'Completed'], ['pending', 'Pending'], ['failed', 'Failed'], ['cancelled', 'Cancelled'], ['expired', 'Expired'], ['refunded', 'Refunded']];
+const DAY = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const MONTH = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'short', year: '2-digit' });
 
-function isoDaysAgo(d) { const x = new Date(); x.setDate(x.getDate() - d); return x.toISOString().slice(0,10); }
+function TransactionPanel({ row, onClose }) {
+  const { onLogout, setActive } = useContext(AppContext);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const load = useCallback(() => {
+    setData(null); setError('');
+    adminFetch(`/analytics/transactions/detail?${new URLSearchParams({ source: row.source, id: row.id })}`, {}, onLogout)
+      .then((res) => (res.success ? setData(res.data) : setError(errorText(res.error)))).catch((e) => setError(e.message));
+  }, [row.source, row.id, onLogout]);
+  useEffect(load, [load]);
+  return (
+    <SidePanel title={row.reference} onClose={onClose} footer={data && (data.sender_payment_id || data.user_id) && (
+      <>
+        {data.sender_payment_id && <button type="button" className="senda-btn senda-btn-primary" onClick={() => setActive('senderidpayments', `?payment=${data.sender_payment_id}`)}>Open sender ID payment</button>}
+        {data.sender_request_id && <button type="button" className="senda-btn senda-btn-ghost" onClick={() => setActive('senderids', `?request=${data.sender_request_id}`)}>View request</button>}
+      </>
+    )}>
+      <Facts items={[
+        ['Status', <PaymentStatus key="s" status={row.status}/>], ['Amount', fmtTzs(row.amount)], ['Customer', row.who_purchased], ['Payment type', row.type_label],
+        ['Method', row.method_label], ['Source', SOURCE_NAME[row.source] || row.source_label],
+      ]}/>
+      {error ? <ErrorState message={error} onRetry={load}/> : !data ? <LoadingState/> : (
+        <Facts items={[
+          ['Bought', data.bought], ['Payer', data.payer], ['Payer phone', data.payer_phone], ['Gateway reference', data.gateway_reference],
+          ['Order', data.order_id], ['Gateway status', data.gateway_status], ['Recorded by', data.recorded_by], ['Note', data.description], ['Problem', data.error],
+          ['Started', fmtDate(data.created_at)], ['Completed', row.status === 'completed' && data.completed_at && fmtDate(data.completed_at)], ['Failed', data.failed_at && fmtDate(data.failed_at)],
+        ]}/>
+      )}
+    </SidePanel>
+  );
+}
 
-function firstOfMonth(){ const x = new Date(); x.setDate(1); return x.toISOString().slice(0,10); }
-
-function firstOfYear() { return `${new Date().getFullYear()}-01-01`; }
+/** Where the money of the chosen days came from. Settled payments only. */
+function Analysis({ data }) {
+  const { totals: t, trend, breakdown_by_source: sources, breakdown_by_type: types, top_buyers: buyers } = data;
+  const points = trend.points.map((p) => ({ ...p, label: (trend.unit === 'day' ? DAY : MONTH).format(new Date(`${p.date}T00:00:00Z`)) }));
+  const share = (n) => (t.total_revenue ? Math.round((n / t.total_revenue) * 1000) / 10 : 0);
+  const Shares = ({ rows, name }) => (
+    <ul className="sa-list">
+      {rows.map((r) => (
+        <li key={name(r)} style={{ display: 'block' }}>
+          <div style={{ display: 'flex', gap: 12, marginBottom: 4 }}><span>{name(r)}</span><span className="sa-note" style={{ marginLeft: 'auto' }}>{r.count.toLocaleString()} · {share(r.amount)}%</span><b style={{ fontWeight: 600 }}>{fmtTzs(r.amount)}</b></div>
+          <div className="sa-share"><i style={{ width: `${share(r.amount)}%` }}/></div>
+        </li>
+      ))}
+    </ul>
+  );
+  const manualCount = sources.find((s) => s.source === 'manual_activity_log')?.count || 0;
+  if (!t.transaction_count) return null;
+  return (
+    <div className="sa-cols">
+      <section className="senda-card w8">
+        <div className="sa-panel-head"><h3>Payment trend</h3><span className="sa-note">{trend.unit === 'day' ? 'Per day' : 'Per month'}</span></div>
+        <div className="sa-chart" role="img" aria-label={`Payments ${trend.unit === 'day' ? 'per day' : 'per month'}, ${fmtTzs(t.total_revenue)} in total`}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={points}>
+              <CartesianGrid stroke="#EEF0F4" vertical={false}/>
+              <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#55607A' }} axisLine={false} tickLine={false} minTickGap={24}/>
+              <YAxis tickFormatter={compactNumber} tick={{ fontSize: 12, fill: '#55607A' }} axisLine={false} tickLine={false} width={48}/>
+              <Tooltip content={<ChartTooltip/>} cursor={{ fill: '#F3F5F8' }}/>
+              <Bar dataKey="automated" name="Automated" stackId="a" fill={BRAND} maxBarSize={28} isAnimationActive={false}/>
+              <Bar dataKey="manual" name="Manual" stackId="a" fill={ORANGE} maxBarSize={28} isAnimationActive={false}/>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+      <section className="senda-card w4">
+        <div className="sa-panel-head"><h3>Manual and automated</h3></div>
+        <Shares name={(r) => r.name} rows={[
+          { name: 'Automated', amount: t.automated_total, count: t.transaction_count - manualCount }, { name: 'Manual', amount: t.manual_total, count: manualCount },
+        ]}/>
+      </section>
+      <section className="senda-card w4"><div className="sa-panel-head"><h3>Revenue by source</h3></div><Shares rows={sources} name={(r) => SOURCE_NAME[r.source] || r.label}/></section>
+      <section className="senda-card w4"><div className="sa-panel-head"><h3>Revenue by type</h3></div><Shares rows={types} name={(r) => r.label}/></section>
+      <section className="senda-card w4">
+        <div className="sa-panel-head"><h3>Top customers</h3></div>
+        <ul className="sa-list">
+          {buyers.map((b) => (
+            <li key={b.tenant_id || b.buyer_name}><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.buyer_name}{b.is_manual && <span className="sa-note"> (recorded by staff)</span>}</span>
+              <span className="end"><span className="sa-note">{b.transaction_count} · </span><b style={{ fontWeight: 600 }}>{fmtTzs(b.total_spent)}</b></span></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
 
 export function TransactionsTab() {
-  const { onLogout } = React.useContext(AppContext);
-  const bp = useBreakpoint();
-  const isMobile = bp === 'mobile';
+  const { onLogout, showToast } = useContext(AppContext);
+  const [f, setF] = useUrlFilters(DEFAULTS);
+  const [text, setText] = useState(f.q);
+  const q = useSettled(text.trim());
+  useEffect(() => { if (q !== f.q) setF({ q }); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [q]);
 
-  // Filters
-  const [dateFrom,   setDateFrom]   = useState('');             // YYYY-MM-DD; empty = backend default (90d ago)
-  const [dateTo,     setDateTo]     = useState('');             // YYYY-MM-DD; empty = now
-  const [source,     setSource]     = useState('all');
-  const [manualOnly, setManualOnly] = useState(false);
-  const [search,     setSearch]     = useState('');             // client-side text filter
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [activePeriod, setActivePeriod] = useState('all_time'); // chip highlight
-
-  // Pagination (offset/limit per docs)
-  const PER = 25;
-  const [offset, setOffset] = useState(0);
-
-  // Data
-  const [data, setData]       = useState(null);
+  const [pageSize, setPageSize] = useAdminPageSize('transactions', 20);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError]     = useState(null);
+  const [saving, setSaving] = useState(false);
+  const turn = useRef(0);
 
-  const fetchData = useCallback(() => {
-    setLoading(true); setError(null);
-    const qs = new URLSearchParams({ top_n: '10', limit: String(PER), offset: String(offset) });
-    if (dateFrom)            qs.set('date_from', dateFrom);
-    if (dateTo)              qs.set('date_to', dateTo);
-    if (source !== 'all')    qs.set('source', source);
-    if (manualOnly)          qs.set('manual_only', 'true');
+  const [from, to] = rangeDates(f.range, f.from, f.to);
+  const query = new URLSearchParams({
+    status: f.status || 'all', sort: f.sort, order: f.order, ...(from ? { date_from: from } : { period: 'all' }), ...(to && { date_to: to }),
+    ...(f.q && { search: f.q }), ...(f.source && { source: f.source }), ...(f.type && { type: f.type }),
+  }).toString();
+  // Another filter starts at page 1.
+  const [place, setPlace] = useState({ query, page: 1 });
+  if (place.query !== query) setPlace({ query, page: 1 });
+  const page = place.query === query ? place.page : 1;
+  const setPage = (next) => setPlace((p) => ({ ...p, page: typeof next === 'function' ? next(p.page) : next }));
 
-    adminFetch(`/analytics/transactions/admin?${qs}`, {}, onLogout)
-      .then(res => {
-        if (!res?.success) { setError(res?.message || res?.error?.message || 'Failed to load transactions.'); return; }
-        setData(res.data || null);
-      })
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [dateFrom, dateTo, source, manualOnly, offset, onLogout]);
+  const load = useCallback((refresh) => {
+    const mine = ++turn.current;
+    setLoading(true); setError('');
+    adminFetch(`/analytics/transactions/admin?${query}&top_n=8&limit=${pageSize}&offset=${(page - 1) * pageSize}${refresh ? '&refresh=1' : ''}`, {}, onLogout)
+      .then((res) => { if (mine === turn.current) { if (res.success) setData(res.data); else setError(res.message || errorText(res.error) || 'The transactions could not be loaded.'); } })
+      .catch((e) => { if (mine === turn.current) setError(e.message); })
+      .finally(() => { if (mine === turn.current) setLoading(false); });
+  }, [query, page, pageSize, onLogout]);
+  useEffect(() => { load(); }, [load]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
-
-  // Period chips → set date_from / date_to and reset offset.
-  const setPeriod = (key) => {
-    setActivePeriod(key);
-    setOffset(0);
-    if (key === 'today')      { setDateFrom(todayIso());     setDateTo(todayIso()); }
-    else if (key === 'week')  { setDateFrom(isoDaysAgo(7));  setDateTo(todayIso()); }
-    else if (key === 'month') { setDateFrom(firstOfMonth()); setDateTo(todayIso()); }
-    else if (key === 'year')  { setDateFrom(firstOfYear());  setDateTo(todayIso()); }
-    else                      { setDateFrom('');             setDateTo(''); } // all_time
+  const save = async () => {
+    setSaving(true);
+    try { await saveFile(`/analytics/transactions/export?${query}`, 'senda-transactions.csv'); } catch (e) { showToast(e.message, 'error'); }
+    setSaving(false);
   };
-
-  // Derived data (with safe defaults).
-  const totals       = data?.totals       || {};
-  const periodTotals = data?.period_totals || {};
-  const breakdown    = data?.breakdown_by_source || [];
-  const topBuyers    = data?.top_buyers    || [];
-  const transactions = data?.transactions  || [];
-  const pagination   = data?.pagination    || { total: 0, returned: 0 };
-  const period       = data?.period        || {};
-
-  // Status filter & search (client-side over the fetched page).
-  const visibleRows = transactions.filter(t => {
-    if (statusFilter !== 'all' && (t.status || '').toLowerCase() !== statusFilter) return false;
-    const q = search.toLowerCase();
-    if (!q) return true;
-    return (
-      (t.who_purchased || '').toLowerCase().includes(q) ||
-      (t.what_for      || '').toLowerCase().includes(q) ||
-      (t.reference     || '').toLowerCase().includes(q) ||
-      (t.id            || '').toLowerCase().includes(q)
-    );
-  });
-
-  // Manual vs automated pie data
-  const manualVsAuto = (totals.manual_total || totals.automated_total)
-    ? [
-        { name:'Automated', value: totals.automated_total || 0, fill: BRAND  },
-        { name:'Manual',    value: totals.manual_total    || 0, fill: ORANGE },
-      ].filter(d => d.value > 0)
-    : [];
-
-  // Period chip definitions
-  const PERIOD_CHIPS = [
-    { id:'today',     label:'Today',      pt:'today'      },
-    { id:'week',      label:'This Week',  pt:'this_week'  },
-    { id:'month',     label:'This Month', pt:'this_month' },
-    { id:'year',      label:'This Year',  pt:'this_year'  },
-    { id:'all_time',  label:'All Time',   pt:'all_time'   },
-  ];
-
-  const groupLabel = {fontSize:12,fontWeight:600,color:'#64748b',margin:'14px 0 6px'};
-  const statGrid   = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10,marginBottom:12};
+  const t = data?.totals;
+  const total = data?.pagination.total || 0;
+  const rows = data?.transactions || [];
+  const open = f.payment && rows.find((r) => r.id === f.payment);
+  const filtered = f.q || f.status || f.source || f.type || f.range !== DEFAULTS.range;
 
   return (
-    <div>
-      {error && (
-        <div style={{padding:'7px 12px',background:'#FCF3E3',border:'1px solid #fde68a',borderRadius:6,marginBottom:16,fontSize:13,color:'#92400e'}}>
-          {error}
-        </div>
-      )}
-
-      {/* ── Header KPIs ────────────────────────────────────────────────── */}
-      <div style={groupLabel}>Key Performance Indicators</div>
-      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:16}}>
-        {[
-          { label:'Total Revenue',      value: fmtTzs(totals.total_revenue),                                                              accent: BRAND,   Icon: Wallet         },
-          { label:'Transactions',       value: (totals.transaction_count ?? 0).toLocaleString(),                                          accent: VIOLET,  Icon: CreditCard     },
-          { label:'Avg Ticket',         value: fmtTzs(Math.round(totals.average_transaction_value || 0)),                                 accent: GREEN,   Icon: DollarSign     },
-          { label:'Manual Total',       value: fmtTzs(totals.manual_total),                                                                accent: ORANGE,  Icon: AlertTriangle  },
-          { label:'Automated Total',    value: fmtTzs(totals.automated_total),                                                             accent: BRAND,   Icon: Zap            },
-        ].map(c => (
-          <div key={c.label} className="senda-card" style={{padding:'10px 12px'}}>
-            <div style={{display:'flex',gap:10,alignItems:'center'}}>
-              <div style={{minWidth:0}}>
-                <div style={{fontSize:14,fontWeight:600,color:'#0f172a',letterSpacing:'-.3px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.value}</div>
-                <div style={{fontSize:12,color:'#64748b',fontWeight:600,marginTop:3}}>{c.label}</div>
-              </div>
-            </div>
-          </div>
-        ))}
+    <div className="sa-stack">
+      <PageHead>
+        {data && !loading && <span className="sa-note hide-mobile">Updated {fmtDate(data.generated_at).slice(-5)}</span>}
+        <button type="button" className="senda-btn senda-btn-ghost" disabled={saving || !total} onClick={save}><Download size={14}/>{saving ? 'Preparing…' : 'Export'}</button>
+        <button type="button" className="senda-btn senda-btn-ghost" disabled={loading} onClick={() => load(true)}><RefreshCw size={14}/>Refresh</button>
+      </PageHead>
+      <div style={{ marginBottom: -16 }}>
+        <StatTiles items={[
+          { label: 'Total revenue', value: t ? fmtTzs(t.total_revenue) : '—' },
+          { label: 'Paid transactions', value: t ? t.transaction_count.toLocaleString() : '—' },
+          { label: 'Average transaction', value: t ? fmtTzs(t.average_transaction_value) : '—' },
+          { label: 'Manual', value: t ? fmtTzs(t.manual_total) : '—' },
+          { label: 'Automated', value: t ? fmtTzs(t.automated_total) : '—' },
+        ]}/>
       </div>
-
-      {/* ── Period chips (Today/Week/Month/Year/All Time) ──────────────── */}
-      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?140:160}px,1fr))`,gap:8,marginBottom:16}}>
-        {PERIOD_CHIPS.map(p => {
-          const stat = periodTotals[p.pt] || { amount:0, count:0 };
-          const isActive = activePeriod === p.id;
-          return (
-            <button
-              key={p.id}
-              onClick={()=>setPeriod(p.id)}
-              className="senda-card"
-              style={{
-                textAlign:'left', padding:'8px 12px', cursor:'pointer',
-                border:`1px solid ${isActive ? BRAND : 'transparent'}`,
-                background: isActive ? `${BRAND}10` : '#fff',
-              }}
-            >
-              <div style={{fontSize:12,color:'#64748b',fontWeight:600}}>{p.label}</div>
-              <div style={{fontSize:14,fontWeight:600,color:'#0f172a',marginTop:4,letterSpacing:'-.3px'}}>{compactNumber(stat.amount)} TZS</div>
-              <div style={{fontSize:12,color:'#64748b',marginTop:2}}>{(stat.count || 0).toLocaleString()} txn{stat.count!==1?'s':''}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── Filters row ────────────────────────────────────────────────── */}
-      <div className="senda-card" style={{padding:'8px 12px',marginBottom:14}}>
-        <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr 1fr':'auto auto 1fr auto auto',gap:10,alignItems:'end'}}>
-          <div>
-            <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:3}}>From</div>
-            <input type="date" className="senda-input" value={dateFrom} onChange={e=>{ setDateFrom(e.target.value); setOffset(0); setActivePeriod(''); }} style={{height:32,fontSize:12}}/>
-          </div>
-          <div>
-            <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:3}}>To</div>
-            <input type="date" className="senda-input" value={dateTo}   onChange={e=>{ setDateTo(e.target.value);   setOffset(0); setActivePeriod(''); }} style={{height:32,fontSize:12}}/>
-          </div>
-          <div style={{minWidth:0}}>
-            <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:3}}>Search (page)</div>
-            <input className="senda-input" placeholder="Customer, description, reference…" value={search} onChange={e=>setSearch(e.target.value)} style={{height:32,fontSize:12,width:'100%'}}/>
-          </div>
-          <div>
-            <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:3}}>Source</div>
-            <select className="senda-input" value={source} onChange={e=>{ setSource(e.target.value); setOffset(0); }} style={{height:32,fontSize:12}}>
-              <option value="all">All sources</option>
-              {Object.entries(TXN_SOURCE_META).map(([slug, meta]) => (
-                <option key={slug} value={slug}>{meta.label}</option>
-              ))}
-            </select>
-          </div>
-          <label style={{display:'flex',alignItems:'center',gap:6,fontSize:12,color:'#475569',cursor:'pointer',height:32}}>
-            <input type="checkbox" checked={manualOnly} onChange={e=>{ setManualOnly(e.target.checked); setOffset(0); }} style={{accentColor:ORANGE}}/>
-            Manual only
-          </label>
+      <div className="senda-card">
+        <div className="sa-bar">
+          <label className="sa-search"><Search size={14}/><input className="senda-input" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Customer or reference" aria-label="Search transactions"/></label>
+          <RangePicker filters={f} setFilters={setF}/>
+          <Choice label="All statuses" value={f.status} onChange={(status) => setF({ status })} options={STATUSES.map(([id, name]) => [id, data ? `${name} (${(data.status_counts[id] || 0).toLocaleString()})` : name])}/>
+          <Choice label="All sources" value={f.source} onChange={(source) => setF({ source })} options={SOURCES}/>
+          <Choice label="All types" value={f.type} onChange={(type) => setF({ type })} options={TYPES}/>
+          {filtered && <button type="button" className="senda-btn senda-btn-sm" onClick={() => { setText(''); setF({ ...DEFAULTS, payment: '', sort: f.sort, order: f.order }); }}>Clear</button>}
         </div>
-
-        {/* Status sub-filter */}
-        <div style={{display:'flex',gap:6,marginTop:10,flexWrap:'wrap',alignItems:'center'}}>
-          <span style={{fontSize:12,fontWeight:600,color:'#64748b',marginRight:4}}>Status</span>
-          {['all','completed','pending','failed'].map(s => (
-            <button key={s} className="senda-btn senda-btn-sm" onClick={()=>setStatusFilter(s)}
-              style={{background: statusFilter===s ?'#E3ECFB':'transparent', color: statusFilter===s ?'#084BB3':'#55607A', border:'none'}}>
-              {s.charAt(0).toUpperCase()+s.slice(1)}
-            </button>
-          ))}
-          {(period.start || period.end) && (
-            <span style={{marginLeft:'auto',fontSize:12,color:'#64748b'}}>
-              {period.start ? fmtDay(period.start) : '…'} → {period.end ? fmtDay(period.end) : '…'}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {loading ? <LoadingState/> : !data ? null : (
-        <>
-          {/* ── Charts row: source bar + manual/auto donut + top buyers ───── */}
-          <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'2fr 1fr',gap:12,marginBottom:14}}>
-            {/* Source breakdown */}
-            <div className="senda-card" style={{padding:12}}>
-              <SectionHeader title="Revenue by Source" subtitle="Aggregator-canonical totals for the selected window"/>
-              {breakdown.length === 0 ? (
-                <div style={{padding:'30px 0',textAlign:'center',color:'#64748b',fontSize:12}}>No revenue in this window.</div>
-              ) : (
-                <div style={{height:240}}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={breakdown.map(b => ({ ...b, fill: TXN_SOURCE_META[b.source]?.color || BRAND }))} layout="vertical" margin={{top:6,right:24,left:8,bottom:6}}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false}/>
-                      <XAxis type="number" tickFormatter={v=>compactNumber(v)} tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                      <YAxis type="category" dataKey="label" tick={{fontSize:12,fill:'#475569'}} axisLine={false} tickLine={false} width={140}/>
-                      <Tooltip content={<ChartTooltip/>}/>
-                      <Bar dataKey="amount" name="Revenue (TZS)" radius={[0,6,6,0]} barSize={18} isAnimationActive={false}>
-                        {breakdown.map((d, i) => <Cell key={i} fill={TXN_SOURCE_META[d.source]?.color || BRAND}/>)}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </div>
-
-            {/* Manual vs Automated + Top Buyers stacked in right column */}
-            <div style={{display:'flex',flexDirection:'column',gap:12}}>
-              <div className="senda-card" style={{padding:12}}>
-                <SectionHeader title="Manual vs Automated" subtitle="Recorded entries split"/>
-                {manualVsAuto.length === 0 ? (
-                  <div style={{padding:'24px 0',textAlign:'center',color:'#64748b',fontSize:12}}>—</div>
-                ) : (() => {
-                  const mvaTotal = manualVsAuto.reduce((s,d) => s + d.value, 0);
-                  return (
-                    <>
-                      <div style={{height:220}}>
-                        <ResponsiveContainer width="100%" height="100%">
-                          <PieChart margin={{top:6,right:6,bottom:6,left:6}}>
-                            <Pie
-                              data={manualVsAuto}
-                              dataKey="value"
-                              nameKey="name"
-                              cx="50%" cy="50%"
-                              innerRadius={48}
-                              outerRadius={78}
-                              paddingAngle={2}
-                              isAnimationActive={false}
-                              label={({ percent }) => percent > 0.04 ? `${(percent*100).toFixed(0)}%` : ''}
-                              labelLine={false}
-                            >
-                              {manualVsAuto.map((d,i)=><Cell key={i} fill={d.fill} stroke="#fff" strokeWidth={2}/>)}
-                            </Pie>
-                            <Tooltip
-                              formatter={(v, n) => [fmtTzs(v), n]}
-                              contentStyle={{borderRadius:6,border:'none',background:'#1e293b',color:'#f1f5f9'}}
-                              itemStyle={{color:'#f1f5f9'}}
-                            />
-                            <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:12, paddingTop:4}}/>
-                          </PieChart>
-                        </ResponsiveContainer>
-                      </div>
-                      {/* Always-visible numeric breakdown so values don't depend on hover/click. */}
-                      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:6}}>
-                        {manualVsAuto.map(d => (
-                          <div key={d.name} style={{borderLeft:`3px solid ${d.fill}`,padding:'6px 10px',background:'#f8fafc',borderRadius:6}}>
-                            <div style={{fontSize:12,fontWeight:600,color:'#64748b'}}>{d.name}</div>
-                            <div style={{fontSize:13,fontWeight:600,color:'#0f172a',lineHeight:1.2,marginTop:2}}>{fmtTzs(d.value)}</div>
-                            <div style={{fontSize:12,color:'#64748b',marginTop:1}}>{mvaTotal ? ((d.value/mvaTotal)*100).toFixed(1) : '0.0'}%</div>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  );
-                })()}
-              </div>
-            </div>
-          </div>
-
-          {/* ── Top Buyers leaderboard ─────────────────────────────────────── */}
-          <div className="senda-card" style={{padding:12,marginBottom:14}}>
-            <SectionHeader title="Top Customers" subtitle={`Highest spend in window (top ${Math.min(topBuyers.length, 10)})`}/>
-            {topBuyers.length === 0 ? (
-              <div style={{padding:'30px 0',textAlign:'center',color:'#64748b',fontSize:12}}>No buyers in this window.</div>
-            ) : (
-              <div style={{overflowX:'auto'}}>
-                <table className="senda-table" style={{width:'100%',minWidth:540}}>
-                  <thead><tr><th>#</th><th>Customer</th><th>Total Spent</th><th>Txns</th><th>Type</th></tr></thead>
-                  <tbody>
-                    {topBuyers.map((b, i) => (
-                      <tr key={b.tenant_id || `${b.buyer_name}-${i}`}>
-                        <td style={{fontSize:12,fontWeight:600,color:'#64748b',width:28}}>{i+1}</td>
-                        <td style={{fontWeight:600,color:'#0f172a',fontSize:13}}>{b.buyer_name || '—'}</td>
-                        <td style={{fontWeight:600,color:GREEN,fontSize:13}}>{fmtTzs(b.total_spent)}</td>
-                        <td style={{fontSize:12,color:'#64748b',fontWeight:600}}>{(b.transaction_count || 0).toLocaleString()}</td>
-                        <td>
-                          <span style={{
-                            fontSize:12, fontWeight:600, padding:'1px 7px', borderRadius:4,
-                            background: b.is_manual ? `${ORANGE}18` : `${BRAND}10`,
-                            color:      b.is_manual ? ORANGE : BRAND,
-                            
-                          }}>
-                            {b.is_manual ? 'Manual' : 'Automated'}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
-          {/* ── Transactions table ─────────────────────────────────────────── */}
-          <div className="senda-card senda-table-wrap" style={{overflow:'hidden'}}>
-            <div style={{padding:'8px 12px',borderBottom:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:6}}>
-              <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Transactions</div>
-              <span style={{fontSize:12,color:'#64748b'}}>
-                {visibleRows.length} shown · {pagination.returned || 0} on page · {pagination.total || 0} total
-              </span>
-            </div>
-            <div style={{overflowX:'auto'}}>
-              <table className="senda-table" style={{minWidth:880}}>
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Customer</th>
-                    <th>For</th>
-                    <th>Source</th>
-                    <th>Amount</th>
-                    <th>Reference</th>
-                    <th>Status</th>
+        {error ? <ErrorState message={error} onRetry={() => load()}/> : !data ? <LoadingState/> : !rows.length ? (
+          <div className={`sa-empty${loading ? ' sa-busy' : ''}`}>{filtered ? 'No transaction matches these filters.' : 'No transactions yet.'}</div>
+        ) : (
+          <div className={`senda-table-wrap${loading ? ' sa-busy' : ''}`}>
+            <table className="senda-table cards">
+              <thead><tr>
+                <th>Reference</th><SortHead id="customer" label="Customer" filters={f} setFilters={setF}/><th>Payment type</th><SortHead id="amount" label="Amount" filters={f} setFilters={setF} className="n"/>
+                <th>Method</th><th>Status</th><SortHead id="date" label="Date" filters={f} setFilters={setF}/><th aria-label="Actions"/>
+              </tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={`${r.source}:${r.id}`}>
+                    <td data-label="Reference" className="clip"><button type="button" className="sa-link" onClick={() => setF({ payment: r.id })}>{r.reference}</button></td>
+                    <td data-label="Customer" className="clip" title={r.who_purchased}>{r.who_purchased}</td>
+                    <td data-label="Type">{r.is_manual ? <span title={r.title}>{r.title || 'Manual entry'}</span> : r.type_label}</td>
+                    <td data-label="Amount" className="n nw">{fmtTzs(r.amount)}</td>
+                    <td data-label="Method" className="nw">{r.method_label}</td>
+                    <td data-label="Status"><PaymentStatus status={r.status}/></td>
+                    <td data-label="Date" className="nw">{fmtDate(r.date)}</td>
+                    <td className="n"><button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" aria-label={`View transaction ${r.reference}`} onClick={() => setF({ payment: r.id })}>View</button></td>
                   </tr>
-                </thead>
-                <tbody>
-                  {visibleRows.map(t => {
-                    const meta = TXN_SOURCE_META[t.source] || { label: t.source_label || 'Other', color: '#64748b' };
-                    return (
-                      <tr key={t.id}>
-                        <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDate(t.date)}</td>
-                        <td style={{maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
-                          <div style={{display:'flex',alignItems:'center',gap:6}}>
-                            {t.is_manual && <span title="Manual entry" style={{width:6,height:6,borderRadius:'50%',background:ORANGE,flexShrink:0,display:'inline-block'}}/>}
-                            <span style={{fontSize:12,fontWeight:600,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{t.who_purchased || '—'}</span>
-                          </div>
-                        </td>
-                        <td style={{fontSize:12,color:'#475569',maxWidth:240,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{t.what_for || t.title || '—'}</td>
-                        <td>
-                          <span style={{
-                            fontSize:12, fontWeight:600, padding:'1px 7px', borderRadius:4,
-                            background: `${meta.color}18`, color: meta.color,
-                            whiteSpace:'nowrap',
-                          }}>
-                            {t.source_label || meta.label}
-                          </span>
-                        </td>
-                        <td style={{fontWeight:600, color: GREEN}}>{Number(t.amount||0).toLocaleString()} {t.currency || 'TZS'}</td>
-                        <td><code style={{fontSize:12,color:'#64748b',background:'#f1f5f9',padding:'2px 6px',borderRadius:4}}>{t.reference || '—'}</code></td>
-                        <td><Badge status={t.status}/></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {visibleRows.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No transactions match the current filter.</div>}
-
-            {/* Offset/limit pagination */}
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
-              <span style={{fontSize:12,color:'#64748b'}}>
-                Showing {Math.min(offset+1, pagination.total||0)}–{Math.min(offset + (pagination.returned||0), pagination.total||0)} of {pagination.total || 0}
-              </span>
-              <div style={{display:'flex',gap:4}}>
-                <button className="senda-btn senda-btn-sm senda-btn-ghost"
-                  disabled={offset === 0}
-                  onClick={()=>setOffset(o => Math.max(0, o - PER))}
-                  style={{opacity: offset === 0 ? .4 : 1}}>Previous</button>
-                <button className="senda-btn senda-btn-sm senda-btn-ghost"
-                  disabled={offset + PER >= (pagination.total || 0)}
-                  onClick={()=>setOffset(o => o + PER)}
-                  style={{opacity: offset + PER >= (pagination.total || 0) ? .4 : 1}}>Next</button>
-              </div>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </>
-      )}
+        )}
+        <PagerFooter page={page} setPage={setPage} hasNext={page * pageSize < total} count={total} label="transactions" pageSize={pageSize} setPageSize={setPageSize}/>
+      </div>
+      {data && <Analysis data={data}/>}
+      {open && <TransactionPanel key={open.id} row={open} onClose={() => setF({ payment: '' })}/>}
     </div>
   );
 }

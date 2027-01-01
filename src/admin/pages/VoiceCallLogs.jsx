@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AppContext, fmtDate, PageHead, PagerFooter, StatTiles, useAdminPageSize, voiceAdminFetch } from '../core';
+import { AppContext, fmtDate, PageHead, PagerFooter, saveBlob, StatTiles, useAdminPageSize, voiceAdminFetch } from '../core';
 
 export function VoiceCallLogsTab() {
   const { onLogout } = React.useContext(AppContext);
@@ -70,9 +70,7 @@ export function VoiceCallLogsTab() {
     const head = ['organization','direction','from','to','status','outcome','agent','team','started','seconds','deleted','deleted_by'];
     const lines = [head.join(',')].concat(data.results.map(r => [r.tenant, r.direction, r.from_number, r.to_number, r.status, outcomeText(r), r.agent_name, r.team, r.started_at, r.duration_seconds, r.deleted ? 'yes' : '', r.deleted_by]
       .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')));
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-    a.download = 'call-logs.csv'; a.click();
+    saveBlob(new Blob([lines.join('\n')], { type: 'text/csv' }), 'call-logs.csv');
   };
 
   const renderDetail = (d) => {
