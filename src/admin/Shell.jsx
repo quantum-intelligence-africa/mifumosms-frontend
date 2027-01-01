@@ -191,7 +191,20 @@ export default function Shell({ onLogout, adminInfo, showToast }) {
     return () => { alive = false; };
   }, [adminInfo?.role]);
   const onMonitoring = path === 'monitoring' || path.startsWith('monitoring/'); // someone sent here by a link gets the page's own explanation
-  const groups = useMemo(() => navFor(adminInfo?.role, { monitoring: monitoring || onMonitoring }), [adminInfo?.role, monitoring, onMonitoring]);
+  // User Behaviour is the same: its menu entries show for the staff the server says may read it.
+  const [behaviour, setBehaviour] = useState({ behaviour: adminInfo?.role === 'super_admin', heatmap: adminInfo?.role === 'super_admin' });
+  useEffect(() => {
+    if (adminInfo?.role === 'super_admin') { setBehaviour({ behaviour: true, heatmap: true }); return undefined; }
+    let alive = true;
+    adminFetch('/api/analytics/admin/access/', { keep: true }).then((r) => {
+      const p = r?.data?.permissions || {};
+      if (alive) setBehaviour({ behaviour: !!p['platform.analytics.view'], heatmap: !!p['platform.analytics.view'] && !!p['platform.analytics.heatmap.view'] });
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [adminInfo?.role]);
+  const onBehaviour = path === 'userbehaviour' || path.startsWith('userbehaviour/');
+  const groups = useMemo(() => navFor(adminInfo?.role, { monitoring: monitoring || onMonitoring, behaviour: behaviour.behaviour || onBehaviour, heatmap: behaviour.heatmap || path.startsWith('userbehaviour/heatmap') }),
+    [adminInfo?.role, monitoring, onMonitoring, behaviour, onBehaviour, path]);
   const here = placeOf(path, groups);
   const size = useBreakpoint();
   const isMobile = size === 'mobile';

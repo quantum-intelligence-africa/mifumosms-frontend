@@ -1,6 +1,6 @@
 # User Behaviour and click heatmap
 
-Records how people use SENDA and shows it in the admin portal (`/admin/userbehaviour`, "SENDA Admin | User Behaviour") and, for their own organization only, on the customer page `/behaviour-analytics` (Heatmap tab). Everything runs in the existing backend (`analytics` app), database and website.
+Records how people use SENDA and shows it in the admin portal (`/admin/userbehaviour`, "SENDA Admin | User Behaviour"). It is a platform tool: customers have no page for it (the old `/behaviour-analytics` address sends them home) and every reading address on the server needs a staff account with `platform.analytics.view` (heatmaps also `platform.analytics.heatmap.view`, files `platform.analytics.export`). Super admins give these on the Access section of the page. Collecting events is open to everyone as before. Everything runs in the existing backend (`analytics` app), database and website.
 
 ## Parts
 
@@ -11,7 +11,7 @@ Records how people use SENDA and shows it in the admin portal (`/admin/userbehav
 | Names without private text | `src/lib/behaviour/labels.ts`, `uiTexts()` in `vite.config.ts` |
 | Completed actions, API timings | `src/lib/behaviour/requests.ts` |
 | Preview: cut off from the account | `public/preview/guard.js`, first script in `index.html`, `src/preview/samples.ts` |
-| Heatmap screen | `src/components/behaviour/` (`HeatStage` draws, `HeatWorkspace` is the screen, `CustomerHeatmap` is the customer's) |
+| Heatmap screen | `src/components/behaviour/` (`HeatStage` draws, `HeatWorkspace` is the screen) |
 | Admin sections | `src/admin/behaviour/UserBehaviour.tsx`, opened by `senda-dashboard.jsx` |
 | API | backend `analytics/views_behaviour.py`, `services/behaviour.py`, `services/ingest.py` |
 

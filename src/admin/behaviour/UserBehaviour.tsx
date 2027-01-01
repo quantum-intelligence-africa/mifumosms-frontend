@@ -2,6 +2,7 @@
 // Every number is read from the analytics API for the chosen period; nothing is estimated here.
 import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import AccessPanel from "./AccessPanel";
 
 import HeatWorkspace, { Choice, Counts, type Device, type HeatmapAnswer, type PageRow } from "@/components/behaviour/HeatWorkspace";
 import { eat, elementName, kindName, num, pct, type ElementRow } from "@/components/behaviour/format";
@@ -22,6 +23,7 @@ const SECTIONS = [
   ["devices", "Device Analytics"],
   ["insights", "Behaviour Insights"],
   ["reports", "Reports"],
+  ["access", "Access"],
 ] as const;
 type Section = (typeof SECTIONS)[number][0];
 const RANGES = [["today", "Today"], ["yesterday", "Yesterday"], ["7d", "Last 7 days"], ["30d", "Last 30 days"], ["90d", "Last 90 days"], ["custom", "Custom dates"]];
@@ -445,23 +447,54 @@ export default function UserBehaviour({ adminFetch, onLogout, Reports }: { admin
     document.title = "SENDA Admin | User Behaviour";
   }, [section]);
 
-  const Screen = SCREENS[section];
+  // The server decides who may read this. Nothing is asked for, and nothing is drawn, until it has answered.
+  const [access, setAccess] = useState<{ view: boolean; heatmap: boolean; canGrant: boolean } | null>(null);
+  const [accessError, setAccessError] = useState("");
+  useEffect(() => {
+    let alive = true;
+    adminFetch("/api/analytics/admin/access/", {}, onLogout)
+      .then((a) => {
+        if (!alive) return;
+        const d = a.data as unknown as { permissions?: Record<string, boolean>; can_grant?: boolean } | undefined;
+        if (!a.success || !d) { setAccessError("Your access could not be checked. Reload the page to try again."); return; }
+        setAccess({ view: !!d.permissions?.["platform.analytics.view"], heatmap: !!d.permissions?.["platform.analytics.heatmap.view"], canGrant: !!d.can_grant });
+      })
+      .catch(() => alive && setAccessError("Your access could not be checked. Reload the page to try again."));
+    return () => { alive = false; };
+  }, [adminFetch, onLogout]);
+  const askAccess = useCallback((path: string, options: RequestInit) => adminFetch(path, options, onLogout) as never, [adminFetch, onLogout]);
+
+  if (!access) return <div className="ubx-admin"><p className="ubx-note" role={accessError ? "alert" : "status"}>{accessError || "Checking your access…"}</p></div>;
+  if (!access.view) {
+    return (
+      <div className="ubx-admin">
+        <section role="alert">
+          <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>No access to User Behaviour</h3>
+          <p className="ubx-note" style={{ margin: 0 }}>This part of SENDA Admin is open only to staff a super admin has authorized. Ask a super admin to give you access.</p>
+        </section>
+      </div>
+    );
+  }
+  const sections = SECTIONS.filter(([id]) => (id !== "heatmap" || access.heatmap) && (id !== "access" || access.canGrant));
+  const shown = sections.some(([id]) => id === section) ? section : "overview";
+
+  const Screen = SCREENS[shown];
   return (
     <div className="ubx-admin">
       <div className="ubx-head" style={{ marginTop: 0 }}>
         <div className="ubx-filters">
-          {section !== "reports" && (
+          {shown !== "reports" && shown !== "access" && (
             <select aria-label="Period" value={range} onChange={(e) => move({ range: e.target.value, ...(e.target.value === "custom" ? { from, to } : { from: "", to: "" }) })}>
               {RANGES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
             </select>
           )}
-          {section !== "reports" && range === "custom" && (
+          {shown !== "reports" && shown !== "access" && range === "custom" && (
             <>
               <input type="date" aria-label="From" value={from} max={to} onChange={(e) => e.target.value && move({ from: e.target.value })} />
               <input type="date" aria-label="To" value={to} min={from} max={today()} onChange={(e) => e.target.value && move({ to: e.target.value })} />
             </>
           )}
-          {section !== "reports" && section !== "heatmap" && (
+          {shown !== "reports" && shown !== "access" && shown !== "heatmap" && (
             <select aria-label="Device" value={device} onChange={(e) => move({ device: e.target.value })}>
               {DEVICES.map(([id, name]) => <option key={id} value={id}>{id ? name : "All devices"}</option>)}
             </select>
@@ -470,11 +503,11 @@ export default function UserBehaviour({ adminFetch, onLogout, Reports }: { admin
         </div>
       </div>
       <nav className="ubx-sections" aria-label="User Behaviour">
-        {SECTIONS.map(([id, name]) => (
+        {sections.map(([id, name]) => (
           <a
             key={id}
             href={`/admin/userbehaviour/${id}${tenant ? `?tenant=${tenant}` : ""}`}
-            aria-current={id === section ? "page" : undefined}
+            aria-current={id === shown ? "page" : undefined}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey) return;
               e.preventDefault();
@@ -485,7 +518,7 @@ export default function UserBehaviour({ adminFetch, onLogout, Reports }: { admin
           </a>
         ))}
       </nav>
-      {section === "heatmap" && (
+      {shown === "heatmap" && (
         <HeatWorkspace
           period={period}
           loadPages={loadPages}
@@ -500,8 +533,9 @@ export default function UserBehaviour({ adminFetch, onLogout, Reports }: { admin
           {route && <Interactions get={get} route={route} elementKey={selected} flags />}
         </HeatWorkspace>
       )}
-      {section === "tenants" && <TenantUsage get={get} tenant={tenant} onTenant={setTenant} show={show} go={(to) => move({}, to)} exportPath={pathOf} />}
-      {section === "reports" && <Reports tenant={tenant} onTenant={setTenant} />}
+      {shown === "tenants" && <TenantUsage get={get} tenant={tenant} onTenant={setTenant} show={show} go={(to) => move({}, to)} exportPath={pathOf} />}
+      {shown === "reports" && <Reports tenant={tenant} onTenant={setTenant} />}
+      {shown === "access" && <AccessPanel ask={askAccess} />}
       {Screen && <Screen get={get} show={show} />}
     </div>
   );

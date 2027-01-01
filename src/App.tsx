@@ -77,7 +77,6 @@ const Contacts = lazy(() => import("./pages/Contacts"));
 const Campaigns = lazy(() => import("./pages/Campaigns"));
 const Templates = lazy(() => import("./pages/Templates"));
 const Analytics = lazy(() => import("./pages/Analytics"));
-const BehaviourAnalytics = lazy(() => import("./pages/BehaviourAnalytics"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 // const NotificationSettings = lazy(() => import("./pages/NotificationSettings"));
@@ -431,9 +430,11 @@ const AppContent = () => {
                   <Analytics />
                 </ProtectedRoute>
               } />
-              <Route path="/behaviour-analytics" element={
+              {/* User behaviour analytics is a platform tool (SENDA Admin > Analytics). This old customer address shows nothing:
+                  it sends a signed-in customer home, and its code and data addresses are no longer part of the customer app. */}
+              <Route path="/behaviour-analytics/*" element={
                 <ProtectedRoute>
-                  <BehaviourAnalytics />
+                  <Navigate to="/dashboard" replace />
                 </ProtectedRoute>
               } />
               <Route path="/settings" element={
