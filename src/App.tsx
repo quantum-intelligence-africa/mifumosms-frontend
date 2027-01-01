@@ -539,17 +539,17 @@ const AppContent = () => {
               } />
               {/* ── New channel modules ── */}
               <Route path="/whatsapp" element={
-                <ProtectedRoute comingSoonKey="whatsapp">
+                <ProtectedRoute comingSoonKey="whatsapp" requireSmsAccess>
                   <WhatsAppCloud />
                 </ProtectedRoute>
               } />
               <Route path="/whatsapp/campaigns" element={
-                <ProtectedRoute comingSoonKey="whatsapp">
+                <ProtectedRoute comingSoonKey="whatsapp" requireSmsAccess>
                   <WhatsAppCampaigns />
                 </ProtectedRoute>
               } />
               <Route path="/whatsapp/templates/new" element={
-                <ProtectedRoute comingSoonKey="whatsapp">
+                <ProtectedRoute comingSoonKey="whatsapp" requireSmsAccess>
                   <CreateWhatsAppTemplate />
                 </ProtectedRoute>
               } />
