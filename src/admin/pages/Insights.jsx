@@ -3,11 +3,7 @@ import {
   Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { AlertTriangle, DollarSign, Download, MessageSquare, MoonStar, Tag, UserCheck, UserX, Wallet } from 'lucide-react';
-import {
-  AMBER, AppContext, BRAND, Badge, CYAN, ChartTooltip, GREEN, LoadingState, ORANGE, RED, VIOLET, adminFetch, compactNumber,
-  downloadEngagementCsv,
-  useBreakpoint,
-} from '../core';
+import { adminFetch, AMBER, AppContext, Badge, BRAND, ChartTooltip, compactNumber, CYAN, downloadEngagementCsv, fmtDate, fmtDay, GREEN, LoadingState, ORANGE, RED, useBreakpoint, VIOLET } from '../core';
 import { buildOwnerResolver } from '../shared/buildOwnerResolver';
 
 // ─── Toggleable chart/table panel (generic) ───────────────────────────────────
@@ -22,8 +18,8 @@ function ToggleablePanel({ title, subtitle, color, hasData = true, emptyMsg = 'N
       style={{
         height:26, padding:'0 11px', borderRadius:6, border:'none', cursor:'pointer',
         fontSize:12, fontWeight:600,
-        background: view === id ? color : '#f1f5f9',
-        color:      view === id ? '#fff' : '#64748b',
+        background: view === id ?'#E3ECFB':'transparent',
+        color:      view === id ?'#084BB3':'#55607A',
         transition:'all .15s',
       }}
     >{label}</button>
@@ -31,9 +27,9 @@ function ToggleablePanel({ title, subtitle, color, hasData = true, emptyMsg = 'N
 
   return (
     <div className="senda-card" style={{overflow:'hidden',display:'flex',flexDirection:'column'}}>
-      <div style={{padding:'14px 18px',borderBottom:'1px solid #f1f5f9',display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:8,flexWrap:'wrap'}}>
+      <div style={{padding:'10px 12px',borderBottom:'1px solid #f1f5f9',display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:8,flexWrap:'wrap'}}>
         <div style={{minWidth:0,flex:1}}>
-          <h4 style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>{title}</h4>
+          <h4 style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>{title}</h4>
           {subtitle && <p style={{fontSize:12,color:'#64748b',marginTop:2}}>{subtitle}</p>}
         </div>
         <div style={{display:'flex',gap:6,flexShrink:0,alignItems:'center'}}>
@@ -66,7 +62,7 @@ const InsightsChartBox = ({ children, height = 280 }) => (
 );
 
 // Standard axis-title style + helpers — keeps every chart self-explanatory.
-const AXIS_TITLE_STYLE = { fontSize:12, fill: '#475569', fontWeight: 700, textAnchor: 'middle' };
+const AXIS_TITLE_STYLE = { fontSize:12, fill: '#475569', fontWeight:600, textAnchor: 'middle' };
 
 const xAxisTitle = (text) => ({ value: text, position: 'insideBottom', offset: -6, style: AXIS_TITLE_STYLE });
 
@@ -91,7 +87,7 @@ function ExpandableTable({ headers, items, renderRow, renderDetail, maxHeight = 
           {items.map((item, i) => {
             const key = item.__key ?? i;
             const isOpen = openKey === key;
-            const baseBg = isOpen ? '#eff6ff' : (item.__highlight ? '#f8fafc' : undefined);
+            const baseBg = isOpen ? '#F3F7FD' : (item.__highlight ? '#f8fafc' : undefined);
             return (
               <React.Fragment key={key}>
                 <tr
@@ -100,13 +96,13 @@ function ExpandableTable({ headers, items, renderRow, renderDetail, maxHeight = 
                   title={isOpen ? 'Click to collapse' : 'Click to see details'}
                 >
                   {renderRow(item, i)}
-                  <td style={{textAlign:'center', color: isOpen ? accent : '#cbd5e1', fontSize:13, fontWeight:700, userSelect:'none'}}>
+                  <td style={{textAlign:'center', color: isOpen ? accent : '#cbd5e1', fontSize:13, fontWeight:600, userSelect:'none'}}>
                     {isOpen ? '▾' : '▸'}
                   </td>
                 </tr>
                 {isOpen && renderDetail && (
                   <tr key={`${key}-d`}>
-                    <td colSpan={headers.length + 1} style={{padding:'14px 18px', background:'#f8fafc', borderTop:`2px solid ${accent}`, borderBottom:'1px solid #e2e8f0'}}>
+                    <td colSpan={headers.length + 1} style={{padding:'10px 12px', background:'#f8fafc', borderTop:`2px solid ${accent}`, borderBottom:'1px solid #e2e8f0'}}>
                       {renderDetail(item, i)}
                     </td>
                   </tr>
@@ -115,7 +111,7 @@ function ExpandableTable({ headers, items, renderRow, renderDetail, maxHeight = 
             );
           })}
           {items.length === 0 && (
-            <tr><td colSpan={headers.length + 1} style={{padding:'30px 18px', textAlign:'center', color:'#64748b', fontSize:12}}>No data.</td></tr>
+            <tr><td colSpan={headers.length + 1} style={{padding:'24px 12px', textAlign:'center', color:'#64748b', fontSize:12}}>No data.</td></tr>
           )}
         </tbody>
       </table>
@@ -129,9 +125,9 @@ function DetailGrid({ fields }) {
     <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(170px, 1fr))', gap:12}}>
       {fields.map((f, i) => (
         <div key={f.label + i}>
-          <div style={{fontSize:12, fontWeight:700, color:'#64748b', marginBottom:3}}>{f.label}</div>
+          <div style={{fontSize:12, fontWeight:600, color:'#64748b', marginBottom:3}}>{f.label}</div>
           <div style={{fontSize:12, color:'#0f172a', fontWeight:600, lineHeight:1.4, wordBreak:'break-word'}}>
-            {f.value === null || f.value === undefined || f.value === '' ? <span style={{color:'#cbd5e1'}}>—</span> : f.value}
+            {f.value === null || f.value === undefined || f.value === '' ? <span style={{color:'#64748b'}}>—</span> : f.value}
           </div>
         </div>
       ))}
@@ -157,8 +153,8 @@ function userDetailFields(u) {
     { label:'Email',     value: u.email },
     { label:'Role',      value: u.role },
     { label:'Status',    value: u.status },
-    { label:'Joined',    value: u.joined_at ? new Date(u.joined_at).toLocaleString() : null },
-    { label:'Last Seen', value: u.last_seen_at ? new Date(u.last_seen_at).toLocaleString() : 'Never' },
+    { label:'Joined',    value: u.joined_at ? fmtDate(u.joined_at) : null },
+    { label:'Last Seen', value: u.last_seen_at ? fmtDate(u.last_seen_at) : 'Never' },
     { label:'SMS Sent',  value: (u.sms_sent ?? 0).toLocaleString() },
     { label:'Balance',   value: `${(u.balance ?? 0).toLocaleString()} TZS` },
   ];
@@ -291,8 +287,8 @@ function IdleBuyersTable({ rows, transactions = [] }) {
   return (
     <div>
       {/* Inline distribution chart — visible without toggling to Chart view */}
-      <div style={{padding:'10px 18px 0'}}>
-        <div style={{fontSize:12, fontWeight:700, color:'#64748b', marginBottom:4}}>
+      <div style={{padding:'8px 12px 0'}}>
+        <div style={{fontSize:12, fontWeight:600, color:'#64748b', marginBottom:4}}>
           Distribution by days since last login
         </div>
         <div style={{height:90}}>
@@ -314,8 +310,8 @@ function IdleBuyersTable({ rows, transactions = [] }) {
       </div>
 
       {/* Bucket chips — same data, mirrors the chart */}
-      <div style={{padding:'10px 18px 0', display:'flex', flexWrap:'wrap', gap:6, alignItems:'center'}}>
-        <span style={{fontSize:12, fontWeight:700, color:'#64748b', marginRight:4}}>Days since last login</span>
+      <div style={{padding:'8px 12px 0', display:'flex', flexWrap:'wrap', gap:6, alignItems:'center'}}>
+        <span style={{fontSize:12, fontWeight:600, color:'#64748b', marginRight:4}}>Days since last login</span>
         {IDLE_BUYER_BUCKETS.map(b => {
           const isActive = bucket === b.id;
           const count = bucketCounts[b.id] || 0;
@@ -323,17 +319,17 @@ function IdleBuyersTable({ rows, transactions = [] }) {
           return (
             <button key={b.id} onClick={() => setBucket(b.id)}
               style={{
-                height:26, padding:'0 10px', borderRadius:99, border:'none', cursor:'pointer',
+                height:26, padding:'0 10px', borderRadius:4, border:'none', cursor:'pointer',
                 fontSize:12, fontWeight:600,
-                background: isActive ? AMBER : '#f1f5f9',
-                color:      isActive ? '#fff' : '#475569',
+                background: isActive ?'#E3ECFB':'transparent',
+                color:      isActive ?'#084BB3':'#55607A',
               }}>
               {b.label}
               <span style={{
-                marginLeft:5, fontSize:12, fontWeight:700,
+                marginLeft:5, fontSize:12, fontWeight:600,
                 background: isActive ? 'rgba(255,255,255,.25)' : '#e2e8f0',
-                color:      isActive ? '#fff' : '#94a3b8',
-                padding:'1px 6px', borderRadius:99,
+                color:      isActive ?'#084BB3':'#55607A',
+                padding:'1px 6px', borderRadius:4,
               }}>{count}</span>
             </button>
           );
@@ -341,7 +337,7 @@ function IdleBuyersTable({ rows, transactions = [] }) {
       </div>
 
       {/* Toolbar */}
-      <div style={{padding:'10px 18px', borderBottom:'1px solid #f1f5f9', display:'flex',
+      <div style={{padding:'8px 12px', borderBottom:'1px solid #f1f5f9', display:'flex',
         justifyContent:'space-between', alignItems:'center', gap:8, flexWrap:'wrap'}}>
         <span style={{fontSize:12, color:'#475569', fontWeight:600}}>
           {filteredRows.length === 0
@@ -352,7 +348,7 @@ function IdleBuyersTable({ rows, transactions = [] }) {
           style={{display:'inline-flex', alignItems:'center', gap:6, padding:'7px 12px',
             background: filteredRows.length === 0 ? '#f1f5f9' : AMBER,
             color:      filteredRows.length === 0 ? '#94a3b8' : '#fff',
-            border:'none', borderRadius:7, fontSize:12, fontWeight:700,
+            border:'none', borderRadius:6, fontSize:12, fontWeight:600,
             cursor: filteredRows.length === 0 ? 'not-allowed' : 'pointer'}}>
           <Download size={13} strokeWidth={2.4}/>
           Download CSV ({filteredRows.length}{bucket !== 'all' ? ` · ${activeLabel}` : ''})
@@ -376,7 +372,7 @@ function IdleBuyersTable({ rows, transactions = [] }) {
               return (
                 <React.Fragment key={key}>
                   <tr onClick={() => setOpenKey(isOpen ? null : key)}
-                    style={{cursor:'pointer', background: isOpen ? '#fffbeb' : undefined, transition:'background .12s'}}
+                    style={{cursor:'pointer', background: isOpen ? '#FDF8EE' : undefined, transition:'background .12s'}}
                     title={isOpen ? 'Click to collapse' : 'Click for details'}>
                     <td>
                       <div style={{fontWeight:600,fontSize:12,color:'#0f172a',maxWidth:140,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{u.name || '—'}</div>
@@ -384,22 +380,22 @@ function IdleBuyersTable({ rows, transactions = [] }) {
                     </td>
                     <td style={{fontSize:12, color:'#475569', fontFamily:'ui-monospace, Menlo, monospace', whiteSpace:'nowrap'}}>{u.phone || '—'}</td>
                     <td style={{fontSize:12, color:'#64748b', whiteSpace:'nowrap'}}>
-                      {u.last_seen_at ? new Date(u.last_seen_at).toLocaleDateString() : 'Never'}
-                      {days != null && <div style={{fontSize:12,color:AMBER,fontWeight:700}}>{days} d ago</div>}
+                      {u.last_seen_at ? fmtDay(u.last_seen_at) : 'Never'}
+                      {days != null && <div style={{fontSize:12,color:AMBER,fontWeight:600}}>{days} d ago</div>}
                     </td>
-                    <td style={{fontSize:12,fontWeight:700,color:'#0f172a'}}>{st.count}</td>
-                    <td style={{fontSize:12,fontWeight:700,color:GREEN,whiteSpace:'nowrap'}}>{st.total.toLocaleString()} TZS</td>
-                    <td style={{textAlign:'center', fontWeight:700, color: isOpen ? AMBER : '#cbd5e1', userSelect:'none'}}>{isOpen ? '▾' : '▸'}</td>
+                    <td style={{fontSize:12,fontWeight:600,color:'#0f172a'}}>{st.count}</td>
+                    <td style={{fontSize:12,fontWeight:600,color:GREEN,whiteSpace:'nowrap'}}>{st.total.toLocaleString()} TZS</td>
+                    <td style={{textAlign:'center', fontWeight:600, color: isOpen ? AMBER : '#cbd5e1', userSelect:'none'}}>{isOpen ? '▾' : '▸'}</td>
                   </tr>
                   {isOpen && (
                     <tr>
-                      <td colSpan={6} style={{padding:'14px 18px', background:'#f8fafc', borderTop:`2px solid ${AMBER}`, borderBottom:'1px solid #e2e8f0'}}>
+                      <td colSpan={6} style={{padding:'10px 12px', background:'#f8fafc', borderTop:`2px solid ${AMBER}`, borderBottom:'1px solid #e2e8f0'}}>
                         <DetailGrid fields={[
                           ...userDetailFields(u),
-                          { label:'Days idle',        value: days === null ? 'Never seen' : <span style={{color:AMBER, fontWeight:700}}>{days} days</span> },
+                          { label:'Days idle',        value: days === null ? 'Never seen' : <span style={{color:AMBER, fontWeight:600}}>{days} days</span> },
                           { label:'Successful purchases', value: st.count },
-                          { label:'Total spent',      value: <span style={{color:GREEN, fontWeight:700}}>{st.total.toLocaleString()} TZS</span> },
-                          { label:'Last purchase',    value: st.lastDate ? new Date(st.lastDate).toLocaleString() : '—' },
+                          { label:'Total spent',      value: <span style={{color:GREEN, fontWeight:600}}>{st.total.toLocaleString()} TZS</span> },
+                          { label:'Last purchase',    value: fmtDate(st.lastDate) },
                           { label:'Purchase sources', value: st.sources.size ? [...st.sources].join(', ') : '—' },
                         ]}/>
                       </td>
@@ -409,7 +405,7 @@ function IdleBuyersTable({ rows, transactions = [] }) {
               );
             })}
             {paged.length === 0 && (
-              <tr><td colSpan={6} style={{padding:'30px 18px', textAlign:'center', color:'#64748b', fontSize:12}}>No data.</td></tr>
+              <tr><td colSpan={6} style={{padding:'24px 12px', textAlign:'center', color:'#64748b', fontSize:12}}>No data.</td></tr>
             )}
           </tbody>
         </table>
@@ -417,12 +413,12 @@ function IdleBuyersTable({ rows, transactions = [] }) {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div style={{padding:'10px 18px', display:'flex', justifyContent:'space-between', alignItems:'center', gap:6, borderTop:'1px solid #f1f5f9'}}>
+        <div style={{padding:'8px 12px', display:'flex', justifyContent:'space-between', alignItems:'center', gap:6, borderTop:'1px solid #f1f5f9'}}>
           <span style={{fontSize:12, color:'#64748b'}}>Page {safePage} / {totalPages}</span>
           <div style={{display:'flex', gap:4}}>
             {pageBtn('«',      () => setPage(1),                            safePage === 1)}
-            {pageBtn('← Prev', () => setPage(p => Math.max(1, p - 1)),      safePage === 1)}
-            {pageBtn('Next →', () => setPage(p => Math.min(totalPages, p+1)), safePage === totalPages)}
+            {pageBtn('Previous', () => setPage(p => Math.max(1, p - 1)),      safePage === 1)}
+            {pageBtn('Next', () => setPage(p => Math.min(totalPages, p+1)), safePage === totalPages)}
             {pageBtn('»',      () => setPage(totalPages),                   safePage === totalPages)}
           </div>
         </div>
@@ -516,8 +512,8 @@ function InactiveUsersTable({ rows }) {
   return (
     <div>
       {/* Bucket filter chips — match the chart's axis */}
-      <div style={{padding:'10px 18px 0', display:'flex', flexWrap:'wrap', gap:6, alignItems:'center'}}>
-        <span style={{fontSize:12, fontWeight:700, color:'#64748b', marginRight:4}}>Inactivity range</span>
+      <div style={{padding:'8px 12px 0', display:'flex', flexWrap:'wrap', gap:6, alignItems:'center'}}>
+        <span style={{fontSize:12, fontWeight:600, color:'#64748b', marginRight:4}}>Inactivity range</span>
         {INACTIVE_USER_BUCKETS.map(b => {
           const isActive = bucket === b.id;
           const count    = bucketCounts[b.id] || 0;
@@ -525,18 +521,18 @@ function InactiveUsersTable({ rows }) {
           return (
             <button key={b.id} onClick={() => setBucket(b.id)}
               style={{
-                height:26, padding:'0 10px', borderRadius:99, border:'none', cursor:'pointer',
+                height:26, padding:'0 10px', borderRadius:4, border:'none', cursor:'pointer',
                 fontSize:12, fontWeight:600,
-                background: isActive ? RED : '#f1f5f9',
-                color:      isActive ? '#fff' : '#475569',
+                background: isActive ?'#E3ECFB':'transparent',
+                color:      isActive ?'#084BB3':'#55607A',
                 transition:'background .12s, color .12s',
               }}>
               {b.label}
               <span style={{
-                marginLeft:5, fontSize:12, fontWeight:700,
+                marginLeft:5, fontSize:12, fontWeight:600,
                 background: isActive ? 'rgba(255,255,255,.25)' : '#e2e8f0',
-                color:      isActive ? '#fff' : '#94a3b8',
-                padding:'1px 6px', borderRadius:99,
+                color:      isActive ?'#084BB3':'#55607A',
+                padding:'1px 6px', borderRadius:4,
               }}>
                 {count}
               </span>
@@ -546,7 +542,7 @@ function InactiveUsersTable({ rows }) {
       </div>
 
       {/* Toolbar — counts + download */}
-      <div style={{padding:'10px 18px', borderBottom:'1px solid #f1f5f9', display:'flex',
+      <div style={{padding:'8px 12px', borderBottom:'1px solid #f1f5f9', display:'flex',
         justifyContent:'space-between', alignItems:'center', gap:8, flexWrap:'wrap'}}>
         <span style={{fontSize:12, color:'#475569', fontWeight:600}}>
           {filteredRows.length === 0
@@ -557,7 +553,7 @@ function InactiveUsersTable({ rows }) {
           style={{display:'inline-flex', alignItems:'center', gap:6, padding:'7px 12px',
             background: filteredRows.length === 0 ? '#f1f5f9' : RED,
             color:      filteredRows.length === 0 ? '#94a3b8' : '#fff',
-            border:'none', borderRadius:7, fontSize:12, fontWeight:700,
+            border:'none', borderRadius:6, fontSize:12, fontWeight:600,
             cursor: filteredRows.length === 0 ? 'not-allowed' : 'pointer'}}>
           <Download size={13} strokeWidth={2.4}/>
           Download CSV ({filteredRows.length}{bucket !== 'all' ? ` · ${activeBucketLabel}` : ''})
@@ -583,21 +579,21 @@ function InactiveUsersTable({ rows }) {
               return (
                 <React.Fragment key={key}>
                   <tr onClick={() => setOpenKey(isOpen ? null : key)}
-                    style={{cursor:'pointer', background: isOpen ? '#fef2f2' : undefined, transition:'background .12s'}}
+                    style={{cursor:'pointer', background: isOpen ? '#FDF5F4' : undefined, transition:'background .12s'}}
                     title={isOpen ? 'Click to collapse' : 'Click for details'}>
                     <td style={{fontWeight:600, fontSize:12, color:'#0f172a'}}>{u.name || '—'}</td>
                     <td style={{fontSize:12, color:'#64748b', maxWidth:160, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{u.email || '—'}</td>
                     <td style={{fontSize:12, color:'#475569', fontFamily:'ui-monospace, Menlo, monospace', whiteSpace:'nowrap'}}>{u.phone || '—'}</td>
-                    <td style={{fontSize:12, color:'#64748b', whiteSpace:'nowrap'}}>{u.last_seen_at ? new Date(u.last_seen_at).toLocaleDateString() : 'Never'}</td>
+                    <td style={{fontSize:12, color:'#64748b', whiteSpace:'nowrap'}}>{u.last_seen_at ? fmtDay(u.last_seen_at) : 'Never'}</td>
                     <td><Badge status={u.status}/></td>
-                    <td style={{textAlign:'center', fontWeight:700, color: isOpen ? RED : '#cbd5e1', userSelect:'none'}}>{isOpen ? '▾' : '▸'}</td>
+                    <td style={{textAlign:'center', fontWeight:600, color: isOpen ? RED : '#cbd5e1', userSelect:'none'}}>{isOpen ? '▾' : '▸'}</td>
                   </tr>
                   {isOpen && (
                     <tr>
-                      <td colSpan={6} style={{padding:'14px 18px', background:'#f8fafc', borderTop:`2px solid ${RED}`, borderBottom:'1px solid #e2e8f0'}}>
+                      <td colSpan={6} style={{padding:'10px 12px', background:'#f8fafc', borderTop:`2px solid ${RED}`, borderBottom:'1px solid #e2e8f0'}}>
                         <DetailGrid fields={[
                           ...userDetailFields(u),
-                          { label:'Reason inactive', value: <span style={{color:RED, fontWeight:700}}>{reason}</span> },
+                          { label:'Reason inactive', value: <span style={{color:RED, fontWeight:600}}>{reason}</span> },
                         ]}/>
                       </td>
                     </tr>
@@ -606,7 +602,7 @@ function InactiveUsersTable({ rows }) {
               );
             })}
             {paged.length === 0 && (
-              <tr><td colSpan={6} style={{padding:'30px 18px', textAlign:'center', color:'#64748b', fontSize:12}}>No data.</td></tr>
+              <tr><td colSpan={6} style={{padding:'24px 12px', textAlign:'center', color:'#64748b', fontSize:12}}>No data.</td></tr>
             )}
           </tbody>
         </table>
@@ -614,12 +610,12 @@ function InactiveUsersTable({ rows }) {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div style={{padding:'10px 18px', display:'flex', justifyContent:'space-between', alignItems:'center', gap:6, borderTop:'1px solid #f1f5f9'}}>
+        <div style={{padding:'8px 12px', display:'flex', justifyContent:'space-between', alignItems:'center', gap:6, borderTop:'1px solid #f1f5f9'}}>
           <span style={{fontSize:12, color:'#64748b'}}>Page {safePage} / {totalPages}</span>
           <div style={{display:'flex', gap:4}}>
             {pageBtn('«',      () => setPage(1),                              safePage === 1)}
-            {pageBtn('← Prev', () => setPage(p => Math.max(1, p - 1)),        safePage === 1)}
-            {pageBtn('Next →', () => setPage(p => Math.min(totalPages, p+1)), safePage === totalPages)}
+            {pageBtn('Previous', () => setPage(p => Math.max(1, p - 1)),        safePage === 1)}
+            {pageBtn('Next', () => setPage(p => Math.min(totalPages, p+1)), safePage === totalPages)}
             {pageBtn('»',      () => setPage(totalPages),                     safePage === totalPages)}
           </div>
         </div>
@@ -718,8 +714,8 @@ function ApprovedNoPaymentTable({ rows, users, partners = [] }) {
   return (
     <div>
       {/* Bucket filter chips — match the chart's day-range axis */}
-      <div style={{padding:'10px 18px 0', display:'flex', flexWrap:'wrap', gap:6, alignItems:'center'}}>
-        <span style={{fontSize:12, fontWeight:700, color:'#64748b', marginRight:4}}>Days since approval</span>
+      <div style={{padding:'8px 12px 0', display:'flex', flexWrap:'wrap', gap:6, alignItems:'center'}}>
+        <span style={{fontSize:12, fontWeight:600, color:'#64748b', marginRight:4}}>Days since approval</span>
         {APPROVED_AGE_BUCKETS.map(b => {
           const isActive = bucket === b.id;
           const count    = bucketCounts[b.id] || 0;
@@ -728,18 +724,18 @@ function ApprovedNoPaymentTable({ rows, users, partners = [] }) {
           return (
             <button key={b.id} onClick={()=>setBucket(b.id)}
               style={{
-                height:26, padding:'0 10px', borderRadius:99, border:'none', cursor:'pointer',
+                height:26, padding:'0 10px', borderRadius:4, border:'none', cursor:'pointer',
                 fontSize:12, fontWeight:600,
-                background: isActive ? '#0A5CDB' : '#f1f5f9',
-                color:      isActive ? '#fff'    : '#475569',
+                background: isActive ?'#E3ECFB':'transparent',
+                color:      isActive ?'#084BB3':'#55607A',
                 transition:'background .12s, color .12s',
               }}>
               {b.label}
               <span style={{
-                marginLeft:5, fontSize:12, fontWeight:700,
+                marginLeft:5, fontSize:12, fontWeight:600,
                 background: isActive ? 'rgba(255,255,255,.25)' : '#e2e8f0',
-                color:      isActive ? '#fff' : '#94a3b8',
-                padding:'1px 6px', borderRadius:99,
+                color:      isActive ?'#084BB3':'#55607A',
+                padding:'1px 6px', borderRadius:4,
               }}>
                 {count}
               </span>
@@ -749,7 +745,7 @@ function ApprovedNoPaymentTable({ rows, users, partners = [] }) {
       </div>
 
       {/* Toolbar — counts + download */}
-      <div style={{padding:'10px 18px', borderBottom:'1px solid #f1f5f9', display:'flex',
+      <div style={{padding:'8px 12px', borderBottom:'1px solid #f1f5f9', display:'flex',
         justifyContent:'space-between', alignItems:'center', gap:8, flexWrap:'wrap'}}>
         <span style={{fontSize:12, color:'#475569', fontWeight:600}}>
           {filteredRows.length === 0
@@ -760,7 +756,7 @@ function ApprovedNoPaymentTable({ rows, users, partners = [] }) {
           style={{display:'inline-flex', alignItems:'center', gap:6, padding:'7px 12px',
             background: filteredRows.length === 0 ? '#f1f5f9' : '#0A5CDB',
             color:      filteredRows.length === 0 ? '#94a3b8' : '#fff',
-            border:'none', borderRadius:7, fontSize:12, fontWeight:700,
+            border:'none', borderRadius:6, fontSize:12, fontWeight:600,
             cursor: filteredRows.length === 0 ? 'not-allowed' : 'pointer'}}>
           <Download size={13} strokeWidth={2.4}/>
           Download CSV ({filteredRows.length}{bucket !== 'all' ? ` · ${APPROVED_AGE_BUCKETS.find(b=>b.id===bucket)?.label || ''}` : ''})
@@ -785,42 +781,42 @@ function ApprovedNoPaymentTable({ rows, users, partners = [] }) {
                 <React.Fragment key={key}>
                   <tr
                     onClick={() => setOpenKey(isOpen ? null : key)}
-                    style={{cursor:'pointer', background: isOpen ? '#eff6ff' : undefined, transition:'background .12s'}}
+                    style={{cursor:'pointer', background: isOpen ? '#F3F7FD' : undefined, transition:'background .12s'}}
                     title={isOpen ? 'Click to collapse' : 'Click for details'}
                   >
-                    <td style={{fontWeight:700, fontSize:12, color:'#0f172a'}}>{s.name || s.sender_name || s.sender_id || '—'}</td>
+                    <td style={{fontWeight:600, fontSize:12, color:'#0f172a'}}>{s.name || s.sender_name || s.sender_id || '—'}</td>
                     <td style={{fontSize:12, color:'#64748b', maxWidth:160, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>
                       <div style={{display:'flex',alignItems:'center',gap:4}}>
                         <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{u?.name || s.user_email || s.user || s.owner || '—'}</span>
                         {u?._source === 'partner_customer' && (
                           <span title={`Partner customer of ${u._partner_name}`}
-                            style={{flexShrink:0,fontSize:12,fontWeight:700,padding:'1px 6px',borderRadius:99,background:'#fef3c7',color:'#92400e',letterSpacing:'.04em'}}>
+                            style={{flexShrink:0,fontSize:12,fontWeight:600,padding:'1px 6px',borderRadius:4,background:'#FCF3E3',color:'#92400e',letterSpacing:'.04em'}}>
                             P
                           </span>
                         )}
                         {u?._source === 'partner_unmatched' && (
                           <span title={`Owned via partner email ${u._partner_email} but no customer matched`}
-                            style={{flexShrink:0,fontSize:12,fontWeight:700,padding:'1px 6px',borderRadius:99,background:'#fef2f2',color:'#b91c1c',letterSpacing:'.04em'}}>
+                            style={{flexShrink:0,fontSize:12,fontWeight:600,padding:'1px 6px',borderRadius:4,background:'#FDF5F4',color:'#B3261E',letterSpacing:'.04em'}}>
                             P?
                           </span>
                         )}
                       </div>
                     </td>
                     <td style={{fontSize:12, color:'#475569', fontFamily:'ui-monospace, Menlo, monospace', whiteSpace:'nowrap'}}>{u?.phone || '—'}</td>
-                    <td style={{fontSize:12, color:'#64748b', whiteSpace:'nowrap'}}>{ts ? new Date(ts).toLocaleDateString() : '—'}</td>
-                    <td style={{textAlign:'center', fontWeight:700, color: isOpen ? '#0A5CDB' : '#cbd5e1', userSelect:'none'}}>{isOpen ? '▾' : '▸'}</td>
+                    <td style={{fontSize:12, color:'#64748b', whiteSpace:'nowrap'}}>{fmtDay(ts)}</td>
+                    <td style={{textAlign:'center', fontWeight:600, color: isOpen ? '#0A5CDB' : '#cbd5e1', userSelect:'none'}}>{isOpen ? '▾' : '▸'}</td>
                   </tr>
                   {isOpen && (
                     <tr>
-                      <td colSpan={5} style={{padding:'14px 18px', background:'#f8fafc', borderTop:'2px solid #0A5CDB', borderBottom:'1px solid #e2e8f0'}}>
-                        <div style={{fontSize:12, fontWeight:700, color:'#0A5CDB', marginBottom:6}}>Sender</div>
+                      <td colSpan={5} style={{padding:'10px 12px', background:'#f8fafc', borderTop:'2px solid #0A5CDB', borderBottom:'1px solid #e2e8f0'}}>
+                        <div style={{fontSize:12, fontWeight:600, color:'#0A5CDB', marginBottom:6}}>Sender</div>
                         <DetailGrid fields={[
                           { label:'Sender Name', value: s.name || s.sender_name || s.sender_id },
                           { label:'Sender ID',   value: s.id || s.sender_id },
                           { label:'Status',      value: <Badge status={s.status || 'approved'}/> },
-                          { label:'Approved on', value: ts ? new Date(ts).toLocaleString() : '—' },
+                          { label:'Approved on', value: fmtDate(ts) },
                         ]}/>
-                        <div style={{fontSize:12, fontWeight:700, color:'#0A5CDB', marginTop:14, marginBottom:6}}>
+                        <div style={{fontSize:12, fontWeight:600, color:'#0A5CDB', marginTop:14, marginBottom:6}}>
                           {u?._source === 'partner_customer' ? `Owner · resolved via partner ${u._partner_name}` : `Owner ${u ? '' : '(not in loaded sample)'}`}
                         </div>
                         {u && u._source !== 'partner_customer' ? (
@@ -847,7 +843,7 @@ function ApprovedNoPaymentTable({ rows, users, partners = [] }) {
               );
             })}
             {paged.length === 0 && (
-              <tr><td colSpan={5} style={{padding:'30px 18px', textAlign:'center', color:'#64748b', fontSize:12}}>No data.</td></tr>
+              <tr><td colSpan={5} style={{padding:'24px 12px', textAlign:'center', color:'#64748b', fontSize:12}}>No data.</td></tr>
             )}
           </tbody>
         </table>
@@ -855,12 +851,12 @@ function ApprovedNoPaymentTable({ rows, users, partners = [] }) {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div style={{padding:'10px 18px', display:'flex', justifyContent:'space-between', alignItems:'center', gap:6, borderTop:'1px solid #f1f5f9'}}>
+        <div style={{padding:'8px 12px', display:'flex', justifyContent:'space-between', alignItems:'center', gap:6, borderTop:'1px solid #f1f5f9'}}>
           <span style={{fontSize:12, color:'#64748b'}}>Page {safePage} / {totalPages}</span>
           <div style={{display:'flex', gap:4}}>
             {pageBtn('«',      () => setPage(1),                        safePage === 1)}
-            {pageBtn('← Prev', () => setPage(p => Math.max(1, p-1)),    safePage === 1)}
-            {pageBtn('Next →', () => setPage(p => Math.min(totalPages, p+1)), safePage === totalPages)}
+            {pageBtn('Previous', () => setPage(p => Math.max(1, p-1)),    safePage === 1)}
+            {pageBtn('Next', () => setPage(p => Math.min(totalPages, p+1)), safePage === totalPages)}
             {pageBtn('»',      () => setPage(totalPages),               safePage === totalPages)}
           </div>
         </div>
@@ -874,14 +870,14 @@ function ApprovedNoPaymentTable({ rows, users, partners = [] }) {
 // "All years" to keep the lifetime-spanning view.
 function RegYearChips({ years = [], value, onChange }) {
   return (
-    <div style={{padding:'10px 18px 0', display:'flex', flexWrap:'wrap', gap:6, alignItems:'center'}}>
-      <span style={{fontSize:12, fontWeight:700, color:'#64748b', marginRight:4}}>Year</span>
+    <div style={{padding:'8px 12px 0', display:'flex', flexWrap:'wrap', gap:6, alignItems:'center'}}>
+      <span style={{fontSize:12, fontWeight:600, color:'#64748b', marginRight:4}}>Year</span>
       <button onClick={() => onChange(null)}
         style={{
-          height:26, padding:'0 12px', borderRadius:99, border:'none', cursor:'pointer',
+          height:26, padding:'0 12px', borderRadius:4, border:'none', cursor:'pointer',
           fontSize:12, fontWeight:600,
-          background: value == null ? '#0A5CDB' : '#f1f5f9',
-          color:      value == null ? '#fff'    : '#475569',
+          background: value == null ?'#E3ECFB':'transparent',
+          color:      value == null ?'#084BB3':'#55607A',
         }}>
         All years
       </button>
@@ -890,10 +886,10 @@ function RegYearChips({ years = [], value, onChange }) {
         return (
           <button key={yr} onClick={() => onChange(yr)}
             style={{
-              height:26, padding:'0 12px', borderRadius:99, border:'none', cursor:'pointer',
+              height:26, padding:'0 12px', borderRadius:4, border:'none', cursor:'pointer',
               fontSize:12, fontWeight:600,
-              background: isActive ? '#0A5CDB' : '#f1f5f9',
-              color:      isActive ? '#fff'    : '#475569',
+              background: isActive ?'#E3ECFB':'transparent',
+              color:      isActive ?'#084BB3':'#55607A',
             }}>
             {yr}
           </button>
@@ -1328,11 +1324,11 @@ export function InsightsTab() {
   if (loading) return <LoadingState label="Loading insights…"/>;
 
   const KPI = ({ Icon, label, value, sub, color }) => (
-    <div className="senda-card" style={{padding:'14px 16px',minHeight:88}}>
+    <div className="senda-card" style={{padding:'10px 12px',minHeight:88}}>
       <div style={{display:'flex',gap:10,alignItems:'flex-start'}}>
         <div style={{minWidth:0,flex:1}}>
-          <div style={{fontSize:12,fontWeight:700,color:'#64748b',lineHeight:1.2,marginBottom:4}}>{label}</div>
-          <div style={{fontSize:20,fontWeight:700,color:'#0f172a',lineHeight:1,letterSpacing:'-.5px'}}>{value}</div>
+          <div style={{fontSize:12,fontWeight:600,color:'#64748b',lineHeight:1.2,marginBottom:4}}>{label}</div>
+          <div style={{fontSize:16,fontWeight:600,color:'#0f172a',lineHeight:1,letterSpacing:'-.5px'}}>{value}</div>
           {sub && <div style={{fontSize:12,color:'#64748b',marginTop:4,lineHeight:1.3}}>{sub}</div>}
         </div>
       </div>
@@ -1340,25 +1336,19 @@ export function InsightsTab() {
   );
 
   return (
-    <div className="senda-fade-in">
+    <div>
       {error && (
-        <div style={{padding:'10px 14px',marginBottom:14,background:'#fef3c7',border:`1px solid ${AMBER}`,borderRadius:8,fontSize:12,color:'#78350f'}}>
+        <div style={{padding:'7px 12px',marginBottom:14,background:'#FCF3E3',border:`1px solid ${AMBER}`,borderRadius:6,fontSize:12,color:'#78350f'}}>
           {error}
         </div>
       )}
 
       <div style={{marginBottom:14, display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, flexWrap:'wrap'}}>
-        <div>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>Operational Insights</h3>
-          <p style={{fontSize:12,color:'#64748b',marginTop:2}}>
-            One round-trip from <code style={{fontSize:12,color:'#475569'}}>/analytics/summary</code>.
-            {generatedAt && <> · Generated {new Date(generatedAt).toLocaleTimeString()}</>}
-          </p>
-        </div>
+        <span className="sa-note">{generatedAt && `Figures of ${fmtDate(generatedAt)}`}</span>
         <div style={{display:'flex', alignItems:'center', gap:10, flexWrap:'wrap'}}>
           {/* Audience scope — strips partner-owner emails from every client-side metric. */}
           <div style={{display:'flex', alignItems:'center', gap:6, flexWrap:'wrap'}}>
-            <span style={{fontSize:12, fontWeight:700, color:'#64748b'}}>Audience</span>
+            <span style={{fontSize:12, fontWeight:600, color:'#64748b'}}>Audience</span>
             {[
               { id:true,  label:'Our users only' },
               { id:false, label:'All (incl. partners)' },
@@ -1368,10 +1358,10 @@ export function InsightsTab() {
                 <button key={String(opt.id)} onClick={() => setExcludePartners(opt.id)}
                   title={opt.id ? `Excludes ${partnerEmails.size} partner-owner email${partnerEmails.size!==1?'s':''}` : 'Includes partner-network end-customers'}
                   style={{
-                    height:28, padding:'0 11px', borderRadius:7, border:'none', cursor:'pointer',
+                    height:28, padding:'0 11px', borderRadius:6, border:'none', cursor:'pointer',
                     fontSize:12, fontWeight:600,
-                    background: isActive ? '#0A5CDB' : '#f1f5f9',
-                    color:      isActive ? '#fff'    : '#64748b',
+                    background: isActive ?'#E3ECFB':'transparent',
+                    color:      isActive ?'#084BB3':'#55607A',
                     transition:'background .12s',
                   }}>{opt.label}</button>
               );
@@ -1379,7 +1369,7 @@ export function InsightsTab() {
           </div>
           {/* Period selector — drives period-scoped stats (sms_sent, failed, revenue_tzs, etc.) */}
           <div style={{display:'flex', alignItems:'center', gap:6, flexWrap:'wrap'}}>
-            <span style={{fontSize:12, fontWeight:700, color:'#64748b'}}>Period</span>
+            <span style={{fontSize:12, fontWeight:600, color:'#64748b'}}>Period</span>
             {[
               { id:'today',         label:'Today' },
               { id:'current_month', label:'This Month' },
@@ -1388,10 +1378,10 @@ export function InsightsTab() {
             ].map(p => (
               <button key={p.id} onClick={() => setPeriod(p.id)}
                 style={{
-                  height:28, padding:'0 11px', borderRadius:7, border:'none', cursor:'pointer',
+                  height:28, padding:'0 11px', borderRadius:6, border:'none', cursor:'pointer',
                   fontSize:12, fontWeight:600,
-                  background: period === p.id ? BRAND : '#f1f5f9',
-                  color:      period === p.id ? '#fff' : '#64748b',
+                  background: period === p.id ?'#E3ECFB':'transparent',
+                  color:      period === p.id ?'#084BB3':'#55607A',
                   transition:'background .12s',
                 }}>{p.label}</button>
             ))}
@@ -1400,26 +1390,21 @@ export function InsightsTab() {
       </div>
 
       {/* ── At-a-glance KPI strip — sourced from stats.<key>.value/.label ── */}
-      <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'}}>User Metrics</div>
-      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:16}}>
+      <div className="senda-stat-grid">
         <KPI Icon={UserCheck}     color={BRAND}     label="Registrations · Today"  value={statLabel('registrations_today') || regToday.toLocaleString()} sub={`${regWeek} this week · ${regMonth} this month`}/>
         <KPI Icon={DollarSign}    color={GREEN}     label="Paying vs Non-Paying"   value={`${paidCount} / ${unpaidCount}`} sub={`${conversionPct}% have paid`}/>
         <KPI Icon={MoonStar}      color={AMBER}     label="Buyers inactive > 7d"   value={(statLabel('purchasers_inactive_7d') || idleBuyersCount).toLocaleString()} sub="Paying users, no recent login"/>
         <KPI Icon={UserX}         color={RED}       label="Inactive Users"         value={statLabel('inactive_users') || inactiveUsersCount.toLocaleString()} sub={`${inactivePct}% · last seen > 30d`}/>
-      </div>
-      <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'}}>Message Metrics</div>
-      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:16}}>
+      
         <KPI Icon={MessageSquare} color={VIOLET}    label="Total Messages Sent"    value={statLabel('sms_sent') || compactNumber(smsSent)} sub={`${compactNumber(smsAllTime)} all time`}/>
         <KPI Icon={AlertTriangle} color={ORANGE}    label="Failed Messages"        value={statLabel('failed_messages') || failed.toLocaleString()} sub={`${failPct}% fail rate · ${failedAll} all time`}/>
-      </div>
-      <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'}}>Revenue & Senders</div>
-      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?160:200}px,1fr))`,gap:12,marginBottom:18}}>
-        <KPI Icon={Wallet}        color={CYAN}      label="Revenue · All Time"     value={statLabel('total_revenue_all_time') || `${compactNumber(totalRevenue)} TZS`} sub={`${compactNumber(periodRevenue)} TZS this period`}/>
+      
+        <KPI Icon={Wallet}        color={CYAN}      label="Revenue · All Time"     value={statLabel('total_revenue_all_time') || `TZS ${compactNumber(totalRevenue)}`} sub={`TZS ${compactNumber(periodRevenue)} this period`}/>
         <KPI Icon={Tag}           color={'#0A5CDB'} label="Approved · No Credits"  value={(statLabel('approved_unpaid_sender_ids') || approvedNoPayment.length).toLocaleString()} sub="Approved sender, owner never bought credits"/>
       </div>
 
       {/* ── 8 toggleable panels (chart ⇄ table) ─────────────────────────── */}
-      <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:14}}>
+      <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:12}}>
 
         {/* 1 — Registrations */}
         <ToggleablePanel
@@ -1556,7 +1541,7 @@ export function InsightsTab() {
                             padding:'4px 9px',borderRadius:6,border:'none',
                             background: matchedCount === 0 ? '#f1f5f9' : BRAND,
                             color:      matchedCount === 0 ? '#94a3b8' : '#fff',
-                            fontSize:12,fontWeight:700,
+                            fontSize:12,fontWeight:600,
                             cursor: matchedCount === 0 ? 'not-allowed' : 'pointer',
                           }}>
                           <Download size={11} strokeWidth={2.4}/>
@@ -1582,7 +1567,7 @@ export function InsightsTab() {
                               <td style={{fontWeight:600,fontSize:12,color:'#0f172a'}}>{u.name || '—'}</td>
                               <td style={{fontSize:12,color:'#64748b',maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{u.email || '—'}</td>
                               <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{u.phone || '—'}</td>
-                              <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{u.joined_at ? new Date(u.joined_at).toLocaleDateString() : '—'}</td>
+                              <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDay(u.joined_at)}</td>
                               <td style={{fontSize:12,fontWeight:600,color:'#0f172a'}}>{(u.sms_sent ?? 0).toLocaleString()}</td>
                             </tr>
                           ))}
@@ -1770,7 +1755,7 @@ export function InsightsTab() {
             return (
               <>
                 {/* Top toolbar — download every unpaid user (current snapshot) */}
-                <div style={{padding:'10px 18px', borderBottom:'1px solid #f1f5f9', display:'flex',
+                <div style={{padding:'8px 12px', borderBottom:'1px solid #f1f5f9', display:'flex',
                   justifyContent:'space-between', alignItems:'center', gap:8, flexWrap:'wrap'}}>
                   <span style={{fontSize:12, color:'#475569', fontWeight:600}}>
                     {allUnpaid.length === 0
@@ -1781,7 +1766,7 @@ export function InsightsTab() {
                     style={{display:'inline-flex', alignItems:'center', gap:6, padding:'7px 12px',
                       background: allUnpaid.length === 0 ? '#f1f5f9' : GREEN,
                       color:      allUnpaid.length === 0 ? '#94a3b8' : '#fff',
-                      border:'none', borderRadius:7, fontSize:12, fontWeight:700,
+                      border:'none', borderRadius:6, fontSize:12, fontWeight:600,
                       cursor: allUnpaid.length === 0 ? 'not-allowed' : 'pointer'}}>
                     <Download size={13} strokeWidth={2.4}/>
                     Download Unpaid CSV ({allUnpaid.length})
@@ -1855,7 +1840,7 @@ export function InsightsTab() {
 
                   const Col = ({ title, rows, color, empty, isPaid }) => (
                     <div>
-                      <div style={{fontSize:12, fontWeight:700, color, marginBottom:6}}>{title}</div>
+                      <div style={{fontSize:12, fontWeight:600, color, marginBottom:6}}>{title}</div>
                       {rows.length === 0 ? (
                         <div style={{fontSize:12, color:'#64748b'}}>{empty}</div>
                       ) : (
@@ -1875,13 +1860,13 @@ export function InsightsTab() {
                                   <td style={{fontSize:12,whiteSpace:'nowrap'}}>
                                     {isPaid ? (
                                       <>
-                                        <span style={{fontWeight:700,color:GREEN}}>{stats.totalSpent.toLocaleString()} TZS</span>
+                                        <span style={{fontWeight:600,color:GREEN}}>{stats.totalSpent.toLocaleString()} TZS</span>
                                         <span style={{color:'#64748b',marginLeft:4}}>· {stats.successCount} purchase{stats.successCount !== 1 ? 's' : ''}</span>
                                         {stats.lastDate && <span style={{color:'#64748b',marginLeft:4}}>· last {fmtRelativeDays(stats.lastDate)}</span>}
                                       </>
                                     ) : stats.failCount > 0 ? (
                                       <>
-                                        <span style={{fontWeight:700,color:RED}}>{stats.failCount} failed</span>
+                                        <span style={{fontWeight:600,color:RED}}>{stats.failCount} failed</span>
                                         <span style={{color:'#64748b',marginLeft:4}}>· joined {fmtRelativeDays(u.joined_at)}</span>
                                       </>
                                     ) : (
@@ -1911,13 +1896,13 @@ export function InsightsTab() {
                           style={{display:'inline-flex',alignItems:'center',gap:5,padding:'4px 10px',
                             background: unpaidUsersAll.length === 0 ? '#f1f5f9' : '#cbd5e1',
                             color:      unpaidUsersAll.length === 0 ? '#94a3b8' : '#475569',
-                            border:'none', borderRadius:6, fontSize:12, fontWeight:700,
+                            border:'none', borderRadius:6, fontSize:12, fontWeight:600,
                             cursor: unpaidUsersAll.length === 0 ? 'not-allowed' : 'pointer'}}>
                           <Download size={11} strokeWidth={2.4}/>
                           CSV ({unpaidUsersAll.length})
                         </button>
                       </div>
-                      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+                      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
                         <Col isPaid title={`Paid (${item.paid})`}        rows={paidUsers}   color={GREEN}     empty="No paying users this month."/>
                         <Col        title={`Unpaid (${item.unpaid})`}     rows={unpaidUsers} color={'#94a3b8'} empty="No unpaid registrations this month."/>
                       </div>
@@ -2104,7 +2089,7 @@ export function InsightsTab() {
                 items={items}
                 renderRow={(d) => (
                   <>
-                    <td style={{fontWeight:700,fontSize:12,color:d.color}}>{d.status}</td>
+                    <td style={{fontWeight:600,fontSize:12,color:d.color}}>{d.status}</td>
                     <td style={{fontSize:12,fontWeight:600,color:'#0f172a'}}>{d.count.toLocaleString()}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{totalDel ? ((d.count/totalDel)*100).toFixed(1) : '0.0'}%</td>
                   </>
@@ -2113,7 +2098,7 @@ export function InsightsTab() {
                   const info = STATUS_INFO[d.status] || {};
                   return (
                     <DetailGrid fields={[
-                      { label:'Status',         value: <span style={{color:d.color, fontWeight:700}}>{d.status}</span> },
+                      { label:'Status',         value: <span style={{color:d.color, fontWeight:600}}>{d.status}</span> },
                       { label:'Count',          value: d.count.toLocaleString() },
                       { label:'Share of total', value: `${totalDel ? ((d.count/totalDel)*100).toFixed(2) : '0.00'}%` },
                       { label:'Period',         value: 'Current month' },
@@ -2130,7 +2115,7 @@ export function InsightsTab() {
         {/* 7 — Revenue */}
         <ToggleablePanel
           title="Revenue · Total + Monthly"
-          subtitle={`${compactNumber(totalRevenue)} TZS all time · ${compactNumber(thisMonthRev)} TZS latest month`}
+          subtitle={`TZS ${compactNumber(totalRevenue)} all time · TZS ${compactNumber(thisMonthRev)} latest month`}
           color={CYAN}
           hasData={revenueSeries.some(r => (r.revenue||r.value||0) > 0) || totalRevenue > 0}
           emptyMsg="No revenue recorded yet this year."
@@ -2222,7 +2207,7 @@ export function InsightsTab() {
                               const u = (idKey && userByKey.get(idKey)) || (emailKey && userByKey.get(emailKey));
                               return (
                               <tr key={t.id || j}>
-                                <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{new Date(t.created_at).toLocaleDateString()}</td>
+                                <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDay(t.created_at)}</td>
                                 <td style={{fontSize:12,fontWeight:600,color:'#0f172a',maxWidth:140,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{u?.name || t.user_email || t.user_id || '—'}</td>
                                 <td style={{fontSize:12,color:'#64748b',maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{u?.email || t.user_email || '—'}</td>
                                 <td style={{fontSize:12,fontWeight:600,color:GREEN}}>{Number(t.amount || t.total || t.total_price || 0).toLocaleString()}</td>

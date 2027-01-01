@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AppContext, PagerFooter, useAdminPageSize, voiceAdminFetch } from '../core';
+import { AppContext, fmtDate, PageHead, PagerFooter, StatTiles, useAdminPageSize, voiceAdminFetch } from '../core';
 
 export function VoiceCallLogsTab() {
   const { onLogout } = React.useContext(AppContext);
@@ -55,14 +55,14 @@ export function VoiceCallLogsTab() {
     });
   };
 
-  const fmt = (t) => t ? new Date(t).toLocaleString() : '—';
+  const fmt = (t) => fmtDate(t);
   const dur = (sec) => { sec = sec || 0; return sec >= 60 ? `${Math.floor(sec / 60)}m ${sec % 60}s` : `${sec}s`; };
   const OUTCOME_TEXT = { answered:'Answered', missed:'Missed', voicemail:'Voicemail', abandoned:'Abandoned in queue', rejected:'Rejected', failed:'Failed' };
   const FOLLOWUP_TEXT = { new:'New request', assigned:'Assigned', called_back:'Callback attempted', scheduled:'Callback scheduled', contacted:'Customer reached', unreachable:'Retry limit reached', resolved:'Resolved', unresolved:'Cancelled' };
   const DETAIL_TEXT = { answered_by_human:'Answered by an agent', answered_by_ai:'Handled by the AI assistant', voicemail_left:'Left a voice message', callback_requested:'Asked to be called back', left_while_waiting:'Hung up while waiting in the queue', queue_timeout:'Waited too long in the queue', queue_full:'Queue was full', no_agent_answered:'Agents were rung and nobody answered', rejected_by_agents:'Every agent declined', failed:'The call failed' };
   const STATUS_TEXT = { ringing:'Ringing', in_progress:'In progress', completed:'Completed', failed:'Failed', simulated:'Test' };
   const outcomeText = (r) => OUTCOME_TEXT[r.outcome] || STATUS_TEXT[r.status] || r.status;
-  const OUTCOME = { answered:'#15803d', missed:'#b91c1c', voicemail:'#b45309', abandoned:'#b91c1c', rejected:'#64748b', failed:'#b91c1c' };
+  const OUTCOME = { answered:'#14743B', missed:'#B3261E', voicemail:'#92500A', abandoned:'#B3261E', rejected:'#64748b', failed:'#B3261E' };
   const th = {padding:'9px 12px',fontSize:12,fontWeight:600,color:'#64748b',textAlign:'left',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
   const td = {padding:'9px 12px',verticalAlign:'top',fontSize:12.5,color:'#334155'};
   const sel = {height:34,fontSize:12.5,minWidth:120,width:'auto'};
@@ -77,9 +77,9 @@ export function VoiceCallLogsTab() {
 
   const renderDetail = (d) => {
     if (d === 'loading') return <div style={{color:'#64748b'}}>Loading…</div>;
-    if (d?.error) return <div style={{color:'#b91c1c'}}>{d.error}</div>;
-    const box = {border:'1px solid #e2e8f0',borderRadius:8,padding:'8px 10px',background:'#fff'};
-    const h = {fontSize:12,fontWeight:700,color:'#64748b',margin:'0 0 4px'};
+    if (d?.error) return <div style={{color:'#B3261E'}}>{d.error}</div>;
+    const box = {border:'1px solid #e2e8f0',borderRadius:6,padding:'8px 10px',background:'#fff'};
+    const h = {fontSize:12,fontWeight:600,color:'#64748b',margin:'0 0 4px'};
     return (
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:10}}>
         <div style={box}>
@@ -88,7 +88,7 @@ export function VoiceCallLogsTab() {
           <div>Answered: {fmt(d.answered_at)} · Ended: {fmt(d.ended_at)}</div>
           <div>Ring {d.ring_seconds ?? '—'}s · Talk {d.connected_seconds ?? '—'}s</div>
           {d.ivr_flow && <div>IVR flow: <b>{d.ivr_flow}</b></div>}
-          {d.deleted && <div style={{color:'#b91c1c',fontWeight:700}}>Deleted by {d.deleted_by} · {fmt(d.deleted_at)}</div>}
+          {d.deleted && <div style={{color:'#B3261E',fontWeight:600}}>Deleted by {d.deleted_by} · {fmt(d.deleted_at)}</div>}
         </div>
         <div style={box}>
           <p style={h}>IVR steps ({d.ivr_steps.length})</p>
@@ -122,23 +122,17 @@ export function VoiceCallLogsTab() {
   };
 
   return (
-    <div style={{padding:'22px 24px',maxWidth:1500,margin:'0 auto'}}>
-      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:14,flexWrap:'wrap',gap:10}}>
-        <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>Call logs</h2>
-          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0'}}>
-            Every organization's calls, read-only. Click a row to inspect the IVR path, queue events, agents, notes and AI summary.
-          </p>
-        </div>
-        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={csv} disabled={!data.results.length}>Export CSV</button>
-      </div>
+    <div>
+      <PageHead>
+          <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={csv} disabled={!data.results.length}>Export CSV</button>
+      </PageHead>
 
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'flex-start',marginBottom:12}}>
         <select className="senda-input" value={orgId} onChange={e => setOrgId(e.target.value)} style={{...sel,minWidth:230,fontWeight:orgId ? 700 : 400}} aria-label="Organization">
           <option value="">All organizations</option>
           {orgs.map(o => <option key={o.id} value={o.id}>{o.name} ({o.calls})</option>)}
         </select>
-        <input className="senda-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Number, organization or agent" style={{height:36,fontSize:13,flex:1,minWidth:200}}/>
+        <input className="senda-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Number, organization or agent" style={{height:32,fontSize:13,flex:1,minWidth:200}}/>
         <select className="senda-input" value={direction} onChange={e => setDirection(e.target.value)} style={sel} aria-label="Direction">
           <option value="">Incoming + outgoing</option><option value="inbound">Incoming</option><option value="outbound">Outgoing</option>
         </select>
@@ -156,18 +150,12 @@ export function VoiceCallLogsTab() {
       </div>
 
       {summary && (
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:8,marginBottom:14}}>
-          {[['Calls', summary.total, '#0f172a'], ['Answered', summary.answered, '#15803d'], ['Missed', summary.missed, '#b91c1c'], ['Abandoned', summary.abandoned, '#b91c1c'], ['Voicemail', summary.voicemail, '#b45309'], ['Deleted', summary.deleted, '#64748b']].map(([label, n, color]) => (
-            <div key={label} style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:8,padding:'9px 13px'}}>
-              <div style={{fontSize:17,fontWeight:700,color}}>{Number(n).toLocaleString()}</div>
-              <div style={{fontSize:12,color:'#64748b',fontWeight:500,marginTop:1}}>{label}</div>
-            </div>
-          ))}
-        </div>
+        <StatTiles items={[['Calls', summary.total], ['Answered', summary.answered], ['Missed', summary.missed], ['Abandoned', summary.abandoned], ['Voicemail', summary.voicemail], ['Deleted', summary.deleted]]
+          .map(([label, n]) => ({ label, value: Number(n || 0).toLocaleString() }))}/>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,overflow:'hidden'}}>
-        {error && <div style={{padding:16,color:'#b91c1c',fontSize:13}}>{error}</div>}
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden'}}>
+        {error && <div style={{padding:12,color:'#B3261E',fontSize:13}}>{error}</div>}
         <div style={{overflowX:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
             <thead><tr>
@@ -180,10 +168,10 @@ export function VoiceCallLogsTab() {
                 <React.Fragment key={r.id}>
                   <tr onClick={() => toggle(r)} style={{cursor:'pointer',borderTop:'1px solid #f1f5f9',background:openId === r.id ? '#f8fafc' : 'transparent'}}>
                     <td style={td}>{fmt(r.started_at)}</td>
-                    <td style={td}><b>{r.tenant}</b>{r.deleted && <span style={{marginLeft:6,fontSize:12,fontWeight:700,color:'#b91c1c',border:'1px solid #fecaca',borderRadius:6,padding:'1px 6px'}}>Deleted</span>}</td>
+                    <td style={td}><b>{r.tenant}</b>{r.deleted && <span style={{marginLeft:6,fontSize:12,fontWeight:600,color:'#B3261E',border:'1px solid #fecaca',borderRadius:6,padding:'1px 6px'}}>Deleted</span>}</td>
                     <td style={td}>{r.direction === 'inbound' ? 'Incoming' : 'Outgoing'}</td>
                     <td style={td}>{r.from_number || '—'} → {r.to_number || '—'}</td>
-                    <td style={{...td,fontWeight:700,color:OUTCOME[r.outcome] || '#64748b'}}>{outcomeText(r)}{r.outcome_detail && DETAIL_TEXT[r.outcome_detail] ? <div style={{fontWeight:500,fontSize:12,color:'#64748b'}}>{DETAIL_TEXT[r.outcome_detail]}</div> : null}{r.followup_status ? <div style={{fontWeight:500,fontSize:12,color:'#64748b'}}>Follow-up: {FOLLOWUP_TEXT[r.followup_status] || r.followup_status}</div> : null}</td>
+                    <td style={{...td,fontWeight:600,color:OUTCOME[r.outcome] || '#64748b'}}>{outcomeText(r)}{r.outcome_detail && DETAIL_TEXT[r.outcome_detail] ? <div style={{fontWeight:500,fontSize:12,color:'#64748b'}}>{DETAIL_TEXT[r.outcome_detail]}</div> : null}{r.followup_status ? <div style={{fontWeight:500,fontSize:12,color:'#64748b'}}>Follow-up: {FOLLOWUP_TEXT[r.followup_status] || r.followup_status}</div> : null}</td>
                     <td style={td}>{r.agent_name || '—'}{r.team ? <span style={{color:'#64748b'}}> · {r.team}</span> : null}</td>
                     <td style={td}>{dur(r.duration_seconds)}</td>
                   </tr>

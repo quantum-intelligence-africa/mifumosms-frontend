@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, FileText, Mail, Send, Trash2 } from 'lucide-react';
-import { AMBER, AppContext, BRAND, RED, SectionHeader, adminFetch } from '../core';
+import { fmtDate, adminFetch, AMBER, AppContext, BRAND, RED } from '../core';
 
 // ─── Email Reports ──────────────────────────────────────────────────────────
 // Who gets the daily admin emails (KYC uploads, sender-ID follow-up, signups &
@@ -86,16 +86,15 @@ export function EmailReportsTab() {
     { id: 'reports',    label: 'Daily Reports', Icon: FileText },
     { id: 'issues',     label: 'Issues', Icon: AlertTriangle },
   ];
-  const label = { fontSize:12, fontWeight: 700, color: '#475569', display: 'block', marginBottom: 6 };
+  const label = { fontSize:12, fontWeight:600, color: '#475569', display: 'block', marginBottom: 6 };
   const activeRecipients = data.recipients.filter(r => r.is_active);
 
   return (
-    <div className="senda-fade-in">
-      <SectionHeader title="Email Reports" subtitle="Who gets the daily admin reports and issue assignments."/>
+    <div>
       <div style={{display:'flex',gap:4,marginBottom:16,flexWrap:'wrap'}}>
         {tabs.map(t => (
           <button key={t.id} className="senda-btn senda-btn-sm" onClick={() => setSub(t.id)}
-            style={{background:sub===t.id?BRAND:'#f1f5f9',color:sub===t.id?'#fff':'#64748b',border:'none',display:'flex',alignItems:'center',gap:6}}>
+            style={{background:sub===t.id?'#E3ECFB':'transparent',color:sub===t.id?'#084BB3':'#55607A',border:'none',display:'flex',alignItems:'center',gap:6}}>
             <t.Icon size={13}/> {t.label}
           </button>
         ))}
@@ -105,8 +104,8 @@ export function EmailReportsTab() {
         : error ? <p style={{fontSize:13,color:RED}}>{error}</p>
         : <>
         {sub === 'recipients' && (
-          <div className="senda-card" style={{padding:24}}>
-            <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'0 0 12px'}}>Add a recipient</h3>
+          <div className="senda-card" style={{padding:12}}>
+            <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:'0 0 12px'}}>Add a recipient</h3>
             <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'flex-end'}}>
               <div style={{flex:'1 1 220px'}}><label style={label}>Email</label>
                 <input className="senda-input" value={newRec.email} placeholder="name@company.com"
@@ -117,7 +116,7 @@ export function EmailReportsTab() {
               <button className="senda-btn senda-btn-primary senda-btn-sm" disabled={busy} onClick={addRecipient}>Add</button>
             </div>
 
-            <div className="senda-table-wrap" style={{marginTop:20}}>
+            <div className="senda-table-wrap" style={{marginTop:16}}>
               <table className="senda-table">
                 <thead><tr><th>Recipient</th>{EMAIL_REPORT_SUBS.map(x => <th key={x.key}>{x.label}</th>)}<th>Active</th><th/></tr></thead>
                 <tbody>
@@ -142,10 +141,10 @@ export function EmailReportsTab() {
 
         {sub === 'reports' && s && (
           <>
-            <div className="senda-card" style={{padding:24,marginBottom:16}}>
+            <div className="senda-card" style={{padding:12,marginBottom:16}}>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16,flexWrap:'wrap'}}>
                 <div>
-                  <p style={{fontSize:14,fontWeight:700,color:'#0f172a',margin:0}}>Send daily reports</p>
+                  <p style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>Send daily reports</p>
                   <p style={{fontSize:12,color:'#64748b',margin:'3px 0 0'}}>
                     Each report covers the last 24 hours and is skipped when empty.
                     {s.last_sent_date ? ` Last sent ${s.last_sent_date}.` : ''}
@@ -167,11 +166,11 @@ export function EmailReportsTab() {
               </div>
             </div>
 
-            <div className="senda-card" style={{padding:24}}>
+            <div className="senda-card" style={{padding:12}}>
               <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginBottom:12}}>
                 {s.report_types.map(t => (
                   <button key={t.key} className="senda-btn senda-btn-sm" onClick={() => setPreviewType(t.key)}
-                    style={{background:previewType===t.key?'#eff6ff':'#f1f5f9',color:previewType===t.key?BRAND:'#64748b',border:'none'}}>{t.label}</button>
+                    style={{background:previewType===t.key?'#F3F7FD':'#f1f5f9',color:previewType===t.key?BRAND:'#64748b',border:'none'}}>{t.label}</button>
                 ))}
                 <button className="senda-btn senda-btn-primary senda-btn-sm" disabled={busy} onClick={() => sendNow(previewType)} style={{marginLeft:'auto'}}>
                   <Send size={13}/> Send now ({activeRecipients.length} active recipients)
@@ -181,7 +180,7 @@ export function EmailReportsTab() {
                 : preview.error ? <p style={{fontSize:13,color:RED}}>{preview.error}</p>
                 : preview.sections.map(sec => (
                   <div key={sec.heading} style={{marginTop:14}}>
-                    <p style={{fontSize:13,fontWeight:700,color:'#0f172a',margin:'0 0 6px'}}>{sec.heading}</p>
+                    <p style={{fontSize:13,fontWeight:600,color:'#0f172a',margin:'0 0 6px'}}>{sec.heading}</p>
                     {sec.rows.length === 0 ? <p style={{fontSize:12,color:'#64748b',margin:0}}>Nothing to report.</p> : (
                       <div className="senda-table-wrap"><table className="senda-table">
                         <thead><tr>{sec.columns.map(c => <th key={c}>{c}</th>)}</tr></thead>
@@ -195,8 +194,8 @@ export function EmailReportsTab() {
         )}
 
         {sub === 'issues' && (
-          <div className="senda-card" style={{padding:24}}>
-            <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'0 0 12px'}}>Assign a new issue</h3>
+          <div className="senda-card" style={{padding:12}}>
+            <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:'0 0 12px'}}>Assign a new issue</h3>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:10}}>
               <div><label style={label}>Title</label>
                 <input className="senda-input" value={newIssue.title} onChange={e => setNewIssue(p => ({ ...p, title: e.target.value }))}/></div>
@@ -215,7 +214,7 @@ export function EmailReportsTab() {
               onChange={e => setNewIssue(p => ({ ...p, description: e.target.value }))} style={{resize:'vertical'}}/>
             <button className="senda-btn senda-btn-primary senda-btn-sm" disabled={busy} onClick={createIssue} style={{marginTop:10}}>Create & email</button>
 
-            <div className="senda-table-wrap" style={{marginTop:20}}>
+            <div className="senda-table-wrap" style={{marginTop:16}}>
               <table className="senda-table">
                 <thead><tr><th>Issue</th><th>Severity</th><th>Status</th><th>Assignee</th><th/></tr></thead>
                 <tbody>
@@ -224,8 +223,8 @@ export function EmailReportsTab() {
                     <tr key={i.id}>
                       <td><div style={{fontWeight:600}}>{i.title}</div>
                         {i.description && <div style={{fontSize:12,color:'#64748b'}}>{i.description}</div>}
-                        {i.emailed_at && <div style={{fontSize:12,color:'#64748b'}}>Emailed {new Date(i.emailed_at).toLocaleString()}</div>}</td>
-                      <td><span style={{fontWeight:700,color:ISSUE_SEVERITY_COLOR[i.severity]}}>{i.severity}</span></td>
+                        {i.emailed_at && <div style={{fontSize:12,color:'#64748b'}}>Emailed {fmtDate(i.emailed_at)}</div>}</td>
+                      <td><span style={{fontWeight:600,color:ISSUE_SEVERITY_COLOR[i.severity]}}>{i.severity}</span></td>
                       <td><select className="senda-input" value={i.status} disabled={busy} onChange={e => patchIssue(i, { status: e.target.value })}>
                         <option value="open">open</option><option value="in_progress">in progress</option><option value="resolved">resolved</option></select></td>
                       <td><select className="senda-input" value={i.assignee_id || ''} disabled={busy}

@@ -1,11 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Download, Mail, MessageSquare, Send, Tag, UserCheck, UserX, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import {
-  AMBER, AppContext, BRAND, ErrorState, FIELD_LABEL, GREEN, LoadingState, ORANGE, RED, Spinner, VIOLET, adminFetch,
-  downloadEngagementCsv,
-  smsSegments,
-} from '../core';
+import { adminFetch, AMBER, AppContext, BRAND, downloadEngagementCsv, ErrorState, FIELD_LABEL, fmtDate, fmtDay, fmtTzs, GREEN, LoadingState, ORANGE, RED, smsSegments, Spinner, StatTiles, VIOLET } from '../core';
 
 // ─── Engagement Tab ──────────────────────────────────────────────────────────
 // Three outreach dashboards backed by /api/admin/v1/engagement/*:
@@ -165,7 +161,7 @@ function EngagementNoteEditor({ note = {}, variant = 'user', onSave, saving = fa
   return (
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
       <div>
-        <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6}}>Outreach status</div>
+        <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Outreach status</div>
         <label style={{display:'flex',alignItems:'center',gap:8,marginBottom:8,cursor:'pointer',fontSize:12,color:'#0f172a'}}>
           <input type="checkbox" checked={checked}
             onChange={e => { setChecked(e.target.checked); setDirty(true); save({ checked: e.target.checked }); }}
@@ -174,7 +170,7 @@ function EngagementNoteEditor({ note = {}, variant = 'user', onSave, saving = fa
         </label>
         {variant === 'sender' && (
           <>
-            <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:4}}>Payment intent</div>
+            <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:4}}>Payment intent</div>
             <select className="senda-input" value={intent}
               onChange={e => { setIntent(e.target.value); setDirty(true); save({ payment_intent: e.target.value }); }}
               style={{height:32,fontSize:12,width:'100%'}}>
@@ -184,13 +180,13 @@ function EngagementNoteEditor({ note = {}, variant = 'user', onSave, saving = fa
         )}
         {(note.last_contacted_at || note.contacted_by) && (
           <div style={{fontSize:12,color:'#64748b',marginTop:10}}>
-            Last contact: {note.last_contacted_at ? new Date(note.last_contacted_at).toLocaleString() : '—'}
+            Last contact: {fmtDate(note.last_contacted_at)}
             {note.contacted_by && <><br/>By {note.contacted_by}</>}
           </div>
         )}
       </div>
       <div>
-        <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6}}>Feedback</div>
+        <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Feedback</div>
         <textarea className="senda-input" rows={4}
           placeholder="What did the customer say? Free-text notes…"
           value={text}
@@ -198,10 +194,10 @@ function EngagementNoteEditor({ note = {}, variant = 'user', onSave, saving = fa
           onBlur={() => { if (dirty) save(); }}
           style={{width:'100%',fontSize:12,resize:'vertical',padding:'8px 10px'}}/>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:6,gap:8}}>
-          <span style={{fontSize:12,color: dirty ? AMBER : '#94a3b8'}}>{saving ? 'Saving…' : dirty ? 'Unsaved changes' : 'Saved'}</span>
+          <span style={{fontSize:12,color: dirty ? AMBER : '#64748b'}}>{saving ? 'Saving…' : dirty ? 'Unsaved changes' : 'Saved'}</span>
           <button onClick={() => save()} disabled={saving || !dirty}
-            style={{padding:'6px 12px',border:'none',borderRadius:6,fontSize:12,fontWeight:700,cursor:dirty && !saving ? 'pointer':'not-allowed',
-              background: dirty && !saving ? accent : '#f1f5f9', color: dirty && !saving ? '#fff' : '#94a3b8'}}>
+            style={{padding:'6px 12px',border:'none',borderRadius:6,fontSize:12,fontWeight:600,cursor:dirty && !saving ? 'pointer':'not-allowed',
+              background: dirty && !saving ?'#E3ECFB':'transparent', color: dirty && !saving ?'#084BB3':'#55607A'}}>
             Save note
           </button>
         </div>
@@ -350,14 +346,13 @@ function ApprovedSendersView() {
       .finally(() => setSavingId(null));
   };
 
-  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(168px,1fr))',gap:8,marginBottom:8};
-  const groupLabel = {fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:12,fontWeight:600,color:'#64748b',margin:'14px 0 6px'};
 
   return (
     <div>
       {/* Audience toggle — include or exclude partner-network applications */}
       <div style={{display:'flex',gap:6,alignItems:'center',marginBottom:10,flexWrap:'wrap'}}>
-        <span style={{fontSize:12,fontWeight:700,color:'#64748b',marginRight:4}}>Audience</span>
+        <span style={{fontSize:12,fontWeight:600,color:'#64748b',marginRight:4}}>Audience</span>
         {[
           { id: true,  label: 'Exclude partners' },
           { id: false, label: 'Include partners' },
@@ -367,72 +362,44 @@ function ApprovedSendersView() {
             <button key={String(opt.id)} onClick={() => setExcludePartner(opt.id)}
               title={opt.id ? `Hide senders owned by ${[...ENGAGEMENT_EXCLUDED_EMAILS].join(', ')}` : 'Show every approved sender, including partner-owned ones'}
               style={{
-                height:26,padding:'0 11px',borderRadius:7,border:'none',cursor:'pointer',
+                height:26,padding:'0 11px',borderRadius:6,border:'none',cursor:'pointer',
                 fontSize:12,fontWeight:600,
-                background: isActive ? BRAND : '#f1f5f9',
-                color:      isActive ? '#fff' : '#64748b',
+                background: isActive ?'#E3ECFB':'transparent',
+                color:      isActive ?'#084BB3':'#55607A',
               }}>{opt.label}</button>
           );
         })}
       </div>
 
       {/* Amount collected by period (registration fees + SMS spend) */}
-      <div style={groupLabel}>Revenue by period</div>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:10,marginBottom:12}}>
-        {[
-          { label:'Paid · Today',      d: paySummary?.today },
-          { label:'Paid · This week',  d: paySummary?.this_week },
-          { label:'Paid · This month', d: paySummary?.this_month },
-          { label:'Paid · All time',   d: paySummary?.all_time },
-        ].map(c => (
-          <div key={c.label} className="senda-card" style={{padding:'14px 16px'}}>
-            <div style={{fontSize:19,fontWeight:700,color: (c.d?.amount||0) > 0 ? '#0f172a' : '#94a3b8'}}>
-              {Number(c.d?.amount || 0).toLocaleString()}
-              <span style={{fontSize:12,fontWeight:600,color:'#64748b',marginLeft:4}}>TZS</span>
-            </div>
-            <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:3}}>{c.label}</div>
-            {paySummary
-              ? <div style={{fontSize:12,color:'#cbd5e1',marginTop:3}}>{Number(c.d?.payments||0).toLocaleString()} payments · reg {Number(c.d?.registration||0).toLocaleString()} · sms {Number(c.d?.sms||0).toLocaleString()}</div>
-              : <div style={{fontSize:12,color:'#e2e8f0',marginTop:3}}>loading…</div>}
-          </div>
-        ))}
-      </div>
+      <StatTiles items={[['Paid today', paySummary?.today], ['Paid this week', paySummary?.this_week], ['Paid this month', paySummary?.this_month], ['Paid, all time', paySummary?.all_time]].map(([label, d]) => ({
+        label, value: paySummary ? fmtTzs(d?.amount || 0) : '…',
+        hint: paySummary ? `${Number(d?.payments || 0).toLocaleString()} payments, ${fmtTzs(d?.registration || 0)} for sender IDs` : undefined,
+      }))}/>
 
       {/* Page-summary cards */}
-      <div style={groupLabel}>Payment status overview</div>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:10,marginBottom:14}}>
-        {[
-          { label:'Total',        value: summaryCards.total,               color: BRAND },
-          { label:'Paid',         value: summaryCards.paid,                color: GREEN },
-          { label:'Not paid',     value: summaryCards.not_paid,            color: '#64748b' },
-          { label:'Pending / Attempted', value: summaryCards.pending_or_attempted, color: AMBER },
-        ].map(k => (
-          <div key={k.label} className="senda-card" style={{padding:'14px 16px'}}>
-            <div style={{fontSize:20,fontWeight:700,color:'#0f172a'}}>{Number(k.value || 0).toLocaleString()}</div>
-            <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:3}}>{k.label}</div>
-          </div>
-        ))}
-      </div>
+      <StatTiles items={[['Approved senders', summaryCards.total], ['Paid', summaryCards.paid], ['Not paid', summaryCards.not_paid], ['Pending or attempted', summaryCards.pending_or_attempted]]
+        .map(([label, v]) => ({ label, value: Number(v || 0).toLocaleString() }))}/>
 
       {/* Filters */}
       <div style={{display:'flex',gap:8,marginBottom:12,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search name, business, email, phone…"
           value={search} onChange={e=>setSearch(e.target.value)}
-          style={{width:280,height:34,fontSize:12}}/>
+          style={{width:280,height:32,fontSize:12}}/>
         <div style={{display:'flex',gap:4}}>
           {['all','paid','not_paid','pending','attempted'].map(f => {
             const meta = PAYMENT_STATUS_META[f] || { label:'All', color: BRAND };
             const isActive = paymentStatus === f;
             return (
               <button key={f} onClick={()=>setPaymentStatus(f)} className="senda-btn senda-btn-sm"
-                style={{background: isActive ? meta.color : '#f1f5f9', color: isActive ? '#fff' : '#64748b', border:'none'}}>
+                style={{background: isActive ?'#E3ECFB':'transparent', color: isActive ?'#084BB3':'#55607A', border:'none'}}>
                 {f === 'all' ? 'All' : meta.label}
               </button>
             );
           })}
         </div>
         <select className="senda-input" value={intent} onChange={e=>setIntent(e.target.value)}
-          style={{height:34,fontSize:12}}>
+          style={{height:32,width:'auto'}}>
           <option value="all">All intents</option>
           {PAYMENT_INTENT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -441,12 +408,12 @@ function ApprovedSendersView() {
           style={{display:'inline-flex',alignItems:'center',gap:6,padding:'7px 12px',
             background: (downloading || count===0) ? '#f1f5f9' : BRAND,
             color: (downloading || count===0) ? '#94a3b8' : '#fff',
-            border:'none',borderRadius:7,fontSize:12,fontWeight:700,
+            border:'none',borderRadius:6,fontSize:12,fontWeight:600,
             cursor: (downloading || count===0) ? 'not-allowed' : 'pointer'}}>
           <Download size={13} strokeWidth={2.4}/>
           {downloading ? 'Preparing…' : `Download CSV (${count})`}
         </button>
-        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>↻ Refresh</button>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>Refresh</button>
       </div>
 
       {loading ? <LoadingState/> : error ? <ErrorState message={error} onRetry={fetchData}/> : (
@@ -466,20 +433,20 @@ function ApprovedSendersView() {
                   return (
                     <React.Fragment key={it.request_id}>
                       <tr onClick={() => setOpenId(isOpen ? null : it.request_id)}
-                        style={{cursor:'pointer', background: isOpen ? '#eff6ff' : undefined}}>
-                        <td style={{fontWeight:700,fontSize:12,color:'#0f172a'}}>{it.sender_name || '—'}</td>
+                        style={{cursor:'pointer', background: isOpen ? '#F3F7FD' : undefined}}>
+                        <td style={{fontWeight:600,fontSize:12,color:'#0f172a'}}>{it.sender_name || '—'}</td>
                         <td style={{fontSize:12,maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{it.business || '—'}</td>
                         <td style={{fontSize:12,color:'#64748b',maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
                           {it.email || '—'}
                           {it.phone && <div style={{fontFamily:'ui-monospace,Menlo,monospace',fontSize:12,color:'#64748b'}}>{it.phone}</div>}
                         </td>
                         <td>
-                          <span style={{fontSize:12,fontWeight:700,padding:'2px 8px',borderRadius:99,background:`${meta.color}18`,color:meta.color}}>
+                          <span style={{fontSize:12,fontWeight:600,padding:'1px 7px',borderRadius:4,background:`${meta.color}18`,color:meta.color}}>
                             {meta.label}
                           </span>
                         </td>
                         <td style={{fontSize:12}}>
-                          <div style={{fontWeight:700,color: Number(it.total_paid_tzs||0) > 0 ? GREEN : '#94a3b8'}}>
+                          <div style={{fontWeight:600,color: Number(it.total_paid_tzs||0) > 0 ? GREEN : '#64748b'}}>
                             {Number(it.total_paid_tzs || 0).toLocaleString()}
                           </div>
                           {Number(it.registration_fee_tzs||0) > 0 && (
@@ -492,14 +459,14 @@ function ApprovedSendersView() {
                         <td style={{fontSize:12}}>{(it.customer_count || 0).toLocaleString()}</td>
                         <td style={{fontSize:12,color:'#64748b'}}>{it.days_active ?? '—'} d</td>
                         <td style={{fontSize:12,maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
-                          {it.note?.checked && <span style={{display:'inline-block',padding:'1px 6px',borderRadius:99,background:`${GREEN}18`,color:GREEN,fontSize:12,fontWeight:700,marginRight:4}}>✓</span>}
-                          {it.note?.feedback || <span style={{color:'#cbd5e1'}}>—</span>}
+                          {it.note?.checked && <span style={{display:'inline-block',padding:'1px 6px',borderRadius:4,background:`${GREEN}18`,color:GREEN,fontSize:12,fontWeight:600,marginRight:4}}>✓</span>}
+                          {it.note?.feedback || <span style={{color:'#64748b'}}>—</span>}
                         </td>
-                        <td style={{textAlign:'center',fontWeight:700,color: isOpen ? BRAND : '#cbd5e1'}}>{isOpen ? '▾' : '▸'}</td>
+                        <td style={{textAlign:'center',fontWeight:600,color: isOpen ? BRAND : '#cbd5e1'}}>{isOpen ? '▾' : '▸'}</td>
                       </tr>
                       {isOpen && (
                         <tr>
-                          <td colSpan={9} style={{padding:'14px 18px',background:'#f8fafc',borderTop:`2px solid ${BRAND}`,borderBottom:'1px solid #e2e8f0'}}>
+                          <td colSpan={9} style={{padding:'10px 12px',background:'#f8fafc',borderTop:`2px solid ${BRAND}`,borderBottom:'1px solid #e2e8f0'}}>
                             <EngagementNoteEditor
                               note={it.note || {}}
                               variant="sender"
@@ -514,18 +481,18 @@ function ApprovedSendersView() {
                   );
                 })}
                 {items.length === 0 && (
-                  <tr><td colSpan={9} style={{padding:'30px 18px',textAlign:'center',color:'#64748b',fontSize:13}}>No senders match this filter.</td></tr>
+                  <tr><td colSpan={9} style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No senders match this filter.</td></tr>
                 )}
               </tbody>
             </table>
           </div>
           {/* Pagination */}
-          <div style={{padding:'12px 16px',borderTop:'1px solid #f1f5f9',display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+          <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
             <span style={{fontSize:12,color:'#64748b'}}>Page {safePage} of {totalPages} · {count.toLocaleString()} senders</span>
             <div style={{display:'flex',gap:4}}>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page === 1} onClick={()=>setPage(1)} style={{opacity: page===1?.4:1}}>«</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page === 1} onClick={()=>setPage(p=>p-1)} style={{opacity: page===1?.4:1}}>‹ Prev</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page >= totalPages} onClick={()=>setPage(p=>p+1)} style={{opacity: page>=totalPages?.4:1}}>Next ›</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page === 1} onClick={()=>setPage(p=>p-1)} style={{opacity: page===1?.4:1}}>Previous</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page >= totalPages} onClick={()=>setPage(p=>p+1)} style={{opacity: page>=totalPages?.4:1}}>Next</button>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page >= totalPages} onClick={()=>setPage(totalPages)} style={{opacity: page>=totalPages?.4:1}}>»</button>
             </div>
           </div>
@@ -588,17 +555,17 @@ function MessageComposerModal({ recipients, onClose, onSent }) {
   const ChannelToggle = ({ on, set, label, sub, icon: Icon }) => (
     <button onClick={()=>set(v=>!v)} style={{
       flex:1, display:'flex', alignItems:'flex-start', gap:9, textAlign:'left',
-      padding:'11px 13px', borderRadius:11, cursor:'pointer', fontFamily:'inherit',
+      padding:'11px 13px', borderRadius:6, cursor:'pointer', fontFamily:'inherit',
       border: on ? `1.5px solid ${BRAND}` : '1.5px solid #e2e8f0',
       background: on ? `${BRAND}0c` : '#fff',
     }}>
       <div style={{width:18,height:18,borderRadius:5,flexShrink:0,marginTop:1,
         border: on ? 'none' : '1.5px solid #cbd5e1', background: on ? BRAND : '#fff',
-        display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:12,fontWeight:700}}>
+        display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:12,fontWeight:600}}>
         {on ? '✓' : ''}
       </div>
       <div style={{minWidth:0}}>
-        <div style={{fontSize:13,fontWeight:700,color: on ? BRAND : '#475569',display:'flex',alignItems:'center',gap:5}}>
+        <div style={{fontSize:13,fontWeight:600,color: on ? BRAND : '#475569',display:'flex',alignItems:'center',gap:5}}>
           <Icon size={13} strokeWidth={2.3}/> {label}
         </div>
         <div style={{fontSize:12,color:'#64748b',marginTop:1}}>{sub}</div>
@@ -608,25 +575,25 @@ function MessageComposerModal({ recipients, onClose, onSent }) {
 
   return createPortal((
     <div onClick={onClose} style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(15,23,42,0.55)',
-      backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'24px 16px',overflowY:'auto'}}>
-      <div onClick={e=>e.stopPropagation()} className="senda-fade-up"
-        style={{width:'100%',maxWidth:480,margin:'auto',background:'#fff',borderRadius:12,
+      backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'20px 12px',overflowY:'auto'}}>
+      <div onClick={e=>e.stopPropagation()}
+        style={{width:'100%',maxWidth:480,margin:'auto',background:'#fff',borderRadius:6,
           boxShadow:'0 24px 70px rgba(15,23,42,.28)',display:'flex',flexDirection:'column',maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
         {/* Header */}
-        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:13,padding:'16px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{flex:1,minWidth:0}}>
-            <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>Message {recipients.length} user{recipients.length>1?'s':''}</h3>
+            <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',letterSpacing:'-.2px'}}>Message {recipients.length} user{recipients.length>1?'s':''}</h3>
             <p style={{fontSize:12,color:'#64748b',marginTop:1}}>{withPhone} with phone · {withEmail} with email</p>
           </div>
-          <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:9,width:32,height:32,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#64748b',flexShrink:0}}>
+          <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:6,width:32,height:32,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#64748b',flexShrink:0}}>
             <X size={16}/>
           </button>
         </div>
 
         {/* Body */}
-        <div style={{padding:'18px 22px',overflowY:'auto',flex:1}}>
+        <div style={{padding:'12px 16px',overflowY:'auto',flex:1}}>
           {overCap && (
-            <div style={{background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'9px 12px',marginBottom:14,fontSize:12,color:'#991b1b',display:'flex',gap:7}}>
+            <div style={{background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'9px 12px',marginBottom:14,fontSize:12,color:'#8F1D17',display:'flex',gap:7}}>
               <AlertTriangle size={13} strokeWidth={2} style={{flexShrink:0,marginTop:1}}/>
               <span>You selected {recipients.length.toLocaleString()} users, but at most {MAX_RECIPIENTS} can be messaged per send. Narrow your selection (e.g. use a filter), then send in batches.</span>
             </div>
@@ -638,7 +605,7 @@ function MessageComposerModal({ recipients, onClose, onSent }) {
           </div>
 
           {useSms && (
-            <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'9px 12px',marginBottom:14,fontSize:12,color:'#92400e',display:'flex',gap:7}}>
+            <div style={{background:'#FDF8EE',border:'1px solid #fde68a',borderRadius:6,padding:'9px 12px',marginBottom:14,fontSize:12,color:'#92400e',display:'flex',gap:7}}>
               <AlertTriangle size={13} strokeWidth={2} style={{flexShrink:0,marginTop:1}}/>
               <span>SMS sends through the platform provider (sender “SENDA”) and uses platform credits — ~{segments} segment{segments>1?'s':''} per message.</span>
             </div>
@@ -647,20 +614,20 @@ function MessageComposerModal({ recipients, onClose, onSent }) {
           {useEmail && (
             <>
               <label style={FIELD_LABEL}>Email subject</label>
-              <input className="senda-input" value={subject} onChange={e=>setSubject(e.target.value)} style={{height:42,fontSize:13.5,borderRadius:10,marginBottom:14}}/>
+              <input className="senda-input" value={subject} onChange={e=>setSubject(e.target.value)} style={{height:32,fontSize:13,borderRadius:6,marginBottom:14}}/>
             </>
           )}
 
           <label style={FIELD_LABEL}>Message</label>
           <textarea value={body} onChange={e=>setBody(e.target.value)} rows={5} placeholder="Write your message…"
-            className="senda-input" style={{height:'auto',fontSize:13.5,borderRadius:10,padding:'10px 14px',resize:'vertical',lineHeight:1.55}}/>
+            className="senda-input" style={{height:'auto',fontSize:13,borderRadius:6,padding:'7px 12px',resize:'vertical',lineHeight:1.55}}/>
           <div style={{fontSize:12,color:'#64748b',marginTop:5}}>
             {body.length} chars{useSms ? ` · ~${segments} SMS segment${segments>1?'s':''}` : ''}
           </div>
         </div>
 
         {/* Footer */}
-        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #e2e8f0',flexShrink:0}}>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'10px 12px',borderTop:'1px solid #e2e8f0',flexShrink:0}}>
           <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={onClose} disabled={sending}>Cancel</button>
           <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={submit} disabled={sending || overCap}>
             {sending ? <><Spinner size={14} color="#fff"/> Sending…</> : <><Send size={14} strokeWidth={2.2}/> Send to {recipients.length.toLocaleString()}</>}
@@ -679,20 +646,20 @@ function SenderNameCell({ it }) {
     return (
       <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
         {approved.map((n, i) => (
-          <span key={i} style={{fontSize:12,fontWeight:700,padding:'2px 7px',borderRadius:6,background:`${GREEN}18`,color:GREEN,fontFamily:'ui-monospace,Menlo,monospace'}}>{n}</span>
+          <span key={i} style={{fontSize:12,fontWeight:600,padding:'2px 7px',borderRadius:6,background:`${GREEN}18`,color:GREEN,fontFamily:'ui-monospace,Menlo,monospace'}}>{n}</span>
         ))}
       </div>
     );
   }
   if (it.sender_status === 'requested') {
     return (
-      <span style={{fontSize:12,fontWeight:700,padding:'2px 8px',borderRadius:99,background:`${AMBER}18`,color:AMBER}}
+      <span style={{fontSize:12,fontWeight:600,padding:'1px 7px',borderRadius:4,background:`${AMBER}18`,color:AMBER}}
         title={pending.length ? `Requested: ${pending.join(', ')}` : 'Requested, not approved'}>
         Requested{pending.length ? ` · ${pending[0]}` : ''}
       </span>
     );
   }
-  return <span style={{fontSize:12,fontWeight:700,padding:'2px 8px',borderRadius:99,background:'#f1f5f9',color:'#64748b'}}>No sender</span>;
+  return <span style={{fontSize:12,fontWeight:600,padding:'1px 7px',borderRadius:4,background:'#f1f5f9',color:'#64748b'}}>No sender</span>;
 }
 
 // Filter chips for sender-name status. value: '' | 'approved' | 'requested' | 'none'.
@@ -709,7 +676,7 @@ function SenderStatusChips({ value, onChange }) {
         const on = value === o.id;
         return (
           <button key={o.id} className="senda-btn senda-btn-sm" onClick={()=>onChange(o.id)}
-            style={{background: on ? o.color : '#f1f5f9', color: on ? '#fff' : '#64748b', border:'none'}}>
+            style={{background: on ?'#E3ECFB':'transparent', color: on ?'#084BB3':'#55607A', border:'none'}}>
             {o.label}
           </button>
         );
@@ -825,18 +792,18 @@ function ActiveUsersView() {
       <div style={{display:'flex',gap:8,marginBottom:12,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search email, name, phone, business…"
           value={search} onChange={e=>setSearch(e.target.value)}
-          style={{width:280,height:34,fontSize:12}}/>
+          style={{width:280,height:32,fontSize:12}}/>
         <div style={{display:'flex',gap:4}}>
           <button className="senda-btn senda-btn-sm" onClick={()=>{ setMinPaid(0); setMinSms(0); }}
-            style={{background: minPaid===0 && minSms===0 ? BRAND : '#f1f5f9', color: minPaid===0 && minSms===0 ? '#fff' : '#64748b', border:'none'}}>
+            style={{background: minPaid===0 && minSms===0 ?'#E3ECFB':'transparent', color: minPaid===0 && minSms===0 ?'#084BB3':'#55607A', border:'none'}}>
             All
           </button>
           <button className="senda-btn senda-btn-sm" onClick={()=>{ setMinPaid(50000); setMinSms(0); }}
-            style={{background: minPaid===50000 ? GREEN : '#f1f5f9', color: minPaid===50000 ? '#fff' : '#64748b', border:'none'}}>
+            style={{background: minPaid===50000 ?'#E3ECFB':'transparent', color: minPaid===50000 ?'#084BB3':'#55607A', border:'none'}}>
             Big spenders (≥50K)
           </button>
           <button className="senda-btn senda-btn-sm" onClick={()=>{ setMinSms(1000); setMinPaid(0); }}
-            style={{background: minSms===1000 ? VIOLET : '#f1f5f9', color: minSms===1000 ? '#fff' : '#64748b', border:'none'}}>
+            style={{background: minSms===1000 ?'#E3ECFB':'transparent', color: minSms===1000 ?'#084BB3':'#55607A', border:'none'}}>
             Heavy SMS (≥1K)
           </button>
         </div>
@@ -868,12 +835,12 @@ function ActiveUsersView() {
           style={{display:'inline-flex',alignItems:'center',gap:6,padding:'7px 12px',
             background: (downloading || count===0) ? '#f1f5f9' : GREEN,
             color: (downloading || count===0) ? '#94a3b8' : '#fff',
-            border:'none',borderRadius:7,fontSize:12,fontWeight:700,
+            border:'none',borderRadius:6,fontSize:12,fontWeight:600,
             cursor: (downloading || count===0) ? 'not-allowed' : 'pointer'}}>
           <Download size={13} strokeWidth={2.4}/>
           {downloading ? 'Preparing…' : `Download CSV (${count})`}
         </button>
-        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>↻ Refresh</button>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>Refresh</button>
       </div>
 
       {loading ? <LoadingState/> : error ? <ErrorState message={error} onRetry={fetchData}/> : (
@@ -905,7 +872,7 @@ function ActiveUsersView() {
                   return (
                     <React.Fragment key={it.user_id || i}>
                       <tr onClick={() => setOpenId(isOpen ? null : it.user_id)}
-                        style={{cursor:'pointer', background: isOpen ? '#f0fdf4' : (selected.has(it.user_id) ? '#eff6ff' : undefined)}}>
+                        style={{cursor:'pointer', background: isOpen ? '#F1F9F4' : (selected.has(it.user_id) ? '#F3F7FD' : undefined)}}>
                         <td onClick={e=>e.stopPropagation()} style={{textAlign:'center'}}>
                           <input type="checkbox" checked={selected.has(it.user_id)} onChange={()=>toggleSel(it.user_id)} style={{accentColor:BRAND,cursor:'pointer'}}/>
                         </td>
@@ -916,19 +883,19 @@ function ActiveUsersView() {
                         <td style={{fontSize:12,maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{it.business || '—'}</td>
                         <td><SenderNameCell it={it}/></td>
                         <td style={{fontSize:12,fontFamily:'ui-monospace,Menlo,monospace',color:'#475569',whiteSpace:'nowrap'}}>{it.phone || '—'}</td>
-                        <td style={{fontSize:12,fontWeight:700,color:GREEN}}>{Number(it.total_paid_tzs || 0).toLocaleString()}</td>
+                        <td style={{fontSize:12,fontWeight:600,color:GREEN}}>{Number(it.total_paid_tzs || 0).toLocaleString()}</td>
                         <td style={{fontSize:12}}>{it.txn_count || 0}</td>
                         <td style={{fontSize:12,fontWeight:600,color:VIOLET}}>{(it.sms_total || 0).toLocaleString()}</td>
                         <td style={{fontSize:12,color:'#64748b'}}>{it.days_since_registration ?? '—'}</td>
                         <td style={{fontSize:12,maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
-                          {it.note?.checked && <span style={{display:'inline-block',padding:'1px 6px',borderRadius:99,background:`${GREEN}18`,color:GREEN,fontSize:12,fontWeight:700,marginRight:4}}>✓</span>}
-                          {it.note?.feedback || <span style={{color:'#cbd5e1'}}>—</span>}
+                          {it.note?.checked && <span style={{display:'inline-block',padding:'1px 6px',borderRadius:4,background:`${GREEN}18`,color:GREEN,fontSize:12,fontWeight:600,marginRight:4}}>✓</span>}
+                          {it.note?.feedback || <span style={{color:'#64748b'}}>—</span>}
                         </td>
-                        <td style={{textAlign:'center',fontWeight:700,color: isOpen ? GREEN : '#cbd5e1'}}>{isOpen ? '▾' : '▸'}</td>
+                        <td style={{textAlign:'center',fontWeight:600,color: isOpen ? GREEN : '#cbd5e1'}}>{isOpen ? '▾' : '▸'}</td>
                       </tr>
                       {isOpen && (
                         <tr>
-                          <td colSpan={11} style={{padding:'14px 18px',background:'#f8fafc',borderTop:`2px solid ${GREEN}`,borderBottom:'1px solid #e2e8f0'}}>
+                          <td colSpan={11} style={{padding:'10px 12px',background:'#f8fafc',borderTop:`2px solid ${GREEN}`,borderBottom:'1px solid #e2e8f0'}}>
                             <EngagementNoteEditor
                               note={it.note || {}}
                               variant="user"
@@ -943,17 +910,17 @@ function ActiveUsersView() {
                   );
                 })}
                 {items.length === 0 && (
-                  <tr><td colSpan={11} style={{padding:'30px 18px',textAlign:'center',color:'#64748b',fontSize:13}}>No active users match this filter.</td></tr>
+                  <tr><td colSpan={11} style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No active users match this filter.</td></tr>
                 )}
               </tbody>
             </table>
           </div>
-          <div style={{padding:'12px 16px',borderTop:'1px solid #f1f5f9',display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+          <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
             <span style={{fontSize:12,color:'#64748b'}}>Page {safePage} of {totalPages} · {count.toLocaleString()} users · sorted by spend</span>
             <div style={{display:'flex',gap:4}}>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page === 1} onClick={()=>setPage(1)} style={{opacity: page===1?.4:1}}>«</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page === 1} onClick={()=>setPage(p=>p-1)} style={{opacity: page===1?.4:1}}>‹ Prev</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page >= totalPages} onClick={()=>setPage(p=>p+1)} style={{opacity: page>=totalPages?.4:1}}>Next ›</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page === 1} onClick={()=>setPage(p=>p-1)} style={{opacity: page===1?.4:1}}>Previous</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page >= totalPages} onClick={()=>setPage(p=>p+1)} style={{opacity: page>=totalPages?.4:1}}>Next</button>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page >= totalPages} onClick={()=>setPage(totalPages)} style={{opacity: page>=totalPages?.4:1}}>»</button>
             </div>
           </div>
@@ -1072,11 +1039,11 @@ function InactiveUsersView() {
       <div style={{display:'flex',gap:8,marginBottom:12,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search email, name, phone, business…"
           value={search} onChange={e=>setSearch(e.target.value)}
-          style={{width:280,height:34,fontSize:12}}/>
+          style={{width:280,height:32,fontSize:12}}/>
         <div style={{display:'flex',alignItems:'center',gap:6}}>
           <span style={{fontSize:12,color:'#475569',fontWeight:600}}>Min days inactive:</span>
           <select className="senda-input" value={days} onChange={e=>setDays(Number(e.target.value))}
-            style={{height:34,fontSize:12}}>
+            style={{height:32,fontSize:12}}>
             {[1, 7, 14, 30, 60, 90].map(d => <option key={d} value={d}>{d} d</option>)}
           </select>
         </div>
@@ -1113,12 +1080,12 @@ function InactiveUsersView() {
           style={{display:'inline-flex',alignItems:'center',gap:6,padding:'7px 12px',
             background: (downloading || count===0) ? '#f1f5f9' : RED,
             color: (downloading || count===0) ? '#94a3b8' : '#fff',
-            border:'none',borderRadius:7,fontSize:12,fontWeight:700,
+            border:'none',borderRadius:6,fontSize:12,fontWeight:600,
             cursor: (downloading || count===0) ? 'not-allowed' : 'pointer'}}>
           <Download size={13} strokeWidth={2.4}/>
           {downloading ? 'Preparing…' : `Download CSV (${count})`}
         </button>
-        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>↻ Refresh</button>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>Refresh</button>
       </div>
 
       {loading ? <LoadingState/> : error ? <ErrorState message={error} onRetry={fetchData}/> : (
@@ -1150,7 +1117,7 @@ function InactiveUsersView() {
                   return (
                     <React.Fragment key={it.user_id || i}>
                       <tr onClick={() => setOpenId(isOpen ? null : it.user_id)}
-                        style={{cursor:'pointer', background: isOpen ? '#fef2f2' : (selected.has(it.user_id) ? '#eff6ff' : undefined)}}>
+                        style={{cursor:'pointer', background: isOpen ? '#FDF5F4' : (selected.has(it.user_id) ? '#F3F7FD' : undefined)}}>
                         <td onClick={e=>e.stopPropagation()} style={{textAlign:'center'}}>
                           <input type="checkbox" checked={selected.has(it.user_id)} onChange={()=>toggleSel(it.user_id)} style={{accentColor:BRAND,cursor:'pointer'}}/>
                         </td>
@@ -1161,19 +1128,19 @@ function InactiveUsersView() {
                         <td style={{fontSize:12,maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{it.business || '—'}</td>
                         <td><SenderNameCell it={it}/></td>
                         <td style={{fontSize:12,fontFamily:'ui-monospace,Menlo,monospace',color:'#475569',whiteSpace:'nowrap'}}>{it.phone || '—'}</td>
-                        <td style={{fontSize:12,fontWeight:700,color:RED}}>{it.days_since_registration ?? '—'} d</td>
+                        <td style={{fontSize:12,fontWeight:600,color:RED}}>{it.days_since_registration ?? '—'} d</td>
                         <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>
-                          {it.last_login_at ? new Date(it.last_login_at).toLocaleDateString() : <span style={{color:RED,fontWeight:700}}>Never</span>}
+                          {it.last_login_at ? fmtDay(it.last_login_at) : <span style={{color:RED,fontWeight:600}}>Never</span>}
                         </td>
                         <td style={{fontSize:12,maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
-                          {it.note?.checked && <span style={{display:'inline-block',padding:'1px 6px',borderRadius:99,background:`${GREEN}18`,color:GREEN,fontSize:12,fontWeight:700,marginRight:4}}>✓</span>}
-                          {it.note?.feedback || <span style={{color:'#cbd5e1'}}>—</span>}
+                          {it.note?.checked && <span style={{display:'inline-block',padding:'1px 6px',borderRadius:4,background:`${GREEN}18`,color:GREEN,fontSize:12,fontWeight:600,marginRight:4}}>✓</span>}
+                          {it.note?.feedback || <span style={{color:'#64748b'}}>—</span>}
                         </td>
-                        <td style={{textAlign:'center',fontWeight:700,color: isOpen ? RED : '#cbd5e1'}}>{isOpen ? '▾' : '▸'}</td>
+                        <td style={{textAlign:'center',fontWeight:600,color: isOpen ? RED : '#cbd5e1'}}>{isOpen ? '▾' : '▸'}</td>
                       </tr>
                       {isOpen && (
                         <tr>
-                          <td colSpan={9} style={{padding:'14px 18px',background:'#f8fafc',borderTop:`2px solid ${RED}`,borderBottom:'1px solid #e2e8f0'}}>
+                          <td colSpan={9} style={{padding:'10px 12px',background:'#f8fafc',borderTop:`2px solid ${RED}`,borderBottom:'1px solid #e2e8f0'}}>
                             <EngagementNoteEditor
                               note={it.note || {}}
                               variant="user"
@@ -1188,17 +1155,17 @@ function InactiveUsersView() {
                   );
                 })}
                 {items.length === 0 && (
-                  <tr><td colSpan={9} style={{padding:'30px 18px',textAlign:'center',color:'#64748b',fontSize:13}}>No inactive users match this filter.</td></tr>
+                  <tr><td colSpan={9} style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No inactive users match this filter.</td></tr>
                 )}
               </tbody>
             </table>
           </div>
-          <div style={{padding:'12px 16px',borderTop:'1px solid #f1f5f9',display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+          <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
             <span style={{fontSize:12,color:'#64748b'}}>Page {safePage} of {totalPages} · {count.toLocaleString()} users · ≥ {days} d inactive{neverLoggedIn ? ' · never logged in' : ''}</span>
             <div style={{display:'flex',gap:4}}>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page === 1} onClick={()=>setPage(1)} style={{opacity: page===1?.4:1}}>«</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page === 1} onClick={()=>setPage(p=>p-1)} style={{opacity: page===1?.4:1}}>‹ Prev</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page >= totalPages} onClick={()=>setPage(p=>p+1)} style={{opacity: page>=totalPages?.4:1}}>Next ›</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page === 1} onClick={()=>setPage(p=>p-1)} style={{opacity: page===1?.4:1}}>Previous</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page >= totalPages} onClick={()=>setPage(p=>p+1)} style={{opacity: page>=totalPages?.4:1}}>Next</button>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page >= totalPages} onClick={()=>setPage(totalPages)} style={{opacity: page>=totalPages?.4:1}}>»</button>
             </div>
           </div>
@@ -1226,15 +1193,7 @@ export function EngagementTab() {
   const active = views.find(v => v.id === view);
 
   return (
-    <div className="senda-fade-in">
-      <div style={{marginBottom:14}}>
-        <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>Engagement &amp; Outreach</h3>
-        <p style={{fontSize:12,color:'#64748b',marginTop:2}}>
-          Payment intelligence on approved senders, top-spender retention, and dormant-account follow-up.
-          Saves admin notes via <code style={{fontSize:12,color:'#475569'}}>/api/admin/v1/engagement/</code>.
-        </p>
-      </div>
-
+    <div>
       <div style={{display:'flex',gap:6,marginBottom:16,flexWrap:'wrap'}}>
         {views.map(v => {
           const isActive = view === v.id;
@@ -1242,10 +1201,10 @@ export function EngagementTab() {
             <button key={v.id} onClick={()=>setView(v.id)}
               style={{
                 display:'inline-flex',alignItems:'center',gap:6,
-                height:34,padding:'0 14px',borderRadius:7,border:'none',cursor:'pointer',
+                height:32,padding:'0 14px',borderRadius:6,border:'none',cursor:'pointer',
                 fontSize:12,fontWeight:600,
-                background: isActive ? v.color : '#f1f5f9',
-                color:      isActive ? '#fff'   : '#475569',
+                background: isActive ?'#E3ECFB':'transparent',
+                color:      isActive ?'#084BB3':'#55607A',
                 transition:'background .12s',
               }}>
               <v.Icon size={14} strokeWidth={2.2}/>

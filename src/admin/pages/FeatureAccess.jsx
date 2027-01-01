@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppContext, Badge, adminFetch, fmtDate } from '../core';
+import { adminFetch, AppContext, Badge, fmtDate } from '../core';
 
 // ─── Feature Access (mifumosms_backend) ────────────────────────────────────────
 // Where a SENDA admin actually grants/revokes a user's access to SMS/messaging
@@ -70,28 +70,22 @@ function UserFeatureAccessTab() {
 
   const total = meta.total || 0;
   const pages = meta.total_pages || 1;
-  const th = {padding:'10px 16px',fontSize:12,fontWeight:700,color:'#64748b'};
-  const td = {padding:'12px 16px',verticalAlign:'middle'};
+  const th = {padding:'8px 12px',fontSize:12,fontWeight:600,color:'#64748b'};
+  const td = {padding:'8px 12px',verticalAlign:'middle'};
 
   return (
-    <div style={{padding:24}}>
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18,flexWrap:'wrap',gap:10}}>
-        <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Feature Access</h2>
-          <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0 0'}}>
-            Grant each user SMS, IVR, or both. SMS starts on for everyone; IVR starts off until switched on here.
-          </p>
-        </div>
+    <div>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}}>
         <input className="senda-input" placeholder="Search by name, email..." value={search}
-          onChange={e=>{setSearch(e.target.value);setPage(1);}} style={{width:260,height:38,fontSize:13}}/>
+          onChange={e=>{setSearch(e.target.value);setPage(1);}} style={{width:260,height:32,fontSize:13}}/>
       </div>
 
       {error ? (
-        <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px'}}>
+        <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px'}}>
           {error}
         </div>
       ) : (
-        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden'}}>
           <div style={{overflowX:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:720}}>
               <thead>
@@ -104,9 +98,9 @@ function UserFeatureAccessTab() {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={3 + FEATURE_ACCESS_FIELDS.length} style={{padding:24,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
+                  <tr><td colSpan={3 + FEATURE_ACCESS_FIELDS.length} style={{padding:12,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
                 ) : items.length === 0 ? (
-                  <tr><td colSpan={3 + FEATURE_ACCESS_FIELDS.length} style={{padding:24,textAlign:'center',color:'#64748b'}}>No users found.</td></tr>
+                  <tr><td colSpan={3 + FEATURE_ACCESS_FIELDS.length} style={{padding:12,textAlign:'center',color:'#64748b'}}>No users found.</td></tr>
                 ) : items.map(u => (
                   <tr key={u.id}>
                     <td style={{...td,fontWeight:600,color:'#0f172a'}}>{u.name}</td>
@@ -119,11 +113,11 @@ function UserFeatureAccessTab() {
                         <button
                           onClick={()=>toggleAccess(u, f)}
                           title={granted ? f.grantedTitle : f.offTitle}
-                          style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:99,
-                            border:'none',cursor:'pointer',fontSize:12,fontWeight:700,
-                            background:granted?'#d1fae5':'#f1f5f9',
-                            color:granted?'#065f46':'#64748b'}}>
-                          <span style={{width:5,height:5,borderRadius:'50%',background:'currentColor'}}/>
+                          style={{display:'inline-flex',alignItems:'center',gap:6,padding:'1px 7px',borderRadius:4,
+                            border:'none',cursor:'pointer',fontSize:12,fontWeight:600,
+                            background:granted?'#E9F5EE':'#f1f5f9',
+                            color:granted?'#14743B':'#64748b'}}>
+                          
                           {granted ? 'Granted' : 'Off'}
                         </button>
                       </td>
@@ -135,11 +129,11 @@ function UserFeatureAccessTab() {
             </table>
           </div>
           {!loading && items.length > 0 && (
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
               <span style={{fontSize:12,color:'#64748b'}}>Page {page} of {pages} · {total} total</span>
               <div style={{display:'flex',gap:4}}>
-                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page===1} onClick={()=>setPage(p=>p-1)} style={{opacity:page===1?.4:1}}>← Prev</button>
-                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:page>=pages?.4:1}}>Next →</button>
+                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page===1} onClick={()=>setPage(p=>p-1)} style={{opacity:page===1?.4:1}}>Previous</button>
+                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:page>=pages?.4:1}}>Next</button>
               </div>
             </div>
           )}
@@ -192,12 +186,12 @@ function OrganizationDetail({ orgId, onBack }) {
       .finally(() => setBusy(false));
   };
 
-  if (error) return <div style={{padding:24,color:'#b91c1c'}}>{error} <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={onBack}>Back</button></div>;
-  if (!data) return <div style={{padding:24,color:'#64748b'}}>Loading…</div>;
+  if (error) return <div style={{padding:12,color:'#B3261E'}}>{error} <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={onBack}>Back</button></div>;
+  if (!data) return <div style={{padding:12,color:'#64748b'}}>Loading…</div>;
 
   const { overview, subscription: sub, features, branding, usage, audit, call_center: cc, available_plans: plans } = data;
-  const card = {background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:16,marginBottom:14};
-  const lbl = {fontSize:12,fontWeight:700,color:'#64748b',marginBottom:4};
+  const card = {background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:12,marginBottom:14};
+  const lbl = {fontSize:12,fontWeight:600,color:'#64748b',marginBottom:4};
   const f = (k, v) => setForm(p => ({ ...p, [k]: v }));
   const val = (k, d) => form[k] !== undefined ? form[k] : d;
 
@@ -216,13 +210,13 @@ function OrganizationDetail({ orgId, onBack }) {
   };
 
   return (
-    <div style={{padding:24}}>
+    <div>
       <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={onBack}>← All organizations</button>
-      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:'10px 0 12px'}}>{overview.name}</h2>
+      <h2 style={{fontSize:16,fontWeight:600,color:'#0f172a',margin:'10px 0 12px'}}>{overview.name}</h2>
       <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:16}}>
         {ORG_SECTIONS.map(s => (
           <button key={s} onClick={()=>setSection(s)} className="senda-btn senda-btn-sm"
-            style={{background:section===s?'#0f172a':'#f1f5f9',color:section===s?'#fff':'#475569',border:'none'}}>{s}</button>
+            style={{background:section===s?'#E3ECFB':'transparent',color:section===s?'#084BB3':'#55607A',border:'none'}}>{s}</button>
         ))}
       </div>
 
@@ -343,19 +337,19 @@ function OrganizationDetail({ orgId, onBack }) {
         <div style={{...card,padding:0,overflow:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:640}}>
             <thead><tr style={{background:'#f8fafc',textAlign:'left'}}>
-              {['Feature','Effective','Source','Override'].map(h => <th key={h} style={{padding:'10px 16px',fontSize:12,fontWeight:700,color:'#64748b'}}>{h}</th>)}
+              {['Feature','Effective','Source','Override'].map(h => <th key={h} style={{padding:'8px 12px',fontSize:12,fontWeight:600,color:'#64748b'}}>{h}</th>)}
             </tr></thead>
             <tbody>{features.map(x => (
               <tr key={x.key} style={{borderTop:'1px solid #f1f5f9'}}>
-                <td style={{padding:'10px 16px'}}><b>{x.name}</b><div style={{fontSize:12,color:'#64748b'}}>{x.key}</div></td>
-                <td style={{padding:'10px 16px'}}><span style={{padding:'3px 10px',borderRadius:99,fontSize:12,fontWeight:700,background:x.enabled?'#d1fae5':'#f1f5f9',color:x.enabled?'#065f46':'#64748b'}}>{x.enabled ? 'On' : 'Off'}</span></td>
-                <td style={{padding:'10px 16px',fontSize:12,color:'#64748b'}}>{SOURCE_LABEL[x.source]}</td>
-                <td style={{padding:'10px 16px'}}>
+                <td style={{padding:'8px 12px'}}><b>{x.name}</b><div style={{fontSize:12,color:'#64748b'}}>{x.key}</div></td>
+                <td style={{padding:'8px 12px'}}><span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:x.enabled?'#E9F5EE':'#f1f5f9',color:x.enabled?'#14743B':'#64748b'}}>{x.enabled ? 'On' : 'Off'}</span></td>
+                <td style={{padding:'8px 12px',fontSize:12,color:'#64748b'}}>{SOURCE_LABEL[x.source]}</td>
+                <td style={{padding:'8px 12px'}}>
                   {[['Grant', true], ['Revoke', false], ['Follow plan', null]].map(([label, v]) => {
                     const active = v === null ? !x.override : x.override?.enabled === v;
                     return <button key={label} disabled={busy || active} className="senda-btn senda-btn-sm"
                       onClick={()=>call(`/features/${x.key}`,'PUT',{enabled:v,reason:'Changed from dashboard'},`${x.name}: ${label.toLowerCase()}.`)}
-                      style={{marginRight:4,border:'none',background:active?'#0f172a':'#f1f5f9',color:active?'#fff':'#475569'}}>{label}</button>;
+                      style={{marginRight:4,border:'none',background:active?'#E3ECFB':'transparent',color:active?'#084BB3':'#55607A'}}>{label}</button>;
                   })}
                 </td>
               </tr>))}
@@ -374,7 +368,7 @@ function OrganizationDetail({ orgId, onBack }) {
           {branding.domains.map(d => (
             <div key={d.id} style={{display:'flex',gap:10,alignItems:'center',padding:'6px 0',borderTop:'1px solid #f8fafc',fontSize:13}}>
               <b>{d.domain}</b><span style={{color:'#64748b'}}>{d.kind}</span>
-              <span style={{color:d.verified?'#065f46':'#b45309'}}>{d.verified ? 'verified' : 'unverified'}</span>
+              <span style={{color:d.verified?'#14743B':'#92500A'}}>{d.verified ? 'verified' : 'unverified'}</span>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{marginLeft:'auto'}} disabled={busy}
                 onClick={()=>window.confirm(`Disconnect ${d.domain}?`) && call(`/domains/${d.id}/remove`,'POST',{reason:'Removed by SENDA staff'},'Domain disconnected.')}>Disconnect</button>
             </div>))}
@@ -432,41 +426,41 @@ function OrganizationsPanel() {
 
   if (openId) return <OrganizationDetail orgId={openId} onBack={() => setOpenId(null)} />;
 
-  const th = {padding:'10px 16px',fontSize:12,fontWeight:700,color:'#64748b'};
+  const th = {padding:'8px 12px',fontSize:12,fontWeight:600,color:'#64748b'};
   const keys = ['white_label', 'custom_subdomain', 'custom_domain', 'advanced_call_center', 'ai_features', 'team_management'];
   return (
-    <div style={{padding:24}}>
+    <div>
       <div style={{display:'flex',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}}>
         <p style={{fontSize:12.5,color:'#64748b',margin:0,maxWidth:560}}>
           Open an organization to manage its plan, feature overrides, branding, usage and audit history. Per-user SMS/IVR toggles live under <b>Users</b>.
         </p>
         <input className="senda-input" placeholder="Search name, subdomain, member email…" value={q}
-          onChange={e=>{setQ(e.target.value);setOffset(0);}} style={{width:280,height:38,fontSize:13}}/>
+          onChange={e=>{setQ(e.target.value);setOffset(0);}} style={{width:280,height:32,fontSize:13}}/>
       </div>
-      {error ? <div style={{color:'#b91c1c',fontSize:13}}>{error}</div> : (
-        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'auto'}}>
+      {error ? <div style={{color:'#B3261E',fontSize:13}}>{error}</div> : (
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse',fontSize:13,minWidth:760}}>
             <thead><tr style={{background:'#f8fafc',textAlign:'left'}}>
               <th style={th}>Organization</th><th style={th}>Plan</th>
               {keys.map(k => <th key={k} style={th}>{k.replace(/_/g,' ')}</th>)}
             </tr></thead>
             <tbody>
-              {loading ? <tr><td colSpan={2+keys.length} style={{padding:24,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
-               : rows.length === 0 ? <tr><td colSpan={2+keys.length} style={{padding:24,textAlign:'center',color:'#64748b'}}>No organizations found.</td></tr>
+              {loading ? <tr><td colSpan={2+keys.length} style={{padding:12,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
+               : rows.length === 0 ? <tr><td colSpan={2+keys.length} style={{padding:12,textAlign:'center',color:'#64748b'}}>No organizations found.</td></tr>
                : rows.map(r => (
                 <tr key={r.id} onClick={()=>setOpenId(r.id)} style={{cursor:'pointer',borderTop:'1px solid #f1f5f9'}}>
-                  <td style={{padding:'12px 16px'}}><b>{r.name}</b><div style={{fontSize:12,color:'#64748b'}}>{r.owner_email}</div></td>
-                  <td style={{padding:'12px 16px',fontSize:12}}>{r.plan ? `${r.plan} (${r.status})` : '—'}</td>
-                  {keys.map(k => <td key={k} style={{padding:'12px 16px'}}><span style={{display:'inline-block',width:8,height:8,borderRadius:'50%',background:r.features[k]?'#10b981':'#cbd5e1'}} title={r.features[k]?'On':'Off'}/></td>)}
+                  <td style={{padding:'8px 12px'}}><b>{r.name}</b><div style={{fontSize:12,color:'#64748b'}}>{r.owner_email}</div></td>
+                  <td style={{padding:'8px 12px',fontSize:12}}>{r.plan ? `${r.plan} (${r.status})` : '—'}</td>
+                  {keys.map(k => <td key={k} style={{padding:'8px 12px'}}><span style={{display:'inline-block',width:8,height:8,borderRadius:'50%',background:r.features[k]?'#10b981':'#cbd5e1'}} title={r.features[k]?'On':'Off'}/></td>)}
                 </tr>))}
             </tbody>
           </table>
           {total > PER && (
-            <div style={{display:'flex',justifyContent:'space-between',padding:'12px 16px',borderTop:'1px solid #f1f5f9'}}>
+            <div style={{display:'flex',justifyContent:'space-between',padding:'8px 12px',borderTop:'1px solid #f1f5f9'}}>
               <span style={{fontSize:12,color:'#64748b'}}>{offset + 1}–{Math.min(offset + PER, total)} of {total}</span>
               <div style={{display:'flex',gap:4}}>
-                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={offset===0} onClick={()=>setOffset(o=>Math.max(0,o-PER))}>← Prev</button>
-                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={offset+PER>=total} onClick={()=>setOffset(o=>o+PER)}>Next →</button>
+                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={offset===0} onClick={()=>setOffset(o=>Math.max(0,o-PER))}>Previous</button>
+                <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={offset+PER>=total} onClick={()=>setOffset(o=>o+PER)}>Next</button>
               </div>
             </div>)}
         </div>)}
@@ -478,10 +472,10 @@ export function FeatureAccessTab() {
   const [mode, setMode] = useState('users');
   const pill = (id, label) => (
     <button onClick={()=>setMode(id)} className="senda-btn senda-btn-sm"
-      style={{background:mode===id?'#0f172a':'#f1f5f9',color:mode===id?'#fff':'#475569',border:'none'}}>{label}</button>);
+      style={{background:mode===id?'#E3ECFB':'transparent',color:mode===id?'#084BB3':'#55607A',border:'none'}}>{label}</button>);
   return (
     <>
-      <div style={{display:'flex',gap:6,padding:'18px 24px 0'}}>{pill('users','Users (SMS / IVR)')}{pill('orgs','Organizations')}</div>
+      <div style={{display:'flex',gap:6,marginBottom:12}}>{pill('users','Access per user')}{pill('orgs','Organizations')}</div>
       {mode === 'users' ? <UserFeatureAccessTab/> : <OrganizationsPanel/>}
     </>
   );

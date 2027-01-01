@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppContext, BRAND, SectionHeader, adminFetch, fmtTzs } from '../core';
+import { fmtDate, adminFetch, AppContext, BRAND, fmtTzs } from '../core';
 
 export function NetProfitTab() {
   const { showToast, onLogout } = React.useContext(AppContext);
@@ -47,22 +47,22 @@ export function NetProfitTab() {
 
   const fmtTzs = (n) => (n == null ? '—' : `TZS ${Math.round(n).toLocaleString()}`);
   const pctText = (p) => (p == null ? '—' : `${p}%`);
-  const profitColor = (p) => (p == null ? '#94a3b8' : p >= 0 ? '#059669' : '#dc2626');
-  const NOT_SET = <span style={{ color:'#dc2626' }}>No rate</span>;
+  const profitColor = (p) => (p == null ? '#94a3b8' : p >= 0 ? '#14743B' : '#B3261E');
+  const NOT_SET = <span style={{ color:'#B3261E' }}>No rate</span>;
 
   const Card = ({ label, value, color, hint }) => (
-    <div className="senda-card" style={{ padding:16 }} title={hint}>
-      <div style={{ fontSize:12, color:'#64748b', fontWeight:700}}>{label}</div>
-      <div style={{ fontSize:22, fontWeight:700, color: color || '#0f172a', marginTop:4 }}>{value}</div>
+    <div className="senda-stat" title={hint}>
+      <div className="senda-stat-label">{label}</div>
+      <div className="senda-stat-value" style={color ? { color } : undefined}>{value}</div>
     </div>
   );
-  const Cards = ({ children }) => <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:12, marginBottom:16 }}>{children}</div>;
+  const Cards = ({ children }) => <div className="senda-stat-grid">{children}</div>;
   const Table = ({ head, children }) => (
     <div className="senda-card" style={{ overflow:'hidden' }}>
       <div className="senda-table-wrap"><table className="senda-table"><thead><tr>{head.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
     </div>
   );
-  const profitCell = (p) => <td style={{ fontWeight:700, color: profitColor(p.profit) }}>{fmtTzs(p.profit)}</td>;
+  const profitCell = (p) => <td style={{ fontWeight:600, color: profitColor(p.profit) }}>{fmtTzs(p.profit)}</td>;
 
   const PRODUCTS = [
     { id:'sms', label:'SMS' },
@@ -76,23 +76,21 @@ export function NetProfitTab() {
   const missingNames = { sms: 'SMS', sender_id: 'Sender IDs', call_center: 'Call center' };
 
   return (
-    <div className="senda-fade-in">
-      <SectionHeader title="Net Profit" subtitle="Revenue, cost and profit per product. All together sums them up." />
-
-      <div className="senda-card" style={{ padding:'16px 18px', marginBottom:16 }}>
-        <div style={{ fontSize:13, fontWeight:700, color:'#0f172a', marginBottom:4 }}>What each product costs us</div>
+    <div>
+      <div className="senda-card" style={{ padding:'12px', marginBottom:16 }}>
+        <div style={{ fontSize:13, fontWeight:600, color:'#0f172a', marginBottom:4 }}>What each product costs us</div>
         <p style={{ fontSize:12, color:'#64748b', margin:'0 0 10px' }}>
-          The amounts we pay upstream. Leave a box empty when you do not know it yet: that product then shows revenue only, and the total says its cost is missing. Use 0 when it costs us nothing.
+          Leave a box empty if the cost is not known: the total then says it is missing. Use 0 if it costs nothing.
         </p>
         <div style={{ display:'flex', flexWrap:'wrap', gap:12, alignItems:'flex-end' }}>
           {[['sms', 'SMS: cost per segment (TZS)', '13'], ['sender', 'Sender ID: cost per registration (TZS)', '10000'], ['minute', 'Call center: cost per minute (TZS)', '17'], ['number', 'Call center: cost of one phone number (TZS)', '150000']].map(([key, label, ph]) => (
             <div key={key}>
               <label style={{ fontSize:12, color:'#64748b', display:'block', marginBottom:4 }}>{label}</label>
-              <input type="number" min="0" step="0.01" value={draft[key]} onChange={e => setDraft({ ...draft, [key]: e.target.value })} placeholder={ph} className="senda-input" style={{ width:200, height:34 }}/>
+              <input type="number" min="0" step="0.01" value={draft[key]} onChange={e => setDraft({ ...draft, [key]: e.target.value })} placeholder={ph} className="senda-input" style={{ width:200, height:32 }}/>
             </div>))}
           <button type="button" onClick={saveRates} disabled={savingRate || !dirty} className="senda-btn senda-btn-sm"
-            style={{ height:34, border:'none', background:BRAND, color:'#fff', fontWeight:700, opacity:(savingRate || !dirty) ? 0.6 : 1 }}>{savingRate ? 'Saving…' : 'Save'}</button>
-          {rate.updated_at && <span style={{ fontSize:12, color:'#64748b' }}>Last changed {new Date(rate.updated_at).toLocaleString()}</span>}
+            style={{ height:32, border:'none', background:BRAND, color:'#fff', fontWeight:600, opacity:(savingRate || !dirty) ? 0.6 : 1 }}>{savingRate ? 'Saving…' : 'Save'}</button>
+          {rate.updated_at && <span style={{ fontSize:12, color:'#64748b' }}>Last changed {fmtDate(rate.updated_at)}</span>}
         </div>
         <p style={{ fontSize:12, color:'#64748b', margin:'8px 0 0' }}>One current value for each. Changing it recomputes cost and profit for every month shown, past and future.</p>
       </div>
@@ -101,7 +99,7 @@ export function NetProfitTab() {
         <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
           {PRODUCTS.map(p => (
             <button key={p.id} type="button" onClick={() => setView(p.id)} className="senda-btn senda-btn-sm"
-              style={{ border: view === p.id ? 'none' : '1px solid #e2e8f0', background: view === p.id ? '#0f172a' : '#fff', color: view === p.id ? '#fff' : '#475569', fontWeight:700 }}>{p.label}</button>))}
+              style={{ border: view === p.id ? 'none' : '1px solid #e2e8f0', background: view === p.id ?'#E3ECFB':'transparent', color: view === p.id ?'#084BB3':'#55607A', fontWeight:600 }}>{p.label}</button>))}
         </div>
         <select value={months} onChange={e => setMonths(Number(e.target.value))} className="senda-input" style={{ width:'auto', height:32 }}>
           <option value={6}>Last 6 months</option><option value={12}>Last 12 months</option><option value={24}>Last 24 months</option>
@@ -122,7 +120,7 @@ export function NetProfitTab() {
             <Table head={['Month', 'Revenue', 'Segments sent', 'Avg sell/SMS', 'Cost/SMS', 'Provider cost', 'Net profit', 'Margin']}>
               {data.months.map(m => (
                 <tr key={m.label}>
-                  <td style={{ fontWeight:700 }}>{m.label}</td><td>{fmtTzs(m.sms.revenue)}</td><td>{(m.sms.segments_sent || 0).toLocaleString()}</td>
+                  <td style={{ fontWeight:600 }}>{m.label}</td><td>{fmtTzs(m.sms.revenue)}</td><td>{(m.sms.segments_sent || 0).toLocaleString()}</td>
                   <td>{m.sms.avg_sell_price != null ? `TZS ${m.sms.avg_sell_price}` : '—'}</td><td>{m.sms.has_rate ? `TZS ${m.sms.cost_per_segment}` : NOT_SET}</td>
                   <td>{fmtTzs(m.sms.cost)}</td>{profitCell(m.sms)}<td>{pctText(m.sms.margin_pct)}</td>
                 </tr>))}
@@ -140,7 +138,7 @@ export function NetProfitTab() {
             <Table head={['Month', 'Revenue', 'Paid registrations', 'Cost each', 'Cost', 'Net profit', 'Margin']}>
               {data.months.map(m => (
                 <tr key={m.label}>
-                  <td style={{ fontWeight:700 }}>{m.label}</td><td>{fmtTzs(m.sender_id.revenue)}</td><td>{m.sender_id.count}</td>
+                  <td style={{ fontWeight:600 }}>{m.label}</td><td>{fmtTzs(m.sender_id.revenue)}</td><td>{m.sender_id.count}</td>
                   <td>{m.sender_id.has_rate ? fmtTzs(m.sender_id.cost_each) : NOT_SET}</td><td>{fmtTzs(m.sender_id.cost)}</td>{profitCell(m.sender_id)}<td>{pctText(m.sender_id.margin_pct)}</td>
                 </tr>))}
             </Table>
@@ -148,7 +146,7 @@ export function NetProfitTab() {
 
           {view === 'call_center' && (<>
             {!t.call_center.data_available && (
-              <div style={{ fontSize:12, color:'#92400e', background:'#fffbeb', border:'1px solid #fde68a', borderRadius:8, padding:'8px 12px', marginBottom:12 }}>
+              <div style={{ fontSize:12, color:'#92400e', background:'#FDF8EE', border:'1px solid #fde68a', borderRadius:6, padding:'8px 12px', marginBottom:12 }}>
                 The call minutes or phone numbers could not be read from the voice service here, so the call center cost and profit are left blank. Revenue is still correct.
               </div>)}
             <Cards>
@@ -163,7 +161,7 @@ export function NetProfitTab() {
             <Table head={['Month', 'Revenue', 'Calls', 'Billable minutes', 'Cost/min', 'Numbers bought', 'Cost/number', 'Call center cost', 'Net profit', 'Margin']}>
               {data.months.map(m => (
                 <tr key={m.label}>
-                  <td style={{ fontWeight:700 }}>{m.label}</td><td>{fmtTzs(m.call_center.revenue)}</td><td>{(m.call_center.calls || 0).toLocaleString()}</td>
+                  <td style={{ fontWeight:600 }}>{m.label}</td><td>{fmtTzs(m.call_center.revenue)}</td><td>{(m.call_center.calls || 0).toLocaleString()}</td>
                   <td>{Math.round(m.call_center.minutes || 0).toLocaleString()}</td><td>{m.call_center.has_minute_rate ? `TZS ${m.call_center.cost_per_minute}` : NOT_SET}</td><td>{m.call_center.numbers_bought || 0}</td><td>{m.call_center.has_number_rate ? fmtTzs(m.call_center.cost_per_number) : NOT_SET}</td>
                   <td>{fmtTzs(m.call_center.cost)}</td>{profitCell(m.call_center)}<td>{pctText(m.call_center.margin_pct)}</td>
                 </tr>))}
@@ -172,7 +170,7 @@ export function NetProfitTab() {
 
           {view === 'total' && (<>
             {missing.length > 0 && (
-              <div style={{ fontSize:12, color:'#92400e', background:'#fffbeb', border:'1px solid #fde68a', borderRadius:8, padding:'8px 12px', marginBottom:12 }}>
+              <div style={{ fontSize:12, color:'#92400e', background:'#FDF8EE', border:'1px solid #fde68a', borderRadius:6, padding:'8px 12px', marginBottom:12 }}>
                 The total profit is hidden because the cost of {missing.map(k => missingNames[k]).join(', ')} is not known yet. Set it above (use 0 if it costs nothing) and the total appears.
               </div>)}
             <Cards>
@@ -181,19 +179,19 @@ export function NetProfitTab() {
               <Card label="Net profit" value={fmtTzs(t.total.profit)} color={profitColor(t.total.profit)}/>
               <Card label="Margin" value={pctText(t.total.margin_pct)}/>
             </Cards>
-            <div style={{ fontSize:13, fontWeight:700, color:'#0f172a', margin:'0 0 8px' }}>Added up</div>
+            <div style={{ fontSize:13, fontWeight:600, color:'#0f172a', margin:'0 0 8px' }}>Added up</div>
             <Table head={['Product', 'Revenue', 'Cost', 'Net profit', 'Margin']}>
               {[['sms', 'SMS'], ['sender_id', 'Sender IDs'], ['call_center', 'Call center']].map(([k, label]) => (
-                <tr key={k}><td style={{ fontWeight:700 }}>{label}</td><td>{fmtTzs(t[k].revenue)}</td><td>{fmtTzs(t[k].cost)}</td>{profitCell(t[k])}<td>{pctText(t[k].margin_pct)}</td></tr>))}
-              <tr><td style={{ fontWeight:700 }}>Other (manual entries)</td><td>{fmtTzs(t.other.revenue)}</td><td>—</td><td>—</td><td>—</td></tr>
-              <tr style={{ background:'#f8fafc' }}><td style={{ fontWeight:700 }}>All together</td><td style={{ fontWeight:700 }}>{fmtTzs(t.total.revenue)}</td><td style={{ fontWeight:700 }}>{fmtTzs(t.total.cost)}</td>
-                <td style={{ fontWeight:700, color: profitColor(t.total.profit) }}>{fmtTzs(t.total.profit)}</td><td style={{ fontWeight:700 }}>{pctText(t.total.margin_pct)}</td></tr>
+                <tr key={k}><td style={{ fontWeight:600 }}>{label}</td><td>{fmtTzs(t[k].revenue)}</td><td>{fmtTzs(t[k].cost)}</td>{profitCell(t[k])}<td>{pctText(t[k].margin_pct)}</td></tr>))}
+              <tr><td style={{ fontWeight:600 }}>Other (manual entries)</td><td>{fmtTzs(t.other.revenue)}</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr style={{ background:'#f8fafc' }}><td style={{ fontWeight:600 }}>All together</td><td style={{ fontWeight:600 }}>{fmtTzs(t.total.revenue)}</td><td style={{ fontWeight:600 }}>{fmtTzs(t.total.cost)}</td>
+                <td style={{ fontWeight:600, color: profitColor(t.total.profit) }}>{fmtTzs(t.total.profit)}</td><td style={{ fontWeight:600 }}>{pctText(t.total.margin_pct)}</td></tr>
             </Table>
-            <div style={{ fontSize:13, fontWeight:700, color:'#0f172a', margin:'16px 0 8px' }}>Month by month</div>
+            <div style={{ fontSize:13, fontWeight:600, color:'#0f172a', margin:'16px 0 8px' }}>Month by month</div>
             <Table head={['Month', 'SMS profit', 'Sender ID profit', 'Call center profit', 'Other revenue', 'Total revenue', 'Total cost', 'Net profit', 'Margin']}>
               {data.months.map(m => (
                 <tr key={m.label}>
-                  <td style={{ fontWeight:700 }}>{m.label}</td>
+                  <td style={{ fontWeight:600 }}>{m.label}</td>
                   <td style={{ color: profitColor(m.sms.profit) }}>{fmtTzs(m.sms.profit)}</td><td style={{ color: profitColor(m.sender_id.profit) }}>{fmtTzs(m.sender_id.profit)}</td>
                   <td style={{ color: profitColor(m.call_center.profit) }}>{fmtTzs(m.call_center.profit)}</td><td>{fmtTzs(m.other.revenue)}</td>
                   <td>{fmtTzs(m.total.revenue)}</td><td>{fmtTzs(m.total.cost)}</td>{profitCell(m.total)}<td>{pctText(m.total.margin_pct)}</td>

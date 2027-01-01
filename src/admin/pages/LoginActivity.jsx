@@ -1,11 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import {
-  AMBER, AppContext, BASE_URL, BRAND, Badge, CYAN, ChartTooltip, ErrorState, GREEN, LoadingState, ORANGE, RED, SectionHeader,
-  adminFetch, getToken,
-  useBreakpoint,
-} from '../core';
+import { adminFetch, AMBER, AppContext, Badge, BASE_URL, BRAND, ChartTooltip, ErrorState, fmtDate, fmtDay, getToken, GREEN, LoadingState, RED, SectionHeader, StatTiles, useBreakpoint } from '../core';
 
 // ─── Login Activity Tab ───────────────────────────────────────────────────────
 // Recency filter chips for the user-last-logins table.
@@ -289,34 +285,19 @@ export function LoginActivityTab() {
     !u.has_ever_logged_in && u.joined_at && (Date.now() - new Date(u.joined_at).getTime()) > 7*86400000;
 
   return (
-    <div className="senda-fade-in">
-      <div style={{marginBottom:18}}>
-        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Login Activity</h2>
-        <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0 0'}}>Logins and failed sign-in attempts.</p>
-      </div>
-
+    <div>
       {/* ── KPI strip — driven entirely by /users/last-logins `summary` ─── */}
-      <div style={{display:'grid',gridTemplateColumns:`repeat(auto-fit,minmax(${isMobile?140:180}px,1fr))`,gap:12,marginBottom:18}}>
-        {[
-          { label:'Total Users',         value: recencySummary.total_users,             color: BRAND  },
-          { label:'Ever Logged In',      value: recencySummary.ever_logged_in,          color: GREEN  },
-          { label:'Never Logged In',     value: recencySummary.never_logged_in,         color: RED    },
-          { label:'Active · Last 7 d',   value: recencySummary.active_last_7_days,      color: GREEN  },
-          { label:'Active · Last 30 d',  value: recencySummary.active_last_30_days,     color: CYAN   },
-          { label:'Inactive · 30+ d',    value: recencySummary.inactive_30_days_or_more,color: ORANGE },
-        ].map(k => (
-          <div key={k.label} className="senda-card" style={{padding:'14px 16px'}}>
-            <div style={{fontSize:22,fontWeight:700,color:'#0f172a',letterSpacing:'-.4px',lineHeight:1}}>
-              {k.value != null ? Number(k.value).toLocaleString() : '—'}
-            </div>
-            <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:5}}>{k.label}</div>
-          </div>
-        ))}
-      </div>
+      <StatTiles items={[
+        ['Customers and staff', recencySummary.total_users],
+        ['Signed in, last 7 days', recencySummary.active_last_7_days],
+        ['Signed in, last 30 days', recencySummary.active_last_30_days],
+        ['Inactive 30 days or more', recencySummary.inactive_30_days_or_more],
+        ['Never signed in', recencySummary.never_logged_in],
+      ].map(([label, v]) => ({ label, value: v != null ? Number(v).toLocaleString() : '—' }))}/>
 
       {/* ── View switcher ────────────────────────────────────────────────── */}
       <div style={{display:'flex',gap:6,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
-        <span style={{fontSize:12,fontWeight:700,color:'#64748b',marginRight:4}}>View</span>
+        <span style={{fontSize:12,fontWeight:600,color:'#64748b',marginRight:4}}>View</span>
         {[
           { id:'recency', label:'User Recency',  desc:'one row per user' },
           { id:'events',  label:'Login Events',  desc:'audit trail' },
@@ -324,7 +305,7 @@ export function LoginActivityTab() {
           const isActive = view === v.id;
           return (
             <button key={v.id} onClick={() => setView(v.id)} className="senda-btn senda-btn-sm"
-              style={{background: isActive ? BRAND : '#f1f5f9', color: isActive ? '#fff' : '#64748b', border:'none'}}
+              style={{background: isActive ?'#E3ECFB':'transparent', color: isActive ?'#084BB3':'#55607A', border:'none'}}
               title={v.desc}>
               {v.label}
             </button>
@@ -334,7 +315,7 @@ export function LoginActivityTab() {
           <button onClick={handleDownloadCsv} disabled={recencyRows.length === 0}
             style={{display:'inline-flex',alignItems:'center',gap:6,padding:'7px 12px',marginLeft:'auto',
               background: recencyRows.length === 0 ? '#f1f5f9' : BRAND, color: recencyRows.length === 0 ? '#94a3b8' : '#fff',
-              border:'none',borderRadius:7,fontSize:12,fontWeight:700,cursor: recencyRows.length === 0 ? 'not-allowed' : 'pointer'}}>
+              border:'none',borderRadius:6,fontSize:12,fontWeight:600,cursor: recencyRows.length === 0 ? 'not-allowed' : 'pointer'}}>
             <Download size={13} strokeWidth={2.4}/>
             Download CSV ({recencyRows.length})
           </button>
@@ -346,17 +327,17 @@ export function LoginActivityTab() {
           {/* Recency chips — match summary semantics so the active chip's number
               and the table content are always in agreement. */}
           <div style={{display:'flex',gap:6,marginBottom:10,flexWrap:'wrap',alignItems:'center'}}>
-            <span style={{fontSize:12,fontWeight:700,color:'#64748b',marginRight:4}}>Recency</span>
+            <span style={{fontSize:12,fontWeight:600,color:'#64748b',marginRight:4}}>Recency</span>
             {RECENCY_FILTERS.map(f => {
               const isActive = recencyChip === f.id;
               const count    = f.summary ? recencySummary[f.summary] : recencySummary.total_users;
               return (
                 <button key={f.id} onClick={() => setRecencyChip(f.id)} className="senda-btn senda-btn-sm"
-                  style={{background: isActive ? BRAND : '#f1f5f9', color: isActive ? '#fff' : '#64748b', border:'none'}}>
-                  {f.label}{count != null && <span style={{marginLeft:5,fontSize:12,fontWeight:700,
+                  style={{background: isActive ?'#E3ECFB':'transparent', color: isActive ?'#084BB3':'#55607A', border:'none'}}>
+                  {f.label}{count != null && <span style={{marginLeft:5,fontSize:12,fontWeight:600,
                     background: isActive ? 'rgba(255,255,255,.25)' : '#e2e8f0',
-                    color: isActive ? '#fff' : '#94a3b8',
-                    padding:'1px 6px',borderRadius:99}}>{count}</span>}
+                    color: isActive ?'#084BB3':'#55607A',
+                    padding:'1px 6px',borderRadius:4}}>{count}</span>}
                 </button>
               );
             })}
@@ -366,15 +347,15 @@ export function LoginActivityTab() {
           <div style={{display:'flex',gap:8,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
             <input className="senda-input" placeholder="Search email or name…"
               value={search} onChange={e=>setSearch(e.target.value)}
-              style={{width:isMobile?'100%':240,height:34,fontSize:12}}/>
+              style={{width:isMobile?'100%':240,height:32,fontSize:12}}/>
             <select className="senda-input" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}
-              style={{height:34,fontSize:12}}>
+              style={{height:32,fontSize:12}}>
               <option value="all">All statuses</option>
               <option value="active">Active</option>
               <option value="suspended">Suspended</option>
             </select>
             <select className="senda-input" value={roleFilter} onChange={e=>setRoleFilter(e.target.value)}
-              style={{height:34,fontSize:12}}>
+              style={{height:32,fontSize:12}}>
               <option value="all">All roles</option>
               <option value="user">User</option>
               <option value="partner">Partner</option>
@@ -382,7 +363,7 @@ export function LoginActivityTab() {
               <option value="super_admin">Super Admin</option>
             </select>
             <select className="senda-input" value={sortField} onChange={e=>setSortField(e.target.value)}
-              style={{height:34,fontSize:12}}>
+              style={{height:32,fontSize:12}}>
               <option value="last_login_at">Sort: Last Login</option>
               <option value="created_at">Sort: Joined</option>
               <option value="email">Sort: Email</option>
@@ -394,7 +375,7 @@ export function LoginActivityTab() {
             </button>
             <span style={{fontSize:12,color:'#64748b',marginLeft:'auto'}}>{total} matching</span>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchRecency}
-              style={{fontSize:12}}>↻ Refresh</button>
+              style={{fontSize:12}}>Refresh</button>
           </div>
 
           {/* Recency table */}
@@ -412,9 +393,9 @@ export function LoginActivityTab() {
                     {recencyRows.map(u => {
                       const stale = isStaleNeverLogin(u);
                       return (
-                        <tr key={u.id} style={stale ? {background:'#fef2f2'} : undefined}
-                          title={u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'Has never logged in'}>
-                          <td style={{fontWeight:600,color:BRAND,fontSize:12}}>{u.id}</td>
+                        <tr key={u.id} style={stale ? {background:'#FDF5F4'} : undefined}
+                          title={u.last_login_at ? fmtDate(u.last_login_at) : 'Has never logged in'}>
+                          <td style={{fontWeight:600,color:BRAND,fontSize:12,whiteSpace:'nowrap'}}>{u.id}</td>
                           <td style={{fontSize:12,fontWeight:600,color:'#0f172a',maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{u.name || '—'}</td>
                           <td style={{fontSize:12,color:'#64748b',maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{u.email}</td>
                           <td><Badge status={u.role}/></td>
@@ -422,25 +403,25 @@ export function LoginActivityTab() {
                           <td style={{fontSize:12,color: u.has_ever_logged_in ? '#475569' : RED, fontWeight: u.has_ever_logged_in ? 500 : 700, whiteSpace:'nowrap'}}>
                             {u.last_login_relative || (u.has_ever_logged_in ? '—' : 'never')}
                           </td>
-                          <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{u.joined_at ? new Date(u.joined_at).toLocaleDateString() : '—'}</td>
+                          <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDay(u.joined_at)}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
               </div>
-              {recencyRows.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No users match this filter.</div>}
+              {recencyRows.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No users match this filter.</div>}
 
               {/* Server-driven pagination */}
               {totalPages > 1 && (
-                <div style={{padding:'12px 16px',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
+                <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
                   <span style={{fontSize:12,color:'#64748b'}}>
                     Page {safePage} of {totalPages} · {total.toLocaleString()} users
                   </span>
                   <div style={{display:'flex',gap:4}}>
                     {pageBtn('«',      () => setPage(1),                              safePage === 1)}
-                    {pageBtn('‹ Prev', () => setPage(p => Math.max(1, p - 1)),        safePage === 1)}
-                    {pageBtn('Next ›', () => setPage(p => Math.min(totalPages, p+1)), safePage === totalPages)}
+                    {pageBtn('Previous', () => setPage(p => Math.max(1, p - 1)),        safePage === 1)}
+                    {pageBtn('Next', () => setPage(p => Math.min(totalPages, p+1)), safePage === totalPages)}
                     {pageBtn('»',      () => setPage(totalPages),                     safePage === totalPages)}
                   </div>
                 </div>
@@ -451,9 +432,9 @@ export function LoginActivityTab() {
       ) : (
         <>
           {/* ── Events view (audit trail from /auth/activity) ─────────────── */}
-          <div style={{display:'grid',gridTemplateColumns:bp==='mobile'?'1fr':'2fr 1fr',gap:16,marginBottom:18}}>
-            <div className="senda-card" style={{padding:20}}>
-              <SectionHeader title="Login Activity (Last 7 Days)" subtitle="Successful vs failed login attempts"/>
+          <div style={{display:'grid',gridTemplateColumns:bp==='mobile'?'1fr':'2fr 1fr',gap:16,marginBottom:16}}>
+            <div className="senda-card" style={{padding:12}}>
+              <SectionHeader title="Sign-ins, last 7 days"/>
               <div style={{height:150}}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={dailyData} margin={{top:4,right:8,left:0,bottom:0}}>
@@ -468,8 +449,8 @@ export function LoginActivityTab() {
                 </ResponsiveContainer>
               </div>
             </div>
-            <div className="senda-card" style={{padding:20,display:'flex',flexDirection:'column',gap:12}}>
-              <SectionHeader title="Auth Health" subtitle="From login event log"/>
+            <div className="senda-card" style={{padding:12,display:'flex',flexDirection:'column',gap:12}}>
+              <SectionHeader title="Auth Health"/>
               {[
                 {l:'Total Attempts',     v:evSummary.total,                       c:BRAND},
                 {l:'Successful',         v:evSummary.success,                     c:GREEN},
@@ -481,7 +462,7 @@ export function LoginActivityTab() {
               ].map(x=>(
                 <div key={x.l} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'6px 0',borderBottom:'1px solid #f1f5f9'}}>
                   <span style={{fontSize:12,color:'#64748b'}}>{x.l}</span>
-                  <span style={{fontSize:14,fontWeight:700,color:x.c}}>{x.v != null ? (typeof x.v === 'number' ? x.v.toLocaleString() : x.v) : '—'}</span>
+                  <span style={{fontSize:14,fontWeight:600,color:x.c}}>{x.v != null ? (typeof x.v === 'number' ? x.v.toLocaleString() : x.v) : '—'}</span>
                 </div>
               ))}
             </div>
@@ -489,9 +470,9 @@ export function LoginActivityTab() {
 
           {/* ── Triage: noisiest IPs (24h) + most-used disposable domains ───── */}
           {((evSummary.top_failed_ips || []).length > 0 || (evSummary.top_disposable_domains || []).length > 0) && (
-            <div style={{display:'grid',gridTemplateColumns:bp==='mobile'?'1fr':'1fr 1fr',gap:16,marginBottom:18}}>
-              <div className="senda-card" style={{padding:20}}>
-                <SectionHeader title="Top Failing IPs" subtitle="Last 24 hours — candidates to block"/>
+            <div style={{display:'grid',gridTemplateColumns:bp==='mobile'?'1fr':'1fr 1fr',gap:16,marginBottom:16}}>
+              <div className="senda-card" style={{padding:12}}>
+                <SectionHeader title="Top Failing IPs" subtitle="Last 24 hours"/>
                 {(evSummary.top_failed_ips || []).length === 0 && <div style={{fontSize:12,color:'#64748b'}}>No failed attempts in the last 24 hours.</div>}
                 {(evSummary.top_failed_ips || []).map(r => (
                   <div key={r.ip} style={{display:'flex',alignItems:'center',gap:10,padding:'7px 0',borderBottom:'1px solid #f1f5f9'}}>
@@ -506,14 +487,14 @@ export function LoginActivityTab() {
                   </div>
                 ))}
               </div>
-              <div className="senda-card" style={{padding:20}}>
-                <SectionHeader title="Disposable Domains" subtitle="Most-used temporary email providers"/>
+              <div className="senda-card" style={{padding:12}}>
+                <SectionHeader title="Disposable Domains"/>
                 {(evSummary.top_disposable_domains || []).length === 0 && <div style={{fontSize:12,color:'#64748b'}}>No disposable-domain activity recorded.</div>}
                 {(evSummary.top_disposable_domains || []).map(d => (
                   <div key={d.domain} style={{display:'flex',alignItems:'center',gap:10,padding:'7px 0',borderBottom:'1px solid #f1f5f9'}}>
                     <button onClick={()=>{ setEvDisposable('yes'); setEvSearch(d.domain); }} title="Filter events to this domain"
-                      style={{fontSize:12,color:'#b45309',background:'none',border:'none',cursor:'pointer',padding:0}}>{d.domain}</button>
-                    <span style={{marginLeft:'auto',fontSize:12,fontWeight:700,color:'#0f172a'}}>{Number(d.count).toLocaleString()}</span>
+                      style={{fontSize:12,color:'#92500A',background:'none',border:'none',cursor:'pointer',padding:0}}>{d.domain}</button>
+                    <span style={{marginLeft:'auto',fontSize:12,fontWeight:600,color:'#0f172a'}}>{Number(d.count).toLocaleString()}</span>
                   </div>
                 ))}
               </div>
@@ -521,9 +502,9 @@ export function LoginActivityTab() {
           )}
 
           {evNotice && (
-            <div role="status" style={{marginBottom:12,padding:'10px 14px',borderRadius:8,fontSize:12,fontWeight:600,
-              background: evNotice.type === 'ok' ? '#ecfdf5' : '#fef2f2',
-              color: evNotice.type === 'ok' ? '#047857' : '#b91c1c',
+            <div role="status" style={{marginBottom:12,padding:'7px 12px',borderRadius:6,fontSize:12,fontWeight:600,
+              background: evNotice.type === 'ok' ? '#F1F9F4' : '#FDF5F4',
+              color: evNotice.type === 'ok' ? '#047857' : '#B3261E',
               border: `1px solid ${evNotice.type === 'ok' ? '#a7f3d0' : '#fecaca'}`}}>
               {evNotice.text}
             </div>
@@ -532,22 +513,22 @@ export function LoginActivityTab() {
           <div style={{display:'flex',gap:10,marginBottom:10,flexWrap:'wrap',alignItems:'center'}}>
             <input className="senda-input" placeholder="Search email, domain, IP, device, reason..." value={evSearch}
               onChange={e=>setEvSearch(e.target.value)}
-              style={{width:bp==='mobile'?'100%':280,height:38,fontSize:13}}/>
+              style={{width:bp==='mobile'?'100%':280,height:32,fontSize:13}}/>
             <div style={{display:'flex',gap:4}}>
               {['all','success','failed'].map(f=>(
                 <button key={f} className="senda-btn senda-btn-sm" onClick={()=>setEvFilter(f)}
-                  style={{background:evFilter===f?BRAND:'#f1f5f9',color:evFilter===f?'#fff':'#64748b',border:'none'}}>
+                  style={{background:evFilter===f?'#E3ECFB':'transparent',color:evFilter===f?'#084BB3':'#55607A',border:'none'}}>
                   {f.charAt(0).toUpperCase()+f.slice(1)}
                 </button>
               ))}
             </div>
             <span style={{fontSize:12,color:'#64748b',marginLeft:'auto'}}>{Number(evMeta.total || 0).toLocaleString()} events</span>
-            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchEvents} style={{fontSize:12}}>↻ Refresh</button>
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchEvents} style={{fontSize:12}}>Refresh</button>
             <button onClick={handleExportEvents} disabled={evBusy || !evMeta.total}
               title="Download every event matching the current filters"
               style={{display:'inline-flex',alignItems:'center',gap:6,padding:'7px 12px',
                 background: (evBusy || !evMeta.total) ? '#f1f5f9' : BRAND, color: (evBusy || !evMeta.total) ? '#94a3b8' : '#fff',
-                border:'none',borderRadius:7,fontSize:12,fontWeight:700,cursor:(evBusy || !evMeta.total) ? 'not-allowed' : 'pointer'}}>
+                border:'none',borderRadius:6,fontSize:12,fontWeight:600,cursor:(evBusy || !evMeta.total) ? 'not-allowed' : 'pointer'}}>
               <Download size={13} strokeWidth={2.4}/> Export CSV
             </button>
           </div>
@@ -559,17 +540,17 @@ export function LoginActivityTab() {
               { label:'IP',      value:evBlocked,    set:setEvBlocked,    opts:[['all','Any IP'],['yes','Blocked IPs'],['no','Not blocked']] },
             ].map(f => (
               <select key={f.label} aria-label={f.label} className="senda-input" value={f.value} onChange={e=>f.set(e.target.value)}
-                style={{height:34,fontSize:12,width:'auto'}}>
+                style={{height:32,fontSize:12,width:'auto'}}>
                 {f.opts.map(([v,t]) => <option key={v} value={v}>{t}</option>)}
               </select>
             ))}
             <input className="senda-input" placeholder="Exact IP" value={evIp} onChange={e=>setEvIp(e.target.value)}
-              style={{width:130,height:34,fontSize:12,fontFamily:'monospace'}}/>
+              style={{width:130,height:32,fontSize:12,fontFamily:'monospace'}}/>
             <label style={{fontSize:12,color:'#64748b',display:'inline-flex',alignItems:'center',gap:5}}>From
-              <input type="date" className="senda-input" value={evDateFrom} max={evDateTo || undefined} onChange={e=>setEvDateFrom(e.target.value)} style={{height:34,fontSize:12,width:'auto'}}/>
+              <input type="date" className="senda-input" value={evDateFrom} max={evDateTo || undefined} onChange={e=>setEvDateFrom(e.target.value)} style={{height:32,fontSize:12,width:'auto'}}/>
             </label>
             <label style={{fontSize:12,color:'#64748b',display:'inline-flex',alignItems:'center',gap:5}}>To
-              <input type="date" className="senda-input" value={evDateTo} min={evDateFrom || undefined} onChange={e=>setEvDateTo(e.target.value)} style={{height:34,fontSize:12,width:'auto'}}/>
+              <input type="date" className="senda-input" value={evDateTo} min={evDateFrom || undefined} onChange={e=>setEvDateTo(e.target.value)} style={{height:32,fontSize:12,width:'auto'}}/>
             </label>
             {evFiltersActive && (
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={clearEvFilters} style={{fontSize:12}}>Clear filters</button>
@@ -580,14 +561,14 @@ export function LoginActivityTab() {
           </div>
 
           {showBlocked && (
-            <div className="senda-card" style={{padding:16,marginBottom:14}}>
-              <SectionHeader title="Blocked IPs" subtitle="Blocked addresses are refused at login and recorded as failed attempts"/>
+            <div className="senda-card" style={{padding:12,marginBottom:14}}>
+              <SectionHeader title="Blocked IPs" subtitle="Refused at sign-in"/>
               {blockedIps.length === 0 && <div style={{fontSize:12,color:'#64748b'}}>No IPs are blocked.</div>}
               {blockedIps.map(b => (
                 <div key={b.ip} style={{display:'flex',alignItems:'center',gap:12,padding:'7px 0',borderBottom:'1px solid #f1f5f9',flexWrap:'wrap'}}>
                   <span style={{fontFamily:'monospace',fontSize:12,fontWeight:600}}>{b.ip}</span>
                   <span style={{fontSize:12,color:'#64748b',flex:'1 1 200px'}}>{b.reason || '—'}</span>
-                  <span style={{fontSize:12,color:'#64748b'}}>{b.expires_at ? `until ${new Date(b.expires_at).toLocaleDateString()}` : 'permanent'}</span>
+                  <span style={{fontSize:12,color:'#64748b'}}>{b.expires_at ? `until ${fmtDay(b.expires_at)}` : 'permanent'}</span>
                   <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={evBusy} onClick={()=>handleUnblockIp(b.ip)} style={{fontSize:12}}>Unblock</button>
                 </div>
               ))}
@@ -603,31 +584,31 @@ export function LoginActivityTab() {
                   </thead>
                   <tbody>
                     {evItems.map(l=>(
-                      <tr key={l.id} style={l.is_disposable ? {background:'#fffbeb'} : undefined}>
-                        <td style={{fontWeight:600,color:BRAND,fontSize:12}}>{l.id}</td>
+                      <tr key={l.id} style={l.is_disposable ? {background:'#FDF8EE'} : undefined}>
+                        <td style={{fontWeight:600,color:BRAND,fontSize:12,whiteSpace:'nowrap'}}>{l.id}</td>
                         <td style={{maxWidth:220,fontSize:12}}>
                           <div style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={l.user_email}>{l.user_email||l.user}</div>
                           {l.is_disposable && (
                             <span title={`${l.domain} is a disposable / temporary email provider`}
-                              style={{display:'inline-block',marginTop:2,padding:'1px 6px',borderRadius:4,fontSize:12,fontWeight:700,letterSpacing:'.05em',background:'#fef3c7',color:'#92400e'}}>
+                              style={{display:'inline-block',marginTop:2,padding:'1px 6px',borderRadius:4,fontSize:12,fontWeight:600,letterSpacing:'.05em',background:'#FCF3E3',color:'#92400e'}}>
                               DISPOSABLE · {l.domain}
                             </span>
                           )}
                           {l.user_status === 'suspended' && (
-                            <span style={{display:'inline-block',marginTop:2,marginLeft:l.is_disposable?4:0,padding:'1px 6px',borderRadius:4,fontSize:12,fontWeight:700,letterSpacing:'.05em',background:'#fee2e2',color:'#991b1b'}}>SUSPENDED</span>
+                            <span style={{display:'inline-block',marginTop:2,marginLeft:l.is_disposable?4:0,padding:'1px 6px',borderRadius:4,fontSize:12,fontWeight:600,letterSpacing:'.05em',background:'#FBECEB',color:'#8F1D17'}}>SUSPENDED</span>
                           )}
                         </td>
                         <td style={{fontFamily:'monospace',fontSize:12,color:'#475569'}}>
                           {l.ip}
                           {l.is_ip_blocked && (
-                            <span style={{marginLeft:6,padding:'1px 6px',borderRadius:4,fontSize:12,fontWeight:700,fontFamily:'inherit',background:'#fee2e2',color:'#991b1b'}}>BLOCKED</span>
+                            <span style={{marginLeft:6,padding:'1px 6px',borderRadius:4,fontSize:12,fontWeight:600,fontFamily:'inherit',background:'#FBECEB',color:'#8F1D17'}}>BLOCKED</span>
                           )}
                         </td>
                         <td style={{fontSize:12,maxWidth:140,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{l.device}</td>
                         <td><Badge status={l.role}/></td>
                         <td><Badge status={l.status}/></td>
                         <td style={{fontSize:12,color:'#64748b',maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={l.reason}>{l.reason || '—'}</td>
-                        <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}} title={l.time ? new Date(l.time).toLocaleString() : ''}>{l.time_relative || (l.time ? new Date(l.time).toLocaleString() : '—')}</td>
+                        <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}} title={l.time ? fmtDate(l.time) : ''}>{l.time_relative || (fmtDate(l.time))}</td>
                         <td style={{whiteSpace:'nowrap'}}>
                           {l.is_ip_blocked
                             ? <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={evBusy} onClick={()=>handleUnblockIp(l.ip)} style={{fontSize:12}}>Unblock IP</button>
@@ -644,13 +625,13 @@ export function LoginActivityTab() {
                   </tbody>
                 </table>
               </div>
-              {evItems.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No activity records found.</div>}
+              {evItems.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No activity records found.</div>}
               {evTotalPages > 1 && (
-                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 14px',borderTop:'1px solid #f1f5f9'}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'7px 12px',borderTop:'1px solid #f1f5f9'}}>
                   <span style={{fontSize:12,color:'#64748b'}}>Page {evPage} of {evTotalPages}</span>
                   <div style={{display:'flex',gap:6}}>
-                    {pageBtn('← Prev', () => setEvPage(p => Math.max(1, p - 1)), evPage <= 1)}
-                    {pageBtn('Next →', () => setEvPage(p => Math.min(evTotalPages, p + 1)), evPage >= evTotalPages)}
+                    {pageBtn('Previous', () => setEvPage(p => Math.max(1, p - 1)), evPage <= 1)}
+                    {pageBtn('Next', () => setEvPage(p => Math.min(evTotalPages, p + 1)), evPage >= evTotalPages)}
                   </div>
                 </div>
               )}

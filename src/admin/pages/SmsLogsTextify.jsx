@@ -1,17 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eye, RefreshCw, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { AppContext, BRAND, ErrorState, LoadingState, adminFetch } from '../core';
+import { adminFetch, AppContext, BRAND, ErrorState, LoadingState } from '../core';
 
 // ─── SMS Logs - Textify ─────────────────────────────────────────────────────
 // Backed by /api/admin/v1/sms-logs/textify (+ /export, /<id>/refresh,
 // /refresh-pending). Mirrors Textify's own portal table.
 const TEXTIFY_STATUSES = [
-  { key:'delivered',         label:'Delivered',         color:'#16a34a', bg:'#dcfce7' },
+  { key:'delivered',         label:'Delivered',         color:'#1B7F45', bg:'#E9F5EE' },
   { key:'operator_rejected', label:'Operator Rejected', color:'#be123c', bg:'#ffe4e6' },
-  { key:'failed',            label:'Failed',            color:'#dc2626', bg:'#fee2e2' },
+  { key:'failed',            label:'Failed',            color:'#B3261E', bg:'#FBECEB' },
   { key:'undelivered',       label:'Undelivered',       color:'#ea580c', bg:'#ffedd5' },
-  { key:'sent',              label:'Sent',              color:'#0A5CDB', bg:'#dbeafe' },
+  { key:'sent',              label:'Sent',              color:'#0A5CDB', bg:'#EEF4FD' },
   { key:'pending',           label:'Pending',           color:'#64748b', bg:'#f1f5f9' },
   { key:'queued',            label:'Queued',            color:'#64748b', bg:'#f1f5f9' },
   { key:'scheduled',         label:'Scheduled',         color:'#64748b', bg:'#f1f5f9' },
@@ -51,14 +51,14 @@ function TextifyStatusBadge({ row }) {
 
 // Textify's own raw status words (live view cards).
 const TEXTIFY_LIVE_STATUSES = [
-  { key:'delivered',         label:'Delivered',         color:'#16a34a', bg:'#dcfce7' },
-  { key:'sent',              label:'Sent',              color:'#0A5CDB', bg:'#dbeafe' },
+  { key:'delivered',         label:'Delivered',         color:'#1B7F45', bg:'#E9F5EE' },
+  { key:'sent',              label:'Sent',              color:'#0A5CDB', bg:'#EEF4FD' },
   { key:'sending',           label:'Sending',           color:'#0891b2', bg:'#cffafe' },
-  { key:'processing',        label:'Processing',        color:'#7c3aed', bg:'#ede9fe' },
-  { key:'processing_status', label:'Processing status', color:'#7c3aed', bg:'#ede9fe' },
+  { key:'processing',        label:'Processing',        color:'#7c3aed', bg:'#EEF0F4' },
+  { key:'processing_status', label:'Processing status', color:'#7c3aed', bg:'#EEF0F4' },
   { key:'scheduled',         label:'Scheduled',         color:'#64748b', bg:'#f1f5f9' },
   { key:'undelivered',       label:'Undelivered',       color:'#ea580c', bg:'#ffedd5' },
-  { key:'failed',            label:'Failed',            color:'#dc2626', bg:'#fee2e2' },
+  { key:'failed',            label:'Failed',            color:'#B3261E', bg:'#FBECEB' },
 ];
 
 function textifyHm(iso) {
@@ -179,7 +179,7 @@ function SmsLogsTextifyLive() {
     const e = ((summary && summary.errors) || []).find(x => x.status === key);
     return e ? e.error : '';
   };
-  const lbl = { fontSize:12, fontWeight:700, color:'#475569', display:'block', marginBottom:4 };
+  const lbl = { fontSize:12, fontWeight:600, color:'#475569', display:'block', marginBottom:4 };
   const inp = { height:38, fontSize:13 };
   const hasFilters = !!(debounced || statusF);
 
@@ -203,49 +203,44 @@ function SmsLogsTextifyLive() {
         <span style={{fontSize:12,color:'#64748b'}}>
           {sumLoading ? 'Loading counts…' : summary ? `As of ${textifyHm(summary.fetched_at)} (Dar es Salaam)` : ''}
         </span>
-        <button className="senda-btn senda-btn-sm" onClick={()=>{ fetchSummary(); fetchList(); fetchRejected(); }} disabled={sumLoading || loading}
-          style={{height:30,background:BRAND,color:'#fff',border:'none',display:'inline-flex',alignItems:'center',gap:6}}>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={()=>{ fetchSummary(); fetchList(); fetchRejected(); }} disabled={sumLoading || loading}
+          >
           <RefreshCw size={13} strokeWidth={2.2}/> Refresh
         </button>
-        {sumError && <span style={{fontSize:12,color:'#dc2626'}}>{sumError}</span>}
+        {sumError && <span style={{fontSize:12,color:'#B3261E'}}>{sumError}</span>}
       </div>
-      <div style={{display:'flex',gap:10,marginBottom:16,flexWrap:'wrap'}}>
-        <div className="senda-card" style={{padding:'10px 14px',flex:'1 1 120px',minWidth:120}}>
-          <p style={{fontSize:12,color:'#64748b',margin:0,fontWeight:600}}>Total</p>
-          <p style={{fontSize:20,fontWeight:700,color:'#0f172a',margin:'2px 0 0'}}>{sumLoading && !summary ? '…' : sumTotal.toLocaleString()}</p>
-        </div>
+      <div className="senda-stat-grid">
+        <div className="senda-stat"><div className="senda-stat-label">Total</div><div className="senda-stat-value">{sumLoading && !summary ? '…' : sumTotal.toLocaleString()}</div></div>
         {TEXTIFY_LIVE_STATUSES.map(s => {
           const n = by[s.key];
           const isNull = n == null;
           const active = statusF === s.key;
           const err = isNull ? errFor(s.key) : '';
           return (
-            <button key={s.key} type="button" onClick={()=>toggleStatus(s.key)} className="senda-card"
+            <button key={s.key} type="button" onClick={()=>toggleStatus(s.key)} className={`senda-stat${active ? " selected" : ""}`} aria-pressed={active}
               title={isNull ? (err || 'Count unavailable') : (active ? 'Click to clear this filter' : `Show only ${s.label}`)}
-              style={{padding:'10px 14px',flex:'1 1 120px',minWidth:120,textAlign:'left',cursor:'pointer',
-                border: active ? `2px solid ${s.color}` : '1px solid #e2e8f0',
-                background: active ? s.bg : '#fff', opacity: statusF && !active ? .6 : 1}}>
-              <p style={{fontSize:12,color:s.color,margin:0,fontWeight:700}}>{s.label}</p>
-              <p style={{fontSize:20,fontWeight:700,color:s.color,margin:'2px 0 0'}}>
+>
+              <div className="senda-stat-label">{s.label}</div>
+              <div className="senda-stat-value">
                 {isNull ? (sumLoading ? '…' : '—') : n.toLocaleString()}
                 {!isNull && <span style={{fontSize:12,fontWeight:600,color:'#64748b',marginLeft:6}}>{sumTotal > 0 ? `${((n / sumTotal) * 100).toFixed(1)}%` : '0%'}</span>}
-              </p>
+              </div>
             </button>
           );
         })}
-        <div className="senda-card" style={{padding:'10px 14px',flex:'1 1 150px',minWidth:150,border:'1px solid #fecdd3',background:'#fff1f2'}}
+        <div className="senda-stat"
           title="Textify cannot filter by reason, so these are counted from its failed + undelivered messages. Included in Failed/Undelivered above.">
-          <p style={{fontSize:12,color:'#be123c',margin:0,fontWeight:700}}>Operator Rejected</p>
-          <p style={{fontSize:20,fontWeight:700,color:'#be123c',margin:'2px 0 0'}}>
+          <div className="senda-stat-label">Rejected by operator</div>
+          <div className="senda-stat-value">
             {rejLoading && !rej ? '…' : rej ? `${rej.complete ? '' : '≥ '}${(rej.rejected || 0).toLocaleString()}` : '—'}
             {rej && rej.of > 0 && <span style={{fontSize:12,fontWeight:600,color:'#64748b',marginLeft:6}}>{`${((rej.rejected / (sumTotal || rej.of)) * 100).toFixed(1)}%`}</span>}
-          </p>
-          {rej && !rej.complete && <p style={{fontSize:12,color:'#9f1239',margin:'2px 0 0'}}>checked {rej.scanned.toLocaleString()} of {rej.of.toLocaleString()} · <a onClick={fetchRejected} style={{cursor:'pointer',textDecoration:'underline'}}>retry</a></p>}
-          {rejError && <p style={{fontSize:12,color:'#dc2626',margin:'2px 0 0'}}>{rejError}</p>}
-          {rej && rej.error && <p style={{fontSize:12,color:'#dc2626',margin:'2px 0 0'}}>{rej.error}</p>}
+          </div>
+          {rej && !rej.complete && <p style={{fontSize:12,color:'#64748b',margin:'2px 0 0'}}>checked {rej.scanned.toLocaleString()} of {rej.of.toLocaleString()} · <a onClick={fetchRejected} style={{cursor:'pointer',textDecoration:'underline'}}>retry</a></p>}
+          {rejError && <p style={{fontSize:12,color:'#B3261E',margin:'2px 0 0'}}>{rejError}</p>}
+          {rej && rej.error && <p style={{fontSize:12,color:'#B3261E',margin:'2px 0 0'}}>{rej.error}</p>}
           {rej && (rej.reasons || []).length > 0 && (
             <details style={{marginTop:4}}>
-              <summary style={{fontSize:12,color:'#9f1239',cursor:'pointer'}}>What Textify reports (status | reason)</summary>
+              <summary style={{fontSize:12,color:'#64748b',cursor:'pointer'}}>What Textify reports (status | reason)</summary>
               <div style={{fontSize:12,color:'#475569',marginTop:4}}>
                 {rej.reasons.map(r => <div key={r.label}><b>{r.count.toLocaleString()}</b> · {r.label}</div>)}
               </div>
@@ -255,7 +250,7 @@ function SmsLogsTextifyLive() {
       </div>
 
       {/* Filters */}
-      <div className="senda-card" style={{padding:16, marginBottom:16}}>
+      <div className="senda-card" style={{padding:12, marginBottom:16}}>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:10,alignItems:'end'}}>
           <div>
             <label style={lbl}>Search</label>
@@ -271,7 +266,7 @@ function SmsLogsTextifyLive() {
             </div>
           )}
           <div style={{display:'flex',gap:8,alignItems:'center'}}>
-            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={clearFilters} style={{height:36}}>Clear filters</button>
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={clearFilters} style={{height:32}}>Clear filters</button>
             {statusF && <span style={{fontSize:12,color:'#475569'}}>Status: <b>{statusF}</b></span>}
           </div>
         </div>
@@ -291,7 +286,7 @@ function SmsLogsTextifyLive() {
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={r.id} onClick={()=>setDetail(r)}
-                    onMouseEnter={e=>{ e.currentTarget.style.background = '#eff6ff'; }}
+                    onMouseEnter={e=>{ e.currentTarget.style.background = '#F3F7FD'; }}
                     onMouseLeave={e=>{ e.currentTarget.style.background = i % 2 ? '#f8fafc' : '#fff'; }}
                     style={{cursor:'pointer',background: i % 2 ? '#f8fafc' : '#fff'}}>
                     <td style={{color:'#64748b',fontSize:12}}>{startIdx + i}</td>
@@ -317,21 +312,21 @@ function SmsLogsTextifyLive() {
               </tbody>
             </table>
             {rows.length === 0 && (
-              <div style={{padding:'40px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>
+              <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>
                 <div style={{marginBottom:10}}>No messages found in Textify{hasFilters ? ' for these filters' : ''}.</div>
                 {hasFilters && <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={clearFilters}>Clear filters</button>}
               </div>
             )}
           </div>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
             <span style={{fontSize:12,color:'#64748b'}}>Showing {startIdx.toLocaleString()}-{endIdx.toLocaleString()} of {total.toLocaleString()}</span>
             <div style={{display:'flex',gap:8,alignItems:'center'}}>
               <select className="senda-input" value={limit} onChange={e=>{ setLimit(Number(e.target.value)); setPage(1); }} style={{height:30,fontSize:12,width:90}}>
                 {[25,50,100,200].map(n => <option key={n} value={n}>{n} / page</option>)}
               </select>
               <span style={{fontSize:12,color:'#64748b'}}>Page {page} of {pages}</span>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:page<=1?.4:1}}>← Prev</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:page>=pages?.4:1}}>Next →</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:page<=1?.4:1}}>Previous</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:page>=pages?.4:1}}>Next</button>
             </div>
           </div>
         </div>
@@ -340,26 +335,26 @@ function SmsLogsTextifyLive() {
       {detail && createPortal(
         <div onClick={()=>setDetail(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
           <div onClick={e=>e.stopPropagation()} style={{width:'min(560px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px',borderBottom:'1px solid #e2e8f0'}}>
               <div style={{display:'flex',alignItems:'center',gap:10}}>
-                <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>SMS detail (live)</h3>
+                <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>SMS detail (live)</h3>
                 <TextifyStatusBadge row={detail}/>
               </div>
               <button className="senda-btn senda-btn-sm" onClick={()=>setDetail(null)} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
             </div>
-            <div style={{flex:1,overflowY:'auto',padding:'18px 20px'}}>
+            <div style={{flex:1,overflowY:'auto',padding:'12px'}}>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}>
-                <div style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Message</div>
-                <button type="button" onClick={()=>copy(detail.message, 'Message')} style={{border:'none',background:'none',color:BRAND,cursor:'pointer',fontSize:12,fontWeight:700,padding:0}}>Copy</button>
+                <div style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Message</div>
+                <button type="button" onClick={()=>copy(detail.message, 'Message')} style={{border:'none',background:'none',color:BRAND,cursor:'pointer',fontSize:12,fontWeight:600,padding:0}}>Copy</button>
               </div>
-              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',wordBreak:'break-word',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',marginBottom:16}}>{detail.message || '—'}</div>
+              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',wordBreak:'break-word',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:6,padding:'8px 12px',marginBottom:16}}>{detail.message || '—'}</div>
               <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:'8px 16px',fontSize:13}}>
                 {detailRows.map(([k, v, mono, copyVal]) => (
                   <React.Fragment key={k}>
                     <span style={{color:'#64748b'}}>{k}</span>
                     <span style={{color:'#0f172a',fontFamily:mono ? 'monospace' : undefined,wordBreak:'break-all',display:'inline-flex',gap:8,alignItems:'center'}}>
                       {v}
-                      {copyVal ? <button type="button" onClick={()=>copy(copyVal, k)} style={{border:'none',background:'none',color:BRAND,cursor:'pointer',fontSize:12,fontWeight:700,padding:0}}>Copy</button> : null}
+                      {copyVal ? <button type="button" onClick={()=>copy(copyVal, k)} style={{border:'none',background:'none',color:BRAND,cursor:'pointer',fontSize:12,fontWeight:600,padding:0}}>Copy</button> : null}
                     </span>
                   </React.Fragment>
                 ))}
@@ -373,10 +368,7 @@ function SmsLogsTextifyLive() {
 
 export function SmsLogsTextifyTab() {
   return (
-    <div className="senda-fade-in">
-      <p style={{fontSize:12,color:'#64748b',margin:'0 0 14px'}}>
-        Read straight from Textify's own list, the same numbers as Textify's portal, including messages sent outside SENDA.
-      </p>
+    <div>
       <SmsLogsTextifyLive/>
     </div>
   );

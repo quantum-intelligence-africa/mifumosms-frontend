@@ -5,11 +5,7 @@ import {
 } from 'lucide-react';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { StatCard } from '../charts';
-import {
-  AMBER, AppContext, BRAND, BRAND2, CYAN, ChartTooltip, ErrorState, GREEN, LoadingState, ORANGE, PINK, RED, SectionHeader, Spinner,
-  VIOLET, adminFetch,
-  compactNumber,
-} from '../core';
+import { fmtDay, fmtDate, adminFetch, AMBER, AppContext, BRAND, BRAND2, ChartTooltip, compactNumber, CYAN, ErrorState, GREEN, LoadingState, ORANGE, PageHead, PINK, RED, SectionHeader, Spinner, VIOLET } from '../core';
 
 // ─── SMS Intelligence ───────────────────────────────────────────────────────
 // "Hivi ndivyo wateja wako wanavyotumia SENDA." — one admin page answering:
@@ -34,23 +30,18 @@ function ConfidenceBadge({ level }) {
   const color = CONFIDENCE_COLORS[level] || '#94a3b8';
   const label = level === 'high' ? 'High' : level === 'medium' ? 'Medium' : 'Low';
   return (
-    <span style={{ fontSize:12, fontWeight:700, padding:'2px 8px', borderRadius:999, background:`${color}18`, color, whiteSpace:'nowrap' }}>
+    <span style={{ fontSize:12, fontWeight:600, padding:'1px 7px', borderRadius:4, background:`${color}18`, color, whiteSpace:'nowrap' }}>
       {label}
     </span>
   );
 }
 
 function SmsIntelSectionLabel({ children }) {
-  return <div style={{ fontSize:12, fontWeight:700, color:'#64748b', marginBottom:8 }}>{children}</div>;
+  return <div style={{ fontSize:12, fontWeight:600, color:'#64748b', marginBottom:8 }}>{children}</div>;
 }
 
 function SmsIntelMiniStat({ label, value }) {
-  return (
-    <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, padding:'10px 12px' }}>
-      <div style={{ fontSize:12, fontWeight:700, color:'#64748b'}}>{label}</div>
-      <div style={{ fontSize:18, fontWeight:700, color:'#0f172a', marginTop:2 }}>{value}</div>
-    </div>
-  );
+  return <div className="senda-stat"><div className="senda-stat-label">{label}</div><div className="senda-stat-value">{value}</div></div>;
 }
 
 // ─── Group detail drawer ────────────────────────────────────────────────────
@@ -80,17 +71,17 @@ function SmsIntelGroupDrawer({ groupId, onClose }) {
   return createPortal(
     <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', justifyContent:'flex-end', zIndex:1000 }}>
       <div onClick={e=>e.stopPropagation()} style={{ width:'min(640px,100%)', height:'100%', background:'#fff', display:'flex', flexDirection:'column' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px', borderBottom:'1px solid #e2e8f0' }}>
           <div>
-            <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a', margin:0 }}>{data?.name || 'Group'}</h3>
+            <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a', margin:0 }}>{data?.name || 'Group'}</h3>
             {data?.category_name && <div style={{ fontSize:12, color:'#64748b', marginTop:2 }}>{data.category_name}</div>}
           </div>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff' }}><X size={16}/></button>
         </div>
-        <div style={{ flex:1, overflowY:'auto', padding:'18px 20px' }}>
+        <div style={{ flex:1, overflowY:'auto', padding:'12px' }}>
           {loading ? <LoadingState/> : error ? <ErrorState message={error}/> : data && (
             <>
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:10, marginBottom:20 }}>
+              <div style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:10, marginBottom:16 }}>
                 <SmsIntelMiniStat label="SMS" value={compactNumber(data.sms_count)} />
                 <SmsIntelMiniStat label="Clients" value={compactNumber(data.client_count)} />
                 <SmsIntelMiniStat label="Credits used" value={compactNumber(data.credits_used)} />
@@ -100,7 +91,7 @@ function SmsIntelGroupDrawer({ groupId, onClose }) {
               {Array.isArray(data.growth_over_time) && data.growth_over_time.length > 1 && (
                 <>
                   <SmsIntelSectionLabel>Usage growth</SmsIntelSectionLabel>
-                  <div style={{ height:120, marginBottom:20 }}>
+                  <div style={{ height:120, marginBottom:16 }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={data.growth_over_time}>
                         <defs>
@@ -132,11 +123,11 @@ function SmsIntelGroupDrawer({ groupId, onClose }) {
               </div>
 
               <SmsIntelSectionLabel>Example messages</SmsIntelSectionLabel>
-              <div style={{ display:'flex', flexDirection:'column', gap:8, marginBottom:20 }}>
+              <div style={{ display:'flex', flexDirection:'column', gap:8, marginBottom:16 }}>
                 {(data.example_messages || []).length === 0
                   ? <span style={{ fontSize:12, color:'#64748b' }}>No examples yet.</span>
                   : data.example_messages.map((m, i) => (
-                    <div key={i} style={{ fontSize:12.5, color:'#334155', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:8, padding:'10px 12px' }}>{m}</div>
+                    <div key={i} style={{ fontSize:12.5, color:'#334155', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:6, padding:'7px 12px' }}>{m}</div>
                   ))}
               </div>
 
@@ -163,10 +154,10 @@ function SmsIntelGroupDrawer({ groupId, onClose }) {
 function SmsIntelListModal({ title, items, renderItem, onClose, empty }) {
   if (!items) return null;
   return createPortal(
-    <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:20 }}>
-      <div onClick={e=>e.stopPropagation()} style={{ width:'min(480px,100%)', maxHeight:'80vh', background:'#fff', borderRadius:12, display:'flex', flexDirection:'column', overflow:'hidden' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 18px', borderBottom:'1px solid #e2e8f0' }}>
-          <h3 style={{ fontSize:14, fontWeight:700, color:'#0f172a', margin:0 }}>{title}</h3>
+    <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:12 }}>
+      <div onClick={e=>e.stopPropagation()} style={{ width:'min(480px,100%)', maxHeight:'80vh', background:'#fff', borderRadius:6, display:'flex', flexDirection:'column', overflow:'hidden' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 12px', borderBottom:'1px solid #e2e8f0' }}>
+          <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a', margin:0 }}>{title}</h3>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{ height:30, border:'1.5px solid #e2e8f0', background:'#fff' }}><X size={15}/></button>
         </div>
         <div style={{ flex:1, overflowY:'auto', padding:'12px 18px' }}>
@@ -250,12 +241,12 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
     if (f.type === 'select') {
       return (
         <div key={f.key} style={{ marginBottom:10 }}>
-          <label style={{ fontSize:12, fontWeight:700, color:'#475569', display:'block', marginBottom:4 }}>{f.label}</label>
+          <label style={{ fontSize:12, fontWeight:600, color:'#475569', display:'block', marginBottom:4 }}>{f.label}</label>
           <select
             className="senda-input"
             value={current || f.default || ''}
             onChange={e=>setFieldValues(prev => ({ ...prev, [f.key]: e.target.value }))}
-            style={{ height:36, fontSize:13, width:'100%' }}
+            style={{ height:32, fontSize:13, width:'100%' }}
           >
             {(f.options || []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -270,7 +261,7 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
       const selectValue = current && !isKnown ? CUSTOM_OPTION : (current || f.default || '');
       return (
         <div key={f.key} style={{ marginBottom:10 }}>
-          <label style={{ fontSize:12, fontWeight:700, color:'#475569', display:'block', marginBottom:4 }}>{f.label}</label>
+          <label style={{ fontSize:12, fontWeight:600, color:'#475569', display:'block', marginBottom:4 }}>{f.label}</label>
           <select
             className="senda-input"
             value={selectValue}
@@ -278,7 +269,7 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
               const v = e.target.value;
               setFieldValues(prev => ({ ...prev, [f.key]: v === CUSTOM_OPTION ? '' : v }));
             }}
-            style={{ height:36, fontSize:13, width:'100%', marginBottom: selectValue === CUSTOM_OPTION ? 6 : 0 }}
+            style={{ height:32, fontSize:13, width:'100%', marginBottom: selectValue === CUSTOM_OPTION ? 6 : 0 }}
           >
             {(f.options || []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             <option value={CUSTOM_OPTION}>Custom model ID…</option>
@@ -290,7 +281,7 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
               value={current}
               onChange={e=>setFieldValues(prev => ({ ...prev, [f.key]: e.target.value }))}
               placeholder="e.g. org-name/model-name"
-              style={{ height:36, fontSize:13, width:'100%' }}
+              style={{ height:32, fontSize:13, width:'100%' }}
             />
           )}
         </div>
@@ -301,14 +292,14 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
     // prefill the real value — leaving it blank keeps whatever's already stored.
     return (
       <div key={f.key} style={{ marginBottom:10 }}>
-        <label style={{ fontSize:12, fontWeight:700, color:'#475569', display:'block', marginBottom:4 }}>{f.label}</label>
+        <label style={{ fontSize:12, fontWeight:600, color:'#475569', display:'block', marginBottom:4 }}>{f.label}</label>
         <input
           className="senda-input"
           type={f.secret ? 'password' : 'text'}
           value={current}
           onChange={e=>setFieldValues(prev => ({ ...prev, [f.key]: e.target.value }))}
           placeholder={preview ? (f.secret ? `Configured: ${preview} — leave blank to keep` : preview) : (f.placeholder || '')}
-          style={{ height:36, fontSize:13, width:'100%' }}
+          style={{ height:32, fontSize:13, width:'100%' }}
         />
       </div>
     );
@@ -339,58 +330,58 @@ function SmsIntelProviderSettingsDrawer({ onClose, onSaved }) {
   return createPortal(
     <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', justifyContent:'flex-end', zIndex:1000 }}>
       <div onClick={e=>e.stopPropagation()} style={{ width:'min(520px,100%)', height:'100%', background:'#fff', display:'flex', flexDirection:'column' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px', borderBottom:'1px solid #e2e8f0' }}>
           <div>
-            <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a', margin:0 }}>Provider Settings</h3>
+            <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a', margin:0 }}>Provider Settings</h3>
             <div style={{ fontSize:12, color:'#64748b', marginTop:2 }}>Powers SMS classification + similarity grouping — stored encrypted, editable here instead of .env.</div>
           </div>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff' }}><X size={16}/></button>
         </div>
 
-        <div style={{ flex:1, overflowY:'auto', padding:'18px 20px' }}>
+        <div style={{ flex:1, overflowY:'auto', padding:'12px' }}>
           {error ? <ErrorState message={error} onRetry={load}/> : (
             <>
               <SmsIntelSectionLabel>LLM Provider (classification)</SmsIntelSectionLabel>
               <select className="senda-input" value={llmProvider} onChange={e=>setLlmProvider(e.target.value)}
-                style={{ height:38, fontSize:13, width:'100%', marginBottom:12 }}>
+                style={{ height:32, fontSize:13, width:'100%', marginBottom:12 }}>
                 {(settings?.llm_provider_choices || []).map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
               {llmFields.length > 0 && (
-                <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, padding:'12px 14px', marginBottom:20 }}>
+                <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:6, padding:'8px 12px', marginBottom:16 }}>
                   {llmFields}
                 </div>
               )}
               {llmProvider === 'mock' && (
-                <div style={{ fontSize:12, color:'#64748b', marginBottom:20 }}>No key needed — classifications will be low-confidence stubs, landing in Needs Review.</div>
+                <div style={{ fontSize:12, color:'#64748b', marginBottom:16 }}>No key needed — classifications will be low-confidence stubs, landing in Needs Review.</div>
               )}
 
               <SmsIntelSectionLabel>Embedding Provider (semantic similarity)</SmsIntelSectionLabel>
               <select className="senda-input" value={embeddingProvider} onChange={e=>setEmbeddingProvider(e.target.value)}
-                style={{ height:38, fontSize:13, width:'100%', marginBottom:12 }}>
+                style={{ height:32, fontSize:13, width:'100%', marginBottom:12 }}>
                 {(settings?.embedding_provider_choices || []).map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
               {embeddingFields.length > 0 && (
-                <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, padding:'12px 14px', marginBottom:20 }}>
+                <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:6, padding:'8px 12px', marginBottom:16 }}>
                   {embeddingFields}
                 </div>
               )}
               {embeddingProvider === 'local' && (
-                <div style={{ fontSize:12, color:'#64748b', marginBottom:20 }}>No key needed — dependency-free vectorizer, good for near-duplicate grouping.</div>
+                <div style={{ fontSize:12, color:'#64748b', marginBottom:16 }}>No key needed — dependency-free vectorizer, good for near-duplicate grouping.</div>
               )}
 
               {settings?.updated_at && (
-                <div style={{ fontSize:12, color:'#64748b', marginBottom:8 }}>Last updated {new Date(settings.updated_at).toLocaleString()}</div>
+                <div style={{ fontSize:12, color:'#64748b', marginBottom:8 }}>Last updated {fmtDate(settings.updated_at)}</div>
               )}
             </>
           )}
         </div>
 
-        <div style={{ display:'flex', gap:8, padding:'14px 20px', borderTop:'1px solid #e2e8f0' }}>
+        <div style={{ display:'flex', gap:8, padding:'10px 12px', borderTop:'1px solid #e2e8f0' }}>
           <button className="senda-btn senda-btn-sm" onClick={handleSave} disabled={saving || !!error}
-            style={{ height:36, flex:1, background:BRAND, color:'#fff', border:'none', display:'inline-flex', alignItems:'center', justifyContent:'center', gap:6 }}>
+            style={{ height:32, flex:1, background:BRAND, color:'#fff', border:'none', display:'inline-flex', alignItems:'center', justifyContent:'center', gap:6 }}>
             {saving ? <Spinner size={14}/> : null} Save
           </button>
-          <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={onClose} style={{ height:36 }}>Cancel</button>
+          <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={onClose} style={{ height:32 }}>Cancel</button>
         </div>
       </div>
     </div>, document.body
@@ -691,24 +682,20 @@ export function SmsIntelligenceTab() {
   const maxCategoryPct = Math.max(1, ...(byPurpose?.categories || []).map(c => c.usage_pct));
 
   return (
-    <div className="senda-fade-in">
-      <SectionHeader
-        title="SMS Intelligence"
-        subtitle="SMS groups, top senders, and campaign opportunities."
-        actions={
-          <>
+    <div>
+      <PageHead>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={()=>setProviderSettingsOpen(true)}
-              style={{ height:34, border:'1.5px solid #e2e8f0', background:'#fff', display:'inline-flex', alignItems:'center', gap:6 }}>
+              style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff', display:'inline-flex', alignItems:'center', gap:6 }}>
               <Settings size={14} strokeWidth={2.2}/> Provider Settings
             </button>
             <button className="senda-btn senda-btn-sm" onClick={runAnalysisNow} disabled={running}
-              style={{ height:34, background:BRAND, color:'#fff', border:'none', display:'inline-flex', alignItems:'center', gap:6, opacity:running?0.85:1 }}>
+              style={{ height:32, background:BRAND, color:'#fff', border:'none', display:'inline-flex', alignItems:'center', gap:6, opacity:running?0.85:1 }}>
               {running ? <><Spinner size={14}/> Analyzing…</> : <><RefreshCw size={14} strokeWidth={2.2}/> Run Analysis Now</>}
             </button>
             {summary?.pending_classification_count > 2 && (
               <button className="senda-btn senda-btn-sm" onClick={runFullBacklog} disabled={queuingFull || fullBacklogActive}
                 title="Process the entire backlog in the background instead of a couple of items at a time"
-                style={{ height:34, background:'#fff', color:BRAND, border:`1.5px solid ${BRAND}`, display:'inline-flex', alignItems:'center', gap:6, opacity:(queuingFull||fullBacklogActive)?0.7:1 }}>
+                style={{ height:32, background:'#fff', color:BRAND, border:`1.5px solid ${BRAND}`, display:'inline-flex', alignItems:'center', gap:6, opacity:(queuingFull||fullBacklogActive)?0.7:1 }}>
                 {fullBacklogActive
                   ? <><Spinner size={14} color={BRAND}/> Processing in background…</>
                   : queuingFull
@@ -716,18 +703,16 @@ export function SmsIntelligenceTab() {
                     : <>Process Entire Backlog</>}
               </button>
             )}
-          </>
-        }
-      />
+          </PageHead>
 
       {fullBacklogActive && (
         <div className="senda-card" style={{
-          display:'flex', alignItems:'center', gap:12, padding:'14px 18px', marginBottom:16,
-          background:'#eff6ff', border:'1px solid #bfdbfe',
+          display:'flex', alignItems:'center', gap:12, padding:'10px 12px', marginBottom:16,
+          background:'#F3F7FD', border:'1px solid #bfdbfe',
         }}>
           <Spinner size={20} color={BRAND}/>
           <div>
-            <div style={{ fontSize:13.5, fontWeight:700, color:'#1e40af' }}>Processing the entire backlog in the background</div>
+            <div style={{ fontSize:13, fontWeight:600, color:'#1e40af' }}>Processing the entire backlog in the background</div>
             <div style={{ fontSize:12, color:'#3b5c92' }}>
               {compactNumber(summary?.pending_classification_count)} pattern(s) left to scan. Refreshes on its own; keeps running if you leave.
             </div>
@@ -737,15 +722,15 @@ export function SmsIntelligenceTab() {
 
       {!running && summary && summary.llm_provider === 'mock' && (
         <div className="senda-card" style={{
-          display:'flex', alignItems:'center', gap:12, padding:'14px 18px', marginBottom:16,
-          background:'#fffbeb', border:'1px solid #fde68a',
+          display:'flex', alignItems:'center', gap:12, padding:'10px 12px', marginBottom:16,
+          background:'#FDF8EE', border:'1px solid #fde68a',
         }}>
           <AlertTriangle size={20} color={AMBER}/>
           <div>
-            <div style={{ fontSize:13.5, fontWeight:700, color:'#92400e' }}>No AI provider configured</div>
+            <div style={{ fontSize:13, fontWeight:600, color:'#92400e' }}>No AI provider configured</div>
             <div style={{ fontSize:12, color:'#92400e' }}>
               Classification is running in Mock mode — every message lands in Needs Review with 0% confidence, so "SMS Analyzed" and "Message Groups" will stay empty until a real provider is set.{' '}
-              <button onClick={()=>setProviderSettingsOpen(true)} style={{ background:'none', border:'none', padding:0, color:BRAND, fontWeight:700, cursor:'pointer', textDecoration:'underline', fontSize:12 }}>Open Provider Settings</button>
+              <button onClick={()=>setProviderSettingsOpen(true)} style={{ background:'none', border:'none', padding:0, color:BRAND, fontWeight:600, cursor:'pointer', textDecoration:'underline', fontSize:12 }}>Open Provider Settings</button>
             </div>
           </div>
         </div>
@@ -753,12 +738,12 @@ export function SmsIntelligenceTab() {
 
       {running && (
         <div className="senda-card" style={{
-          display:'flex', alignItems:'center', gap:12, padding:'14px 18px', marginBottom:16,
-          background:'#eff6ff', border:'1px solid #bfdbfe',
+          display:'flex', alignItems:'center', gap:12, padding:'10px 12px', marginBottom:16,
+          background:'#F3F7FD', border:'1px solid #bfdbfe',
         }}>
           <Spinner size={20} color={BRAND}/>
           <div>
-            <div style={{ fontSize:13.5, fontWeight:700, color:'#1e40af' }}>Analyzing new SMS…</div>
+            <div style={{ fontSize:13, fontWeight:600, color:'#1e40af' }}>Analyzing new SMS…</div>
             <div style={{ fontSize:12, color:'#3b5c92' }}>
               Classifying new patterns. Takes up to ~2 min.
             </div>
@@ -769,14 +754,14 @@ export function SmsIntelligenceTab() {
       {!running && runResult && (
         <div className="senda-card" style={{
           display:'flex', alignItems:'center', gap:10, padding:'12px 18px', marginBottom:16,
-          background: runResult.error ? '#fef2f2' : '#f0fdf4',
+          background: runResult.error ? '#FDF5F4' : '#F1F9F4',
           border: `1px solid ${runResult.error ? '#fecaca' : '#bbf7d0'}`,
         }}>
-          {runResult.error ? <AlertTriangle size={18} color="#dc2626"/> : <CheckCircle2 size={18} color="#16a34a"/>}
-          <div style={{ fontSize:12.5, color: runResult.error ? '#991b1b' : '#166534' }}>
+          {runResult.error ? <AlertTriangle size={18} color="#B3261E"/> : <CheckCircle2 size={18} color="#1B7F45"/>}
+          <div style={{ fontSize:12.5, color: runResult.error ? '#8F1D17' : '#14743B' }}>
             {runResult.error || runResult.message}
             {!runResult.error && runResult.pending_remaining > 0 && (
-              <> — <button onClick={runAnalysisNow} style={{ background:'none', border:'none', padding:0, color:BRAND, fontWeight:700, cursor:'pointer', textDecoration:'underline', fontSize:12.5 }}>click again to continue</button></>
+              <> — <button onClick={runAnalysisNow} style={{ background:'none', border:'none', padding:0, color:BRAND, fontWeight:600, cursor:'pointer', textDecoration:'underline', fontSize:12.5 }}>click again to continue</button></>
             )}
           </div>
         </div>
@@ -787,43 +772,42 @@ export function SmsIntelligenceTab() {
       )}
 
       {/* Filters */}
-      <div className="senda-card" style={{ padding:14, marginBottom:16 }}>
+      <div className="senda-card" style={{ padding:12, marginBottom:16 }}>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))', gap:10 }}>
           <div>
-            <label style={{ fontSize:12, fontWeight:700, color:'#475569', display:'block', marginBottom:4 }}>Date range</label>
-            <select className="senda-input" value={range} onChange={e=>setRange(e.target.value)} style={{ height:36, fontSize:13 }}>
+            <label style={{ fontSize:12, fontWeight:600, color:'#475569', display:'block', marginBottom:4 }}>Date range</label>
+            <select className="senda-input" value={range} onChange={e=>setRange(e.target.value)} style={{ height:32, fontSize:13 }}>
               {SMS_INTEL_RANGE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </div>
           {range === 'custom' && (
             <>
               <div>
-                <label style={{ fontSize:12, fontWeight:700, color:'#475569', display:'block', marginBottom:4 }}>From</label>
-                <input type="date" className="senda-input" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{ height:36, fontSize:13 }}/>
+                <label style={{ fontSize:12, fontWeight:600, color:'#475569', display:'block', marginBottom:4 }}>From</label>
+                <input type="date" className="senda-input" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{ height:32, fontSize:13 }}/>
               </div>
               <div>
-                <label style={{ fontSize:12, fontWeight:700, color:'#475569', display:'block', marginBottom:4 }}>To</label>
-                <input type="date" className="senda-input" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{ height:36, fontSize:13 }}/>
+                <label style={{ fontSize:12, fontWeight:600, color:'#475569', display:'block', marginBottom:4 }}>To</label>
+                <input type="date" className="senda-input" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{ height:32, fontSize:13 }}/>
               </div>
             </>
           )}
           <div>
-            <label style={{ fontSize:12, fontWeight:700, color:'#475569', display:'block', marginBottom:4 }}>Client</label>
-            <input className="senda-input" placeholder="Business name or ID…" value={clientF} onChange={e=>setClientF(e.target.value)} style={{ height:36, fontSize:13 }}/>
+            <label style={{ fontSize:12, fontWeight:600, color:'#475569', display:'block', marginBottom:4 }}>Client</label>
+            <input className="senda-input" placeholder="Business name or ID…" value={clientF} onChange={e=>setClientF(e.target.value)} style={{ height:32, fontSize:13 }}/>
           </div>
           <div>
-            <label style={{ fontSize:12, fontWeight:700, color:'#475569', display:'block', marginBottom:4 }}>Sender ID</label>
-            <input className="senda-input" placeholder="e.g. SENDA" value={senderF} onChange={e=>setSenderF(e.target.value)} style={{ height:36, fontSize:13 }}/>
+            <label style={{ fontSize:12, fontWeight:600, color:'#475569', display:'block', marginBottom:4 }}>Sender ID</label>
+            <input className="senda-input" placeholder="e.g. SENDA" value={senderF} onChange={e=>setSenderF(e.target.value)} style={{ height:32, fontSize:13 }}/>
           </div>
           <div style={{ display:'flex', alignItems:'flex-end', gap:8 }}>
-            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={resetFilters} style={{ height:36 }}>Reset</button>
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={resetFilters} style={{ height:32 }}>Reset</button>
           </div>
         </div>
       </div>
 
       {/* Stats */}
-      <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'}}>Analysis Summary</div>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:12, marginBottom:16 }}>
+      <div className="senda-stat-grid">
         <StatCard title="SMS Analyzed" value={compactNumber(summary?.total_sms_analyzed)} icon={MessageSquare} accent={BRAND}/>
         <StatCard title="Clients Analyzed" value={compactNumber(summary?.total_clients_analyzed)} icon={Users} accent={VIOLET}/>
         <StatCard title="Use Cases" value={compactNumber(summary?.total_use_cases)} icon={Target} accent={CYAN}/>
@@ -834,12 +818,12 @@ export function SmsIntelligenceTab() {
       </div>
 
       {/* SMS by Purpose */}
-      <div className="senda-card" style={{ padding:18, marginBottom:16 }}>
-        <SectionHeader title="SMS by Purpose" subtitle="Share of analyzed SMS volume per business-use category."/>
+      <div className="senda-card" style={{ padding:12, marginBottom:16 }}>
+        <SectionHeader title="SMS by Purpose"/>
         {(byPurpose?.categories || []).length === 0 ? (
           <div style={{ fontSize:13, color:'#64748b', padding:'12px 0' }}>No classified SMS yet for this filter.</div>
         ) : (
-          <div style={{ display:'grid', gridTemplateColumns:'1.1fr 1fr', gap:24 }}>
+          <div style={{ display:'grid', gridTemplateColumns:'1.1fr 1fr', gap:16 }}>
             <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
               {byPurpose.categories.map((c, i) => (
                 <div key={c.category_id}>
@@ -876,7 +860,7 @@ export function SmsIntelligenceTab() {
       {/* Message Groups */}
       <div className="senda-card senda-table-wrap" style={{ overflow:'hidden', marginBottom:16 }}>
         <div style={{ padding:'16px 18px 4px' }}>
-          <SectionHeader title="Message Groups" subtitle="Semantic use-case clusters — click a row for detail."/>
+          <SectionHeader title="Message Groups"/>
         </div>
         <div style={{ overflowX:'auto' }}>
           <table className="senda-table" style={{ minWidth:640 }}>
@@ -897,11 +881,11 @@ export function SmsIntelligenceTab() {
         </div>
         {groups.length === 0 && <div style={{ padding:'28px 20px', textAlign:'center', color:'#64748b', fontSize:13 }}>No approved groups yet — approve a suggestion below to create one.</div>}
         {(groupsMeta.total_pages || 1) > 1 && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 16px', borderTop:'1px solid #f1f5f9' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 12px', borderTop:'1px solid #f1f5f9' }}>
             <span style={{ fontSize:12, color:'#64748b' }}>Page {groupsMeta.page || groupsPage} of {groupsMeta.total_pages}</span>
             <div style={{ display:'flex', gap:4 }}>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!groupsMeta.has_prev} onClick={()=>setGroupsPage(p=>Math.max(1,p-1))}>← Prev</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!groupsMeta.has_next} onClick={()=>setGroupsPage(p=>p+1)}>Next →</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!groupsMeta.has_prev} onClick={()=>setGroupsPage(p=>Math.max(1,p-1))}>Previous</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!groupsMeta.has_next} onClick={()=>setGroupsPage(p=>p+1)}>Next</button>
             </div>
           </div>
         )}
@@ -909,19 +893,19 @@ export function SmsIntelligenceTab() {
 
       {/* Client Segmentation */}
       <div style={{ marginBottom:16 }}>
-        <SectionHeader title="Client Segmentation" subtitle="Businesses that repeatedly send similar SMS use cases."/>
+        <SectionHeader title="Client Segmentation"/>
         {segments.length === 0 ? (
-          <div className="senda-card" style={{ padding:18, fontSize:13, color:'#64748b' }}>No segments yet — needs at least 3 clients sharing a dominant use case.</div>
+          <div className="senda-card" style={{ padding:12, fontSize:13, color:'#64748b' }}>No segments yet — needs at least 3 clients sharing a dominant use case.</div>
         ) : (
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))', gap:12 }}>
             {segments.map(s => (
-              <div key={s.id} className="senda-card" style={{ padding:16 }}>
+              <div key={s.id} className="senda-card" style={{ padding:12 }}>
                 <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:6 }}>
-                  <h4 style={{ fontSize:13.5, fontWeight:700, color:'#0f172a', margin:0 }}>{s.name}</h4>
+                  <h4 style={{ fontSize:13, fontWeight:600, color:'#0f172a', margin:0 }}>{s.name}</h4>
                   {s.is_pinned && <CheckCircle2 size={15} color={GREEN}/>}
                 </div>
                 <p style={{ fontSize:12, color:'#64748b', margin:'0 0 10px' }}>{s.description}</p>
-                <div style={{ fontSize:12, fontWeight:700, color:'#64748b', marginBottom:4 }}>Common SMS</div>
+                <div style={{ fontSize:12, fontWeight:600, color:'#64748b', marginBottom:4 }}>Common SMS</div>
                 <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:10 }}>
                   {s.common_groups.length === 0
                     ? <span style={{ fontSize:12, color:'#64748b' }}>Not yet approved as groups</span>
@@ -942,16 +926,16 @@ export function SmsIntelligenceTab() {
 
       {/* Campaign Opportunities */}
       <div style={{ marginBottom:16 }}>
-        <SectionHeader title="Campaign Opportunities" subtitle="Ideas from real usage. Manual only."/>
+        <SectionHeader title="Campaign Opportunities"/>
         {opportunities.length === 0 ? (
-          <div className="senda-card" style={{ padding:18, fontSize:13, color:'#64748b' }}>No pending opportunities right now.</div>
+          <div className="senda-card" style={{ padding:12, fontSize:13, color:'#64748b' }}>No pending opportunities right now.</div>
         ) : (
           <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
             {opportunities.map(o => (
-              <div key={o.id} className="senda-card" style={{ padding:16 }}>
-                <h4 style={{ fontSize:13.5, fontWeight:700, color:'#0f172a', margin:'0 0 6px' }}>{o.title}</h4>
+              <div key={o.id} className="senda-card" style={{ padding:12 }}>
+                <h4 style={{ fontSize:13, fontWeight:600, color:'#0f172a', margin:'0 0 6px' }}>{o.title}</h4>
                 <p style={{ fontSize:12.5, color:'#475569', margin:'0 0 8px' }}>{o.observation}</p>
-                <div style={{ fontSize:12.5, color:'#0f172a', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:8, padding:'8px 10px', marginBottom:10 }}>
+                <div style={{ fontSize:12.5, color:'#0f172a', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:6, padding:'8px 10px', marginBottom:10 }}>
                   {o.suggested_campaign}
                 </div>
                 <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
@@ -978,15 +962,15 @@ export function SmsIntelligenceTab() {
 
       {/* New Pattern Suggestions */}
       <div style={{ marginBottom:16 }}>
-        <SectionHeader title="Suggested New Groups" subtitle="Recurring patterns that don't fit an existing group yet."/>
+        <SectionHeader title="Suggested New Groups"/>
         {patterns.length === 0 ? (
-          <div className="senda-card" style={{ padding:18, fontSize:13, color:'#64748b' }}>No new patterns pending review.</div>
+          <div className="senda-card" style={{ padding:12, fontSize:13, color:'#64748b' }}>No new patterns pending review.</div>
         ) : (
           <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
             {patterns.map(p => (
-              <div key={p.id} className="senda-card" style={{ padding:16 }}>
+              <div key={p.id} className="senda-card" style={{ padding:12 }}>
                 <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:6, flexWrap:'wrap', gap:8 }}>
-                  <h4 style={{ fontSize:13.5, fontWeight:700, color:'#0f172a', margin:0 }}>{p.name}</h4>
+                  <h4 style={{ fontSize:13, fontWeight:600, color:'#0f172a', margin:0 }}>{p.name}</h4>
                   <span style={{ fontSize:12, color:'#64748b' }}>{compactNumber(p.detected_count)} messages detected</span>
                 </div>
                 {p.suggested_category && (
@@ -994,7 +978,7 @@ export function SmsIntelligenceTab() {
                 )}
                 <div style={{ display:'flex', flexDirection:'column', gap:6, marginBottom:10 }}>
                   {(p.example_messages || []).slice(0, 3).map((m, i) => (
-                    <div key={i} style={{ fontSize:12, color:'#334155', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:8, padding:'8px 10px' }}>{m}</div>
+                    <div key={i} style={{ fontSize:12, color:'#334155', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:6, padding:'8px 10px' }}>{m}</div>
                   ))}
                 </div>
                 <div style={{ display:'flex', gap:8, flexWrap:'wrap', alignItems:'center' }}>
@@ -1027,7 +1011,7 @@ export function SmsIntelligenceTab() {
       {/* Needs Review */}
       <div className="senda-card senda-table-wrap" style={{ overflow:'hidden' }}>
         <div style={{ padding:'16px 18px 4px' }}>
-          <SectionHeader title="Needs Review" subtitle="Correct once; future matches reuse it."/>
+          <SectionHeader title="Needs Review"/>
         </div>
         <div style={{ overflowX:'auto' }}>
           <table className="senda-table" style={{ minWidth:760 }}>
@@ -1058,11 +1042,11 @@ export function SmsIntelligenceTab() {
         </div>
         {reviewItems.length === 0 && <div style={{ padding:'28px 20px', textAlign:'center', color:'#64748b', fontSize:13 }}>Nothing needs review right now.</div>}
         {(reviewMeta.total_pages || 1) > 1 && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 16px', borderTop:'1px solid #f1f5f9' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 12px', borderTop:'1px solid #f1f5f9' }}>
             <span style={{ fontSize:12, color:'#64748b' }}>Page {reviewMeta.page || reviewPage} of {reviewMeta.total_pages}</span>
             <div style={{ display:'flex', gap:4 }}>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!reviewMeta.has_prev} onClick={()=>setReviewPage(p=>Math.max(1,p-1))}>← Prev</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!reviewMeta.has_next} onClick={()=>setReviewPage(p=>p+1)}>Next →</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!reviewMeta.has_prev} onClick={()=>setReviewPage(p=>Math.max(1,p-1))}>Previous</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!reviewMeta.has_next} onClick={()=>setReviewPage(p=>p+1)}>Next</button>
             </div>
           </div>
         )}
@@ -1079,7 +1063,7 @@ export function SmsIntelligenceTab() {
           renderItem={c => (
             <div key={c.tenant_id} style={{ display:'flex', justifyContent:'space-between', fontSize:13, padding:'8px 0', borderBottom:'1px solid #f8fafc' }}>
               <span style={{ color:'#0f172a' }}>{c.name || c.tenant_id}</span>
-              <span style={{ color:'#64748b', fontSize:12 }}>{c.joined_at ? new Date(c.joined_at).toLocaleDateString() : ''}</span>
+              <span style={{ color:'#64748b', fontSize:12 }}>{c.joined_at ? fmtDay(c.joined_at) : ''}</span>
             </div>
           )}
         />
@@ -1092,7 +1076,7 @@ export function SmsIntelligenceTab() {
           empty="No group has been linked to this opportunity yet."
           onClose={()=>setMessagesModal(null)}
           renderItem={(m, i) => (
-            <div key={i} style={{ fontSize:12.5, color:'#334155', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:8, padding:'10px 12px', marginBottom:8 }}>{m}</div>
+            <div key={i} style={{ fontSize:12.5, color:'#334155', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:6, padding:'7px 12px', marginBottom:8 }}>{m}</div>
           )}
         />
       )}

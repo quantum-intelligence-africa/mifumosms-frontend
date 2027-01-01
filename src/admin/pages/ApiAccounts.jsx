@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppContext, GREEN, RED, adminFetch } from '../core';
+import { fmtDate, adminFetch, AppContext, GREEN, RED } from '../core';
 
 // ─── API Keys & external sends ───────────────────────────────────────────────
 // Every external-API account: which USER owns it, which API keys it holds, and
@@ -48,44 +48,36 @@ export function ApiAccountsTab() {
 
   const pages = meta.total_pages || 1;
   const total = meta.total || 0;
-  const lbl = {fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4};
-  const groupLabel = {fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'};
-  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:12,marginBottom:16};
+  const lbl = {fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4};
+  const groupLabel = {fontSize:12,fontWeight:600,color:'#64748b',margin:'14px 0 6px'};
 
   const StatChip = ({ label, value, color }) => (
-    <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 140px', minWidth:140}}>
-      <p style={{fontSize:12,color:'#64748b',margin:0,fontWeight:600}}>{label}</p>
-      <p style={{fontSize:20,fontWeight:700,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
+    <div className="senda-stat">
+      <div className="senda-stat-label">{label}</div>
+      <div className="senda-stat-value" style={color ? { color } : undefined}>{(value||0).toLocaleString()}</div>
     </div>
   );
 
-  const th = {textAlign:'left',padding:'10px 12px',fontSize:12,fontWeight:700,color:'#64748b',whiteSpace:'nowrap'};
-  const td = {padding:'10px 12px',fontSize:13,color:'#0f172a',verticalAlign:'top'};
+  const th = {textAlign:'left',padding:'7px 12px',fontSize:12,fontWeight:600,color:'#64748b',whiteSpace:'nowrap'};
+  const td = {padding:'7px 12px',fontSize:13,color:'#0f172a',verticalAlign:'top'};
 
   return (
     <div>
-      <div style={{marginBottom:16}}>
-        <h2 style={{fontSize:20,fontWeight:700,color:'#0f172a',margin:0}}>API Keys &amp; external sends</h2>
-        <p style={{fontSize:13,color:'#64748b',margin:'4px 0 0'}}>
-          Every account that sends SMS through our public APIs — the owning user, its API keys, and how much it has sent.
-        </p>
-      </div>
-
       {/* Summary chips */}
       <div style={groupLabel}>API Activity</div>
-      <div style={statGrid}>
+      <div className="senda-stat-grid">
         <StatChip label="API accounts" value={summary.total_accounts} />
         <StatChip label="SMS sent via API" value={summary.api_sms_sent} color={GREEN} />
         <StatChip label="Failed via API" value={summary.api_sms_failed} color={RED} />
       </div>
 
       {/* Filters */}
-      <div className="senda-card" style={{padding:16, marginBottom:16}}>
+      <div className="senda-card" style={{padding:12, marginBottom:16}}>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10}}>
           <div>
             <label style={lbl}>User type</label>
             <select className="senda-input" value={userType}
-              onChange={e=>{ setUserType(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}>
+              onChange={e=>{ setUserType(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}>
               <option value="all">All users</option>
               <option value="direct">Direct users</option>
               <option value="partner">Partner (white-label) users</option>
@@ -94,12 +86,12 @@ export function ApiAccountsTab() {
           <div>
             <label style={lbl}>Search</label>
             <input className="senda-input" placeholder="Owner email, account or company"
-              value={search} onChange={e=>setSearch(e.target.value)} style={{height:38,fontSize:13}}/>
+              value={search} onChange={e=>setSearch(e.target.value)} style={{height:32,fontSize:13}}/>
           </div>
           <div>
             <label style={lbl}>Account status</label>
             <select className="senda-input" value={statusF}
-              onChange={e=>{ setStatusF(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}>
+              onChange={e=>{ setStatusF(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}>
               <option value="all">All</option>
               <option value="active">Active</option>
               <option value="suspended">Suspended</option>
@@ -110,7 +102,7 @@ export function ApiAccountsTab() {
       </div>
 
       {error && (
-        <div style={{padding:'10px 14px',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,fontSize:13,color:'#b91c1c',marginBottom:16}}>{error}</div>
+        <div style={{padding:'7px 12px',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,fontSize:13,color:'#B3261E',marginBottom:16}}>{error}</div>
       )}
 
       {/* Table */}
@@ -139,25 +131,25 @@ export function ApiAccountsTab() {
                   <tr style={{borderBottom:'1px solid #f1f5f9',cursor:'pointer'}}
                       onClick={()=>setExpanded(expanded===a.id?null:a.id)}>
                     <td style={td}>
-                      <div style={{fontWeight:700}}>{a.owner_email || '—'}</div>
+                      <div style={{fontWeight:600}}>{a.owner_email || '—'}</div>
                       <div style={{fontSize:12,color:'#64748b'}}>{a.owner_name || a.account_name}</div>
                     </td>
                     <td style={td}>{a.company || '—'}</td>
                     <td style={td}>
-                      <span style={{fontSize:12,fontWeight:700,padding:'2px 8px',borderRadius:12,
-                        background:a.is_white_label?'#eff6ff':'#f0fdf4',
-                        color:a.is_white_label?'#084BB3':'#15803d'}}>
+                      <span style={{fontSize:12,fontWeight:600,padding:'2px 8px',borderRadius:6,
+                        background:a.is_white_label?'#F3F7FD':'#F1F9F4',
+                        color:a.is_white_label?'#084BB3':'#14743B'}}>
                         {a.is_white_label?'Partner':'Direct'}
                       </span>
                     </td>
                     <td style={td}>
-                      <span style={{fontWeight:700}}>{a.keys_count}</span>
+                      <span style={{fontWeight:600}}>{a.keys_count}</span>
                       <span style={{fontSize:12,color:'#64748b'}}> key{a.keys_count===1?'':'s'} · {expanded===a.id?'hide':'view'}</span>
                     </td>
                     <td style={{...td,textAlign:'right'}}>{(a.api_calls||0).toLocaleString()}</td>
-                    <td style={{...td,textAlign:'right',fontWeight:700,color:GREEN}}>{(a.sms_sent||0).toLocaleString()}</td>
-                    <td style={{...td,textAlign:'right',fontWeight:700,color:a.sms_failed?RED:'#94a3b8'}}>{(a.sms_failed||0).toLocaleString()}</td>
-                    <td style={{...td,fontSize:12,color:'#64748b'}}>{a.last_activity?new Date(a.last_activity).toLocaleString():'—'}</td>
+                    <td style={{...td,textAlign:'right',fontWeight:600,color:GREEN}}>{(a.sms_sent||0).toLocaleString()}</td>
+                    <td style={{...td,textAlign:'right',fontWeight:600,color:a.sms_failed?RED:'#64748b'}}>{(a.sms_failed||0).toLocaleString()}</td>
+                    <td style={{...td,fontSize:12,color:'#64748b'}}>{a.last_activity?fmtDate(a.last_activity):'—'}</td>
                   </tr>
                   {expanded===a.id && (
                     <tr style={{background:'#f8fafc'}}>
@@ -181,10 +173,10 @@ export function ApiAccountsTab() {
                                   <td style={{...td,fontSize:12}}>{k.name || '—'}</td>
                                   <td style={{...td,fontSize:12,fontFamily:'monospace',color:'#475569'}}>{k.key_preview || '—'}</td>
                                   <td style={{...td,fontSize:12}}>
-                                    <span style={{color:k.is_active?'#15803d':'#b91c1c',fontWeight:600}}>{k.status}</span>
+                                    <span style={{color:k.is_active?'#14743B':'#B3261E',fontWeight:600}}>{k.status}</span>
                                   </td>
                                   <td style={{...td,fontSize:12,textAlign:'right'}}>{(k.total_uses||0).toLocaleString()}</td>
-                                  <td style={{...td,fontSize:12,color:'#64748b'}}>{k.last_used?new Date(k.last_used).toLocaleString():'—'}</td>
+                                  <td style={{...td,fontSize:12,color:'#64748b'}}>{k.last_used?fmtDate(k.last_used):'—'}</td>
                                 </tr>
                               ))}
                             </tbody>

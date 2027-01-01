@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { visibleInterval } from '../../hooks/useVisibilityInterval';
 import { createPortal } from 'react-dom';
-import { AppContext, BRAND, StatTiles, ToneBadge, VOICE_BASE_URL, errorText, getToken, voiceAdminFetch } from '../core';
+import { fmtDate, AppContext, BRAND, errorText, getToken, StatTiles, ToneBadge, VOICE_BASE_URL, voiceAdminFetch } from '../core';
 
 // ─── Live voice assistant (LiveKit) ───────────────────────────────────────────────
 // The address, keys and voice of the real-time voice assistant (the one that hears the caller while it speaks). Saved here instead of in a
@@ -52,20 +52,20 @@ function RecordingEnhancementCard() {
       else showToast?.(res.error || 'Could not retry.', 'error');
     });
   };
-  const card = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '14px 16px', marginBottom: 14 };
-  const pill = (ok) => ({ display: 'inline-block', padding: '2px 9px', borderRadius: 999, fontSize:12, fontWeight: 700, background: ok ? '#dcfce7' : '#f1f5f9', color: ok ? '#15803d' : '#64748b', marginRight: 6 });
+  const card = { background: '#fff', border: '1px solid #e2e8f0', borderRadius:6, padding:'10px 12px', marginBottom: 14 };
+  const pill = (ok) => ({ display: 'inline-block', padding: '2px 9px', borderRadius: 999, fontSize:12, fontWeight:600, background: ok ? '#E9F5EE' : '#f1f5f9', color: ok ? '#14743B' : '#64748b', marginRight: 6 });
   const cell = { padding: '5px 10px 5px 0', fontSize: 12, color: '#0f172a', verticalAlign: 'top' };
-  const head = { ...cell, fontWeight: 700, color: '#475569' };
+  const head = { ...cell, fontWeight:600, color: '#475569' };
   const stat = (label, value, tone) => (
     <div style={{ flex: '1 1 90px', minWidth: 90 }}>
-      <div style={{ fontSize: 20, fontWeight: 700, color: tone || '#0f172a' }}>{value}</div>
+      <div style={{ fontSize:16, fontWeight:600, color: tone || '#0f172a' }}>{value}</div>
       <div style={{ fontSize:12, color: '#64748b' }}>{label}</div>
     </div>
   );
   return (
     <div style={card}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>Recording enhancement (noise-reduced copies)</div>
-      {error && <p style={{ fontSize: 12, color: '#b91c1c', margin: '8px 0 0' }}>{error}</p>}
+      <div style={{ fontSize: 13, fontWeight:600, color: '#0f172a' }}>Recording enhancement (noise-reduced copies)</div>
+      {error && <p style={{ fontSize: 12, color: '#B3261E', margin: '8px 0 0' }}>{error}</p>}
       <label style={{display:'flex',alignItems:'flex-start',gap:10,margin:'10px 0 4px',fontSize:13,color:'#0f172a',cursor:'pointer'}}>
         <input type="checkbox" checked={everyone === true} disabled={everyone === null} onChange={e => toggleEveryone(e.target.checked)} style={{marginTop:3}}/>
         <span><b>Enhance every organization's recordings</b>: each new recording gets a clearer, noise-reduced copy that the organization can hear and download, and call analysis reads it.</span>
@@ -82,15 +82,15 @@ function RecordingEnhancementCard() {
           { ok: data.organizations.length > 0, text: 'An organization has switched it on (Call center, Set up, Recording enhancement)' },
           { ok: (data.totals.ready || 0) > 0, text: 'A first enhanced copy has been made' },
         ];
-        const [bg, fg, label] = !anyEngine ? ['#fef2f2', '#b91c1c', 'Needs setup']
-          : data.totals.failed > 0 ? ['#fffbeb', '#b45309', 'Working, but some copies failed']
-          : steps.every(x => x.ok) ? ['#f0fdf4', '#15803d', 'Working']
-          : ['#eff6ff', '#084BB3', 'Almost ready'];
+        const [bg, fg, label] = !anyEngine ? ['#FDF5F4', '#B3261E', 'Needs setup']
+          : data.totals.failed > 0 ? ['#FDF8EE', '#92500A', 'Working, but some copies failed']
+          : steps.every(x => x.ok) ? ['#F1F9F4', '#14743B', 'Working']
+          : ['#F3F7FD', '#084BB3', 'Almost ready'];
         return (
-          <div style={{background:bg,borderRadius:10,padding:'10px 12px',margin:'10px 0'}}>
-            <div style={{fontSize:13,fontWeight:700,color:fg,marginBottom:steps.every(x => x.ok) ? 0 : 6}}>{label}</div>
+          <div style={{background:bg,borderRadius:6,padding:'7px 12px',margin:'10px 0'}}>
+            <div style={{fontSize:13,fontWeight:600,color:fg,marginBottom:steps.every(x => x.ok) ? 0 : 6}}>{label}</div>
             {!steps.every(x => x.ok) && steps.map(x => (
-              <div key={x.text} style={{fontSize:12,color:x.ok ? '#15803d' : '#475569',lineHeight:1.7}}>{x.ok ? '\u2713' : '\u25CB'} {x.text}</div>
+              <div key={x.text} style={{fontSize:12,color:x.ok ? '#14743B' : '#475569',lineHeight:1.7}}>{x.ok ? '\u2713' : '\u25CB'} {x.text}</div>
             ))}
           </div>
         );
@@ -103,15 +103,15 @@ function RecordingEnhancementCard() {
             <span style={{ marginLeft: 6 }}>Queue: <b>{data.queue}</b></span>
           </div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 6 }}>
-            {stat('Ready', data.totals.ready, '#15803d')}
+            {stat('Ready', data.totals.ready, '#14743B')}
             {stat('Waiting', data.totals.pending)}
             {stat('Processing', data.totals.processing)}
-            {stat('Failed', data.totals.failed, data.totals.failed ? '#b91c1c' : undefined)}
+            {stat('Failed', data.totals.failed, data.totals.failed ? '#B3261E' : undefined)}
             {stat('Skipped (silent)', data.totals.skipped)}
-            {stat('Last 24 h: ready', data.last_24h.ready, '#15803d')}
-            {stat('Last 24 h: failed', data.last_24h.failed, data.last_24h.failed ? '#b91c1c' : undefined)}
+            {stat('Last 24 h: ready', data.last_24h.ready, '#14743B')}
+            {stat('Last 24 h: failed', data.last_24h.failed, data.last_24h.failed ? '#B3261E' : undefined)}
           </div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', margin: '10px 0 4px' }}>Organizations using it</div>
+          <div style={{ fontSize: 12, fontWeight:600, color: '#475569', margin: '10px 0 4px' }}>Organizations using it</div>
           {data.organizations.length === 0 ? (
             <p style={{ fontSize: 12, color: '#64748b', margin: 0 }}>None yet. An organization owner turns it on in Call center, Set up, Recording enhancement.</p>
           ) : (
@@ -122,7 +122,7 @@ function RecordingEnhancementCard() {
                   <tr key={o.tenant_id} style={{ borderTop: '1px solid #f1f5f9' }}>
                     <td style={cell}>{o.tenant}</td><td style={cell}>{o.engine}</td><td style={cell}>{o.intensity}</td>
                     <td style={cell}>{o.auto ? 'yes' : 'no'}</td><td style={cell}>{o.transcribe_enhanced ? 'yes' : 'no'}</td>
-                    <td style={cell}>{o.ready}</td><td style={cell}>{o.waiting}</td><td style={{ ...cell, color: o.failed ? '#b91c1c' : '#0f172a' }}>{o.failed}</td>
+                    <td style={cell}>{o.ready}</td><td style={cell}>{o.waiting}</td><td style={{ ...cell, color: o.failed ? '#B3261E' : '#0f172a' }}>{o.failed}</td>
                   </tr>
                 ))}
               </tbody>
@@ -131,7 +131,7 @@ function RecordingEnhancementCard() {
           {data.recent_failures.length > 0 && (
             <>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '12px 0 4px' }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Latest failures</span>
+                <span style={{ fontSize: 12, fontWeight:600, color: '#475569' }}>Latest failures</span>
                 <button className="senda-btn senda-btn-sm" disabled={busy} onClick={retry}>{busy ? 'Queueing...' : 'Retry all failed'}</button>
               </div>
               <table style={{ borderCollapse: 'collapse', width: '100%' }}>
@@ -139,8 +139,8 @@ function RecordingEnhancementCard() {
                   {data.recent_failures.map(f => (
                     <tr key={f.recording_id} style={{ borderTop: '1px solid #f1f5f9' }}>
                       <td style={cell}>{f.tenant}</td><td style={cell}>{f.engine}</td>
-                      <td style={{ ...cell, color: '#b91c1c' }}>{f.error || 'Failed'}</td>
-                      <td style={cell}>{f.at ? new Date(f.at).toLocaleString() : ''}</td>
+                      <td style={{ ...cell, color: '#B3261E' }}>{f.error || 'Failed'}</td>
+                      <td style={cell}>{f.at ? fmtDate(f.at) : ''}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -167,7 +167,7 @@ function LiveVoiceCard() {
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState(null);
   const [advanced, setAdvanced] = useState(false);
-  const label = { fontSize:12, fontWeight: 700, color: '#475569' };
+  const label = { fontSize:12, fontWeight:600, color: '#475569' };
   const box = { display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 260px' };
 
   const apply = (lk) => {
@@ -212,10 +212,10 @@ function LiveVoiceCard() {
 
   if (!saved) return null;
   return (
-    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Live voice assistant (LiveKit)</div>
-        <span style={{padding:'3px 10px',borderRadius:99,fontSize:12,fontWeight:700,background:saved.available ? '#d1fae5' : '#f1f5f9',color:saved.available ? '#065f46' : '#64748b'}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Live voice assistant (LiveKit)</div>
+        <span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:saved.available ? '#E9F5EE' : '#f1f5f9',color:saved.available ? '#14743B' : '#64748b'}}>
           {saved.available ? 'Set up' : 'Not set up'}
         </span>
       </div>
@@ -226,29 +226,29 @@ function LiveVoiceCard() {
       <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
         <div style={box}>
           <label style={label}>LiveKit address</label>
-          <input className="senda-input" style={{height:36,fontSize:13}} value={form.url} placeholder="wss://your-project.livekit.cloud" onChange={e => set('url', e.target.value)} autoComplete="off"/>
+          <input className="senda-input" style={{height:32,fontSize:13}} value={form.url} placeholder="wss://your-project.livekit.cloud" onChange={e => set('url', e.target.value)} autoComplete="off"/>
         </div>
         <div style={box}>
           <label style={label}>API key</label>
-          <input className="senda-input" style={{height:36,fontSize:13}} value={form.api_key} placeholder="API…" onChange={e => set('api_key', e.target.value)} autoComplete="off"/>
+          <input className="senda-input" style={{height:32,fontSize:13}} value={form.api_key} placeholder="API…" onChange={e => set('api_key', e.target.value)} autoComplete="off"/>
         </div>
         <div style={box}>
-          <label style={label}>API secret {saved.secret_set && <span style={{color:'#15803d'}}>· saved</span>}</label>
-          <input className="senda-input" style={{height:36,fontSize:13}} type="password" value={form.api_secret} onChange={e => set('api_secret', e.target.value)} autoComplete="new-password"
+          <label style={label}>API secret {saved.secret_set && <span style={{color:'#14743B'}}>· saved</span>}</label>
+          <input className="senda-input" style={{height:32,fontSize:13}} type="password" value={form.api_secret} onChange={e => set('api_secret', e.target.value)} autoComplete="new-password"
             placeholder={saved.secret_set ? 'Saved. Leave empty to keep it' : 'Paste the secret'}/>
         </div>
       </div>
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:10}}>
         <div style={box}>
           <label style={label}>SIP address (for real phone calls)</label>
-          <input className="senda-input" style={{height:36,fontSize:13}} value={form.sip_host} placeholder="xxxx.sip.livekit.cloud" onChange={e => set('sip_host', e.target.value)} autoComplete="off"/>
+          <input className="senda-input" style={{height:32,fontSize:13}} value={form.sip_host} placeholder="xxxx.sip.livekit.cloud" onChange={e => set('sip_host', e.target.value)} autoComplete="off"/>
           <span style={{fontSize:12,color:'#64748b'}}>LiveKit Cloud, Project settings, "SIP URI". Owners then set a number's callback in Africa's Talking to <b>trunk:</b> followed by this address.</span>
         </div>
       </div>
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:10}}>
         <div style={box}>
           <label style={label}>Voice</label>
-          <select className="senda-input" style={{height:36,fontSize:13}} value={preset ? preset.model : (form.tts_model ? '__custom__' : '')}
+          <select className="senda-input" style={{height:32,fontSize:13}} value={preset ? preset.model : (form.tts_model ? '__custom__' : '')}
             onChange={e => { const m = e.target.value; if (m === '__custom__') return; const p = LIVE_VOICE_MODELS.find(x => x.model === m); setForm(f => ({ ...f, tts_model: m, tts_voice: p?.voices[0] || '' })); setResult(null); }}>
             <option value="">Server default{saved.using?.tts_model ? ` (${saved.using.tts_model}${saved.using.tts_voice ? ' · ' + saved.using.tts_voice : ''})` : ''}</option>
             {LIVE_VOICE_MODELS.map(m => <option key={m.model} value={m.model}>{m.label}</option>)}
@@ -258,13 +258,13 @@ function LiveVoiceCard() {
         {preset && preset.voices.length > 0 && (
           <div style={box}>
             <label style={label}>Voice name</label>
-            <select className="senda-input" style={{height:36,fontSize:13}} value={form.tts_voice} onChange={e => set('tts_voice', e.target.value)}>
+            <select className="senda-input" style={{height:32,fontSize:13}} value={form.tts_voice} onChange={e => set('tts_voice', e.target.value)}>
               {preset.voices.map(v => <option key={v} value={v}>{v}</option>)}
             </select>
           </div>
         )}
       </div>
-      <button type="button" onClick={() => setAdvanced(a => !a)} style={{marginTop:8,background:'none',border:'none',color:BRAND,fontSize:12,fontWeight:700,cursor:'pointer',padding:0}}>
+      <button type="button" onClick={() => setAdvanced(a => !a)} style={{marginTop:8,background:'none',border:'none',color:BRAND,fontSize:12,fontWeight:600,cursor:'pointer',padding:0}}>
         {advanced ? '▾ Hide advanced settings' : '▸ Advanced settings (rarely needed)'}
       </button>
       {advanced && (
@@ -272,7 +272,7 @@ function LiveVoiceCard() {
           {[['stt_model', 'Speech-to-text model', 'cartesia/ink-whisper'], ['llm_model', 'Language model', 'openai/gpt-4.1-mini'], ['tts_model', 'Voice model (exact name)', 'google/gemini-3.8-flash-tts'], ['tts_voice', 'Voice name (exact)', 'Zephyr']].map(([key, text, ph]) => (
             <div key={key} style={box}>
               <label style={label}>{text}</label>
-              <input className="senda-input" style={{height:36,fontSize:13}} value={form[key]} placeholder={ph} onChange={e => set(key, e.target.value)} autoComplete="off"/>
+              <input className="senda-input" style={{height:32,fontSize:13}} value={form[key]} placeholder={ph} onChange={e => set(key, e.target.value)} autoComplete="off"/>
             </div>
           ))}
           <div style={{flexBasis:'100%',fontSize:12,color:'#64748b'}}>Leave a box empty to use the server default. Swahili quality differs a lot between models: try a voice before using it with customers.</div>
@@ -282,13 +282,13 @@ function LiveVoiceCard() {
         <button className="senda-btn senda-btn-sm senda-btn-primary" disabled={busy || !changed} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
         <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={testing || changed || !saved.available} onClick={test}
           title={changed ? 'Save first: the test uses the saved settings' : ''}>{testing ? 'Testing…' : 'Test connection'}</button>
-        {result && <span style={{fontSize:12.5,fontWeight:600,color:result.ok ? '#15803d' : '#b91c1c'}}>{result.message}</span>}
+        {result && <span style={{fontSize:12.5,fontWeight:600,color:result.ok ? '#14743B' : '#B3261E'}}>{result.message}</span>}
       </div>
       <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9'}}>
         <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={phoneBusy || changed || !saved.available} onClick={syncPhone}
           title="Makes LiveKit accept phone calls for the numbers whose owners switched the live assistant on">{phoneBusy ? 'Updating…' : 'Update phone connection'}</button>
         <span style={{fontSize:12,color:'#64748b'}}>{saved.phone_ready ? 'LiveKit is set to accept phone calls for the switched-on numbers.' : 'No number is connected yet. Owners switch a number on under Voice, Phone Numbers.'}</span>
-        {phoneResult && <span style={{fontSize:12.5,fontWeight:600,color:phoneResult.ok ? '#15803d' : '#b91c1c'}}>{phoneResult.message}</span>}
+        {phoneResult && <span style={{fontSize:12.5,fontWeight:600,color:phoneResult.ok ? '#14743B' : '#B3261E'}}>{phoneResult.message}</span>}
       </div>
     </div>
   );
@@ -301,7 +301,7 @@ function CallerNameLookupCard() {
   const [keySet, setKeySet] = useState(null);   // null until loaded; then true/false
   const [key, setKey]       = useState('');
   const [busy, setBusy]     = useState(false);
-  const label = { fontSize:12, fontWeight: 700, color: '#475569' };
+  const label = { fontSize:12, fontWeight:600, color: '#475569' };
 
   useEffect(() => {
     voiceAdminFetch('/voice/admin/settings/', {}, onLogout).then(res => { if (res.success) setKeySet(!!res.data?.abliner?.key_set); });
@@ -330,10 +330,10 @@ function CallerNameLookupCard() {
 
   if (keySet === null) return null;
   return (
-    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Caller name lookup (Abliner)</div>
-        <span style={{padding:'3px 10px',borderRadius:99,fontSize:12,fontWeight:700,background:keySet ? '#d1fae5' : '#f1f5f9',color:keySet ? '#065f46' : '#64748b'}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Caller name lookup (Abliner)</div>
+        <span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:keySet ? '#E9F5EE' : '#f1f5f9',color:keySet ? '#14743B' : '#64748b'}}>
           {keySet ? 'On' : 'Off'}
         </span>
       </div>
@@ -343,8 +343,8 @@ function CallerNameLookupCard() {
       </p>
       <div style={{display:'flex',gap:8,alignItems:'flex-end',flexWrap:'wrap'}}>
         <div style={{display:'flex',flexDirection:'column',gap:4,flex:'1 1 280px'}}>
-          <label style={label}>Abliner API key {keySet && <span style={{color:'#15803d'}}>· saved</span>}</label>
-          <input className="senda-input" style={{height:36,fontSize:13}} type="password" value={key} onChange={e => setKey(e.target.value)} autoComplete="new-password"
+          <label style={label}>Abliner API key {keySet && <span style={{color:'#14743B'}}>· saved</span>}</label>
+          <input className="senda-input" style={{height:32,fontSize:13}} type="password" value={key} onChange={e => setKey(e.target.value)} autoComplete="new-password"
             placeholder={keySet ? 'Saved. Leave empty to keep it' : 'Paste the Abliner API key'}/>
         </div>
         <button className="senda-btn senda-btn-sm senda-btn-primary" disabled={busy || !key.trim()} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
@@ -363,7 +363,7 @@ function LiveKitOutboundCard() {
   const [busy, setBusy]   = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [result, setResult] = useState(null);
-  const label = { fontSize:12, fontWeight: 700, color: '#475569' };
+  const label = { fontSize:12, fontWeight:600, color: '#475569' };
   const box = { display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 220px' };
 
   const apply = (ob) => {
@@ -400,10 +400,10 @@ function LiveKitOutboundCard() {
   if (!saved) return null;
   const ready = !!saved.trunk_id;
   return (
-    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>In-app outbound calls (LiveKit SIP gateway)</div>
-        <span style={{padding:'3px 10px',borderRadius:99,fontSize:12,fontWeight:700,background:ready ? '#d1fae5' : '#f1f5f9',color:ready ? '#065f46' : '#64748b'}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>In-app outbound calls (LiveKit SIP gateway)</div>
+        <span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:ready ? '#E9F5EE' : '#f1f5f9',color:ready ? '#14743B' : '#64748b'}}>
           {ready ? 'Trunk set' : 'Not set up'}
         </span>
       </div>
@@ -414,21 +414,21 @@ function LiveKitOutboundCard() {
       <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
         <div style={box}>
           <label style={label}>Gateway address</label>
-          <input className="senda-input" style={{height:36,fontSize:13}} value={form.address} placeholder="203.0.113.10" onChange={e => set('address', e.target.value)} autoComplete="off"/>
+          <input className="senda-input" style={{height:32,fontSize:13}} value={form.address} placeholder="203.0.113.10" onChange={e => set('address', e.target.value)} autoComplete="off"/>
         </div>
         <div style={box}>
           <label style={label}>Caller ID (E.164)</label>
-          <input className="senda-input" style={{height:36,fontSize:13}} value={form.number} placeholder="+255699920088" onChange={e => set('number', e.target.value)} autoComplete="off"/>
+          <input className="senda-input" style={{height:32,fontSize:13}} value={form.number} placeholder="+255699920088" onChange={e => set('number', e.target.value)} autoComplete="off"/>
         </div>
       </div>
       <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:10}}>
         <div style={box}>
           <label style={label}>SIP username</label>
-          <input className="senda-input" style={{height:36,fontSize:13}} value={form.user} placeholder="senda_livekit" onChange={e => set('user', e.target.value)} autoComplete="off"/>
+          <input className="senda-input" style={{height:32,fontSize:13}} value={form.user} placeholder="senda_livekit" onChange={e => set('user', e.target.value)} autoComplete="off"/>
         </div>
         <div style={box}>
-          <label style={label}>SIP password {saved.pass_set && <span style={{color:'#15803d'}}>· saved</span>}</label>
-          <input className="senda-input" style={{height:36,fontSize:13}} type="password" value={form.password} onChange={e => set('password', e.target.value)} autoComplete="new-password"
+          <label style={label}>SIP password {saved.pass_set && <span style={{color:'#14743B'}}>· saved</span>}</label>
+          <input className="senda-input" style={{height:32,fontSize:13}} type="password" value={form.password} onChange={e => set('password', e.target.value)} autoComplete="new-password"
             placeholder={saved.pass_set ? 'Saved. Leave empty to keep it' : 'Shared SIP secret'}/>
         </div>
       </div>
@@ -436,7 +436,7 @@ function LiveKitOutboundCard() {
         <button className="senda-btn senda-btn-sm senda-btn-primary" disabled={busy || !changed} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
         <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={syncing || changed || !form.address} onClick={sync}
           title={changed ? 'Save first' : 'Create/update the LiveKit outbound trunk'}>{syncing ? 'Syncing…' : 'Sync trunk'}</button>
-        {result && <span style={{fontSize:12.5,fontWeight:600,color:result.ok ? '#15803d' : '#b91c1c'}}>{result.message}</span>}
+        {result && <span style={{fontSize:12.5,fontWeight:600,color:result.ok ? '#14743B' : '#B3261E'}}>{result.message}</span>}
         {ready && !result && <span style={{fontSize:12,color:'#64748b'}}>Trunk id: {saved.trunk_id}</span>}
       </div>
     </div>
@@ -446,9 +446,9 @@ function LiveKitOutboundCard() {
 // A group of platform voice settings: a heading, one line saying what they are for, then the cards.
 function VoiceSettingsGroup({ id, title, hint, children }) {
   return (
-    <section id={id} style={{marginBottom:26,scrollMarginTop:12}}>
+    <section id={id} style={{marginBottom:16,scrollMarginTop:12}}>
       <div style={{marginBottom:10}}>
-        <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{title}</h3>
+        <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>{title}</h3>
         <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0'}}>{hint}</p>
       </div>
       {children}
@@ -459,11 +459,11 @@ function VoiceSettingsGroup({ id, title, hint, children }) {
 // "Jump to" chips at the top of the settings tab, so nobody scrolls through a long page to find one setting.
 function VoiceSettingsJump({ items }) {
   return (
-    <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:18}}>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:16}}>
       <span style={{fontSize:12,color:'#64748b',alignSelf:'center'}}>Jump to:</span>
       {items.map(([id, label]) => (
         <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-          style={{padding:'5px 12px',borderRadius:999,border:'1px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,color:'#334155',cursor:'pointer'}}>
+          style={{padding:'5px 12px',borderRadius:4,border:'1px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,color:'#334155',cursor:'pointer'}}>
           {label}
         </button>
       ))}
@@ -804,33 +804,25 @@ export function VoiceNumbersTab() {
   });
   const counts = { all: rows.length, active: rows.filter(r => r.is_active).length, off: rows.filter(r => !r.is_active).length, unconnected: rows.filter(r => !r.provider_credential_detail).length };
 
-  const th = {padding:'9px 14px',fontSize:12,fontWeight:600,color:'#64748b',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
-  const td = {padding:'10px 14px',verticalAlign:'middle',fontSize:12.5,color:'#334155'};
+  const th = {padding:'7px 12px',fontSize:12,fontWeight:600,color:'#64748b',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'7px 12px',verticalAlign:'middle',fontSize:12.5,color:'#334155'};
 
   return (
-    <div style={{padding:'22px 24px',maxWidth:1500,margin:'0 auto'}}>
+    <div>
       <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}}>
-        <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>{view === 'numbers' ? 'Voice Numbers' : 'Voice settings'}</h2>
-          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0'}}>
-            {view === 'numbers'
-              ? "Number assignments across every organization. Release one to free it up."
-              : 'Platform-wide voice settings. Apply to every organization.'}
-          </p>
-        </div>
         {view === 'numbers' && (
         <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
           <button onClick={() => setAssign({ q: '', tenant: null, mode: 'list', numberId: '', typed: '', credentialId: '', name: '', override: false })}
-            style={{height:36,padding:'0 16px',borderRadius:9,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:13,cursor:'pointer'}}>
+            style={{height:32,padding:'0 12px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:13,cursor:'pointer'}}>
             + Assign number
           </button>
           <input className="senda-input" placeholder="Search by tenant, number, or label..." value={search}
-            onChange={e=>setSearch(e.target.value)} style={{width:260,height:36,fontSize:13}}/>
+            onChange={e=>setSearch(e.target.value)} style={{width:260,height:32,fontSize:13}}/>
         </div>
         )}
       </div>
 
-      <div role="tablist" className="tab-wrapper" style={{marginBottom:20}}>
+      <div role="tablist" className="tab-wrapper" style={{marginBottom:16}}>
         {[['numbers', 'Numbers'], ['settings', 'Settings']].map(([id, label]) => (
           <button key={id} role="tab" aria-selected={view === id} className={`tab-btn${view === id ? ' active' : ''}`} onClick={() => setView(id)}>
             {label}
@@ -839,7 +831,7 @@ export function VoiceNumbersTab() {
       </div>
 
       {error && (
-        <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px',marginBottom:14}}>
+        <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px',marginBottom:14}}>
           {error}
         </div>
       )}
@@ -850,8 +842,8 @@ export function VoiceNumbersTab() {
         <VoiceSettingsGroup id="vset-recordings" title="Recordings and AI analysis" hint="Clearer recordings, transcripts and call summaries.">
       <RecordingEnhancementCard/>
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>AI call analysis</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>AI call analysis</div>
         <label style={{display:'flex',alignItems:'flex-start',gap:10,margin:'8px 0 4px',fontSize:13,color:'#0f172a',cursor:'pointer'}}>
           <input type="checkbox" checked={aiAll} onChange={e => saveFlag('ai_analysis_all', e.target.checked, setAiAll, aiAll,
             ['AI call analysis is on for every organization (calls that end from now on).', 'AI call analysis is back to each organization’s own switch.'])} style={{marginTop:3}}/>
@@ -863,13 +855,13 @@ export function VoiceNumbersTab() {
         </p>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Call transcription</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Call transcription</div>
         <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap',margin:'8px 0 4px',fontSize:13,color:'#0f172a'}}>
           <b>Reduce background noise</b> before transcribing:
           <select value={noiseClean} onChange={e => saveFlag('noise_cleanup', e.target.value, setNoiseClean, noiseClean,
             [`Noise cleanup: ${e.target.value === 'off' ? 'off' : e.target.value === 'deepfilter' ? 'DeepFilterNet' : 'FFmpeg'}.`, 'Noise cleanup updated.'])}
-            style={{height:32,borderRadius:8,border:'1px solid #e2e8f0',padding:'0 8px',fontSize:13}}>
+            style={{height:32,borderRadius:6,border:'1px solid #e2e8f0',padding:'0 8px',fontSize:13}}>
             <option value="off">Off</option>
             <option value="ffmpeg" disabled={!noiseAvail.ffmpeg}>FFmpeg (high-pass + noise filter){noiseAvail.ffmpeg ? '' : ' - not installed'}</option>
             <option value="deepfilter" disabled={!noiseAvail.deepfilter}>DeepFilterNet (speech enhancement){noiseAvail.deepfilter ? '' : ' - not installed'}</option>
@@ -891,8 +883,8 @@ export function VoiceNumbersTab() {
       </div>
         </VoiceSettingsGroup>
         <VoiceSettingsGroup id="vset-callers" title="What callers hear" hint="Messages and music callers hear before they reach an agent.">
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Message for switched-off numbers</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Message for switched-off numbers</div>
         <p style={{fontSize:12,color:'#64748b',margin:'3px 0 8px'}}>
           Callers hear this when a number is switched off and has no message of its own. You can set a different message for each number below.
         </p>
@@ -900,23 +892,23 @@ export function VoiceNumbersTab() {
           <textarea rows={2} maxLength={300} value={defaultDraft} onChange={e=>setDefaultDraft(e.target.value)}
             className="senda-input" style={{flex:1,minWidth:260,fontSize:13,resize:'vertical',padding:'8px 10px'}}/>
           <select className="senda-input" value={voiceDraft} onChange={e => setVoiceDraft(e.target.value)} aria-label="Voice"
-            style={{height:36,fontSize:13,minWidth:200}}>
+            style={{height:32,fontSize:13,minWidth:200}}>
             {voices.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
           </select>
           <button onClick={() => hear(voiceDraft, defaultDraft)} title="Hear this voice" aria-label="Hear this voice"
-            style={{height:36,width:36,borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:BRAND,fontWeight:700,cursor:'pointer'}}>
+            style={{height:36,width:36,borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',color:BRAND,fontWeight:600,cursor:'pointer'}}>
             {hearing ? '■' : '▶'}
           </button>
           <button disabled={!defaultDraft.trim() || (defaultDraft === defaultMsg && voiceDraft === defaultVoice)} onClick={saveDefault}
-            style={{height:36,padding:'0 16px',borderRadius:9,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:13,
+            style={{height:32,padding:'0 12px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:13,
               cursor:(!defaultDraft.trim() || (defaultDraft === defaultMsg && voiceDraft === defaultVoice)) ? 'default' : 'pointer',opacity:(!defaultDraft.trim() || (defaultDraft === defaultMsg && voiceDraft === defaultVoice)) ? .5 : 1}}>
             Save
           </button>
         </div>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Waiting music</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Waiting music</div>
         <label style={{display:'flex',alignItems:'flex-start',gap:10,margin:'8px 0 4px',fontSize:13,color:'#0f172a',cursor:'pointer'}}>
           <input type="checkbox" checked={builtInMusic} onChange={e => saveBuiltInMusic(e.target.checked)} style={{marginTop:3}}/>
           <span><b>Play SENDA's built-in waiting music</b> to callers while an agent's phone rings and while they wait in line.</span>
@@ -929,8 +921,8 @@ export function VoiceNumbersTab() {
       </div>
         </VoiceSettingsGroup>
         <VoiceSettingsGroup id="vset-reports" title="Reports and emails" hint="Daily and weekly reports and call summary emails.">
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Report and summary emails</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Report and summary emails</div>
         <p style={{fontSize:12,color:'#64748b',margin:'3px 0 10px'}}>
           Organizations with the daily report switched on get the <b>24-hour report</b> (a PDF) at the times you set below, and the <b>7-day report</b> (a PDF) on Monday morning.
           These are the only emails unless you also switch on the call summaries here. This applies to all organizations.
@@ -956,24 +948,24 @@ export function VoiceNumbersTab() {
                 {sumTimes.map((t, i) => (
                   <span key={i} style={{display:'inline-flex',alignItems:'center',gap:4}}>
                     <input type="time" className="senda-input" value={t} aria-label={'Summary time ' + (i + 1)}
-                      onChange={e => setSumTimes(list => list.map((x, j) => j === i ? e.target.value : x))} style={{height:34,fontSize:13,width:120}}/>
+                      onChange={e => setSumTimes(list => list.map((x, j) => j === i ? e.target.value : x))} style={{height:32,fontSize:13,width:120}}/>
                     {sumTimes.length > 1 && (
                       <button onClick={() => setSumTimes(list => list.filter((_, j) => j !== i))} title="Remove this time" aria-label="Remove this time"
-                        style={{border:'none',background:'none',color:'#64748b',cursor:'pointer',fontSize:16,lineHeight:1}}>×</button>
+                        style={{border:'none',background:'none',color:'#64748b',cursor:'pointer',fontSize:14,lineHeight:1}}>×</button>
                     )}
                   </span>
                 ))}
                 {sumTimes.length < 6 && (
                   <button onClick={() => setSumTimes(list => [...list, '12:00'])}
-                    style={{height:34,padding:'0 12px',borderRadius:9,border:'1.5px dashed #cbd5e1',background:'#fff',color:BRAND,fontWeight:700,fontSize:12,cursor:'pointer'}}>
+                    style={{height:32,padding:'0 12px',borderRadius:6,border:'1.5px dashed #cbd5e1',background:'#fff',color:BRAND,fontWeight:600,fontSize:12,cursor:'pointer'}}>
                     + Add a time
                   </button>
                 )}
               </div>
               {!callSummaryEmails && (
                 <div style={{display:'flex',flexDirection:'column',gap:4,fontSize:12,color:'#64748b'}}>
-                  <span style={{fontWeight:700,color:'#0f172a'}}>What the report covers</span>
-                  <select className="senda-input" value={covers} onChange={e => setCovers(e.target.value)} aria-label="What the report covers" style={{height:34,fontSize:13,maxWidth:380}}>
+                  <span style={{fontWeight:600,color:'#0f172a'}}>What the report covers</span>
+                  <select className="senda-input" value={covers} onChange={e => setCovers(e.target.value)} aria-label="What the report covers" style={{height:32,fontSize:13,maxWidth:380}}>
                     <option value="last_24h">The last 24 hours up to the send time</option>
                     <option value="previous_day">The previous full day (midnight to midnight)</option>
                   </select>
@@ -982,7 +974,7 @@ export function VoiceNumbersTab() {
               )}
               <div style={{display:'flex',gap:8,alignItems:'center',fontSize:12,color:'#64748b'}}>
                 Time zone
-                <select className="senda-input" value={sumTz} onChange={e => setSumTz(e.target.value)} aria-label="Time zone" style={{height:34,fontSize:13,minWidth:200}}>
+                <select className="senda-input" value={sumTz} onChange={e => setSumTz(e.target.value)} aria-label="Time zone" style={{height:32,fontSize:13,minWidth:200}}>
                   {sumTzList.map(z => <option key={z} value={z}>{z.replace('_', ' ')}</option>)}
                 </select>
               </div>
@@ -990,7 +982,7 @@ export function VoiceNumbersTab() {
           )}
           <div>
             <button disabled={sumBusy || !sumValid || sumNow === sumSaved} onClick={saveSummary}
-              style={{height:36,padding:'0 16px',borderRadius:9,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:13,
+              style={{height:32,padding:'0 12px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:13,
                 cursor:(sumBusy || !sumValid || sumNow === sumSaved) ? 'default' : 'pointer',opacity:(sumBusy || !sumValid || sumNow === sumSaved) ? .5 : 1}}>
               {sumBusy ? 'Saving…' : 'Save'}
             </button>
@@ -998,8 +990,8 @@ export function VoiceNumbersTab() {
         </div>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Line-health alerts</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Line-health alerts</div>
         <p style={{fontSize:12,color:'#64748b',margin:'3px 0 10px'}}>
           When a business line gets a burst of ultra-short inbound calls (reaching the provider but not connecting — a few seconds each, no recording),
           alert platform ops by email and WhatsApp, naming the exact number.
@@ -1012,26 +1004,26 @@ export function VoiceNumbersTab() {
           {[['min_count','Short calls to trigger'],['max_seconds','Max seconds = "short"'],['window_minutes','Within (minutes)'],['cooldown_minutes','Cooldown (minutes)']].map(([k,label]) => (
             <label key={k} style={{fontSize:12,color:'#64748b',fontWeight:600}}>
               <div style={{marginBottom:4}}>{label}</div>
-              <input type="number" min={1} className="senda-input" value={sc[k]} onChange={e=>scField(k, e.target.value)} style={{height:34,fontSize:13}}/>
+              <input type="number" min={1} className="senda-input" value={sc[k]} onChange={e=>scField(k, e.target.value)} style={{height:32,fontSize:13}}/>
             </label>
           ))}
         </div>
         <label style={{display:'block',fontSize:12,color:'#64748b',fontWeight:600,marginBottom:8}}>
           <div style={{marginBottom:4}}>Alert emails (comma-separated)</div>
-          <input className="senda-input" value={sc.emails} onChange={e=>scField('emails', e.target.value)} placeholder="ops@senda.co" style={{height:34,fontSize:13}}/>
+          <input className="senda-input" value={sc.emails} onChange={e=>scField('emails', e.target.value)} placeholder="ops@senda.co" style={{height:32,fontSize:13}}/>
         </label>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:10}}>
           <label style={{fontSize:12,color:'#64748b',fontWeight:600}}>
             <div style={{marginBottom:4}}>WhatsApp numbers (E.164)</div>
-            <input className="senda-input" value={sc.whatsapp} onChange={e=>scField('whatsapp', e.target.value)} placeholder="+2557..., +2557..." style={{height:34,fontSize:13}}/>
+            <input className="senda-input" value={sc.whatsapp} onChange={e=>scField('whatsapp', e.target.value)} placeholder="+2557..., +2557..." style={{height:32,fontSize:13}}/>
           </label>
           <label style={{fontSize:12,color:'#64748b',fontWeight:600}}>
             <div style={{marginBottom:4}}>WhatsApp template</div>
-            <input className="senda-input" value={sc.wa_template} onChange={e=>scField('wa_template', e.target.value)} placeholder="line_not_connecting" style={{height:34,fontSize:13}}/>
+            <input className="senda-input" value={sc.wa_template} onChange={e=>scField('wa_template', e.target.value)} placeholder="line_not_connecting" style={{height:32,fontSize:13}}/>
           </label>
           <label style={{fontSize:12,color:'#64748b',fontWeight:600}}>
             <div style={{marginBottom:4}}>Template language</div>
-            <input className="senda-input" value={sc.wa_language} onChange={e=>scField('wa_language', e.target.value)} placeholder="en" style={{height:34,fontSize:13}}/>
+            <input className="senda-input" value={sc.wa_language} onChange={e=>scField('wa_language', e.target.value)} placeholder="en" style={{height:32,fontSize:13}}/>
           </label>
         </div>
         <p style={{fontSize:12,color:'#64748b',margin:'10px 0 0'}}>
@@ -1040,7 +1032,7 @@ export function VoiceNumbersTab() {
         </p>
         <div style={{marginTop:12}}>
           <button disabled={!scDirty || scBusy} onClick={saveShortCallAlerts}
-            style={{height:36,padding:'0 16px',borderRadius:9,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:13,
+            style={{height:32,padding:'0 12px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:13,
               cursor:(!scDirty || scBusy)?'default':'pointer',opacity:(!scDirty || scBusy)?.5:1}}>
             {scBusy ? 'Saving…' : 'Save'}
           </button>
@@ -1048,8 +1040,8 @@ export function VoiceNumbersTab() {
       </div>
         </VoiceSettingsGroup>
         <VoiceSettingsGroup id="vset-access" title="Plans and access" hint="Who may use voice, and what organizations may delete.">
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Plans</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Plans</div>
         <label style={{display:'flex',alignItems:'flex-start',gap:10,margin:'8px 0 4px',fontSize:13,color:'#0f172a',cursor:'pointer'}}>
           <input type="checkbox" checked={enforcePlan} onChange={e => saveEnforcePlan(e.target.checked)} style={{marginTop:3}}/>
           <span><b>Require an active plan</b>: a caller to an organization with no active plan hears two beeps instead of its call flow.</span>
@@ -1060,8 +1052,8 @@ export function VoiceNumbersTab() {
         </p>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Call log deletion</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Call log deletion</div>
         <p style={{fontSize:12,color:'#64748b',margin:'3px 0 10px'}}>
           An organization can delete its own call logs (for example test calls) only while you allow it here, and only its owners and admins can. Deleting hides the calls
           from the organization for good: nobody in it will see them or bring them back. You still see them here in full (recording, transcript, summary, who deleted
@@ -1070,15 +1062,15 @@ export function VoiceNumbersTab() {
         <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'flex-start'}}>
           <div style={{position:'relative',minWidth:240}}>
             {delOrg ? (
-              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,border:'1px solid #e2e8f0',borderRadius:10,padding:'7px 12px',fontSize:13,height:36,boxSizing:'border-box'}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,border:'1px solid #e2e8f0',borderRadius:6,padding:'7px 12px',fontSize:13,height:32,boxSizing:'border-box'}}>
                 <span><b>{delOrg.name}</b></span>
-                <button onClick={() => { setDelOrg(null); setDelQ(''); }} style={{border:'none',background:'none',color:BRAND,fontWeight:700,fontSize:12,cursor:'pointer'}}>Change</button>
+                <button onClick={() => { setDelOrg(null); setDelQ(''); }} style={{border:'none',background:'none',color:BRAND,fontWeight:600,fontSize:12,cursor:'pointer'}}>Change</button>
               </div>
             ) : (
               <>
-                <input className="senda-input" value={delQ} onChange={e => setDelQ(e.target.value)} placeholder="Find an organization…" style={{height:36,fontSize:13,width:'100%'}}/>
+                <input className="senda-input" value={delQ} onChange={e => setDelQ(e.target.value)} placeholder="Find an organization…" style={{height:32,fontSize:13,width:'100%'}}/>
                 {delHits.length > 0 && (
-                  <div style={{position:'absolute',top:40,left:0,right:0,background:'#fff',border:'1px solid #e2e8f0',borderRadius:10,zIndex:20,maxHeight:220,overflowY:'auto',boxShadow:'0 6px 20px rgba(15,23,42,.12)'}}>
+                  <div style={{position:'absolute',top:40,left:0,right:0,background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,zIndex:20,maxHeight:220,overflowY:'auto',boxShadow:'0 6px 20px rgba(15,23,42,.12)'}}>
                     {delHits.map(h => (
                       <button key={h.id} onClick={() => { setDelOrg(h); setDelHits([]); }}
                         style={{display:'block',width:'100%',textAlign:'left',padding:'8px 12px',border:'none',background:'none',fontSize:13,cursor:'pointer'}}>
@@ -1090,46 +1082,46 @@ export function VoiceNumbersTab() {
               </>
             )}
           </div>
-          <select className="senda-input" value={delHours} onChange={e => setDelHours(e.target.value)} aria-label="Allow for" style={{height:36,fontSize:13,minWidth:130}}>
+          <select className="senda-input" value={delHours} onChange={e => setDelHours(e.target.value)} aria-label="Allow for" style={{height:32,fontSize:13,minWidth:130}}>
             {[1, 6, 24, 72].map(h => <option key={h} value={h}>{h === 1 ? 'for 1 hour' : `for ${h} hours`}</option>)}
           </select>
-          <input className="senda-input" value={delReason} onChange={e => setDelReason(e.target.value)} placeholder="Reason (e.g. test calls)" maxLength={300} style={{height:36,fontSize:13,flex:1,minWidth:180}}/>
+          <input className="senda-input" value={delReason} onChange={e => setDelReason(e.target.value)} placeholder="Reason (e.g. test calls)" maxLength={300} style={{height:32,fontSize:13,flex:1,minWidth:180}}/>
           <button disabled={!delOrg || delBusy} onClick={allowDeletion}
-            style={{height:36,padding:'0 16px',borderRadius:9,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:13,cursor:(!delOrg || delBusy) ? 'default' : 'pointer',opacity:(!delOrg || delBusy) ? .5 : 1}}>
+            style={{height:32,padding:'0 12px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:13,cursor:(!delOrg || delBusy) ? 'default' : 'pointer',opacity:(!delOrg || delBusy) ? .5 : 1}}>
             {delBusy ? 'Saving…' : 'Allow'}
           </button>
         </div>
         {grants.length > 0 && (
           <div style={{marginTop:12,display:'flex',flexDirection:'column',gap:6}}>
             {grants.slice(0, 8).map(g => (
-              <div key={g.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap',fontSize:12,border:'1px solid #e2e8f0',borderRadius:8,padding:'6px 10px'}}>
+              <div key={g.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap',fontSize:12,border:'1px solid #e2e8f0',borderRadius:6,padding:'6px 10px'}}>
                 <span>
                   <b>{g.tenant}</b>
-                  <span style={{color:g.active ? '#15803d' : '#94a3b8',marginLeft:8,fontWeight:700}}>{g.active ? 'Allowed' : (g.revoked_at ? 'Switched off' : 'Expired')}</span>
-                  <span style={{color:'#64748b',marginLeft:8}}>until {new Date(g.expires_at).toLocaleString()}</span>
+                  <span style={{color:g.active ? '#14743B' : '#64748b',marginLeft:8,fontWeight:600}}>{g.active ? 'Allowed' : (g.revoked_at ? 'Switched off' : 'Expired')}</span>
+                  <span style={{color:'#64748b',marginLeft:8}}>until {fmtDate(g.expires_at)}</span>
                   {g.reason ? <span style={{color:'#64748b',marginLeft:8}}>· {g.reason}</span> : null}
                   <span style={{color:'#64748b',marginLeft:8}}>· {g.deleted_count} calls deleted</span>
                 </span>
-                {g.active && <button onClick={() => revokeDeletion(g)} style={{border:'none',background:'none',color:'#b91c1c',fontWeight:700,fontSize:12,cursor:'pointer'}}>Switch off</button>}
+                {g.active && <button onClick={() => revokeDeletion(g)} style={{border:'none',background:'none',color:'#B3261E',fontWeight:600,fontSize:12,cursor:'pointer'}}>Switch off</button>}
               </div>
             ))}
           </div>
         )}
         <div style={{marginTop:10}}>
-          <button onClick={() => (delLog ? setDelLog(null) : showDeletedLog())} style={{border:'none',background:'none',color:BRAND,fontWeight:700,fontSize:12,cursor:'pointer',padding:0}}>
+          <button onClick={() => (delLog ? setDelLog(null) : showDeletedLog())} style={{border:'none',background:'none',color:BRAND,fontWeight:600,fontSize:12,cursor:'pointer',padding:0}}>
             {delLog ? 'Hide the deleted calls' : 'Show the deleted calls'}
           </button>
           {delLog && (
-            <div style={{marginTop:8,maxHeight:220,overflowY:'auto',fontSize:12,border:'1px solid #e2e8f0',borderRadius:8}}>
+            <div style={{marginTop:8,maxHeight:220,overflowY:'auto',fontSize:12,border:'1px solid #e2e8f0',borderRadius:6}}>
               {delLog.length === 0 && <div style={{padding:'8px 10px',color:'#64748b'}}>No organization has deleted a call yet.</div>}
               {delLog.map(r => (
                 <div key={r.id} style={{display:'flex',gap:10,flexWrap:'wrap',padding:'5px 10px',borderBottom:'1px solid #f1f5f9'}}>
                   <b>{r.tenant}</b><span>{r.direction}</span><span>{r.from_number} → {r.to_number}</span>
-                  <span style={{color:'#64748b'}}>{new Date(r.started_at).toLocaleString()} · {r.duration_seconds}s</span>
-                  <span style={{color:'#64748b'}}>deleted by {r.deleted_by} · {new Date(r.deleted_at).toLocaleString()}</span>
+                  <span style={{color:'#64748b'}}>{fmtDate(r.started_at)} · {r.duration_seconds}s</span>
+                  <span style={{color:'#64748b'}}>deleted by {r.deleted_by} · {fmtDate(r.deleted_at)}</span>
                   {(r.summary || r.transcript || r.recordings > 0) && (
                     <details style={{flexBasis:'100%'}}>
-                      <summary style={{cursor:'pointer',color:BRAND,fontWeight:700}}>Details{r.recordings > 0 ? ` · ${r.recordings} recording${r.recordings > 1 ? 's' : ''}` : ''}</summary>
+                      <summary style={{cursor:'pointer',color:BRAND,fontWeight:600}}>Details{r.recordings > 0 ? ` · ${r.recordings} recording${r.recordings > 1 ? 's' : ''}` : ''}</summary>
                       {r.summary && <p style={{margin:'4px 0',whiteSpace:'pre-wrap'}}>{r.summary}</p>}
                       {r.transcript && <p style={{margin:'4px 0',whiteSpace:'pre-wrap',color:'#64748b'}}>{r.transcript}</p>}
                     </details>
@@ -1142,13 +1134,13 @@ export function VoiceNumbersTab() {
       </div>
         </VoiceSettingsGroup>
         <VoiceSettingsGroup id="vset-live" title="Website and live voice assistant" hint="The website call button and the live AI voice.">
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'14px 16px',marginBottom:14}}>
-        <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Website help button</div>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'10px 12px',marginBottom:14}}>
+        <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Website help button</div>
         <p style={{fontSize:12,color:'#64748b',margin:'4px 0 8px',lineHeight:1.5}}>
           The "Need help? Call us" button on the public website shows this number. If web calling is switched on for it (Voice, Phone Numbers), visitors can also call it from their browser. Leave empty to hide the button.
         </p>
         <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
-          <input className="senda-input" style={{height:34,fontSize:13,width:220}} value={helpNumber} onChange={e => setHelpNumber(e.target.value)} placeholder="0699 997 919"/>
+          <input className="senda-input" style={{height:32,fontSize:13,width:220}} value={helpNumber} onChange={e => setHelpNumber(e.target.value)} placeholder="0699 997 919"/>
           <button className="senda-btn senda-btn-sm senda-btn-primary" disabled={helpNumber === helpSaved} onClick={saveHelpNumber}>Save</button>
         </div>
       </div>
@@ -1161,23 +1153,23 @@ export function VoiceNumbersTab() {
       )}
 
       {assign && createPortal(
-        <div onClick={() => setAssign(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,padding:16}}>
-          <div onClick={e=>e.stopPropagation()} style={{width:'min(520px,100%)',maxHeight:'90vh',overflowY:'auto',background:'#fff',borderRadius:12,padding:'18px 20px',display:'flex',flexDirection:'column',gap:12}}>
-            <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>Assign a number to an organization</h3>
+        <div onClick={() => setAssign(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,padding:12}}>
+          <div onClick={e=>e.stopPropagation()} style={{width:'min(520px,100%)',maxHeight:'90vh',overflowY:'auto',background:'#fff',borderRadius:6,padding:'12px',display:'flex',flexDirection:'column',gap:12}}>
+            <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>Assign a number to an organization</h3>
 
             <div style={{display:'flex',flexDirection:'column',gap:4}}>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Organization</label>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Organization</label>
               {assign.tenant ? (
-                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',border:'1px solid #e2e8f0',borderRadius:10,padding:'8px 12px',fontSize:13}}>
+                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',border:'1px solid #e2e8f0',borderRadius:6,padding:'8px 12px',fontSize:13}}>
                   <span><b>{assign.tenant.name}</b> <span style={{color:'#64748b'}}>· {assign.tenant.subdomain}</span></span>
-                  <button onClick={() => setAssign(a => ({ ...a, tenant: null, q: '' }))} style={{border:'none',background:'none',color:BRAND,fontWeight:700,fontSize:12,cursor:'pointer'}}>Change</button>
+                  <button onClick={() => setAssign(a => ({ ...a, tenant: null, q: '' }))} style={{border:'none',background:'none',color:BRAND,fontWeight:600,fontSize:12,cursor:'pointer'}}>Change</button>
                 </div>
               ) : (
                 <>
-                  <input className="senda-input" autoFocus value={assign.q} placeholder="Type at least 2 letters of the organization's name…" style={{height:38,fontSize:13}}
+                  <input className="senda-input" autoFocus value={assign.q} placeholder="Type at least 2 letters of the organization's name…" style={{height:32,fontSize:13}}
                     onChange={e => setAssign(a => ({ ...a, q: e.target.value }))}/>
                   {orgHits.length > 0 && (
-                    <div style={{border:'1px solid #e2e8f0',borderRadius:10,maxHeight:180,overflowY:'auto'}}>
+                    <div style={{border:'1px solid #e2e8f0',borderRadius:6,maxHeight:180,overflowY:'auto'}}>
                       {orgHits.map(o => (
                         <button key={o.id} onClick={() => setAssign(a => ({ ...a, tenant: o }))}
                           style={{display:'flex',justifyContent:'space-between',width:'100%',padding:'8px 12px',border:'none',borderBottom:'1px solid #f1f5f9',background:'#fff',fontSize:13,cursor:'pointer',textAlign:'left'}}>
@@ -1195,13 +1187,13 @@ export function VoiceNumbersTab() {
             <div style={{display:'flex',gap:6}}>
               {[['list', 'Pick a listed number'], ['typed', 'Type a number']].map(([mode, text]) => (
                 <button key={mode} onClick={() => setAssign(a => ({ ...a, mode, error: null }))}
-                  style={{flex:1,height:34,borderRadius:8,border:'1.5px solid ' + (assign.mode === mode ? BRAND : '#e2e8f0'),background:assign.mode === mode ? '#eff6ff' : '#fff',color:assign.mode === mode ? BRAND : '#475569',fontWeight:700,fontSize:12,cursor:'pointer'}}>{text}</button>
+                  style={{flex:1,height:32,borderRadius:6,border:'1.5px solid ' + (assign.mode === mode ? BRAND : '#e2e8f0'),background:assign.mode === mode ? '#F3F7FD' : '#fff',color:assign.mode === mode ? BRAND : '#475569',fontWeight:600,fontSize:12,cursor:'pointer'}}>{text}</button>
               ))}
             </div>
 
             {assign.mode === 'list' ? (
               <div style={{display:'flex',flexDirection:'column',gap:4}}>
-                <select className="senda-input" style={{height:38,fontSize:13}} value={assign.numberId} onChange={e => setAssign(a => ({ ...a, numberId: e.target.value }))}>
+                <select className="senda-input" style={{height:32,fontSize:13}} value={assign.numberId} onChange={e => setAssign(a => ({ ...a, numberId: e.target.value }))}>
                   <option value="">{freeNumbers.length ? 'Choose a free number…' : 'No free numbers — add some under Voice Providers'}</option>
                   {freeNumbers.map(n => <option key={n.id} value={n.id}>{n.phone_number} ({n.provider})</option>)}
                 </select>
@@ -1209,24 +1201,24 @@ export function VoiceNumbersTab() {
               </div>
             ) : (
               <div style={{display:'flex',flexDirection:'column',gap:8}}>
-                <input className="senda-input" value={assign.typed} placeholder="+255699920006" style={{height:38,fontSize:13,fontFamily:'monospace'}} onChange={e => setAssign(a => ({ ...a, typed: e.target.value }))}/>
-                <select className="senda-input" style={{height:38,fontSize:13}} value={assign.credentialId} onChange={e => setAssign(a => ({ ...a, credentialId: e.target.value }))}>
+                <input className="senda-input" value={assign.typed} placeholder="+255699920006" style={{height:32,fontSize:13,fontFamily:'monospace'}} onChange={e => setAssign(a => ({ ...a, typed: e.target.value }))}/>
+                <select className="senda-input" style={{height:32,fontSize:13}} value={assign.credentialId} onChange={e => setAssign(a => ({ ...a, credentialId: e.target.value }))}>
                   <option value="">Connect to a provider login later</option>
                   {pool.filter(c => c.is_active).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
             )}
 
-            <input className="senda-input" value={assign.name} placeholder="Display name (optional)" style={{height:38,fontSize:13}} onChange={e => setAssign(a => ({ ...a, name: e.target.value }))}/>
+            <input className="senda-input" value={assign.name} placeholder="Display name (optional)" style={{height:32,fontSize:13}} onChange={e => setAssign(a => ({ ...a, name: e.target.value }))}/>
             <label style={{display:'flex',alignItems:'center',gap:8,fontSize:12,color:'#475569',cursor:'pointer'}}>
               <input type="checkbox" checked={assign.override} onChange={e => setAssign(a => ({ ...a, override: e.target.checked }))}/>
               Ignore the organization's plan limit on numbers (recorded in the audit log)
             </label>
-            {assign.error && <div style={{fontSize:12,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:8,padding:'8px 10px'}}>{assign.error}</div>}
+            {assign.error && <div style={{fontSize:12,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'8px 10px'}}>{assign.error}</div>}
             <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
-              <button onClick={() => setAssign(null)} style={{height:36,padding:'0 16px',borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',fontWeight:600,fontSize:13,cursor:'pointer'}}>Cancel</button>
+              <button onClick={() => setAssign(null)} style={{height:32,padding:'0 12px',borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',fontWeight:600,fontSize:13,cursor:'pointer'}}>Cancel</button>
               <button onClick={submitAssign} disabled={busyId === 'assign' || !assign.tenant || (assign.mode === 'list' ? !assign.numberId : !assign.typed.trim())}
-                style={{height:36,padding:'0 18px',borderRadius:9,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:13,cursor:'pointer',opacity:(busyId === 'assign' || !assign.tenant || (assign.mode === 'list' ? !assign.numberId : !assign.typed.trim())) ? .5 : 1}}>
+                style={{height:32,padding:'0 12px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:13,cursor:'pointer',opacity:(busyId === 'assign' || !assign.tenant || (assign.mode === 'list' ? !assign.numberId : !assign.typed.trim())) ? .5 : 1}}>
                 {busyId === 'assign' ? 'Assigning…' : 'Assign'}
               </button>
             </div>
@@ -1234,26 +1226,26 @@ export function VoiceNumbersTab() {
         </div>, document.body)}
 
       {msgEdit && createPortal(
-        <div onClick={() => setMsgEdit(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,padding:16}}>
-          <div onClick={e=>e.stopPropagation()} style={{width:'min(480px,100%)',background:'#fff',borderRadius:12,padding:'18px 20px',display:'flex',flexDirection:'column',gap:10}}>
-            <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>Message for {msgEdit.row.phone_number || 'this number'}</h3>
+        <div onClick={() => setMsgEdit(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,padding:12}}>
+          <div onClick={e=>e.stopPropagation()} style={{width:'min(480px,100%)',background:'#fff',borderRadius:6,padding:'12px',display:'flex',flexDirection:'column',gap:10}}>
+            <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>Message for {msgEdit.row.phone_number || 'this number'}</h3>
             <p style={{fontSize:12,color:'#64748b',margin:0}}>Spoken to callers while this number is switched off. Leave it empty to use the default message.</p>
             <textarea rows={3} maxLength={300} value={msgEdit.text} onChange={e=>setMsgEdit(m => ({ ...m, text: e.target.value }))}
               placeholder={defaultMsg} className="senda-input" style={{fontSize:13,resize:'vertical',padding:'8px 10px'}}/>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Voice that reads it</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Voice that reads it</label>
             <div style={{display:'flex',gap:8}}>
-              <select className="senda-input" value={msgEdit.voice} onChange={e=>setMsgEdit(m => ({ ...m, voice: e.target.value }))} style={{height:38,fontSize:13,flex:1}}>
+              <select className="senda-input" value={msgEdit.voice} onChange={e=>setMsgEdit(m => ({ ...m, voice: e.target.value }))} style={{height:32,fontSize:13,flex:1}}>
                 <option value="">Default voice ({voiceName(defaultVoice)})</option>
                 {voices.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
               </select>
               <button onClick={() => hear(msgEdit.voice, msgEdit.text || defaultMsg)} title="Hear this voice" aria-label="Hear this voice"
-                style={{height:38,width:38,borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:BRAND,fontWeight:700,cursor:'pointer'}}>
+                style={{height:38,width:38,borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',color:BRAND,fontWeight:600,cursor:'pointer'}}>
                 {hearing ? '■' : '▶'}
               </button>
             </div>
             <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
-              <button onClick={() => setMsgEdit(null)} style={{height:36,padding:'0 16px',borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',fontWeight:600,fontSize:13,cursor:'pointer'}}>Cancel</button>
-              <button disabled={busyId === msgEdit.row.id} onClick={saveMessage} style={{height:36,padding:'0 18px',borderRadius:9,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:13,cursor:'pointer'}}>Save</button>
+              <button onClick={() => setMsgEdit(null)} style={{height:32,padding:'0 12px',borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',fontWeight:600,fontSize:13,cursor:'pointer'}}>Cancel</button>
+              <button disabled={busyId === msgEdit.row.id} onClick={saveMessage} style={{height:32,padding:'0 12px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:13,cursor:'pointer'}}>Save</button>
             </div>
           </div>
         </div>, document.body)}
@@ -1262,11 +1254,11 @@ export function VoiceNumbersTab() {
       <>
         <StatTiles items={[
           { label: 'Numbers', value: counts.all, onClick: () => setLineFilter('all'), selected: lineFilter === 'all' },
-          { label: 'Active', value: counts.active, tone: '#059669', hint: 'Taking calls', onClick: () => setLineFilter('active'), selected: lineFilter === 'active' },
-          { label: 'Switched off', value: counts.off, tone: counts.off ? '#b91c1c' : undefined, hint: 'Callers hear the off message', onClick: () => setLineFilter('off'), selected: lineFilter === 'off' },
-          { label: 'Not connected', value: counts.unconnected, tone: counts.unconnected ? '#b45309' : undefined, hint: 'No provider login: calls will not ring', onClick: () => setLineFilter('unconnected'), selected: lineFilter === 'unconnected' },
+          { label: 'Active', value: counts.active, tone: '#14743B', hint: 'Taking calls', onClick: () => setLineFilter('active'), selected: lineFilter === 'active' },
+          { label: 'Switched off', value: counts.off, tone: counts.off ? '#B3261E' : undefined, hint: 'Callers hear the off message', onClick: () => setLineFilter('off'), selected: lineFilter === 'off' },
+          { label: 'Not connected', value: counts.unconnected, tone: counts.unconnected ? '#92500A' : undefined, hint: 'No provider login: calls will not ring', onClick: () => setLineFilter('unconnected'), selected: lineFilter === 'unconnected' },
         ]}/>
-        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
+        <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden',overflowX:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
             <thead>
               <tr style={{background:'#f8fafc',textAlign:'left'}}>
@@ -1280,7 +1272,7 @@ export function VoiceNumbersTab() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={6} style={{padding:24,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
+                <tr><td colSpan={6} style={{padding:12,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
               ) : filtered.length === 0 ? (
                 <tr><td colSpan={6} style={{padding:'28px 16px',textAlign:'center',color:'#64748b'}}>
                   {rows.length === 0 ? 'No voice numbers yet. Use "+ Assign number" to add one.' : 'No numbers match. Clear the search or pick "Numbers" above to see them all.'}
@@ -1291,11 +1283,11 @@ export function VoiceNumbersTab() {
                 return (
                   <tr key={row.id} style={{borderTop:'1px solid #f1f5f9'}}>
                     <td style={td}>
-                      <div style={{fontWeight:700,color:'#0f172a',fontSize:14,letterSpacing:'.01em'}}>{row.phone_number || '—'}</div>
+                      <div style={{fontWeight:600,color:'#0f172a',fontSize:14,letterSpacing:'.01em'}}>{row.phone_number || '—'}</div>
                       <div style={{fontSize:12,color:'#64748b',marginTop:1}}>{row.display_name || 'No label'}</div>
                     </td>
                     <td style={{...td,fontWeight:600,color:'#334155'}}>{row.tenant_name || '—'}</td>
-                    <td style={{...td,fontSize:12.5,color:'#475569'}}>{row.active_flow_detail?.name || <span style={{color:'#cbd5e1'}}>No flow</span>}</td>
+                    <td style={{...td,fontSize:12.5,color:'#475569'}}>{row.active_flow_detail?.name || <span style={{color:'#64748b'}}>No flow</span>}</td>
                     <td style={{...td,minWidth:210}}>
                       <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
                         <ToneBadge tone={row.is_active ? 'green' : (row.admin_suspended ? 'amber' : 'red')}>
@@ -1309,7 +1301,7 @@ export function VoiceNumbersTab() {
                       <button onClick={() => setMsgEdit({ row, text: row.inactive_message || '', voice: row.inactive_voice || '' })}
                         title={row.inactive_message || `Uses the default: ${defaultMsg}`}
                         style={{border:'none',background:'none',padding:0,marginTop:6,color:'#64748b',fontSize:12,cursor:'pointer',textAlign:'left'}}>
-                        Off message: {row.inactive_message ? 'custom' : 'default'} · {voiceName(row.inactive_voice || defaultVoice)} · <span style={{color:BRAND,fontWeight:700}}>Edit</span>
+                        Off message: {row.inactive_message ? 'custom' : 'default'} · {voiceName(row.inactive_voice || defaultVoice)} · <span style={{color:BRAND,fontWeight:600}}>Edit</span>
                       </button>
                     </td>
                     <td style={{...td,minWidth:230}}>
@@ -1319,13 +1311,13 @@ export function VoiceNumbersTab() {
                           <div style={{fontSize:12,color:'#64748b',marginTop:4}}>{row.provider_credential_detail.name}</div>
                           {row.webhook_url && (
                             <button onClick={() => copy(row.webhook_url)} title={row.webhook_url}
-                              style={{border:'none',background:'none',padding:0,marginTop:2,color:BRAND,fontSize:12,fontWeight:700,cursor:'pointer'}}>Copy callback URL</button>
+                              style={{border:'none',background:'none',padding:0,marginTop:2,color:BRAND,fontSize:12,fontWeight:600,cursor:'pointer'}}>Copy callback URL</button>
                           )}
                         </div>
                       ) : (
                         <div>
                           <ToneBadge tone="amber" title="No provider login is connected to this number">Not connected</ToneBadge>
-                          <div style={{fontSize:12,color:'#b45309',margin:'4px 0'}}>Calls will not ring until you connect one.</div>
+                          <div style={{fontSize:12,color:'#92500A',margin:'4px 0'}}>Calls will not ring until you connect one.</div>
                           <div style={{display:'flex',gap:4}}>
                             <select className="senda-input" value={pick[row.id] || ''} onChange={e => setPick(p => ({ ...p, [row.id]: e.target.value }))}
                               style={{height:30,fontSize:12,flex:1}}>
@@ -1342,7 +1334,7 @@ export function VoiceNumbersTab() {
                       {assigned && (
                         <button className="senda-btn senda-btn-sm" disabled={busyId === row.id}
                           onClick={() => release(row)}
-                          style={{background:'#fff',color:'#b91c1c',border:'1px solid #fecaca'}}>
+                          style={{background:'#fff',color:'#B3261E',border:'1px solid #fecaca'}}>
                           {busyId === row.id ? 'Releasing…' : 'Release'}
                         </button>
                       )}

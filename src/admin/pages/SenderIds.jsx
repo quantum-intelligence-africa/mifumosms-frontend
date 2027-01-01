@@ -1,10 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import {
-  AppContext, BRAND, Badge, ChartTooltip, ErrorState, GREEN, LoadingState, ORANGE, RED, SENDER_ACTION_META, STATUS_META,
-  SectionHeader, VIOLET, adminFetch,
-  useBreakpoint,
-} from '../core';
+import { adminFetch, AppContext, Badge, BRAND, ErrorState, fmtDay, GREEN, LoadingState, RED, SENDER_ACTION_META, STATUS_META, useBreakpoint } from '../core';
 import { SenderKycDrawer } from '../shared/SenderKycDrawer';
 import { buildOwnerResolver } from '../shared/buildOwnerResolver';
 
@@ -46,9 +41,9 @@ function SenderBulkBar({ count, providers, busy, onApprove, onReject, onClear })
   useEffect(() => { if (count === 0) { setMode(null); setNotes(''); } }, [count]);
   if (count === 0) return null;
   return (
-    <div className="senda-card" style={{padding:'12px 16px',marginBottom:12,border:`1.5px solid ${BRAND}55`,background:`${BRAND}0a`}}>
+    <div className="senda-card" style={{padding:'8px 12px',marginBottom:12,border:`1.5px solid ${BRAND}55`,background:`${BRAND}0a`}}>
       <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
-        <span style={{fontSize:13,fontWeight:700,color:BRAND,whiteSpace:'nowrap'}}>{count} selected</span>
+        <span style={{fontSize:13,fontWeight:600,color:BRAND,whiteSpace:'nowrap'}}>{count} selected</span>
         {!mode ? (
           <>
             <button onClick={()=>setMode('approve')} disabled={busy} className="senda-btn senda-btn-sm"
@@ -60,7 +55,7 @@ function SenderBulkBar({ count, providers, busy, onApprove, onReject, onClear })
         ) : mode === 'approve' ? (
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
             <select value={providerId} onChange={e=>setProviderId(e.target.value)} className="senda-input"
-              style={{height:34,fontSize:12,width:'auto',minWidth:180,cursor:'pointer'}}>
+              style={{height:32,fontSize:12,width:'auto',minWidth:180,cursor:'pointer'}}>
               <option value="">Select provider…</option>
               {providers.filter(p=>p.id).map(p => <option key={p.id} value={p.id}>{p.name}{p.is_default ? ' · default' : ''}</option>)}
             </select>
@@ -76,7 +71,7 @@ function SenderBulkBar({ count, providers, busy, onApprove, onReject, onClear })
         ) : (
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',flex:1,minWidth:240}}>
             <input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Rejection reason (applies to all)…"
-              className="senda-input" style={{height:34,fontSize:12,flex:1,minWidth:200}}/>
+              className="senda-input" style={{height:32,fontSize:12,flex:1,minWidth:200}}/>
             <button disabled={busy || !notes.trim()} onClick={()=>onReject(notes.trim())} className="senda-btn senda-btn-sm"
               style={{background:RED,color:'#fff',border:'none',opacity:(busy||!notes.trim())?.5:1}}>
               {busy ? 'Working…' : `Reject ${count}`}
@@ -329,178 +324,35 @@ export function SenderIdsTab() {
   const totalFilteredPages = Math.max(1, meta.total_pages || 1);
   const partinaHidden = apiSummary?.by_audience?.partina?.total ?? 0;
 
-  const pieDist = Object.entries(STATUS_META).map(([k,v]) => ({ name:v.label, value:counts[k], color:v.color })).filter(d=>d.value>0);
 
   return (
-    <div className="senda-fade-in">
-      {/* Audience toggle — exclude/include partner-network applications. */}
-      <div style={{display:'flex',gap:6,alignItems:'center',marginBottom:14,flexWrap:'wrap'}}>
-        <span style={{fontSize:12,fontWeight:700,color:'#64748b',marginRight:4}}>Audience</span>
-        {[
-          { id: true,  label: 'Exclude partners' },
-          { id: false, label: 'Include partners' },
-        ].map(opt => {
-          const isActive = excludePartner === opt.id;
-          return (
-            <button key={String(opt.id)} onClick={() => setExcludePartner(opt.id)}
-              title={opt.id
-                ? 'Show only direct customers — hide all Partina/partner senders (partner accounts + their clients)'
-                : 'Show every sender, including partner-owned ones'}
-              style={{
-                height:28,padding:'0 11px',borderRadius:7,border:'none',cursor:'pointer',
-                fontSize:12,fontWeight:600,
-                background: isActive ? BRAND : '#f1f5f9',
-                color:      isActive ? '#fff' : '#64748b',
-              }}>{opt.label}</button>
-          );
-        })}
-        {excludePartner && partinaHidden > 0 && (
-          <span style={{fontSize:12,color:'#64748b',marginLeft:4}}>
-            {partinaHidden.toLocaleString()} Partina hidden
-          </span>
-        )}
-      </div>
-
-      {/* ── Analytics row ── */}
-      <div style={{display:'grid',gridTemplateColumns:bp==='mobile'?'1fr':'2fr 1fr',gap:16,marginBottom:20}}>
-        <div className="senda-card" style={{padding:20}}>
-          <SectionHeader title="Sender ID Status Distribution" subtitle="All 5 lifecycle stages at a glance"/>
-          <div style={{height:160}}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={pieDist} layout="vertical" margin={{top:4,right:40,left:90,bottom:0}}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false}/>
-                <XAxis type="number" tick={{fontSize:12,fill:'#94a3b8'}} axisLine={false} tickLine={false}/>
-                <YAxis type="category" dataKey="name" tick={{fontSize:12,fill:'#64748b'}} axisLine={false} tickLine={false} width={88}/>
-                <Tooltip content={<ChartTooltip/>}/>
-                <Bar dataKey="value" name="Count" radius={[0,6,6,0]} barSize={18}>
-                  {pieDist.map((d,i)=><Cell key={i} fill={d.color}/>)}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
-          {Object.entries(STATUS_META).map(([k,v])=>(
-            <div key={k} className="senda-card" style={{padding:'10px 12px',cursor:'pointer',transition:'transform .15s'}}
-              onClick={()=>setFilter(k)}
-              onMouseEnter={e=>e.currentTarget.style.transform='translateY(-1px)'}
-              onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
-              <v.Icon size={18} strokeWidth={2} color={v.color} style={{marginBottom:2}}/>
-              <div style={{fontSize:20,fontWeight:700,color:'#0f172a'}}>{counts[k]}</div>
-              <div style={{fontSize:12,color:'#64748b',fontWeight:700,lineHeight:1.3}}>{v.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ── Audience breakdown · Direct vs Partina (server totals, instant) ── */}
-      {apiSummary?.by_audience && (
-        <div className="senda-card" style={{padding:16,marginBottom:20}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:6,marginBottom:12}}>
-            <div style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Audience Breakdown · Direct vs Partina</div>
-            <span style={{fontSize:12,color:'#64748b'}}>All-time totals from the server — no need to wait for the table to load.</span>
-          </div>
-          <div style={{display:'grid',gridTemplateColumns:bp==='mobile'?'1fr':'1fr 1fr',gap:12}}>
-            {[
-              { key:'direct',  label:'Direct customers',  color:BRAND,   hint:'Registered directly on SENDA' },
-              { key:'partina', label:'Partina / partners', color:VIOLET, hint:'Partner accounts + their clients' },
-            ].map(g => {
-              const a = apiSummary.by_audience[g.key] || {};
-              return (
-                <div key={g.key} style={{border:`1px solid ${g.color}22`,borderRadius:12,padding:'14px 16px',background:`${g.color}08`}}>
-                  <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8,marginBottom:10}}>
-                    <div>
-                      <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>{g.label}</div>
-                      <div style={{fontSize:12,color:'#64748b'}}>{g.hint}</div>
-                    </div>
-                    <div style={{fontSize:30,fontWeight:700,color:g.color,lineHeight:1,whiteSpace:'nowrap'}}>{(a.total||0).toLocaleString()}</div>
-                  </div>
-                  <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
-                    {Object.entries(STATUS_META).map(([k,v]) => (
-                      <span key={k} title={v.label} style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:12,fontWeight:600,padding:'3px 8px',borderRadius:99,background:v.bg,color:v.color}}>
-                        {v.label}: {(a[k]||0).toLocaleString()}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {apiSummary.by_audience.partina && (
-            <div style={{fontSize:12,color:'#64748b',marginTop:10}}>
-              Partina = {(apiSummary.by_audience.partner_accounts?.total||0).toLocaleString()} partner-account sender{(apiSummary.by_audience.partner_accounts?.total)===1?'':'s'}
-              {' + '}{(apiSummary.by_audience.partner_clients?.total||0).toLocaleString()} partner-client sender{(apiSummary.by_audience.partner_clients?.total)===1?'':'s'}.
-              Direct + Partina = {((apiSummary.by_audience.direct?.total||0)+(apiSummary.by_audience.partina?.total||0)).toLocaleString()} of {(apiSummary.total||0).toLocaleString()} total.
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ── Provider health · counts + last background sync per provider ── */}
-      {providers.length > 0 && (
-        <div className="senda-card" style={{padding:16,marginBottom:20}}>
-          <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:12}}>
-            Provider Health
-          </div>
-          <div style={{display:'grid',gridTemplateColumns:bp==='mobile'?'1fr':'repeat(auto-fill,minmax(220px,1fr))',gap:12}}>
-            {providers.map(p => {
-              const canSync = p.type === 'beem' || p.type === 'textify';
-              const summary = summarizeProviderSync(p);
-              return (
-                <div key={p.id || 'unassigned'} style={{border:'1px solid #e2e8f0',borderRadius:12,padding:'12px 14px'}}>
-                  <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>
-                    <div style={{minWidth:0}}>
-                      <div style={{fontSize:13,fontWeight:700,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.name}</div>
-                      <div style={{fontSize:12,color:'#64748b',marginTop:1}}>
-                        {p.local_count.toLocaleString()} sender ID{p.local_count===1?'':'s'}
-                      </div>
-                    </div>
-                    {canSync && (
-                      <button className="senda-btn senda-btn-ghost senda-btn-sm" disabled={syncingProvider===p.type}
-                        onClick={()=>syncProviderNow(p.type)} style={{height:26,fontSize:12,whiteSpace:'nowrap',flexShrink:0}}>
-                        {syncingProvider===p.type ? 'Syncing…' : 'Sync now'}
-                      </button>
-                    )}
-                  </div>
-                  {p.id ? (
-                    <div style={{fontSize:12,color:p.last_sync_error?RED:'#94a3b8',marginTop:8}}>
-                      {p.last_sync_error
-                        ? `Sync error: ${p.last_sync_error}`.slice(0,80)
-                        : summary
-                          ? `Synced ${timeAgo(p.last_sync_at)} · ${summary}`
-                          : canSync ? `Never synced` : 'No live sync for this provider'}
-                    </div>
-                  ) : (
-                    <div style={{fontSize:12,color:'#64748b',marginTop:8}}>No provider chosen — use "Push" on a row to assign one.</div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
+    <div>
       {/* ── Filters ── */}
       <div style={{display:'flex',gap:8,marginBottom:16,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search name, owner, company, ID…" value={search}
           onChange={e=>setSearch(e.target.value)}
-          style={{width:bp==='mobile'?'100%':260,height:38,fontSize:13}}/>
+          style={{width:bp==='mobile'?'100%':260,height:32,fontSize:13}}/>
         <div style={{display:'flex',gap:4,flexWrap:'wrap'}}>
           <button className="senda-btn senda-btn-sm" onClick={()=>setFilter('all')}
-            style={{background:filter==='all'?BRAND:'#f1f5f9',color:filter==='all'?'#fff':'#64748b',border:'none'}}>
+            style={{background:filter==='all'?'#E3ECFB':'transparent',color:filter==='all'?'#084BB3':'#55607A',border:'none'}}>
             All ({counts.all})
           </button>
           {Object.entries(STATUS_META).map(([k,v])=>(
             <button key={k} className="senda-btn senda-btn-sm" onClick={()=>setFilter(k)}
-              style={{background:filter===k?v.color:'#f1f5f9',color:filter===k?'#fff':'#64748b',border:'none'}}>
+              style={{background:filter===k?'#E3ECFB':'transparent',color:filter===k?'#084BB3':'#55607A',border:'none'}}>
               {v.label} ({counts[k]})
             </button>
           ))}
         </div>
         <select className="senda-input" value={providerFilter} onChange={e=>setProviderFilter(e.target.value)}
-          style={{height:38,width:'auto',fontSize:13}} title="Filter by provider">
+          style={{height:32,width:'auto',fontSize:13}} title="Filter by provider">
           <option value="">All providers</option>
           {providers.map(p => <option key={p.id || 'none'} value={p.id || 'none'}>{p.name} ({p.local_count})</option>)}
+        </select>
+        <select className="senda-input" value={excludePartner ? 'direct' : 'all'} onChange={e=>setExcludePartner(e.target.value === 'direct')}
+          style={{width:'auto'}} aria-label="Audience" title={partinaHidden > 0 && excludePartner ? `${partinaHidden.toLocaleString()} partner names hidden` : undefined}>
+          <option value="direct">Direct customers</option>
+          <option value="all">Customers and partners</option>
         </select>
         <span style={{fontSize:12,color:'#64748b',marginLeft:'auto',display:'flex',alignItems:'center',gap:6}}>
           {(meta.total||0).toLocaleString()} record{meta.total!==1?'s':''}
@@ -508,7 +360,7 @@ export function SenderIdsTab() {
             <div style={{width:10,height:10,borderRadius:'50%',border:`2px solid ${BRAND}`,borderTopColor:'transparent',animation:'spin 0.7s linear infinite'}}/>
           )}
         </span>
-        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>↻ Refresh</button>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>Refresh</button>
       </div>
 
       {/* ── Bulk action bar (appears when rows are selected) ── */}
@@ -555,10 +407,10 @@ export function SenderIdsTab() {
                     <td onClick={(e)=>e.stopPropagation()} style={{width:34}}>
                       <input type="checkbox" checked={selected.has(s.id)} onChange={()=>toggleSelect(s.id)} style={{cursor:'pointer'}}/>
                     </td>
-                    <td style={{fontWeight:600,color:BRAND,fontSize:12}}>{s.id}</td>
+                    <td style={{fontWeight:600,color:BRAND,fontSize:12,whiteSpace:'nowrap'}}>{s.id}</td>
                     <td>
-                      <div style={{fontWeight:700,color:'#0f172a',fontSize:13}}>{s.name}</div>
-                      {s.notes && <div style={{fontSize:12,color:'#f97316',marginTop:1,maxWidth:120,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={s.notes}>⚠ {s.notes}</div>}
+                      <div style={{fontWeight:600,color:'#0f172a',fontSize:13}}>{s.name}</div>
+                      {s.notes && <div style={{fontSize:12,color:'#92500A',marginTop:1,maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={s.notes}>{s.notes}</div>}
                     </td>
                     <td style={{maxWidth:130,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:12}}>{s.company}</td>
                     <td style={{fontSize:12,color:'#64748b',maxWidth:170,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
@@ -566,11 +418,11 @@ export function SenderIdsTab() {
                         <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{owner?.name || s.owner_email || '—'}</span>
                         {src === 'partner_customer' && (
                           <span title={`Partner customer of ${owner._partner_name}`}
-                            style={{flexShrink:0,fontSize:12,fontWeight:700,padding:'1px 6px',borderRadius:99,background:'#fef3c7',color:'#92400e',letterSpacing:'.04em'}}>P</span>
+                            style={{flexShrink:0,fontSize:12,fontWeight:600,padding:'1px 6px',borderRadius:4,background:'#FCF3E3',color:'#92400e',letterSpacing:'.04em'}}>P</span>
                         )}
                         {src === 'partner_unmatched' && (
                           <span title={`Owned via partner email ${owner._partner_email} but no customer matched`}
-                            style={{flexShrink:0,fontSize:12,fontWeight:700,padding:'1px 6px',borderRadius:99,background:'#fef2f2',color:'#b91c1c',letterSpacing:'.04em'}}>P?</span>
+                            style={{flexShrink:0,fontSize:12,fontWeight:600,padding:'1px 6px',borderRadius:4,background:'#FDF5F4',color:'#B3261E',letterSpacing:'.04em'}}>P?</span>
                         )}
                       </div>
                       {(owner?.email || s.owner_email) && (
@@ -587,10 +439,10 @@ export function SenderIdsTab() {
                         <span title={`${s.provider_status.provider}${s.provider_status.raw_status ? ' · ' + s.provider_status.raw_status : ''}`}>
                           <Badge status={{requested:'pending', declined:'rejected', not_registered:'skipped'}[s.provider_status.raw_status] || s.provider_status.raw_status || 'skipped'}/>
                         </span>
-                      ) : <span style={{color:'#cbd5e1'}} title="No provider chosen yet">Unassigned</span>}
+                      ) : <span style={{color:'#64748b'}} title="No provider chosen yet">Unassigned</span>}
                     </td>
-                    <td style={{fontSize:12,color:s.invoice_no?ORANGE:'#cbd5e1',fontWeight:s.invoice_no?600:400}}>{s.invoice_no||'—'}</td>
-                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{s.created_at ? new Date(s.created_at).toLocaleDateString() : '—'}</td>
+                    <td style={{fontSize:12,color:'#55607A',fontWeight:s.invoice_no?600:400}}>{s.invoice_no||'—'}</td>
+                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDay(s.created_at)}</td>
                     <td onClick={(e)=>{ e.stopPropagation(); if (pushMenuId !== s.id) openDetail(s); }} style={{whiteSpace:'nowrap'}}>
                       <div style={{display:'flex',gap:6,alignItems:'center'}}>
                         <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:28,fontSize:12,whiteSpace:'nowrap'}}>View KYC</button>
@@ -632,11 +484,11 @@ export function SenderIdsTab() {
               </tbody>
             </table>
           </div>
-          {items.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No sender IDs match the current filter.</div>}
+          {items.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No sender IDs match the current filter.</div>}
 
           {/* Pagination bar */}
           {totalFilteredPages > 1 && (
-            <div style={{padding:'12px 16px',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
+            <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
               <span style={{fontSize:12,color:'#64748b'}}>
                 {((page-1)*PER_PAGE+1).toLocaleString()}–{Math.min(page*PER_PAGE,meta.total||0).toLocaleString()} of {(meta.total||0).toLocaleString()}
               </span>
@@ -646,7 +498,7 @@ export function SenderIdsTab() {
                   style={{opacity:page===1?.4:1,minWidth:32}}>«</button>
                 <button className="senda-btn senda-btn-sm senda-btn-ghost"
                   disabled={page===1} onClick={()=>setPage(p=>p-1)}
-                  style={{opacity:page===1?.4:1}}>‹ Prev</button>
+                  style={{opacity:page===1?.4:1}}>Previous</button>
 
                 {/* Page number pills */}
                 {Array.from({length: totalFilteredPages}, (_,i)=>i+1)
@@ -660,7 +512,7 @@ export function SenderIdsTab() {
                     ? <span key={`gap-${i}`} style={{fontSize:12,color:'#64748b',padding:'0 4px'}}>…</span>
                     : <button key={p} className="senda-btn senda-btn-sm"
                         onClick={()=>setPage(p)}
-                        style={{minWidth:32,background:page===p?BRAND:'#f1f5f9',color:page===p?'#fff':'#64748b',border:'none',fontWeight:page===p?700:400}}>
+                        style={{minWidth:32,background:page===p?'#E3ECFB':'transparent',color:page===p?'#084BB3':'#55607A',border:'none',fontWeight:page===p?700:400}}>
                         {p}
                       </button>
                   )
@@ -668,7 +520,7 @@ export function SenderIdsTab() {
 
                 <button className="senda-btn senda-btn-sm senda-btn-ghost"
                   disabled={page===totalFilteredPages} onClick={()=>setPage(p=>p+1)}
-                  style={{opacity:page===totalFilteredPages?.4:1}}>Next ›</button>
+                  style={{opacity:page===totalFilteredPages?.4:1}}>Next</button>
                 <button className="senda-btn senda-btn-sm senda-btn-ghost"
                   disabled={page===totalFilteredPages} onClick={()=>setPage(totalFilteredPages)}
                   style={{opacity:page===totalFilteredPages?.4:1,minWidth:32}}>»</button>
@@ -678,6 +530,58 @@ export function SenderIdsTab() {
         </div>
         );
       })()}
+
+      <div className="sa-stack" style={{marginTop:16}}>
+      {/* ── Totals, direct customers and partners apart ── */}
+      {apiSummary?.by_audience && (
+        <section className="senda-card senda-table-wrap">
+          <div className="sa-panel-head"><h3>All requests by audience</h3></div>
+          <table className="senda-table">
+            <thead><tr><th>Audience</th><th className="n">Total</th>{Object.values(STATUS_META).map((v) => <th key={v.label} className="n">{v.label}</th>)}</tr></thead>
+            <tbody>
+              {[['direct', 'Direct customers'], ['partner_accounts', 'Partner accounts'], ['partner_clients', 'Clients of partners']].map(([key, label]) => {
+                const a = apiSummary.by_audience[key];
+                return a && (
+                  <tr key={key}><td>{label}</td><td className="n"><b>{(a.total||0).toLocaleString()}</b></td>
+                    {Object.keys(STATUS_META).map((k) => <td key={k} className="n">{(a[k]||0).toLocaleString()}</td>)}</tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      )}
+      {/* ── Providers: how many names each holds, and its last sync ── */}
+      {providers.length > 0 && (
+        <section className="senda-card">
+          <div className="sa-panel-head"><h3>Providers</h3></div>
+          <ul className="sa-list">
+            {providers.map(p => {
+              const canSync = p.type === 'beem' || p.type === 'textify';
+              const summary = summarizeProviderSync(p);
+              return (
+                <li key={p.id || 'unassigned'}>
+                  <div style={{minWidth:0}}>
+                    <div style={{fontWeight:600}}>{p.name}</div>
+                    <div className="sa-note" style={p.last_sync_error ? {color:RED} : undefined}>
+                      {!p.id ? 'Use “Push” on a row to assign a provider'
+                        : p.last_sync_error ? `Sync error: ${p.last_sync_error}`.slice(0,120)
+                        : summary ? `Synced ${timeAgo(p.last_sync_at)}, ${summary}`
+                        : canSync ? 'Never synced' : 'No automatic sync'}
+                    </div>
+                  </div>
+                  <span className="end">{p.local_count.toLocaleString()} names</span>
+                  {canSync && (
+                    <button className="senda-btn senda-btn-ghost senda-btn-sm" disabled={syncingProvider===p.type} onClick={()=>syncProviderNow(p.type)}>
+                      {syncingProvider===p.type ? 'Syncing…' : 'Sync now'}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      </div>
 
       <SenderKycDrawer detail={detail} onClose={()=>setDetail(null)} onProcess={processSender} processing={processing}/>
 

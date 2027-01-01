@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AppContext, BRAND, PagerFooter, VOICE_BASE_URL, getToken, todayIso, useAdminPageSize, voiceAdminFetch } from '../core';
+import { fmtDate, AppContext, BRAND, getToken, PagerFooter, todayIso, useAdminPageSize, VOICE_BASE_URL, voiceAdminFetch } from '../core';
 
 // Analysis Emails (SENDA staff): per organization, the language of its call-analysis emails and exactly who receives them,
 // and the log of every email sent (who, when, which organization). The organization cannot change or see any of this.
@@ -140,65 +140,60 @@ export function AnalysisEmailsTab() {
     if (!window.confirm(`Stop sending ${o.tenant}'s reports to ${address}?`)) return;
     saveAssigned(o, (o.assigned_recipients || []).filter(x => x !== address), `Removed ${address}.`);
   };
-  const fmt = (t) => t ? new Date(t).toLocaleString() : '—';
+  const fmt = (t) => fmtDate(t);
   const th = {padding:'9px 12px',fontSize:12,fontWeight:600,color:'#64748b',textAlign:'left',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
   const td = {padding:'9px 12px',fontSize:12.5,verticalAlign:'top',color:'#334155'};
   const sel = {height:34,fontSize:12.5,width:'auto',minWidth:120};
   const KIND = { instant:'After the call', digest:'Digest', daily:'Daily report', weekly:'Weekly report', voicemail:'Voicemail alert', manual:'Sent on request', test:'Test' };
 
   return (
-    <div style={{padding:'22px 24px',maxWidth:1500,margin:'0 auto'}}>
-      <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>Analysis Emails</h2>
-      <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 14px'}}>
-        Set the language and recipients of each org's call-analysis emails. Full send log below. Timing lives under Voice Numbers → Report and summary emails.
-      </p>
-      {error && <div style={{color:'#b91c1c',fontSize:13,marginBottom:10}}>{error}</div>}
+    <div>
+      {error && <div style={{color:'#B3261E',fontSize:13,marginBottom:10}}>{error}</div>}
 
-      <div style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'14px 16px',marginBottom:16}}>
-        <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Send a report now</div>
+      <div style={{background:'#fff',border:'2px solid #EEF4FD',borderRadius:6,padding:'10px 12px',marginBottom:16}}>
+        <div style={{fontSize:14,fontWeight:600,color:'#0f172a'}}>Send a report now</div>
         <p style={{fontSize:12,color:'#64748b',margin:'3px 0 10px',lineHeight:1.5}}>
-          Send any organization's report (the PDF plus the email) right now, for the last 24 hours, the last 7 days, or a specific date (choose "A specific date" under Report, then pick the day), to any address you type here. Use it to check a change on your own
-          address first. Leave "Send to" empty to use the addresses assigned to the organization. Every send is written to the log below.
+          Leave “Send to” empty to use the organization's own addresses.
         </p>
         <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'flex-end'}}>
           <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Organization
-            <select className="senda-input" style={{...sel,height:36,minWidth:200}} value={sn.tenant_id} onChange={e => setSn({ ...sn, tenant_id: e.target.value })}>
+            <select className="senda-input" style={{...sel,height:32,minWidth:200}} value={sn.tenant_id} onChange={e => setSn({ ...sn, tenant_id: e.target.value })}>
               <option value="">Choose…</option>{orgs.map(o => <option key={o.tenant_id} value={o.tenant_id}>{o.tenant}</option>)}
             </select>
           </label>
           <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Report
-            <select className="senda-input" style={{...sel,height:36,minWidth:190}} value={sn.period} onChange={e => setSn({ ...sn, period: e.target.value })}>
+            <select className="senda-input" style={{...sel,height:32,minWidth:190}} value={sn.period} onChange={e => setSn({ ...sn, period: e.target.value })}>
               <option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option>
               <option value="day">A specific date (pick a day)</option><option value="week">A specific week (pick its last day)</option>
             </select>
           </label>
           {snNeedsDate && (
             <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>{sn.period === 'week' ? 'Week ending on (last day of the 7)' : 'Pick the date'}
-              <input type="date" className="senda-input" style={{height:36,fontSize:13}} max={todayIso} value={sn.date} onChange={e => setSn({ ...sn, date: e.target.value })}/>
+              <input type="date" className="senda-input" style={{height:32,fontSize:13}} max={todayIso} value={sn.date} onChange={e => setSn({ ...sn, date: e.target.value })}/>
             </label>
           )}
           <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Language
-            <select className="senda-input" style={{...sel,height:36}} value={snLang} onChange={e => setSn({ ...sn, lang: e.target.value })}>
+            <select className="senda-input" style={{...sel,height:32}} value={snLang} onChange={e => setSn({ ...sn, lang: e.target.value })}>
               <option value="sw">Swahili</option><option value="en">English</option>
             </select>
           </label>
         </div>
         <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2,marginTop:10}}>Send to (one or more addresses, separated by commas, up to 5)
-          <input className="senda-input" style={{height:36,fontSize:13}} value={sn.to} onChange={e => setSn({ ...sn, to: e.target.value })} placeholder="you@example.com"/>
+          <input className="senda-input" style={{height:32,fontSize:13}} value={sn.to} onChange={e => setSn({ ...sn, to: e.target.value })} placeholder="you@example.com"/>
         </label>
         {snOrg && snOrg.effective_recipients?.length > 0 && (
           <div style={{fontSize:12,color:'#64748b',marginTop:4}}>
-            Assigned to {snOrg.tenant}: {snOrg.effective_recipients.join(', ')} <button onClick={() => setSn({ ...sn, to: snOrg.effective_recipients.join(', ') })} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer',fontSize:12}}>use these</button>
+            Assigned to {snOrg.tenant}: {snOrg.effective_recipients.join(', ')} <button onClick={() => setSn({ ...sn, to: snOrg.effective_recipients.join(', ') })} style={{border:'none',background:'none',color:BRAND,fontWeight:600,cursor:'pointer',fontSize:12}}>use these</button>
           </div>
         )}
         <div style={{display:'flex',gap:8,marginTop:12,alignItems:'center',flexWrap:'wrap'}}>
           <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={snPreview}>Preview the PDF</button>
           <button className="senda-btn senda-btn-sm senda-btn-primary" disabled={snBusy} onClick={snSend}>{snBusy ? 'Sending…' : 'Send now'}</button>
-          {snNote && <span style={{fontSize:12.5,fontWeight:600,color:snNote.ok ? '#15803d' : '#b91c1c'}}>{snNote.text}</span>}
+          {snNote && <span style={{fontSize:12.5,fontWeight:600,color:snNote.ok ? '#14743B' : '#B3261E'}}>{snNote.text}</span>}
         </div>
       </div>
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',marginBottom:16}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden',marginBottom:16}}>
         <div style={{overflowX:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
             <thead><tr style={{background:'#f8fafc'}}><th style={th}>Organization</th><th style={th}>Language</th><th style={th}>Who receives it</th><th style={th}>Last 30 days</th><th style={th}></th></tr></thead>
@@ -210,16 +205,16 @@ export function AnalysisEmailsTab() {
                   <td style={td}>{o.language === 'en' ? 'English' : 'Swahili'}</td>
                   <td style={td}>
                     {o.effective_recipients.length === 0
-                      ? <div style={{fontSize:12,fontWeight:700,color:'#b91c1c'}}>NOBODY: no address is assigned, so no report or analysis email is sent. Add one below.</div>
+                      ? <div style={{fontSize:12,fontWeight:600,color:'#B3261E'}}>NOBODY: no address is assigned, so no report or analysis email is sent. Add one below.</div>
                       : <>
-                          <div style={{fontSize:12,fontWeight:700,color:'#15803d'}}>{o.recipient_mode === 'everyone' ? 'OWNERS, ADMINS, THE AGENT + ASSIGNED' : 'ONLY THESE RECEIVE IT'}</div>
-                          {o.effective_recipients.map(a => <div key={a}>{a}{o.assigned_recipients.includes(a) ? <><span style={{color:'#64748b'}}> (assigned by you)</span> <button type="button" title="Remove this address" disabled={quickBusy === o.tenant_id} onClick={() => removeQuick(o, a)} style={{border:'none',background:'none',color:'#b91c1c',cursor:'pointer',fontWeight:700,fontSize:12}}>✕</button></> : (o.tenant_extra_addresses.includes(a) ? <span style={{color:'#64748b'}}> (organization's list)</span> : null)}</div>)}
+                          <div style={{fontSize:12,fontWeight:600,color:'#14743B'}}>{o.recipient_mode === 'everyone' ? 'OWNERS, ADMINS, THE AGENT + ASSIGNED' : 'ONLY THESE RECEIVE IT'}</div>
+                          {o.effective_recipients.map(a => <div key={a}>{a}{o.assigned_recipients.includes(a) ? <><span style={{color:'#64748b'}}> (assigned by you)</span> <button type="button" title="Remove this address" disabled={quickBusy === o.tenant_id} onClick={() => removeQuick(o, a)} style={{border:'none',background:'none',color:'#B3261E',cursor:'pointer',fontWeight:600,fontSize:12}}>✕</button></> : (o.tenant_extra_addresses.includes(a) ? <span style={{color:'#64748b'}}> (organization's list)</span> : null)}</div>)}
                         </>}
                     {o.recipient_mode !== 'everyone' && o.owners_and_admins.filter(a => !o.effective_recipients.includes(a)).length > 0 && (
                       <div style={{fontSize:12,color:'#64748b',marginTop:4,lineHeight:1.9}}>Not included (click to add):{' '}
                         {o.owners_and_admins.filter(a => !o.effective_recipients.includes(a)).map(a => (
                           <button key={a} type="button" title="Add this address to the people who receive the reports" disabled={quickBusy === o.tenant_id} onClick={() => addQuick(o, a)}
-                            style={{border:'1px solid #dbeafe',background:'#eff6ff',color:BRAND,borderRadius:99,padding:'1px 9px',fontSize:12,fontWeight:700,cursor:'pointer',marginRight:4}}>+ {a}</button>
+                            style={{border:'1px solid #EEF4FD',background:'#F3F7FD',color:BRAND,borderRadius:4,padding:'1px 9px',fontSize:12,fontWeight:600,cursor:'pointer',marginRight:4}}>+ {a}</button>
                         ))}
                       </div>
                     )}
@@ -229,10 +224,10 @@ export function AnalysisEmailsTab() {
                       <button type="button" className="senda-btn senda-btn-sm senda-btn-primary" disabled={quickBusy === o.tenant_id} onClick={() => addQuick(o)}>{quickBusy === o.tenant_id ? 'Saving…' : 'Add'}</button>
                     </div>
                   </td>
-                  <td style={td}>{o.sent_30d} sent{o.failed_30d ? <b style={{color:'#b91c1c'}}> · {o.failed_30d} failed</b> : null}<div style={{fontSize:12,color:'#64748b'}}>last: {fmt(o.last_sent_at)}</div></td>
+                  <td style={td}>{o.sent_30d} sent{o.failed_30d ? <b style={{color:'#B3261E'}}> · {o.failed_30d} failed</b> : null}<div style={{fontSize:12,color:'#64748b'}}>last: {fmt(o.last_sent_at)}</div></td>
                   <td style={td}>
-                    <button onClick={() => startEdit(o)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Edit</button>
-                    <button onClick={() => setFOrg(o.tenant_id)} style={{border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Log</button>
+                    <button onClick={() => startEdit(o)} style={{border:'none',background:'none',color:BRAND,fontWeight:600,cursor:'pointer'}}>Edit</button>
+                    <button onClick={() => setFOrg(o.tenant_id)} style={{border:'none',background:'none',color:BRAND,fontWeight:600,cursor:'pointer'}}>Log</button>
                   </td>
                 </tr>
               ))}
@@ -242,16 +237,16 @@ export function AnalysisEmailsTab() {
       </div>
 
       {edit && (
-        <div id="analysis-edit-panel" style={{background:'#fff',border:'2px solid #dbeafe',borderRadius:12,padding:'12px 16px',marginBottom:16}}>
-          <div style={{fontSize:14,fontWeight:700,marginBottom:8}}>{edit.tenant}</div>
-          <div style={{display:'flex',gap:14,flexWrap:'wrap',marginBottom:10}}>
+        <div id="analysis-edit-panel" style={{background:'#fff',border:'2px solid #EEF4FD',borderRadius:6,padding:'8px 12px',marginBottom:16}}>
+          <div style={{fontSize:14,fontWeight:600,marginBottom:8}}>{edit.tenant}</div>
+          <div style={{display:'flex',gap:12,flexWrap:'wrap',marginBottom:10}}>
             <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Language of the analysis email
-              <select className="senda-input" style={{...sel,height:34}} value={edit.language} onChange={e => setEdit({ ...edit, language: e.target.value })}>
+              <select className="senda-input" style={{...sel,height:32}} value={edit.language} onChange={e => setEdit({ ...edit, language: e.target.value })}>
                 <option value="sw">Swahili</option><option value="en">English</option>
               </select>
             </label>
             <label style={{fontSize:12,color:'#64748b',display:'flex',flexDirection:'column',gap:2}}>Who receives it
-              <select className="senda-input" style={{...sel,height:34,minWidth:280}} value={edit.recipient_mode} onChange={e => setEdit({ ...edit, recipient_mode: e.target.value })}>
+              <select className="senda-input" style={{...sel,height:32,minWidth:280}} value={edit.recipient_mode} onChange={e => setEdit({ ...edit, recipient_mode: e.target.value })}>
                 <option value="default">Only assigned addresses: the organization's own list + the ones I add below</option>
                 <option value="assigned_only">Only the addresses I add below (ignore the organization's own list)</option>
                 <option value="everyone">Owners, admins, the agent and extra addresses (older rule)</option>
@@ -264,7 +259,7 @@ export function AnalysisEmailsTab() {
             </label>
           )}
           <div style={{borderTop:'1px solid #e2e8f0',paddingTop:10,marginBottom:10}}>
-            <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>The analysis email</div>
+            <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>The analysis email</div>
             <p style={{fontSize:12,color:'#64748b',margin:'3px 0 6px'}}>Preview what the organization gets, in the language above. Not sent.</p>
             <div style={{display:'flex',gap:8,marginBottom:12}}>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => previewAnalysisEmail('instant')}>Preview the email after each call</button>
@@ -272,7 +267,7 @@ export function AnalysisEmailsTab() {
             </div>
           </div>
           <div style={{borderTop:'1px solid #e2e8f0',paddingTop:10,marginBottom:10}}>
-            <label style={{fontSize:13,fontWeight:700,color:'#0f172a',display:'flex',alignItems:'center',gap:8}}>
+            <label style={{fontSize:13,fontWeight:600,color:'#0f172a',display:'flex',alignItems:'center',gap:8}}>
               <input type="checkbox" checked={edit.daily} onChange={e => setEdit({ ...edit, daily: e.target.checked })}/>
               Send the Daily Call Intelligence Report (one-page PDF + email) every evening
             </label>
@@ -283,7 +278,7 @@ export function AnalysisEmailsTab() {
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => preview('html')}>Preview email</button>
               <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => preview('pdf')}>Preview PDF</button>
             </div>
-            <label style={{fontSize:13,fontWeight:700,color:'#0f172a',display:'flex',alignItems:'center',gap:8,marginTop:10}}>
+            <label style={{fontSize:13,fontWeight:600,color:'#0f172a',display:'flex',alignItems:'center',gap:8,marginTop:10}}>
               <input type="checkbox" checked={edit.weekly} onChange={e => setEdit({ ...edit, weekly: e.target.checked })}/>
               Also send the Weekly report (the week just ended) every Monday morning
             </label>
@@ -293,7 +288,7 @@ export function AnalysisEmailsTab() {
             </div>
           </div>
           <div style={{borderTop:'1px solid #e2e8f0',paddingTop:10,marginBottom:10}}>
-            <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Send the report now</div>
+            <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Send the report now</div>
             <p style={{fontSize:12,color:'#64748b',margin:'3px 0 6px'}}>
               PDF and email to the assigned addresses, in the language above, covering the last 24 hours or 7 days. Preview first; not sent.
             </p>
@@ -313,15 +308,15 @@ export function AnalysisEmailsTab() {
       )}
 
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:8}}>
-        <span style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>Emails sent</span>
+        <span style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Emails sent</span>
         <select className="senda-input" value={fOrg} onChange={e => setFOrg(e.target.value)} style={{...sel,minWidth:200}} aria-label="Organization">
           <option value="">All organizations</option>{orgs.map(o => <option key={o.tenant_id} value={o.tenant_id}>{o.tenant}</option>)}
         </select>
-        <input className="senda-input" value={fRecipient} onChange={e => setFRecipient(e.target.value)} placeholder="Search an email address" style={{height:36,fontSize:13,width:220}}/>
+        <input className="senda-input" value={fRecipient} onChange={e => setFRecipient(e.target.value)} placeholder="Search an email address" style={{height:32,fontSize:13,width:220}}/>
         <select className="senda-input" value={fStatus} onChange={e => setFStatus(e.target.value)} style={sel} aria-label="Result"><option value="">Sent and failed</option><option value="sent">Sent</option><option value="failed">Failed</option></select>
         <select className="senda-input" value={fDays} onChange={e => setFDays(e.target.value)} style={sel} aria-label="Period"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="">All time</option></select>
       </div>
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden'}}>
         <div style={{overflowX:'auto'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
             <thead><tr style={{background:'#f8fafc'}}><th style={th}>Time</th><th style={th}>Organization</th><th style={th}>Sent to</th><th style={th}>Type</th><th style={th}>Language</th><th style={th}>Calls</th><th style={th}>Result</th></tr></thead>
@@ -331,7 +326,7 @@ export function AnalysisEmailsTab() {
                 <tr key={r.id} style={{borderTop:'1px solid #f1f5f9'}} title={r.subject}>
                   <td style={td}>{fmt(r.sent_at)}</td><td style={td}><b>{r.tenant}</b></td><td style={td}>{r.recipient}</td>
                   <td style={td}>{KIND[r.kind] || r.kind}</td><td style={td}>{r.language === 'en' ? 'English' : 'Swahili'}</td><td style={td}>{r.calls_included}</td>
-                  <td style={{...td,fontWeight:700,color:r.status === 'sent' ? '#15803d' : '#b91c1c'}}>{r.status === 'sent' ? 'Sent' : 'Failed'}{r.error ? <div style={{fontWeight:500,fontSize:12,color:'#64748b'}}>{r.error}</div> : null}</td>
+                  <td style={{...td,fontWeight:600,color:r.status === 'sent' ? '#14743B' : '#B3261E'}}>{r.status === 'sent' ? 'Sent' : 'Failed'}{r.error ? <div style={{fontWeight:500,fontSize:12,color:'#64748b'}}>{r.error}</div> : null}</td>
                 </tr>
               ))}
             </tbody>

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Bell, ChevronDown, Download, RefreshCw, Search } from 'lucide-react';
-import { AppContext, BASE_URL, PagerFooter, adminFetch, getToken } from '../core';
+import { fmtDate, adminFetch, AppContext, BASE_URL, getToken, PageHead, PagerFooter } from '../core';
 
 // Inbox Data Deletion (super admin): organizations whose owner or admin asked for the shared Team Inbox data (conversations, messages, notes,
 // WhatsApp call records) to be erased. Only that data goes; accounts and everything else stay. Nothing is deleted until it is approved here,
@@ -17,10 +17,10 @@ const DEMO_STATUSES = [
 
 function demoTone(s) {
   return ({
-    new:       { bg:'#dbeafe', fg:'#084BB3' },
-    contacted: { bg:'#fef3c7', fg:'#b45309' },
+    new:       { bg:'#EEF4FD', fg:'#084BB3' },
+    contacted: { bg:'#FCF3E3', fg:'#92500A' },
     scheduled: { bg:'#e0e7ff', fg:'#4338ca' },
-    won:       { bg:'#dcfce7', fg:'#15803d' },
+    won:       { bg:'#E9F5EE', fg:'#14743B' },
     lost:      { bg:'#f1f5f9', fg:'#64748b' },
   }[s]) || { bg:'#f1f5f9', fg:'#475569' };
 }
@@ -82,17 +82,17 @@ function DemoLeadNotificationsPanel() {
   const label = (t) => <div style={{fontSize:12,color:'#64748b',fontWeight:600,marginBottom:4}}>{t}</div>;
 
   return (
-    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
-      <button onClick={()=>setOpen(o=>!o)} style={{all:'unset',cursor:'pointer',boxSizing:'border-box',width:'100%',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px'}}>
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden'}}>
+      <button onClick={()=>setOpen(o=>!o)} style={{all:'unset',cursor:'pointer',boxSizing:'border-box',width:'100%',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px'}}>
         <div style={{display:'flex',alignItems:'center',gap:8}}>
           <Bell size={15} color="#0A5CDB"/>
-          <span style={{fontWeight:700,color:'#0f172a',fontSize:14}}>Lead alerts</span>
-          <span style={{fontSize:12,padding:'2px 8px',borderRadius:999,background:data.enabled?'#dcfce7':'#f1f5f9',color:data.enabled?'#166534':'#64748b',fontWeight:600}}>{data.enabled?'On':'Off'}</span>
+          <span style={{fontWeight:600,color:'#0f172a',fontSize:14}}>Lead alerts</span>
+          <span style={{fontSize:12,padding:'1px 7px',borderRadius:4,background:data.enabled?'#E9F5EE':'#f1f5f9',color:data.enabled?'#14743B':'#64748b',fontWeight:600}}>{data.enabled?'On':'Off'}</span>
         </div>
         <ChevronDown size={16} style={{transform:open?'rotate(180deg)':'none',transition:'transform .15s',color:'#64748b'}}/>
       </button>
       {open && (
-        <div style={{borderTop:'1px solid #e2e8f0',padding:16,display:'grid',gap:14}}>
+        <div style={{borderTop:'1px solid #e2e8f0',padding:12,display:'grid',gap:12}}>
           <p style={{fontSize:13,color:'#64748b',margin:0}}>Alert the demo/sales team on every new "Book a demo" lead. Any channel left blank is skipped.</p>
           {loading && !loaded ? <div style={{color:'#64748b',fontSize:13}}>Loading…</div> : (
           <>
@@ -182,23 +182,19 @@ export function DemoRequestsTab() {
     } catch { showToast?.('Could not export the demo requests.', 'error'); }
   };
 
-  const fmtDateTime = (iso) => { try { return new Date(iso).toLocaleString(); } catch { return iso; } };
+  const fmtDateTime = (iso) => { try { return fmtDate(iso); } catch { return iso; } };
 
   return (
     <div style={{display:'grid',gap:16}}>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap'}}>
-        <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>Demo Requests</h2>
-          <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0 0'}}>Leads from the website's "Book a demo" form.</p>
-        </div>
-        <button className="senda-btn senda-btn-sm" onClick={exportCsv}><Download size={14}/> Export CSV</button>
-      </div>
+      <PageHead>
+          <button className="senda-btn senda-btn-sm" onClick={exportCsv}><Download size={14}/> Export CSV</button>
+      </PageHead>
 
       <DemoLeadNotificationsPanel />
 
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
         {DEMO_STATUSES.map(s => (
-          <button key={s.id} className={`senda-btn senda-btn-sm${status===s.id?' senda-btn-primary':''}`} onClick={()=>{ setStatus(s.id); setOpenId(null); }}>
+          <button key={s.id} className={`senda-btn senda-btn-sm${status===s.id?' is-on':''}`} onClick={()=>{ setStatus(s.id); setOpenId(null); }}>
             {s.label}{summary[s.id] ? ` (${summary[s.id]})` : ''}
           </button>
         ))}
@@ -209,17 +205,17 @@ export function DemoRequestsTab() {
         <button className="senda-btn senda-btn-sm" onClick={load}><RefreshCw size={14}/> Refresh</button>
       </div>
 
-      {error && <div style={{padding:12,background:'#fee2e2',color:'#dc2626',borderRadius:8,fontSize:13}}>{error}</div>}
+      {error && <div style={{padding:12,background:'#FBECEB',color:'#B3261E',borderRadius:6,fontSize:13}}>{error}</div>}
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden'}}>
         <div style={{overflowX:'auto'}}>
           <table className="senda-table" style={{width:'100%',fontSize:13}}>
             <thead>
               <tr><th>Submitted</th><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Agents</th><th>Interest</th><th>Status</th></tr>
             </thead>
             <tbody>
-              {rows === null && <tr><td colSpan={8} style={{padding:20,textAlign:'center',color:'#64748b'}}>Loading...</td></tr>}
-              {rows && rows.length === 0 && <tr><td colSpan={8} style={{padding:20,textAlign:'center',color:'#64748b'}}>No demo requests here.</td></tr>}
+              {rows === null && <tr><td colSpan={8} style={{padding:12,textAlign:'center',color:'#64748b'}}>Loading...</td></tr>}
+              {rows && rows.length === 0 && <tr><td colSpan={8} style={{padding:12,textAlign:'center',color:'#64748b'}}>No demo requests here.</td></tr>}
               {rows && rows.map(row => {
                 const t = demoTone(row.status);
                 const interest = row.selected_plan || row.use_case || '-';
@@ -233,11 +229,11 @@ export function DemoRequestsTab() {
                       <td style={{whiteSpace:'nowrap'}}>{row.phone}</td>
                       <td>{row.agent_count || '-'}</td>
                       <td style={{textTransform:'capitalize'}}>{interest}</td>
-                      <td><span style={{background:t.bg,color:t.fg,padding:'2px 8px',borderRadius:999,fontSize:12,fontWeight:600}}>{row.status_label || row.status}</span></td>
+                      <td><span style={{background:t.bg,color:t.fg,padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600}}>{row.status_label || row.status}</span></td>
                     </tr>
                     {openId === row.id && (
-                      <tr><td colSpan={8} style={{background:'#f8fafc',padding:16}}>
-                        <div style={{display:'grid',gap:14}}>
+                      <tr><td colSpan={8} style={{background:'#f8fafc',padding:12}}>
+                        <div style={{display:'grid',gap:12}}>
                           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
                             <div><div style={{fontSize:12,color:'#64748b',fontWeight:600}}>Work email</div><div><a href={`mailto:${row.work_email}`} style={{color:'#0A5CDB'}}>{row.work_email}</a></div></div>
                             <div><div style={{fontSize:12,color:'#64748b',fontWeight:600}}>Phone</div><div><a href={`tel:${row.phone}`} style={{color:'#0A5CDB'}}>{row.phone}</a></div></div>

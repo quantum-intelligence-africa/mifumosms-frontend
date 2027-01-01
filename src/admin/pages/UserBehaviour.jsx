@@ -4,11 +4,7 @@ import {
 } from 'recharts';
 import { Activity, AlertTriangle, Clock, Eye, Globe, Layers, RefreshCw, Target, TrendingUp, UserCheck, UserPlus, Users, Zap } from 'lucide-react';
 import { StatCard } from '../charts';
-import {
-  AMBER, AppContext, BRAND, CYAN, ChartTooltip, GREEN, LoadingState, ORANGE, RED, SectionHeader, StatTiles, ToneBadge, VIOLET,
-  adminFetch,
-  useBreakpoint,
-} from '../core';
+import { adminFetch, AMBER, AppContext, BRAND, ChartTooltip, CYAN, GREEN, LoadingState, ORANGE, PageHead, RED, SectionHeader, StatTiles, ToneBadge, useBreakpoint, VIOLET } from '../core';
 
 // ─── User Behaviour (first-party analytics, cross-tenant) ─────────────────────
 // Reads /api/analytics/admin/* (IsPlatformStaff). Platform-wide by default;
@@ -36,26 +32,26 @@ function ubNum(n){ return (n==null?0:n).toLocaleString(); }
 function ubWhen(iso){ if(!iso) return '—'; try{ const d=new Date(iso); const diff=(Date.now()-d.getTime())/1000; if(diff<60) return 'just now'; if(diff<3600) return `${Math.floor(diff/60)}m ago`; if(diff<86400) return `${Math.floor(diff/3600)}h ago`; if(diff<2592000) return `${Math.floor(diff/86400)}d ago`; return d.toLocaleDateString(); }catch{ return '—'; } }
 
 const UB_STATUS = {
-  active:{label:'Active',color:GREEN,bg:'#ecfdf5'},
+  active:{label:'Active',color:GREEN,bg:'#F1F9F4'},
   unclassified:{label:'Unclassified',color:ORANGE,bg:'#fff7ed'},
   excluded:{label:'Excluded',color:'#64748b',bg:'#f1f5f9'},
-  inactive:{label:'Inactive',color:AMBER,bg:'#fffbeb'},
-  inaccessible:{label:'Inaccessible',color:RED,bg:'#fef2f2'},
+  inactive:{label:'Inactive',color:AMBER,bg:'#FDF8EE'},
+  inaccessible:{label:'Inaccessible',color:RED,bg:'#FDF5F4'},
   unknown:{label:'Unknown',color:'#64748b',bg:'#f1f5f9'},
 };
 
 function UbStatusBadge({ status }){
   const s = UB_STATUS[status] || UB_STATUS.unknown;
-  return <span style={{display:'inline-flex',alignItems:'center',gap:5,fontSize:12,fontWeight:700,color:s.color,background:s.bg,border:`1px solid ${s.color}33`,borderRadius:20,padding:'2px 9px',whiteSpace:'nowrap'}}><span style={{width:6,height:6,borderRadius:'50%',background:s.color}}/>{s.label}</span>;
+  return <span style={{display:'inline-flex',alignItems:'center',gap:5,fontSize:12,fontWeight:600,color:s.color,background:s.bg,border:`1px solid ${s.color}33`,borderRadius:4,padding:'1px 7px',whiteSpace:'nowrap'}}><span style={{width:6,height:6,borderRadius:'50%',background:s.color}}/>{s.label}</span>;
 }
 
 function UbField({ label, children }){
-  return <div style={{display:'flex',flexDirection:'column',gap:5}}><div style={{fontSize:12,fontWeight:700,color:'#64748b'}}>{label}</div>{children}</div>;
+  return <div style={{display:'flex',flexDirection:'column',gap:5}}><div style={{fontSize:12,fontWeight:600,color:'#64748b'}}>{label}</div>{children}</div>;
 }
 
-const UB_SELECT_STYLE = { height:30, padding:'0 8px', borderRadius:8, border:'1px solid #e2e8f0', background:'#fff', color:'#475569', fontSize:12, fontWeight:600, cursor:'pointer' };
+const UB_SELECT_STYLE = { height:30, padding:'0 8px', borderRadius:6, border:'1px solid #e2e8f0', background:'#fff', color:'#475569', fontSize:12, fontWeight:600, cursor:'pointer' };
 
-const UB_INPUT_STYLE = { height:30, padding:'0 10px', borderRadius:8, border:'1px solid #e2e8f0', background:'#fff', color:'#475569', fontSize:12, minWidth:160 };
+const UB_INPUT_STYLE = { height:30, padding:'0 10px', borderRadius:6, border:'1px solid #e2e8f0', background:'#fff', color:'#475569', fontSize:12, minWidth:160 };
 
 function UbPager({ meta, page, onPage }){
   if (!meta) return null;
@@ -65,9 +61,9 @@ function UbPager({ meta, page, onPage }){
   if (pages <= 1) return <div style={{fontSize:12,color:'#64748b'}}>{ubNum(total)} total</div>;
   return (
     <div style={{display:'flex',alignItems:'center',gap:10,fontSize:12,color:'#64748b'}}>
-      <button className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page<=1} onClick={()=>onPage(page-1)}>← Prev</button>
+      <button className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page<=1} onClick={()=>onPage(page-1)}>Previous</button>
       <span>Page {page} of {pages} · {ubNum(total)} total</span>
-      <button className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page>=pages} onClick={()=>onPage(page+1)}>Next →</button>
+      <button className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page>=pages} onClick={()=>onPage(page+1)}>Next</button>
     </div>
   );
 }
@@ -83,9 +79,9 @@ function UbClassifyModal({ row, onClose, onSubmit }){
     exclusion_reason: status === 'excluded' ? reason : '',
   });
   return (
-    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
-      <div onClick={e=>e.stopPropagation()} className="senda-card" style={{width:'100%',maxWidth:460,padding:22}}>
-        <div style={{fontSize:15,fontWeight:700,color:'var(--text)',marginBottom:4}}>Classify page</div>
+    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center',padding:12}}>
+      <div onClick={e=>e.stopPropagation()} className="senda-card" style={{width:'100%',maxWidth:460,padding:12}}>
+        <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Classify page</div>
         <div style={{fontFamily:'monospace',fontSize:12,color:'#64748b',marginBottom:16,wordBreak:'break-all'}}>{row.route} <span style={{color:'#64748b'}}>[{row.platform}]</span></div>
         <div style={{display:'flex',flexDirection:'column',gap:12}}>
           <UbField label="Display name"><input style={{...UB_INPUT_STYLE,width:'100%'}} value={name} onChange={e=>setName(e.target.value)}/></UbField>
@@ -104,7 +100,7 @@ function UbClassifyModal({ row, onClose, onSubmit }){
           </UbField>
           {status==='excluded' && <UbField label="Exclusion reason"><input style={{...UB_INPUT_STYLE,width:'100%'}} value={reason} onChange={e=>setReason(e.target.value)} placeholder="why is this not a trackable page?"/></UbField>}
         </div>
-        <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:20}}>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:16}}>
           <button className="senda-btn senda-btn-ghost" onClick={onClose}>Cancel</button>
           <button className="senda-btn" onClick={save} style={{background:BRAND,color:'#fff',border:'none'}}>Save</button>
         </div>
@@ -117,21 +113,21 @@ function UbPageDrawer({ data, onClose }){
   const d = data || {};
   return (
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:1000,display:'flex',justifyContent:'flex-end'}}>
-      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:520,height:'100%',background:'#fff',overflowY:'auto',padding:24,boxShadow:'-8px 0 24px rgba(0,0,0,.12)'}}>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:520,height:'100%',background:'#fff',overflowY:'auto',padding:12,boxShadow:'-8px 0 24px rgba(0,0,0,.12)'}}>
         {d.loading ? <LoadingState label="Loading page…"/> : (
           <>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,marginBottom:4}}>
-              <div style={{fontSize:16,fontWeight:700,color:'var(--text)'}}>{d.name||d.route}</div>
-              <button onClick={onClose} style={{border:'none',background:'none',cursor:'pointer',fontSize:22,lineHeight:1,color:'#64748b'}}>×</button>
+              <div style={{fontSize:14,fontWeight:600,color:'var(--text)'}}>{d.name||d.route}</div>
+              <button onClick={onClose} style={{border:'none',background:'none',cursor:'pointer',fontSize:16,lineHeight:1,color:'#64748b'}}>×</button>
             </div>
             <div style={{fontFamily:'monospace',fontSize:12,color:'#64748b',marginBottom:12,wordBreak:'break-all'}}>{d.route} <span style={{color:'#64748b'}}>[{d.platform}]</span></div>
             <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:16}}>
               <UbStatusBadge status={d.status}/>
-              <span style={{fontSize:12,fontWeight:600,color:'#64748b',background:'#f1f5f9',borderRadius:20,padding:'2px 9px'}}>{ubFeat(d.feature)}{d.subfeature?` · ${d.subfeature}`:''}</span>
+              <span style={{fontSize:12,fontWeight:600,color:'#64748b',background:'#f1f5f9',borderRadius:4,padding:'1px 7px'}}>{ubFeat(d.feature)}{d.subfeature?` · ${d.subfeature}`:''}</span>
             </div>
-            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:18}}>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:16}}>
               {[['Views',ubNum(d.views)],['Actions',ubNum(d.actions)],['Users',ubNum(d.unique_users)],['Visitors',ubNum(d.unique_visitors)],['Avg engaged',ubSecs(d.avg_active_seconds)],['Last visit',ubWhen(d.last_visit)]].map(([k,v])=>(
-                <div key={k} style={{background:'#f8fafc',borderRadius:10,padding:'10px 12px'}}><div style={{fontSize:18,fontWeight:700,color:'var(--text)'}}>{v}</div><div style={{fontSize:12,color:'#64748b',fontWeight:600}}>{k}</div></div>
+                <div key={k} style={{background:'#f8fafc',borderRadius:6,padding:'7px 12px'}}><div style={{fontSize:16,fontWeight:600,color:'var(--text)'}}>{v}</div><div style={{fontSize:12,color:'#64748b',fontWeight:600}}>{k}</div></div>
               ))}
             </div>
             {(d.prev_pages||[]).length>0 && <UbMiniList title="Came from" rows={d.prev_pages}/>}
@@ -139,7 +135,7 @@ function UbPageDrawer({ data, onClose }){
             {(d.devices||[]).length>0 && <UbMiniKV title="Devices" rows={d.devices}/>}
             {(d.tenants||[]).length>0 && (
               <div style={{marginTop:16}}>
-                <div style={{fontSize:12,fontWeight:700,color:'var(--text)',marginBottom:8}}>Tenants</div>
+                <div style={{fontSize:12,fontWeight:600,color:'var(--text)',marginBottom:8}}>Tenants</div>
                 {d.tenants.map((t,i)=>(<div key={i} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'4px 0',borderBottom:'1px solid #f1f5f9'}}><span style={{color:'#475569'}}>{t.tenant_name}</span><span style={{fontWeight:600}}>{ubNum(t.views)}</span></div>))}
               </div>
             )}
@@ -151,11 +147,11 @@ function UbPageDrawer({ data, onClose }){
 }
 
 function UbMiniList({ title, rows }){
-  return <div style={{marginTop:12}}><div style={{fontSize:12,fontWeight:700,color:'var(--text)',marginBottom:6}}>{title}</div>{rows.map((r,i)=>(<div key={i} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'3px 0'}}><span style={{fontFamily:'monospace',color:'#64748b',maxWidth:360,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.route}</span><span style={{fontWeight:600}}>{ubNum(r.count)}</span></div>))}</div>;
+  return <div style={{marginTop:12}}><div style={{fontSize:12,fontWeight:600,color:'var(--text)',marginBottom:6}}>{title}</div>{rows.map((r,i)=>(<div key={i} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'3px 0'}}><span style={{fontFamily:'monospace',color:'#64748b',maxWidth:360,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.route}</span><span style={{fontWeight:600}}>{ubNum(r.count)}</span></div>))}</div>;
 }
 
 function UbMiniKV({ title, rows }){
-  return <div style={{marginTop:12}}><div style={{fontSize:12,fontWeight:700,color:'var(--text)',marginBottom:6}}>{title}</div>{rows.map((r,i)=>(<div key={i} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'3px 0'}}><span style={{color:'#64748b'}}>{r.key}</span><span style={{fontWeight:600}}>{ubNum(r.count)}</span></div>))}</div>;
+  return <div style={{marginTop:12}}><div style={{fontSize:12,fontWeight:600,color:'var(--text)',marginBottom:6}}>{title}</div>{rows.map((r,i)=>(<div key={i} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'3px 0'}}><span style={{color:'#64748b'}}>{r.key}</span><span style={{fontWeight:600}}>{ubNum(r.count)}</span></div>))}</div>;
 }
 
 function UbJourneyDrawer({ data, onClose }){
@@ -163,12 +159,12 @@ function UbJourneyDrawer({ data, onClose }){
   const s = data?.session || {};
   return (
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:1000,display:'flex',justifyContent:'flex-end'}}>
-      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:520,height:'100%',background:'#fff',overflowY:'auto',padding:24,boxShadow:'-8px 0 24px rgba(0,0,0,.12)'}}>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:520,height:'100%',background:'#fff',overflowY:'auto',padding:12,boxShadow:'-8px 0 24px rgba(0,0,0,.12)'}}>
         {data?.loading ? <LoadingState label="Loading journey…"/> : (
           <>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,marginBottom:4}}>
-              <div style={{fontSize:16,fontWeight:700,color:'var(--text)'}}>{s.identity||'Session'}</div>
-              <button onClick={onClose} style={{border:'none',background:'none',cursor:'pointer',fontSize:22,lineHeight:1,color:'#64748b'}}>×</button>
+              <div style={{fontSize:14,fontWeight:600,color:'var(--text)'}}>{s.identity||'Session'}</div>
+              <button onClick={onClose} style={{border:'none',background:'none',cursor:'pointer',fontSize:16,lineHeight:1,color:'#64748b'}}>×</button>
             </div>
             <div style={{fontSize:12,color:'#64748b',marginBottom:16}}>{[s.role,s.platform,s.device,s.browser].filter(Boolean).join(' · ')} · {ubSecs(s.active_seconds)} engaged · {ubNum(s.page_views)} pages</div>
             <div style={{position:'relative',paddingLeft:18}}>
@@ -195,8 +191,8 @@ function UbPills({ value, onChange, options }){
     <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
       {options.map(o => (
         <button key={o.id} onClick={()=>onChange(o.id)} style={{
-          height:30, padding:'0 12px', borderRadius:8, border:'1px solid '+(value===o.id?BRAND:'#e2e8f0'),
-          background: value===o.id?BRAND:'#f1f5f9', color: value===o.id?'#fff':'#475569',
+          height:30, padding:'0 12px', borderRadius:6, border:'1px solid '+(value===o.id?BRAND:'#e2e8f0'),
+          background: value===o.id?'#E3ECFB':'transparent', color: value===o.id?'#084BB3':'#55607A',
           fontWeight:600, fontSize:12, cursor:'pointer', whiteSpace:'nowrap',
         }}>{o.label}</button>
       ))}
@@ -208,8 +204,8 @@ function UbBreakdownPie({ title, rows }){
   const data = (rows||[]).slice(0,7);
   const total = data.reduce((a,r)=>a+(r.sessions||0),0);
   return (
-    <div className="senda-card" style={{padding:20}}>
-      <div style={{fontSize:13,fontWeight:700,color:'var(--text)',marginBottom:10}}>{title}</div>
+    <div className="senda-card" style={{padding:12}}>
+      <div style={{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:10}}>{title}</div>
       {total===0 ? <div style={{fontSize:12,color:'var(--muted)',padding:'24px 0',textAlign:'center'}}>No data</div> : (
         <div style={{height:200}}>
           <ResponsiveContainer width="100%" height="100%">
@@ -398,32 +394,28 @@ export function UserBehaviourTab(){
   );
 
   return (
-    <div className="senda-fade-in">
-      <SectionHeader
-        title="User Behaviour"
-        subtitle={`First-party activity & engagement analytics — ${scopeLabel}`}
-        actions={refreshBtn}
-      />
+    <div>
+      <PageHead>{refreshBtn}</PageHead>
 
       {/* Controls */}
-      <div className="senda-card" style={{padding:'14px 16px',marginBottom:16,display:'flex',gap:14,flexWrap:'wrap',alignItems:'center'}}>
+      <div className="senda-card" style={{padding:'10px 12px',marginBottom:16,display:'flex',gap:12,flexWrap:'wrap',alignItems:'center'}}>
         <div style={{display:'flex',flexDirection:'column',gap:6}}>
-          <div style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Scope</div>
+          <div style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Scope</div>
           <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
             <button onClick={clearTenant} style={{
-              height:30, padding:'0 12px', borderRadius:8, border:'1px solid '+(!tenantId?BRAND:'#e2e8f0'),
-              background: !tenantId?BRAND:'#f1f5f9', color: !tenantId?'#fff':'#475569', fontWeight:600, fontSize:12, cursor:'pointer',
+              height:30, padding:'0 12px', borderRadius:6, border:'1px solid '+(!tenantId?BRAND:'#e2e8f0'),
+              background: !tenantId?'#E3ECFB':'transparent', color: !tenantId?'#084BB3':'#55607A', fontWeight:600, fontSize:12, cursor:'pointer',
             }}>All tenants</button>
             {tenantId && (
-              <span style={{display:'inline-flex',alignItems:'center',gap:8,height:30,padding:'0 6px 0 12px',borderRadius:8,background:'#eff6ff',border:'1px solid #bfdbfe',fontSize:12,fontWeight:600,color:BRAND}}>
+              <span style={{display:'inline-flex',alignItems:'center',gap:8,height:30,padding:'0 6px 0 12px',borderRadius:6,background:'#F3F7FD',border:'1px solid #bfdbfe',fontSize:12,fontWeight:600,color:BRAND}}>
                 {tenantName || 'Selected tenant'}
-                <button onClick={clearTenant} title="Back to all tenants" style={{border:'none',background:'none',cursor:'pointer',color:BRAND,fontSize:15,lineHeight:1,padding:'0 4px'}}>×</button>
+                <button onClick={clearTenant} title="Back to all tenants" style={{border:'none',background:'none',cursor:'pointer',color:BRAND,fontSize:14,lineHeight:1,padding:'0 4px'}}>×</button>
               </span>
             )}
           </div>
         </div>
         <div style={{display:'flex',flexDirection:'column',gap:6}}>
-          <div style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Period</div>
+          <div style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Period</div>
           <UbPills value={range} onChange={setRange}
             options={[{id:'24h',label:'24h'},{id:'7d',label:'7 days'},{id:'30d',label:'30 days'},{id:'90d',label:'90 days'}]}/>
         </div>
@@ -446,7 +438,7 @@ export function UserBehaviourTab(){
       </div>
 
       {error && (
-        <div style={{ padding:'10px 14px', background:'#fef3c7', border:'1px solid #fde68a', borderRadius:10, marginBottom:16, fontSize:13, color:'#92400e', display:'flex', alignItems:'center', gap:8 }}>
+        <div style={{ padding:'7px 12px', background:'#FCF3E3', border:'1px solid #fde68a', borderRadius:6, marginBottom:16, fontSize:13, color:'#92400e', display:'flex', alignItems:'center', gap:8 }}>
           <AlertTriangle size={14} strokeWidth={2} color='#92400e' style={{flexShrink:0}}/> {error}
         </div>
       )}
@@ -476,18 +468,18 @@ export function UserBehaviourTab(){
                   { label:'Newest event', value: ubWhen(h.last_event_at) },
                 ]}/>
 
-                <div className="senda-card" style={{marginBottom:16,padding:'14px 18px'}}>
-                  <SectionHeader title="What needs attention" subtitle="Computed from the data itself — red: collection or aggregation is broken; amber: data is incomplete or users hit problems; blue: improvement input."/>
+                <div className="senda-card" style={{marginBottom:16,padding:'10px 12px'}}>
+                  <SectionHeader title="What needs attention"/>
                   {issues.length === 0 ? (
                     <div style={{padding:'14px 0',fontSize:13,color:GREEN,fontWeight:600}}>Everything checks out: data is flowing, attributed and current.</div>
                   ) : (
                     <div style={{display:'flex',flexDirection:'column',gap:10,marginTop:6}}>
                       {issues.map((it,i)=>(
-                        <div key={i} style={{display:'flex',gap:12,alignItems:'flex-start',flexWrap:'wrap',padding:'10px 12px',borderRadius:10,background: it.severity==='red' ? '#fef2f2' : it.severity==='amber' ? '#fffbeb' : '#eff6ff', border:'1px solid '+(it.severity==='red' ? '#fecaca' : it.severity==='amber' ? '#fde68a' : '#bfdbfe')}}>
+                        <div key={i} style={{display:'flex',gap:12,alignItems:'flex-start',flexWrap:'wrap',padding:'7px 12px',borderRadius:6,background: it.severity==='red' ? '#FDF5F4' : it.severity==='amber' ? '#FDF8EE' : '#F3F7FD', border:'1px solid '+(it.severity==='red' ? '#fecaca' : it.severity==='amber' ? '#fde68a' : '#bfdbfe')}}>
                           <ToneBadge tone={(sev[it.severity]||{}).tone || 'grey'}>{(sev[it.severity]||{}).label || it.severity}</ToneBadge>
                           <div style={{flex:1,minWidth:220}}>
-                            <div style={{fontSize:13,fontWeight:700,color:'#0f172a'}}>
-                              {it.title}{it.count!=null && <span style={{marginLeft:6,fontWeight:700,color:'#64748b'}}>· {ubNum(it.count)}</span>}
+                            <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>
+                              {it.title}{it.count!=null && <span style={{marginLeft:6,fontWeight:600,color:'#64748b'}}>· {ubNum(it.count)}</span>}
                             </div>
                             <div style={{fontSize:12,color:'#475569',marginTop:2}}>{it.detail}</div>
                           </div>
@@ -499,23 +491,23 @@ export function UserBehaviourTab(){
                 </div>
 
                 <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:16,marginBottom:16}}>
-                  <div className="senda-card" style={{padding:'14px 18px'}}>
-                    <SectionHeader title="Is the data correct?" subtitle="How complete and attributable the collected events are."/>
+                  <div className="senda-card" style={{padding:'10px 12px'}}>
+                    <SectionHeader title="Is the data correct?"/>
                     <table className="senda-table" style={{marginTop:6}}>
                       <tbody>
-                        <tr><td>Events without a feature</td><td style={{textAlign:'right',fontWeight:700,color:((h.missing||{}).no_feature_pct||0)>20?'#b45309':'#0f172a'}}>{(h.missing||{}).no_feature_pct ?? 0}%</td></tr>
-                        <tr><td>Events without a route</td><td style={{textAlign:'right',fontWeight:700}}>{(h.missing||{}).no_route_pct ?? 0}%</td></tr>
-                        <tr><td>Events without a session</td><td style={{textAlign:'right',fontWeight:700}}>{(h.missing||{}).no_session_pct ?? 0}%</td></tr>
-                        <tr><td>Anonymous (pre-login) share</td><td style={{textAlign:'right',fontWeight:700}}>{(h.missing||{}).anonymous_pct ?? 0}%</td></tr>
-                        <tr><td>Unknown event names</td><td style={{textAlign:'right',fontWeight:700,color:h.unknown_total?'#b45309':'#0f172a'}}>{ubNum(h.unknown_total)}</td></tr>
-                        <tr><td>Routes awaiting classification</td><td style={{textAlign:'right',fontWeight:700,color:h.unclassified_routes?'#b45309':'#0f172a'}}>{ubNum(h.unclassified_routes)}</td></tr>
-                        <tr><td>Daily rollups up to</td><td style={{textAlign:'right',fontWeight:700,color:((h.rollup_lag_days??99)>2)?'#b91c1c':'#0f172a'}}>{h.rollup_daily_date || 'never'}</td></tr>
-                        <tr><td>Failed API calls seen by clients</td><td style={{textAlign:'right',fontWeight:700,color:h.failed_api?'#b45309':'#0f172a'}}>{ubNum(h.failed_api)}</td></tr>
+                        <tr><td>Events without a feature</td><td style={{textAlign:'right',fontWeight:600,color:((h.missing||{}).no_feature_pct||0)>20?'#92500A':'#0f172a'}}>{(h.missing||{}).no_feature_pct ?? 0}%</td></tr>
+                        <tr><td>Events without a route</td><td style={{textAlign:'right',fontWeight:600}}>{(h.missing||{}).no_route_pct ?? 0}%</td></tr>
+                        <tr><td>Events without a session</td><td style={{textAlign:'right',fontWeight:600}}>{(h.missing||{}).no_session_pct ?? 0}%</td></tr>
+                        <tr><td>Anonymous (pre-login) share</td><td style={{textAlign:'right',fontWeight:600}}>{(h.missing||{}).anonymous_pct ?? 0}%</td></tr>
+                        <tr><td>Unknown event names</td><td style={{textAlign:'right',fontWeight:600,color:h.unknown_total?'#92500A':'#0f172a'}}>{ubNum(h.unknown_total)}</td></tr>
+                        <tr><td>Routes awaiting classification</td><td style={{textAlign:'right',fontWeight:600,color:h.unclassified_routes?'#92500A':'#0f172a'}}>{ubNum(h.unclassified_routes)}</td></tr>
+                        <tr><td>Daily rollups up to</td><td style={{textAlign:'right',fontWeight:600,color:((h.rollup_lag_days??99)>2)?'#B3261E':'#0f172a'}}>{h.rollup_daily_date || 'never'}</td></tr>
+                        <tr><td>Failed API calls seen by clients</td><td style={{textAlign:'right',fontWeight:600,color:h.failed_api?'#92500A':'#0f172a'}}>{ubNum(h.failed_api)}</td></tr>
                       </tbody>
                     </table>
                   </div>
-                  <div className="senda-card" style={{padding:'14px 18px'}}>
-                    <SectionHeader title="Where the data comes from" subtitle="Per platform — zero on a released platform means its tracking is not wired."/>
+                  <div className="senda-card" style={{padding:'10px 12px'}}>
+                    <SectionHeader title="Where the data comes from" subtitle="Zero on a released platform means its tracking is not connected"/>
                     <table className="senda-table" style={{marginTop:6}}>
                       <thead><tr><th>Platform</th><th style={{textAlign:'right'}}>Events</th><th style={{textAlign:'right'}}>Sessions</th></tr></thead>
                       <tbody>
@@ -530,9 +522,9 @@ export function UserBehaviourTab(){
                     </table>
                     {(h.unknown_events||[]).length>0 && (
                       <>
-                        <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'12px 0 6px'}}>Most frequent unknown event names</div>
+                        <div style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'12px 0 6px'}}>Most frequent unknown event names</div>
                         <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
-                          {h.unknown_events.map(u=>(<span key={u.event_name} style={{fontFamily:'monospace',fontSize:11,background:'#fff7ed',border:'1px solid #fed7aa',borderRadius:6,padding:'2px 8px'}}>{u.event_name} ×{ubNum(u.count)}</span>))}
+                          {h.unknown_events.map(u=>(<span key={u.event_name} style={{fontFamily:'monospace',fontSize:12,background:'#fff7ed',border:'1px solid #fed7aa',borderRadius:6,padding:'2px 8px'}}>{u.event_name} ×{ubNum(u.count)}</span>))}
                         </div>
                       </>
                     )}
@@ -543,7 +535,7 @@ export function UserBehaviourTab(){
                         </button>
                         {showSilent && (
                           <div style={{display:'flex',flexWrap:'wrap',gap:6,marginTop:8}}>
-                            {h.silent_events.map(se=>(<span key={se.event_name} title={`${se.category} · ${ubFeat(se.feature)}`} style={{fontFamily:'monospace',fontSize:11,background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:6,padding:'2px 8px'}}>{se.event_name}</span>))}
+                            {h.silent_events.map(se=>(<span key={se.event_name} title={`${se.category} · ${ubFeat(se.feature)}`} style={{fontFamily:'monospace',fontSize:12,background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:6,padding:'2px 8px'}}>{se.event_name}</span>))}
                           </div>
                         )}
                       </div>
@@ -552,8 +544,8 @@ export function UserBehaviourTab(){
                 </div>
 
                 <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'3fr 2fr',gap:16,marginBottom:16}}>
-                  <div className="senda-card" style={{padding:'14px 18px'}}>
-                    <SectionHeader title="Most used features" subtitle="Ranked by tracked actions in this period, across all tenants."/>
+                  <div className="senda-card" style={{padding:'10px 12px'}}>
+                    <SectionHeader title="Most used features"/>
                     <table className="senda-table" style={{marginTop:6}}>
                       <thead><tr><th>#</th><th>Feature</th><th style={{textAlign:'right'}}>Actions</th><th style={{textAlign:'right'}}>Users</th><th style={{width:'30%'}}></th></tr></thead>
                       <tbody>
@@ -566,21 +558,21 @@ export function UserBehaviourTab(){
                             <td><div style={{height:7,borderRadius:4,background:'#f1f5f9',overflow:'hidden'}}><div style={{width:`${Math.max(2,Math.round(100*(f.total_actions||0)/maxActions))}%`,height:'100%',background:BRAND,borderRadius:4}}/></div></td>
                           </tr>
                         ))}
-                        {used.length===0 && <tr><td colSpan={5} style={{textAlign:'center',color:'#64748b',padding:18}}>No feature activity in this period.</td></tr>}
+                        {used.length===0 && <tr><td colSpan={5} style={{textAlign:'center',color:'#64748b',padding:12}}>No feature activity in this period.</td></tr>}
                       </tbody>
                     </table>
                   </div>
-                  <div className="senda-card" style={{padding:'14px 18px'}}>
-                    <SectionHeader title="Never & barely used" subtitle="Where to improve, promote or retire."/>
-                    <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'6px 0'}}>No usage at all this period</div>
+                  <div className="senda-card" style={{padding:'10px 12px'}}>
+                    <SectionHeader title="Never & barely used"/>
+                    <div style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'6px 0'}}>No usage at all this period</div>
                     {neverUsed.length===0 ? <div style={{fontSize:12,color:GREEN,fontWeight:600}}>Every feature saw some use.</div> : (
                       <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
-                        {neverUsed.map(f=>(<span key={f.feature} style={{fontSize:12,fontWeight:600,background:'#fef2f2',border:'1px solid #fecaca',color:'#b91c1c',borderRadius:20,padding:'3px 10px'}}>{f.label}</span>))}
+                        {neverUsed.map(f=>(<span key={f.feature} style={{fontSize:12,fontWeight:600,background:'#FDF5F4',border:'1px solid #fecaca',color:'#B3261E',borderRadius:4,padding:'1px 7px'}}>{f.label}</span>))}
                       </div>
                     )}
                     {leastUsed.length>0 && (
                       <>
-                        <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'}}>Least used (but alive)</div>
+                        <div style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'14px 0 6px'}}>Least used (but alive)</div>
                         <table className="senda-table">
                           <tbody>
                             {leastUsed.map(f=>(<tr key={f.feature}><td style={{fontWeight:600}}>{f.label || ubFeat(f.feature)}</td><td style={{textAlign:'right',fontSize:12,color:'#475569'}}>{ubNum(f.total_actions)} actions · {ubNum(f.unique_users)} users</td></tr>))}
@@ -590,9 +582,9 @@ export function UserBehaviourTab(){
                     )}
                     {((ins.pages||{}).never_visited||[]).length>0 && (
                       <>
-                        <div style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'}}>Pages nobody has ever opened ({ubNum((ins.pages||{}).never_visited_count)})</div>
+                        <div style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'14px 0 6px'}}>Pages nobody has ever opened ({ubNum((ins.pages||{}).never_visited_count)})</div>
                         <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
-                          {(ins.pages.never_visited||[]).slice(0,12).map(p=>(<span key={`${p.platform}:${p.route}`} title={ubFeat(p.feature)} style={{fontFamily:'monospace',fontSize:11,background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:6,padding:'2px 8px'}}>{p.route}</span>))}
+                          {(ins.pages.never_visited||[]).slice(0,12).map(p=>(<span key={`${p.platform}:${p.route}`} title={ubFeat(p.feature)} style={{fontFamily:'monospace',fontSize:12,background:'#f1f5f9',border:'1px solid #e2e8f0',borderRadius:6,padding:'2px 8px'}}>{p.route}</span>))}
                         </div>
                       </>
                     )}
@@ -608,8 +600,8 @@ export function UserBehaviourTab(){
             <>
               {!tenantId && (
                 <div className="senda-card" style={{marginBottom:16,overflow:'hidden'}}>
-                  <div style={{padding:'14px 18px 2px'}}>
-                    <SectionHeader title="Tenants" subtitle="Organizations active in this period — click one to drill into it"/>
+                  <div style={{padding:'8px 12px 0'}}>
+                    <SectionHeader title="Tenants"/>
                   </div>
                   <div className="senda-table-wrap">
                     <table className="senda-table">
@@ -621,7 +613,7 @@ export function UserBehaviourTab(){
                             <td>{ubNum(t.active_users)}</td>
                             <td>{ubNum(t.sessions)}</td>
                             <td>{ubSecs(t.active_seconds)}</td>
-                            <td style={{textAlign:'right',color:BRAND,fontWeight:700,fontSize:12,whiteSpace:'nowrap'}}>View →</td>
+                            <td style={{textAlign:'right',color:BRAND,fontWeight:600,fontSize:12,whiteSpace:'nowrap'}}>View →</td>
                           </tr>
                         ))}
                         {tenants.length===0 && <tr><td colSpan={5} style={{textAlign:'center',color:'var(--muted)'}}>No tenant activity yet in this period.</td></tr>}
@@ -648,11 +640,11 @@ export function UserBehaviourTab(){
               </div>
 
               {ov.dau_wau_mau && (
-                <div className="senda-card" style={{padding:'14px 18px',marginBottom:16,display:'flex',gap:28,flexWrap:'wrap'}}>
+                <div className="senda-card" style={{padding:'10px 12px',marginBottom:16,display:'flex',gap:28,flexWrap:'wrap'}}>
                   {[['DAU',ov.dau_wau_mau.dau],['WAU',ov.dau_wau_mau.wau],['MAU',ov.dau_wau_mau.mau]].map(([k,v])=>(
                     <div key={k}>
-                      <div style={{fontSize:22,fontWeight:700,color:'var(--text)'}}>{ubNum(v)}</div>
-                      <div style={{fontSize:12,fontWeight:700,color:'var(--muted)',letterSpacing:'.05em'}}>{k}</div>
+                      <div style={{fontSize:16,fontWeight:600,color:'var(--text)'}}>{ubNum(v)}</div>
+                      <div style={{fontSize:12,fontWeight:600,color:'var(--muted)',letterSpacing:'.05em'}}>{k}</div>
                     </div>
                   ))}
                   <div style={{flex:1,minWidth:120,alignSelf:'center',fontSize:12,color:'#64748b'}}>
@@ -661,8 +653,8 @@ export function UserBehaviourTab(){
                 </div>
               )}
 
-              <div className="senda-card overview-chart-card" style={{padding:20}}>
-                <SectionHeader title="Active users & sessions" subtitle="Daily trend over the selected period"/>
+              <div className="senda-card overview-chart-card" style={{padding:12}}>
+                <SectionHeader title="Active users & sessions"/>
                 <div className="chart-h-responsive" style={{height:chartH}}>
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart data={trend} margin={{top:4,right:8,left:0,bottom:0}}>
@@ -694,8 +686,8 @@ export function UserBehaviourTab(){
           {/* ── FEATURES ── */}
           {view==='features' && (
             <>
-              <div className="senda-card overview-chart-card" style={{padding:20,marginBottom:16}}>
-                <SectionHeader title="Feature usage" subtitle="Tracked actions per feature"/>
+              <div className="senda-card overview-chart-card" style={{padding:12,marginBottom:16}}>
+                <SectionHeader title="Feature usage"/>
                 {feat.length===0 ? <div style={{fontSize:12,color:'var(--muted)',padding:'24px 0',textAlign:'center'}}>No activity in this period.</div> : (
                   <div className="chart-h-responsive" style={{height:chartH}}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -732,8 +724,8 @@ export function UserBehaviourTab(){
               </div>
 
               {!tenantId && (
-                <div className="senda-card overview-chart-card" style={{padding:20}}>
-                  <SectionHeader title="Tenants by active users" subtitle="Top organizations in this period"/>
+                <div className="senda-card overview-chart-card" style={{padding:12}}>
+                  <SectionHeader title="Tenants by active users"/>
                   {tenants.length===0 ? <div style={{fontSize:12,color:'var(--muted)',padding:'24px 0',textAlign:'center'}}>No data</div> : (
                     <div className="chart-h-responsive" style={{height:chartH}}>
                       <ResponsiveContainer width="100%" height="100%">
@@ -755,7 +747,7 @@ export function UserBehaviourTab(){
           {/* ── ALL PAGES & LOCATIONS ── */}
           {view==='pages' && (
             <>
-              <div className="senda-card" style={{padding:'12px 14px',marginBottom:14,display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end'}}>
+              <div className="senda-card" style={{padding:'8px 12px',marginBottom:14,display:'flex',gap:12,flexWrap:'wrap',alignItems:'flex-end'}}>
                 <UbField label="Platform">
                   <select style={UB_SELECT_STYLE} value={pFilters.platform} onChange={e=>{setPPage(1);setPFilters(f=>({...f,platform:e.target.value}));}}>
                     <option value="web">Web</option><option value="android">Android</option><option value="ios">iOS</option><option value="all">All platforms</option>
@@ -812,7 +804,7 @@ export function UserBehaviourTab(){
           {/* ── USER JOURNEYS ── */}
           {view==='journeys' && (
             <>
-              <div className="senda-card" style={{padding:'12px 14px',marginBottom:14,display:'flex',gap:12,alignItems:'flex-end',flexWrap:'wrap'}}>
+              <div className="senda-card" style={{padding:'8px 12px',marginBottom:14,display:'flex',gap:12,alignItems:'flex-end',flexWrap:'wrap'}}>
                 <UbField label="Search (Enter)">
                   <input style={UB_INPUT_STYLE} placeholder="email or session…" defaultValue={uSearch}
                     onKeyDown={e=>{ if(e.key==='Enter'){ setUPage(1); setUSearch(e.target.value.trim()); } }}/>
@@ -855,8 +847,8 @@ export function UserBehaviourTab(){
                 ].map(c => <StatCard key={c.title} {...c}/>)}
               </div>
               <div style={{display:'grid',gap:12,gridTemplateColumns:isMobile?'1fr':'1fr 1fr',marginBottom:16}}>
-                <div className="senda-card overview-chart-card" style={{padding:20}}>
-                  <SectionHeader title="Session engagement" subtitle="Sessions by active-time bucket"/>
+                <div className="senda-card overview-chart-card" style={{padding:12}}>
+                  <SectionHeader title="Session engagement"/>
                   <div className="chart-h-responsive" style={{height:chartH}}>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={eng.distribution||[]} margin={{top:4,right:8,left:0,bottom:0}}>
@@ -901,11 +893,11 @@ export function UserBehaviourTab(){
                 ].map(c => <StatCard key={c.title} {...c}/>)}
               </div>
 
-              <div className="senda-card" style={{padding:'16px 18px',marginBottom:16}}>
+              <div className="senda-card" style={{padding:'12px',marginBottom:16}}>
                 <div style={{display:'flex',justifyContent:'space-between',fontSize:12,fontWeight:600,color:'#64748b',marginBottom:8}}>
                   <span>Tracking coverage of eligible routes</span><span>{cov.tracked}/{cov.eligible}</span>
                 </div>
-                <div style={{height:12,borderRadius:8,background:'#f1f5f9',overflow:'hidden'}}>
+                <div style={{height:12,borderRadius:6,background:'#f1f5f9',overflow:'hidden'}}>
                   <div style={{height:'100%',width:`${cov.coverage_pct}%`,background:cov.coverage_pct>=80?GREEN:cov.coverage_pct>=50?AMBER:RED,transition:'width .4s'}}/>
                 </div>
                 {cov.unclassified>0 && <div style={{fontSize:12,color:ORANGE,marginTop:8,fontWeight:600}}>⚠ {cov.unclassified} route{cov.unclassified>1?'s':''} need classification — coverage is capped until they're reviewed.</div>}
@@ -913,7 +905,7 @@ export function UserBehaviourTab(){
 
               {(cov.unclassified_routes||[]).length>0 && (
                 <div className="senda-card" style={{marginBottom:16,overflow:'hidden'}}>
-                  <div style={{padding:'14px 18px 2px'}}><SectionHeader title="Unclassified — review required" subtitle="Discovered routes with no feature assigned — classify them so nothing is hidden"/></div>
+                  <div style={{padding:'8px 12px 0'}}><SectionHeader title="Pages without a feature"/></div>
                   <div className="senda-table-wrap">
                     <table className="senda-table">
                       <thead><tr><th>Route</th><th>Platform</th><th>Name</th><th>Visits</th><th>First seen</th><th></th></tr></thead>
@@ -936,7 +928,7 @@ export function UserBehaviourTab(){
 
               {(cov.untracked_routes||[]).length>0 && (
                 <div className="senda-card" style={{marginBottom:16,overflow:'hidden'}}>
-                  <div style={{padding:'14px 18px 2px'}}><SectionHeader title="Zero-activity pages" subtitle="Classified routes with no visits yet in the registry — kept visible, never hidden"/></div>
+                  <div style={{padding:'8px 12px 0'}}><SectionHeader title="Pages never visited"/></div>
                   <div className="senda-table-wrap">
                     <table className="senda-table">
                       <thead><tr><th>Route</th><th>Platform</th><th>Feature</th><th>Subfeature</th></tr></thead>
@@ -970,8 +962,8 @@ export function UserBehaviourTab(){
                 <UbBreakdownPie title="Browser" rows={dev.browser}/>
                 <UbBreakdownPie title="Operating system" rows={dev.os}/>
               </div>
-              <div className="senda-card overview-chart-card" style={{padding:20}}>
-                <SectionHeader title="Screen widths" subtitle="Sessions by viewport width (web)"/>
+              <div className="senda-card overview-chart-card" style={{padding:12}}>
+                <SectionHeader title="Screen widths"/>
                 <div className="chart-h-responsive" style={{height:chartH}}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={dev.screen_sizes||[]} margin={{top:4,right:8,left:0,bottom:0}}>

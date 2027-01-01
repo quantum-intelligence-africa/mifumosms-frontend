@@ -200,3 +200,7 @@ button.senda-stat:hover{background:#FAFBFD;}
   .senda-table.cards td:empty{display:none;}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+.senda-btn.is-on{background:var(--accent-soft);color:var(--accent-d);border-color:#C6D9F6;}
+.sa-body .senda-btn:not([class*=" senda-btn-p"]):not([class*=-ghost]):not([class*=-danger]):not([class*=-success]):not([style]){color:var(--muted);}
+/* A select in a row of filters is as wide as its words. */
+.sa-page [style*="flex-wrap"] > select.senda-input:not([style*="width"]){width:auto;}

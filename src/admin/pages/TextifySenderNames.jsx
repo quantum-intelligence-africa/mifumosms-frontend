@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, Edit2, RefreshCw, Search, Send, Trash2, Users, X, XCircle } from 'lucide-react';
-import { AppContext, BRAND, FIELD_LABEL, GREEN, RED, SectionHeader, Spinner, adminFetch, useBreakpoint } from '../core';
+import { fmtDay, adminFetch, AppContext, BRAND, FIELD_LABEL, GREEN, PageHead, RED, Spinner, useBreakpoint } from '../core';
 
 // ─── Textify Sender Names ───────────────────────────────────────────────────
 // Direct CRUD against Textify's own Sender Names API (docs.textify.africa/sender-names)
@@ -9,18 +9,18 @@ import { AppContext, BRAND, FIELD_LABEL, GREEN, RED, SectionHeader, Spinner, adm
 // Useful for names that don't need a local Mifumo request, or for correcting/
 // managing a name straight on Textify's platform (rename, assign users, delete).
 const TEXTIFY_STATUS_STYLE = {
-  requested: { bg:'#fef3c7', color:'#92400e', label:'Requested' },
-  approved:  { bg:'#d1fae5', color:'#065f46', label:'Approved' },
-  declined:  { bg:'#fee2e2', color:'#991b1b', label:'Declined' },
+  requested: { bg:'#FCF3E3', color:'#92400e', label:'Requested' },
+  approved:  { bg:'#E9F5EE', color:'#14743B', label:'Approved' },
+  declined:  { bg:'#FBECEB', color:'#8F1D17', label:'Declined' },
 };
 
 function TextifyStatusPill({ value }) {
   const key = (value || '').toLowerCase();
   const s = TEXTIFY_STATUS_STYLE[key] || { bg:'#f1f5f9', color:'#475569', label:value || '—' };
   return (
-    <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'3px 10px',borderRadius:99,
+    <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'1px 7px',borderRadius:4,
       fontSize:12,fontWeight:600,background:s.bg,color:s.color}}>
-      <span style={{width:5,height:5,borderRadius:'50%',background:'currentColor'}}/>{s.label}
+      {s.label}
     </span>
   );
 }
@@ -70,30 +70,30 @@ function TextifySenderNameModal({ onClose, onSaved, editing }) {
     finally { setSaving(false); }
   };
 
-  const inputSm = { height:42, fontSize:13.5, borderRadius:10 };
+  const inputSm = { height:42, fontSize:13, borderRadius:6 };
 
   return createPortal((
     <div onClick={onClose} style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(15,23,42,0.55)',
       backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',
-      padding:'24px 16px',overflowY:'auto'}}>
-      <div onClick={e=>e.stopPropagation()} className="senda-fade-up"
-        style={{width:'100%',maxWidth:440,margin:'auto',background:'#fff',borderRadius:12,
+      padding:'20px 12px',overflowY:'auto'}}>
+      <div onClick={e=>e.stopPropagation()}
+        style={{width:'100%',maxWidth:440,margin:'auto',background:'#fff',borderRadius:6,
           boxShadow:'0 24px 70px rgba(15,23,42,.28)',display:'flex',flexDirection:'column',
           maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
 
-        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:13,padding:'16px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{flex:1,minWidth:0}}>
-            <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit sender name' : 'Request sender name'}</h3>
+            <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit sender name' : 'Request sender name'}</h3>
             <p style={{fontSize:12,color:'#64748b',marginTop:1}}>{editing ? 'Updates this name directly on Textify' : 'Submits a new name request to Textify'}</p>
           </div>
-          <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:9,
+          <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:6,
             width:32,height:32,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#64748b',flexShrink:0}}>
             <X size={16}/>
           </button>
         </div>
 
-        <div style={{padding:'18px 22px',overflowY:'auto',flex:1}}>
-          <label style={FIELD_LABEL}>Sender name <span style={{color:'#cbd5e1',fontWeight:500}}>· max 11 chars</span></label>
+        <div style={{padding:'12px 16px',overflowY:'auto',flex:1}}>
+          <label style={FIELD_LABEL}>Sender name <span style={{color:'#64748b',fontWeight:500}}>· max 11 chars</span></label>
           <input className="senda-input" value={name} onChange={e=>setName(e.target.value.toUpperCase())} maxLength={11}
             placeholder="e.g. MYBRAND" style={{...inputSm,marginBottom:14}}/>
 
@@ -102,9 +102,9 @@ function TextifySenderNameModal({ onClose, onSaved, editing }) {
               <label style={FIELD_LABEL}>Reason</label>
               <textarea value={reason} onChange={e=>setReason(e.target.value)} rows={3}
                 placeholder="Why you're requesting it — shown to the reviewing admin"
-                className="senda-input" style={{height:'auto',fontSize:13.5,borderRadius:10,padding:'10px 14px',marginBottom:14,resize:'vertical',lineHeight:1.55}}/>
+                className="senda-input" style={{height:'auto',fontSize:13,borderRadius:6,padding:'7px 12px',marginBottom:14,resize:'vertical',lineHeight:1.55}}/>
 
-              <label style={FIELD_LABEL}>Link to a local sender request <span style={{color:'#cbd5e1',fontWeight:500}}>· optional</span></label>
+              <label style={FIELD_LABEL}>Link to a local sender request <span style={{color:'#64748b',fontWeight:500}}>· optional</span></label>
               <input className="senda-input" value={linkRequestId} onChange={e=>setLinkRequestId(e.target.value)}
                 placeholder="SID-xxxxxxxx" style={{...inputSm,marginBottom:14}}/>
             </>
@@ -116,7 +116,7 @@ function TextifySenderNameModal({ onClose, onSaved, editing }) {
           </label>
         </div>
 
-        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #e2e8f0',flexShrink:0,background:'#fff'}}>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'10px 12px',borderTop:'1px solid #e2e8f0',flexShrink:0,background:'#fff'}}>
           <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={onClose} disabled={saving}>Cancel</button>
           <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={submit} disabled={saving}>
             {saving ? <><Spinner size={14} color="#fff"/> Saving…</> : (editing ? 'Save changes' : 'Submit request')}
@@ -153,15 +153,15 @@ function TextifyAssignUsersModal({ onClose, onSaved, row }) {
 
   return createPortal((
     <div onClick={onClose} style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(15,23,42,0.55)',
-      backdropFilter:'blur(3px)',display:'flex',alignItems:'center',justifyContent:'center',padding:'24px 16px'}}>
-      <div onClick={e=>e.stopPropagation()} className="senda-fade-up"
-        style={{width:'100%',maxWidth:420,background:'#fff',borderRadius:12,boxShadow:'0 24px 70px rgba(15,23,42,.28)',padding:22}}>
-        <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',marginBottom:4}}>Assign users — {row.name}</h3>
+      backdropFilter:'blur(3px)',display:'flex',alignItems:'center',justifyContent:'center',padding:'20px 12px'}}>
+      <div onClick={e=>e.stopPropagation()}
+        style={{width:'100%',maxWidth:420,background:'#fff',borderRadius:6,boxShadow:'0 24px 70px rgba(15,23,42,.28)',padding:12}}>
+        <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',marginBottom:4}}>Assign users — {row.name}</h3>
         <p style={{fontSize:12,color:'#64748b',marginBottom:14}}>Textify user ids allowed to send with this name. Replaces the full list each time.</p>
-        <label style={FIELD_LABEL}>User ids <span style={{color:'#cbd5e1',fontWeight:500}}>· comma-separated</span></label>
+        <label style={FIELD_LABEL}>User ids <span style={{color:'#64748b',fontWeight:500}}>· comma-separated</span></label>
         <textarea value={value} onChange={e=>setValue(e.target.value)} rows={3}
           placeholder="c62f7e2a-..., d81a9b3c-..." className="senda-input"
-          style={{height:'auto',fontSize:13,borderRadius:10,padding:'10px 14px',resize:'vertical',lineHeight:1.5,marginBottom:16}}/>
+          style={{height:'auto',fontSize:13,borderRadius:6,padding:'7px 12px',resize:'vertical',lineHeight:1.5,marginBottom:16}}/>
         <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
           <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={onClose} disabled={saving}>Cancel</button>
           <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={submit} disabled={saving}>
@@ -237,29 +237,23 @@ export function TextifySenderNamesTab() {
   };
 
   return (
-    <div className="senda-fade-in">
-      <SectionHeader
-        title="Textify Sender Names"
-        subtitle="Manage sender names on Textify's platform."
-        actions={
-          <>
+    <div>
+      <PageHead>
             <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={fetchRows}>
               <RefreshCw size={14} strokeWidth={2.2}/> Refresh
             </button>
             <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={()=>{ setEditing(null); setShowModal(true); }}>
               <Send size={14} strokeWidth={2.2}/> Request sender name
             </button>
-          </>
-        }
-      />
+          </PageHead>
 
-      <div className="senda-card" style={{padding:14,marginBottom:16,display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
+      <div className="senda-card" style={{padding:12,marginBottom:16,display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
         <div style={{position:'relative',flex:'1 1 220px',minWidth:180}}>
           <Search size={15} strokeWidth={2} color="#94a3b8" style={{position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',pointerEvents:'none'}}/>
           <input className="senda-input" value={search} onChange={e=>setSearch(e.target.value)}
-            placeholder="Search name…" style={{height:38,paddingLeft:36,fontSize:13}}/>
+            placeholder="Search name…" style={{height:32,paddingLeft:36,fontSize:13}}/>
         </div>
-        <select className="senda-input" value={statusF} onChange={e=>setStatusF(e.target.value)} style={{height:38,width:'auto',fontSize:13}}>
+        <select className="senda-input" value={statusF} onChange={e=>setStatusF(e.target.value)} style={{height:32,width:'auto',fontSize:13}}>
           <option value="">All statuses</option>
           <option value="requested">Requested</option>
           <option value="approved">Approved</option>
@@ -276,7 +270,7 @@ export function TextifySenderNamesTab() {
         {loading ? (
           <div style={{padding:'60px 0',display:'flex',justifyContent:'center'}}><Spinner size={26} color={BRAND}/></div>
         ) : error ? (
-          <div style={{padding:'40px 20px',textAlign:'center',color:RED,fontSize:13}}>{error}</div>
+          <div style={{padding:'24px 12px',textAlign:'center',color:RED,fontSize:13}}>{error}</div>
         ) : rows.length === 0 ? (
           <div style={{padding:'48px 20px',textAlign:'center',color:'#64748b'}}>
             <Send size={28} strokeWidth={1.6} style={{opacity:.4,marginBottom:8}}/>
@@ -298,10 +292,10 @@ export function TextifySenderNamesTab() {
                     <td onClick={e=>e.stopPropagation()} style={{width:34}}>
                       <input type="checkbox" checked={selected.has(r.id)} onChange={()=>toggleSelect(r.id)} style={{cursor:'pointer'}}/>
                     </td>
-                    <td style={{fontWeight:700,color:'#0f172a',fontSize:13}}>{r.name}</td>
+                    <td style={{fontWeight:600,color:'#0f172a',fontSize:13}}>{r.name}</td>
                     <td><TextifyStatusPill value={r.status}/></td>
-                    <td>{r.is_default ? <CheckCircle2 size={15} strokeWidth={2.2} color={GREEN}/> : <span style={{color:'#cbd5e1'}}>—</span>}</td>
-                    <td>{r.is_disabled ? <XCircle size={15} strokeWidth={2.2} color={RED}/> : <span style={{color:'#cbd5e1'}}>—</span>}</td>
+                    <td>{r.is_default ? <CheckCircle2 size={15} strokeWidth={2.2} color={GREEN}/> : <span style={{color:'#64748b'}}>—</span>}</td>
+                    <td>{r.is_disabled ? <XCircle size={15} strokeWidth={2.2} color={RED}/> : <span style={{color:'#64748b'}}>—</span>}</td>
                     <td style={{fontSize:12,color:'#64748b',maxWidth:220}}>
                       {(r.local_owners && r.local_owners.length > 0) ? (
                         <div style={{display:'flex',flexDirection:'column',gap:2}}>
@@ -314,11 +308,11 @@ export function TextifySenderNamesTab() {
                           ))}
                         </div>
                       ) : (
-                        <span style={{color:'#cbd5e1'}} title="No matching sender-name request found in our database">No local request</span>
+                        <span style={{color:'#64748b'}} title="No matching sender-name request found in our database">No local request</span>
                       )}
                     </td>
                     <td style={{fontSize:12,color:'#475569'}}>{(r.users || []).length || 0}</td>
-                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{r.created_at ? new Date(r.created_at).toLocaleDateString() : '—'}</td>
+                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDay(r.created_at)}</td>
                     <td style={{whiteSpace:'nowrap'}}>
                       <div style={{display:'flex',gap:6,justifyContent:'flex-end'}}>
                         <button className="senda-btn senda-btn-ghost senda-btn-sm" style={{height:28,fontSize:12}}

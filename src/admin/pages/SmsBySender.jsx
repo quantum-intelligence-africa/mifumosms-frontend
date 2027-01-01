@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Cell } from 'recharts';
 import { AlertTriangle, RefreshCw, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { AppContext, BASE_URL, BRAND, Badge, ErrorState, GREEN, LoadingState, RED, adminFetch, getToken, todayIso } from '../core';
+import { fmtDate, adminFetch, AppContext, Badge, BASE_URL, BRAND, ErrorState, getToken, GREEN, LoadingState, RED, todayIso } from '../core';
 
 // ─── System SMS Log Tab ─────────────────────────────────────────────────────────
 // Browse every logged outbound SMS (SystemOutboundSMSLog) with search + filters.
@@ -20,15 +20,15 @@ export function SmsBySenderPage() {
       onClick={() => setTab(id)}
       className="senda-btn senda-btn-sm"
       style={{
-        height: 34, border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 13,
-        background: tab === id ? BRAND : 'transparent',
-        color: tab === id ? '#fff' : '#475569',
+        height:32, border: 'none', borderRadius:6, fontWeight:600, fontSize: 13,
+        background: tab === id ?'#E3ECFB':'transparent',
+        color: tab === id ?'#084BB3':'#55607A',
       }}
     >{label}</button>
   );
   return (
-    <div className="senda-fade-in">
-      <div style={{display:'flex',gap:4,marginBottom:16,padding:4,background:'#f1f5f9',borderRadius:10,width:'fit-content'}}>
+    <div>
+      <div style={{display:'flex',gap:4,marginBottom:16,padding:4,background:'#f1f5f9',borderRadius:6,width:'fit-content'}}>
         <TabBtn id="summary" label="By sender ID" />
         <TabBtn id="browse"  label="Browse messages" />
         <TabBtn id="balances" label="Customer balance history" />
@@ -91,18 +91,18 @@ function CustomerBalanceHistory() {
       .catch(() => setTlLoading(false));
   };
 
-  const fmtMoment = (iso) => iso ? new Date(iso).toLocaleString() : '—';
-  const label = (txt) => <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>{txt}</label>;
+  const fmtMoment = (iso) => fmtDate(iso);
+  const label = (txt) => <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>{txt}</label>;
 
   return (
     <div>
-      <div className="senda-card" style={{padding:16, marginBottom:16}}>
+      <div className="senda-card" style={{padding:12, marginBottom:16}}>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))',gap:10}}>
-          <div>{label('Day')}<input type="date" className="senda-input" value={date} onChange={e => { setDate(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}/></div>
-          <div>{label('Time (optional)')}<input type="time" className="senda-input" value={time} onChange={e => { setTime(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}/></div>
-          <div>{label('Customer')}<input className="senda-input" placeholder="Name or id…" value={search} onChange={e => setSearch(e.target.value)} style={{height:38,fontSize:13}}/></div>
+          <div>{label('Day')}<input type="date" className="senda-input" value={date} onChange={e => { setDate(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}/></div>
+          <div>{label('Time (optional)')}<input type="time" className="senda-input" value={time} onChange={e => { setTime(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}/></div>
+          <div>{label('Customer')}<input className="senda-input" placeholder="Name or id…" value={search} onChange={e => setSearch(e.target.value)} style={{height:32,fontSize:13}}/></div>
           <div>{label('Sort')}
-            <select className="senda-input" value={sort} onChange={e => { setSort(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}>
+            <select className="senda-input" value={sort} onChange={e => { setSort(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}>
               <option value="balance_desc">Most SMS at that time</option>
               <option value="balance_asc">Fewest SMS at that time</option>
               <option value="used_desc">Most used by then</option>
@@ -111,7 +111,7 @@ function CustomerBalanceHistory() {
             </select>
           </div>
           <div>{label('Show')}
-            <select className="senda-input" value={only} onChange={e => { setOnly(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}>
+            <select className="senda-input" value={only} onChange={e => { setOnly(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}>
               <option value="">All customers</option>
               <option value="known">Only with a record then</option>
               <option value="changed">Only whose balance changed since</option>
@@ -119,7 +119,7 @@ function CustomerBalanceHistory() {
           </div>
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:10}}>
-          <span style={{fontSize:12,color:'#64748b',fontWeight:700}}>Quick:</span>
+          <span style={{fontSize:12,color:'#64748b',fontWeight:600}}>Quick:</span>
           <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:30}} onClick={() => { setDate(todayIso()); setTime(''); setPage(1); }}>Today (now)</button>
           <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:30}} onClick={() => { setDate(dayIso(-1)); setTime(''); setPage(1); }}>End of yesterday</button>
           <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:30}} onClick={() => { setDate(dayIso(-1)); setTime('00:00'); setPage(1); }}>Start of yesterday</button>
@@ -142,11 +142,11 @@ function CustomerBalanceHistory() {
                 <th style={{textAlign:'right'}}>SMS now</th><th style={{textAlign:'right'}}>Change since</th><th style={{textAlign:'right'}}>Used since</th><th></th>
               </tr></thead>
               <tbody>
-                {rows.length === 0 && <tr><td colSpan={7} style={{textAlign:'center',color:'#64748b',padding:24}}>No customers found.</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={7} style={{textAlign:'center',color:'#64748b',padding:12}}>No customers found.</td></tr>}
                 {rows.map(r => (
                   <tr key={r.tenant_id}>
                     <td style={{fontWeight:600}}>{r.tenant_name}</td>
-                    <td style={{textAlign:'right',fontWeight:700,color:r.known ? '#0f172a' : '#94a3b8'}}>{r.known ? num(r.balance_at) : 'not recorded'}</td>
+                    <td style={{textAlign:'right',fontWeight:600,color:r.known ? '#0f172a' : '#64748b'}}>{r.known ? num(r.balance_at) : 'not recorded'}</td>
                     <td style={{textAlign:'right'}}>{num(r.total_used_at)}</td>
                     <td style={{textAlign:'right'}}>{num(r.balance_now)}</td>
                     <td style={{textAlign:'right',color:r.change_since < 0 ? RED : r.change_since > 0 ? GREEN : '#64748b'}}>{r.change_since === null ? '—' : (r.change_since > 0 ? '+' : '') + num(r.change_since)}</td>
@@ -157,7 +157,7 @@ function CustomerBalanceHistory() {
               </tbody>
             </table>
           </div>
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 14px',fontSize:12,color:'#64748b'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'7px 12px',fontSize:12,color:'#64748b'}}>
             <span>{num(meta.total)} customers</span>
             <span style={{display:'flex',gap:8,alignItems:'center'}}>
               <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</button>
@@ -170,19 +170,19 @@ function CustomerBalanceHistory() {
 
       {detail && (
         <div style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:80,display:'flex',justifyContent:'flex-end'}} onClick={() => setDetail(null)}>
-          <div className="senda-card" style={{width:'min(560px,100%)',height:'100%',overflowY:'auto',padding:20,borderRadius:0}} onClick={e => e.stopPropagation()}>
+          <div className="senda-card" style={{width:'min(560px,100%)',height:'100%',overflowY:'auto',padding:12,borderRadius:0}} onClick={e => e.stopPropagation()}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
               <div>
-                <div style={{fontSize:16,fontWeight:700,color:'#0f172a'}}>{detail.tenant_name}</div>
+                <div style={{fontSize:14,fontWeight:600,color:'#0f172a'}}>{detail.tenant_name}</div>
                 <div style={{fontSize:12,color:'#64748b'}}>SMS balance, step by step · now <b>{num(detail.balance_now)}</b></div>
               </div>
               <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" onClick={() => setDetail(null)}>Close</button>
             </div>
             <div style={{display:'flex',gap:8,alignItems:'flex-end',flexWrap:'wrap',marginBottom:12}}>
-              <div>{label('From')}<input type="date" className="senda-input" value={tlFrom} onChange={e => setTlFrom(e.target.value)} style={{height:36,fontSize:13}}/></div>
-              <div>{label('To')}<input type="date" className="senda-input" value={tlTo} onChange={e => setTlTo(e.target.value)} style={{height:36,fontSize:13}}/></div>
-              <button type="button" className="senda-btn senda-btn-sm" style={{height:36,background:BRAND,color:'#fff',border:'none'}} onClick={() => openCustomer(detail, tlFrom, tlTo)}>Show</button>
-              <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:36}} onClick={() => { setTlFrom(todayIso()); setTlTo(todayIso()); openCustomer(detail, todayIso(), todayIso()); }}>Today</button>
+              <div>{label('From')}<input type="date" className="senda-input" value={tlFrom} onChange={e => setTlFrom(e.target.value)} style={{height:32,fontSize:13}}/></div>
+              <div>{label('To')}<input type="date" className="senda-input" value={tlTo} onChange={e => setTlTo(e.target.value)} style={{height:32,fontSize:13}}/></div>
+              <button type="button" className="senda-btn senda-btn-sm" style={{height:32,background:BRAND,color:'#fff',border:'none'}} onClick={() => openCustomer(detail, tlFrom, tlTo)}>Show</button>
+              <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:32}} onClick={() => { setTlFrom(todayIso()); setTlTo(todayIso()); openCustomer(detail, todayIso(), todayIso()); }}>Today</button>
             </div>
             {tlLoading ? <LoadingState/> : !timeline ? null : (
               <>
@@ -192,21 +192,21 @@ function CustomerBalanceHistory() {
                 <table className="senda-table" style={{width:'100%'}}>
                   <thead><tr><th>When</th><th style={{textAlign:'right'}}>Balance</th><th style={{textAlign:'right'}}>Used</th><th style={{textAlign:'right'}}>Added</th><th style={{textAlign:'right'}}>Unpaid</th></tr></thead>
                   <tbody>
-                    {timeline.steps.length === 0 && <tr><td colSpan={5} style={{textAlign:'center',color:'#64748b',padding:18}}>The balance did not change in this period.</td></tr>}
+                    {timeline.steps.length === 0 && <tr><td colSpan={5} style={{textAlign:'center',color:'#64748b',padding:12}}>The balance did not change in this period.</td></tr>}
                     {timeline.steps.map((s, i) => (
                       <tr key={i}>
                         <td style={{fontSize:12}}>{fmtMoment(s.at)}</td>
-                        <td style={{textAlign:'right',fontWeight:700}}>{num(s.balance)}</td>
-                        <td style={{textAlign:'right',color:s.used ? RED : '#94a3b8'}}>{s.used ? '−' + num(s.used) : '—'}</td>
-                        <td style={{textAlign:'right',color:s.added ? GREEN : '#94a3b8'}}>{s.added ? '+' + num(s.added) : '—'}</td>
-                        <td style={{textAlign:'right',color:s.unpaid ? '#b45309' : '#94a3b8',fontWeight:s.unpaid ? 800 : 400}}>{s.unpaid ? num(s.unpaid) : '—'}</td>
+                        <td style={{textAlign:'right',fontWeight:600}}>{num(s.balance)}</td>
+                        <td style={{textAlign:'right',color:s.used ? RED : '#64748b'}}>{s.used ? '−' + num(s.used) : '—'}</td>
+                        <td style={{textAlign:'right',color:s.added ? GREEN : '#64748b'}}>{s.added ? '+' + num(s.added) : '—'}</td>
+                        <td style={{textAlign:'right',color:s.unpaid ? '#92500A' : '#64748b',fontWeight:s.unpaid ? 800 : 400}}>{s.unpaid ? num(s.unpaid) : '—'}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 <div style={{fontSize:12,color:'#64748b',marginTop:8,lineHeight:1.55}}>
                   <b>Unpaid</b> = SMS that were sent although the balance could not cover them (the balance was cut off at 0). Rows are one per minute at most: a big send shows as a few rows, not one per SMS.
-                  {timeline.truncated && <span style={{color:'#b91c1c'}}> Only the first {num(timeline.steps.length)} steps are shown; pick a shorter period.</span>}
+                  {timeline.truncated && <span style={{color:'#B3261E'}}> Only the first {num(timeline.steps.length)} steps are shown; pick a shorter period.</span>}
                 </div>
               </>
             )}
@@ -286,8 +286,7 @@ function SmsBySenderSummary() {
 
   const pages = meta.total_pages || 1;
   const total = meta.total || 0;
-  const groupLabel = {fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'};
-  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(120px,1fr))',gap:12,marginBottom:16};
+  const groupLabel = {fontSize:12,fontWeight:600,color:'#64748b',margin:'14px 0 6px'};
 
   const resetFilters = () => {
     setSearch(''); setDebounced(''); setStatusF('all'); setUserType('all');
@@ -497,19 +496,19 @@ function SmsBySenderSummary() {
   };
 
   const StatChip = ({ label, value, color }) => (
-    <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 120px', minWidth:120}}>
-      <p style={{fontSize:12,color:'#64748b',margin:0,fontWeight:600}}>{label}</p>
-      <p style={{fontSize:20,fontWeight:700,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
+    <div className="senda-stat">
+      <div className="senda-stat-label">{label}</div>
+      <div className="senda-stat-value" style={color ? { color } : undefined}>{(value||0).toLocaleString()}</div>
     </div>
   );
 
-  const lbl = {fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4};
+  const lbl = {fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4};
 
   const num = (n) => (n ?? 0).toLocaleString();
   const Cell = ({ label, value, color, hint }) => (
-    <div style={{flex:'1 1 110px',minWidth:104,padding:'8px 10px',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10}} title={hint}>
-      <div style={{fontSize:12,color:'#64748b',fontWeight:700}}>{label}</div>
-      <div style={{fontSize:19,fontWeight:700,color:color||'#0f172a',marginTop:2}}>{value}</div>
+    <div style={{flex:'1 1 110px',minWidth:104,padding:'8px 10px',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:6}} title={hint}>
+      <div style={{fontSize:12,color:'#64748b',fontWeight:600}}>{label}</div>
+      <div style={{fontSize:16,fontWeight:600,color:color||'#0f172a',marginTop:2}}>{value}</div>
     </div>
   );
   const auditPanel = (
@@ -530,7 +529,7 @@ function SmsBySenderSummary() {
         </label>
       </div>
       {auditLoading ? <div style={{fontSize:12.5,color:'#64748b',padding:'10px 0'}}>Working out the audit…</div>
-        : auditErr ? <div style={{fontSize:12.5,color:'#b91c1c'}}>{auditErr}</div>
+        : auditErr ? <div style={{fontSize:12.5,color:'#B3261E'}}>{auditErr}</div>
         : audit && (() => {
           const t = audit.totals;
           const isTextify = (audit.provider?.names || []).some(n => /textify/i.test(n));
@@ -552,8 +551,8 @@ function SmsBySenderSummary() {
               </div>
 
               {(audit.tenants || []).map(tn => (
-                <div key={tn.tenant_id} style={{border:'1px solid #dbeafe',background:'#f8fbff',borderRadius:10,padding:'10px 12px',marginBottom:12}}>
-                  <div style={{fontSize:12.5,fontWeight:700,color:'#0f172a',marginBottom:6}}>SMS credits of {tn.tenant_name}</div>
+                <div key={tn.tenant_id} style={{border:'1px solid #EEF4FD',background:'#f8fbff',borderRadius:6,padding:'7px 12px',marginBottom:12}}>
+                  <div style={{fontSize:12.5,fontWeight:600,color:'#0f172a',marginBottom:6}}>SMS credits of {tn.tenant_name}</div>
                   {tn.opening_estimate == null ? (
                     <div style={{fontSize:12,color:'#64748b'}}>Balance now: <b>{num(tn.balance_now)}</b> credits. The balance before a period older than 31 days cannot be worked out from here.</div>
                   ) : (
@@ -569,7 +568,7 @@ function SmsBySenderSummary() {
                     {tn.opening_estimate != null && <>Before = balance now + everything charged since then − everything added since then. Used covers all this organization's sender IDs ({num(tn.sender_credits_used)} of it by {detailSender}). The system keeps no balance history, so this is worked out, not read.</>}
                   </div>
                   {!tn.balance_check.consistent && (
-                    <div style={{fontSize:12,color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,padding:'6px 10px',marginTop:6}}>
+                    <div style={{fontSize:12,color:'#92400e',background:'#FDF8EE',border:'1px solid #fde68a',borderRadius:6,padding:'6px 10px',marginTop:6}}>
                       The balance does not add up: purchased − used is {num(tn.balance_check.expected)}, but the balance is {num(tn.balance_check.actual)} (difference {num(tn.balance_check.difference)}). Credits were changed another way (a manual top-up or correction), so the figures above are approximate.
                     </div>
                   )}
@@ -577,13 +576,13 @@ function SmsBySenderSummary() {
               ))}
 
               {audit.provider && (
-                <div style={{border:'1px solid #e2e8f0',borderRadius:10,padding:'10px 12px',marginBottom:12}}>
-                  <div style={{fontSize:12.5,fontWeight:700,color:'#0f172a',marginBottom:6}}>
+                <div style={{border:'1px solid #e2e8f0',borderRadius:6,padding:'7px 12px',marginBottom:12}}>
+                  <div style={{fontSize:12.5,fontWeight:600,color:'#0f172a',marginBottom:6}}>
                     What the provider says{(audit.provider.names || []).length ? ` (${audit.provider.names.join(', ')})` : ''}
                   </div>
                   <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}>
                     <Cell label="Confirmed delivered" value={num(audit.provider.delivered)} color={GREEN} hint="The provider's own delivery report says delivered" />
-                    <Cell label="Accepted, not confirmed" value={num(audit.provider.sent_unconfirmed)} color="#b45309" hint={`${num(audit.provider.unconfirmed_checkable)} of them can be asked about now`} />
+                    <Cell label="Accepted, not confirmed" value={num(audit.provider.sent_unconfirmed)} color="#92500A" hint={`${num(audit.provider.unconfirmed_checkable)} of them can be asked about now`} />
                     <Cell label="Failed after sending" value={num(audit.provider.failed_by_report)} color={RED} hint="Accepted, then the provider reported undelivered or failed. These were still charged." />
                     <Cell label="Failed when sent" value={num(audit.provider.failed_at_send)} color={RED} hint="The provider refused them straight away. Not charged." />
                   </div>
@@ -596,7 +595,7 @@ function SmsBySenderSummary() {
                   {audit.provider.unconfirmed_checkable > 0 && (
                     <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
                       <button type="button" className="senda-btn senda-btn-sm" disabled={checking} onClick={checkProvider}
-                        style={{height:34,background:BRAND,color:'#fff',border:'none',opacity:checking ? .5 : 1}}>
+                        style={{height:32,background:BRAND,color:'#fff',border:'none',opacity:checking ? .5 : 1}}>
                         {checking ? 'Asking…' : `Check ${num(audit.provider.unconfirmed_checkable)} with the provider now`}
                       </button>
                       {checkNote && <span style={{fontSize:12,color:'#334155'}}>{checkNote}</span>}
@@ -611,17 +610,17 @@ function SmsBySenderSummary() {
                     const accepted = t.sent + (audit.provider.failed_by_report || 0);          // what we recorded as accepted by Textify
                     return (
                       <div style={{marginTop:10,borderTop:'1px dashed #e2e8f0',paddingTop:10}}>
-                        <div style={{fontSize:12.5,fontWeight:700,color:'#0f172a',marginBottom:4}}>Textify's own records for this period</div>
+                        <div style={{fontSize:12.5,fontWeight:600,color:'#0f172a',marginBottom:4}}>Textify's own records for this period</div>
                         <div style={{fontSize:12,color:'#64748b',lineHeight:1.55,marginBottom:8}}>
                           Reads Textify's message list for the sender name {detailSender} in this period and shows Textify's own status for each. Nothing is sent or charged.
                         </div>
                         <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginBottom:8}}>
                           <button type="button" className="senda-btn senda-btn-sm" disabled={tx.loading} onClick={() => fetchTextify(false)}
-                            style={{height:34,background:BRAND,color:'#fff',border:'none',opacity:tx.loading ? .5 : 1}}>
+                            style={{height:32,background:BRAND,color:'#fff',border:'none',opacity:tx.loading ? .5 : 1}}>
                             {tx.loading ? 'Reading Textify…' : d ? 'Read Textify again' : "Fetch Textify's own records"}
                           </button>
                           {tx.loading && <span style={{fontSize:12,color:'#64748b'}}>This can take up to a minute for a busy day.</span>}
-                          {tx.error && <span style={{fontSize:12,color:'#b91c1c'}}>{tx.error}</span>}
+                          {tx.error && <span style={{fontSize:12,color:'#B3261E'}}>{tx.error}</span>}
                         </div>
                         {d && (
                           <div>
@@ -634,7 +633,7 @@ function SmsBySenderSummary() {
                             <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:8}}>
                               <Cell label="Textify has" value={num(d.sender_messages)} hint="Messages Textify recorded for this sender name in the period" />
                               <Cell label="Delivered" value={num(by.delivered || 0)} color={GREEN} />
-                              <Cell label="Sent, awaiting report" value={num(by.sent || 0)} color="#b45309" hint="Handed to the carrier; no delivery report yet" />
+                              <Cell label="Sent, awaiting report" value={num(by.sent || 0)} color="#92500A" hint="Handed to the carrier; no delivery report yet" />
                               <Cell label="In progress" value={num(inProgress)} hint="sending, processing or scheduled" />
                               <Cell label="Undelivered" value={num(by.undelivered || 0)} color={RED} />
                               <Cell label="Failed" value={num(by.failed || 0)} color={RED} />
@@ -642,16 +641,16 @@ function SmsBySenderSummary() {
                             </div>
                             <div style={{fontSize:12,color:'#334155',lineHeight:1.6,marginBottom:6}}>
                               Our records: <b>{num(accepted)}</b> accepted by Textify ({num(t.sent)} sent + {num(audit.provider.failed_by_report || 0)} later reported failed) and <b>{num(audit.provider.failed_at_send || 0)}</b> refused when sent.
-                              {accepted !== d.sender_messages && <> Textify has <b style={{color:'#b45309'}}>{num(Math.abs(d.sender_messages - accepted))} {d.sender_messages > accepted ? 'more' : 'fewer'}</b> than we recorded as accepted.</>}
+                              {accepted !== d.sender_messages && <> Textify has <b style={{color:'#92500A'}}>{num(Math.abs(d.sender_messages - accepted))} {d.sender_messages > accepted ? 'more' : 'fewer'}</b> than we recorded as accepted.</>}
                               {d.other_senders_in_window > 0 && <> The same Textify account also sent {num(d.other_senders_in_window)} message(s) under other sender names in this period.</>}
                             </div>
                             {(d.failure_reasons || []).length > 0 && (
                               <div style={{fontSize:12,color:'#334155',lineHeight:1.6,marginBottom:6}}>Why Textify says they failed: {d.failure_reasons.slice(0, 5).map(r => `${r.reason} (${num(r.count)})`).join(' · ')}</div>
                             )}
                             {!d.complete && (
-                              <div style={{fontSize:12,color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,padding:'6px 10px',marginBottom:6}}>
-                                Textify's list was read back to {d.searched_back_to ? new Date(d.searched_back_to).toLocaleString() : 'the newest pages'} and this period starts earlier, so these figures are partial.
-                                <button type="button" onClick={() => fetchTextify(true)} disabled={tx.loading} style={{marginLeft:8,border:'none',background:'none',color:BRAND,fontWeight:700,cursor:'pointer'}}>Keep searching</button>
+                              <div style={{fontSize:12,color:'#92400e',background:'#FDF8EE',border:'1px solid #fde68a',borderRadius:6,padding:'6px 10px',marginBottom:6}}>
+                                Textify's list was read back to {d.searched_back_to ? fmtDate(d.searched_back_to) : 'the newest pages'} and this period starts earlier, so these figures are partial.
+                                <button type="button" onClick={() => fetchTextify(true)} disabled={tx.loading} style={{marginLeft:8,border:'none',background:'none',color:BRAND,fontWeight:600,cursor:'pointer'}}>Keep searching</button>
                               </div>
                             )}
                             <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
@@ -668,21 +667,21 @@ function SmsBySenderSummary() {
               )}
 
               {t.failed > 0 && (
-                <div style={{border:'1px solid #fecaca',background:'#fef2f2',borderRadius:10,padding:'10px 12px',marginBottom:12,fontSize:12.5,color:'#334155',lineHeight:1.65}}>
-                  <div style={{fontWeight:700,color:'#0f172a',marginBottom:4}}>The {num(t.failed)} failed — are those numbers also in the sent list?</div>
+                <div style={{border:'1px solid #fecaca',background:'#FDF5F4',borderRadius:6,padding:'7px 12px',marginBottom:12,fontSize:12.5,color:'#334155',lineHeight:1.65}}>
+                  <div style={{fontWeight:600,color:'#0f172a',marginBottom:4}}>The {num(t.failed)} failed — are those numbers also in the sent list?</div>
                   {(audit.failure_reasons || []).slice(0, 3).map(r => <div key={r.reason}>{num(r.count)} failed: <b>{r.reason}</b></div>)}
                   <div style={{marginTop:4}}>
                     They are <b>{num(t.failed_numbers)}</b> different numbers.{' '}
-                    <b style={{color:'#b45309'}}>{num(t.failed_numbers_also_sent)}</b> of them also have a sent SMS in this period (already got it, do not resend).{' '}
+                    <b style={{color:'#92500A'}}>{num(t.failed_numbers_also_sent)}</b> of them also have a sent SMS in this period (already got it, do not resend).{' '}
                     <b style={{color:RED}}>{num(t.failed_numbers_never_sent)}</b> never got it (safe to resend).
                   </div>
                 </div>
               )}
 
-              <div style={{fontSize:12.5,fontWeight:700,color:'#0f172a',marginBottom:6}}>Why so many?</div>
+              <div style={{fontSize:12.5,fontWeight:600,color:'#0f172a',marginBottom:6}}>Why so many?</div>
               <ul style={{margin:'0 0 12px',paddingLeft:18,fontSize:12.5,color:'#334155',lineHeight:1.65}}>
                 <li><b>{num(t.messages)}</b> sends (batches) produced <b>{num(t.attempts)}</b> attempts to <b>{num(t.distinct_numbers)}</b> different numbers.
-                  {t.extra_attempts > 0 ? <> <b style={{color:'#b45309'}}>{num(t.extra_attempts)} attempts were repeats</b>: {num(t.repeated_numbers)} number(s) were tried more than once.</> : ' No number was tried twice.'}</li>
+                  {t.extra_attempts > 0 ? <> <b style={{color:'#92500A'}}>{num(t.extra_attempts)} attempts were repeats</b>: {num(t.repeated_numbers)} number(s) were tried more than once.</> : ' No number was tried twice.'}</li>
                 {(audit.top_repeated || []).length > 0 && (
                   <li>Tried most often: {audit.top_repeated.slice(0, 5).map(r => `${r.phone} ×${r.attempts} (${r.sent} sent, ${r.failed} failed)`).join(' · ')}</li>
                 )}
@@ -715,10 +714,10 @@ function SmsBySenderSummary() {
 
               <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:6}}>
                 <button type="button" className="senda-btn senda-btn-sm" disabled={!t.failed || resendingSelected} onClick={resendAllFailed}
-                  style={{height:34,background:BRAND,color:'#fff',border:'none',opacity:(!t.failed || resendingSelected) ? .5 : 1}}>
+                  style={{height:32,background:BRAND,color:'#fff',border:'none',opacity:(!t.failed || resendingSelected) ? .5 : 1}}>
                   {progress ? `Resending ${progress.done} / ${progress.total}…` : resendingSelected ? 'Working…' : `Resend all ${num(t.failed)} failed of this day`}
                 </button>
-                <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!(audit.failed_recipients || []).length} onClick={downloadFailedCsv} style={{height:34}}>
+                <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!(audit.failed_recipients || []).length} onClick={downloadFailedCsv} style={{height:32}}>
                   Download the failed numbers (CSV)
                 </button>
               </div>
@@ -735,7 +734,7 @@ function SmsBySenderSummary() {
     <div>
       {/* Summary chips */}
       <div style={groupLabel}>SMS Activity Overview</div>
-      <div style={statGrid}>
+      <div className="senda-stat-grid">
         <StatChip label="Sender IDs" value={summary.senders} />
         <StatChip label="Total SMS" value={summary.total} />
         <StatChip label="Sent" value={summary.sent} color={GREEN} />
@@ -744,19 +743,19 @@ function SmsBySenderSummary() {
       </div>
 
       {summary.truncated && (
-        <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:16,padding:'10px 14px',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,fontSize:12.5,color:'#92400e'}}>
+        <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:16,padding:'7px 12px',background:'#FDF8EE',border:'1px solid #fde68a',borderRadius:6,fontSize:12.5,color:'#92400e'}}>
           <AlertTriangle size={15}/>
           Showing partial data — the newest sends only (older history exceeds the scan limit). Totals here may under-count very high-volume senders.
         </div>
       )}
 
       {/* Filters */}
-      <div className="senda-card" style={{padding:16, marginBottom:16}}>
+      <div className="senda-card" style={{padding:12, marginBottom:16}}>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10}}>
           <div>
             <label style={lbl}>User type</label>
             <select className="senda-input" value={userType}
-              onChange={e=>{ setUserType(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}>
+              onChange={e=>{ setUserType(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}>
               <option value="all">All users</option>
               <option value="direct">Direct users</option>
               <option value="partner">Partner users</option>
@@ -765,12 +764,12 @@ function SmsBySenderSummary() {
           <div>
             <label style={lbl}>Sender ID</label>
             <input className="senda-input" placeholder="e.g. Alemmachine"
-              value={search} onChange={e=>setSearch(e.target.value)} style={{height:38,fontSize:13}}/>
+              value={search} onChange={e=>setSearch(e.target.value)} style={{height:32,fontSize:13}}/>
           </div>
           <div>
             <label style={lbl}>Status counted</label>
             <select className="senda-input" value={statusF}
-              onChange={e=>{ setStatusF(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}>
+              onChange={e=>{ setStatusF(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}>
               <option value="all">All</option>
               <option value="sent">Sent only</option>
               <option value="failed">Failed only</option>
@@ -779,22 +778,22 @@ function SmsBySenderSummary() {
           <div>
             <label style={lbl}>Tenant</label>
             <input className="senda-input" placeholder="Business name or ID…"
-              value={tenantF} onChange={e=>setTenantF(e.target.value)} style={{height:38,fontSize:13}}/>
+              value={tenantF} onChange={e=>setTenantF(e.target.value)} style={{height:32,fontSize:13}}/>
           </div>
           <div>
             <label style={lbl}>From</label>
             <input type="date" className="senda-input" value={dateFrom}
-              onChange={e=>{ setDateFrom(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}/>
+              onChange={e=>{ setDateFrom(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}/>
           </div>
           <div>
             <label style={lbl}>To</label>
             <input type="date" className="senda-input" value={dateTo}
-              onChange={e=>{ setDateTo(e.target.value); setPage(1); }} style={{height:38,fontSize:13}}/>
+              onChange={e=>{ setDateTo(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}/>
           </div>
           <div style={{display:'flex',alignItems:'flex-end',gap:8}}>
-            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={resetFilters} style={{height:38}}>Reset</button>
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={resetFilters} style={{height:32}}>Reset</button>
             <button className="senda-btn senda-btn-sm" onClick={fetchData}
-              style={{height:38,background:BRAND,color:'#fff',border:'none',display:'inline-flex',alignItems:'center',gap:6}}>
+              style={{height:32,background:BRAND,color:'#fff',border:'none',display:'inline-flex',alignItems:'center',gap:6}}>
               <RefreshCw size={14} strokeWidth={2.2}/> Refresh
             </button>
           </div>
@@ -817,10 +816,10 @@ function SmsBySenderSummary() {
                       onClick={()=>openSender(r.sender_id || '(no sender ID)')}
                       title="Click for the audit of today and to resend failed messages"
                       style={{cursor:'pointer'}}>
-                    <td style={{fontWeight:700,color:'#0f172a'}}>{r.sender_id || '(no sender ID)'}</td>
+                    <td style={{fontWeight:600,color:'#0f172a'}}>{r.sender_id || '(no sender ID)'}</td>
                     <td>
                       <span style={{
-                        fontSize:12,fontWeight:700,padding:'2px 8px',borderRadius:999,
+                        fontSize:12,fontWeight:600,padding:'1px 7px',borderRadius:4,
                         color: r.user_type==='partner' ? '#7c3aed' : r.user_type==='direct' ? '#0369a1' : '#64748b',
                         background: r.user_type==='partner' ? '#f3e8ff' : r.user_type==='direct' ? '#e0f2fe' : '#f1f5f9',
                       }}>
@@ -831,28 +830,28 @@ function SmsBySenderSummary() {
                       {r.provider || '—'}
                     </td>
                     <td style={{fontWeight:600}}>{(r.total||0).toLocaleString()}</td>
-                    <td style={{color:GREEN,fontWeight:700}}>{(r.sent||0).toLocaleString()}</td>
-                    <td style={{color:(r.failed>0?RED:'#94a3b8'),fontWeight:700}}>{(r.failed||0).toLocaleString()}</td>
-                    <td style={{fontWeight:700,color:'#0a5cdb'}} title="Credits charged (successful recipients × message segments) — reconciles with billing">{(r.credits_used||0).toLocaleString()}</td>
-                    <td style={{fontSize:12,color:(r.success_rate>=90?GREEN:r.success_rate>=50?'#d97706':RED),fontWeight:700}}>
+                    <td style={{color:GREEN,fontWeight:600}}>{(r.sent||0).toLocaleString()}</td>
+                    <td style={{color:(r.failed>0?RED:'#64748b'),fontWeight:600}}>{(r.failed||0).toLocaleString()}</td>
+                    <td style={{fontWeight:600,color:'#0a5cdb'}} title="Credits charged (successful recipients × message segments) — reconciles with billing">{(r.credits_used||0).toLocaleString()}</td>
+                    <td style={{fontSize:12,color:(r.success_rate>=90?GREEN:r.success_rate>=50?'#92500A':RED),fontWeight:600}}>
                       {(r.success_rate ?? 0)}%
                     </td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.tenant_count ?? 0}</td>
                     <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>
-                      {r.last_created_at ? new Date(r.last_created_at).toLocaleString() : '—'}
+                      {fmtDate(r.last_created_at)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {items.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No sender activity found for these filters.</div>}
+          {items.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No sender activity found for these filters.</div>}
 
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
             <span style={{fontSize:12,color:'#64748b'}}>Page {meta.page || page} of {pages} · {total} sender IDs</span>
             <div style={{display:'flex',gap:4}}>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)<=1} onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:(meta.page||page)<=1?.4:1}}>← Prev</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:(meta.page||page)>=pages?.4:1}}>Next →</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)<=1} onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:(meta.page||page)<=1?.4:1}}>Previous</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:(meta.page||page)>=pages?.4:1}}>Next</button>
             </div>
           </div>
         </div>
@@ -862,9 +861,9 @@ function SmsBySenderSummary() {
       {detailSender && createPortal(
         <div onClick={()=>setDetailSender(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
           <div onClick={e=>e.stopPropagation()} style={{width:'min(680px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px',borderBottom:'1px solid #e2e8f0'}}>
               <div style={{minWidth:0}}>
-                <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>SMS audit — {detailSender}</h3>
+                <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>SMS audit — {detailSender}</h3>
                 <p style={{fontSize:12,color:'#64748b',margin:'2px 0 0'}}>How many were sent and failed, the credits, and why. Then resend just the failed numbers or ask the user to.</p>
               </div>
               <button className="senda-btn senda-btn-sm" onClick={()=>setDetailSender(null)} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
@@ -882,31 +881,31 @@ function SmsBySenderSummary() {
                 </button>
               </div>
             )}
-            <div style={{flex:1,overflowY:'auto',padding:'16px 20px'}}>
+            <div style={{flex:1,overflowY:'auto',padding:'12px'}}>
               {auditPanel}
               {bLoading ? <LoadingState/> : bError ? <ErrorState message={bError} onRetry={refreshBatches}/> :
                batches.length === 0 ? (
-                 <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No failed batches for this sender.</div>
+                 <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No failed batches for this sender.</div>
                ) : batches.map(b => (
-                <div key={b.message_id} className="senda-card" style={{padding:14,marginBottom:12,...(selected.has(b.message_id) ? {outline:`2px solid ${BRAND}`} : {})}}>
+                <div key={b.message_id} className="senda-card" style={{padding:12,marginBottom:12,...(selected.has(b.message_id) ? {outline:`2px solid ${BRAND}`} : {})}}>
                   <div style={{display:'flex',justifyContent:'space-between',gap:10,marginBottom:8,flexWrap:'wrap'}}>
                     <div style={{fontSize:12,color:'#64748b',display:'flex',alignItems:'center',gap:8}}>
                       <input type="checkbox" checked={selected.has(b.message_id)} onChange={()=>toggleSelect(b.message_id)} style={{width:15,height:15,flexShrink:0}}/>
                       <b style={{color:'#0f172a'}}>{b.tenant_name || '—'}</b>
-                      {b.is_partner ? <span style={{marginLeft:6,fontSize:12,fontWeight:700,color:'#7c3aed',background:'#f3e8ff',padding:'1px 6px',borderRadius:999}}>Partner</span> : null}
-                      <span style={{marginLeft:8}}>{b.created_at ? new Date(b.created_at).toLocaleString() : ''}</span>
+                      {b.is_partner ? <span style={{marginLeft:6,fontSize:12,fontWeight:600,color:'#7c3aed',background:'#f3e8ff',padding:'1px 6px',borderRadius:4}}>Partner</span> : null}
+                      <span style={{marginLeft:8}}>{b.created_at ? fmtDate(b.created_at) : ''}</span>
                       <span style={{marginLeft:8,fontFamily:'monospace',color:'#0f172a',background:'#f1f5f9',padding:'1px 6px',borderRadius:6}} title="Sender ID this batch was sent with — resend uses the same one">
                         Sender: {b.sender || '—'}
                       </span>
                     </div>
-                    <div style={{fontSize:12,fontWeight:700,whiteSpace:'nowrap'}}>
+                    <div style={{fontSize:12,fontWeight:600,whiteSpace:'nowrap'}}>
                       <span style={{color:GREEN}}>{b.sent_count} sent</span>
-                      <span style={{color:'#cbd5e1',margin:'0 6px'}}>·</span>
+                      <span style={{color:'#64748b',margin:'0 6px'}}>·</span>
                       <span style={{color:RED}}>{b.failed_count} failed</span>
                       <span style={{color:'#64748b',fontWeight:500}}> / {b.total_recipients}</span>
                     </div>
                   </div>
-                  <div style={{fontSize:12.5,color:'#334155',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:8,padding:'8px 10px',marginBottom:8,whiteSpace:'pre-wrap',maxHeight:90,overflow:'auto'}}>
+                  <div style={{fontSize:12.5,color:'#334155',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:6,padding:'8px 10px',marginBottom:8,whiteSpace:'pre-wrap',maxHeight:90,overflow:'auto'}}>
                     {b.message || '—'}
                   </div>
                   {b.failed_recipients && b.failed_recipients.length > 0 && (
@@ -914,11 +913,11 @@ function SmsBySenderSummary() {
                       <summary style={{fontSize:12,color:'#475569',cursor:'pointer',fontWeight:600}}>
                         Failed recipients ({b.failed_count}{b.failed_truncated ? '+' : ''})
                       </summary>
-                      <div style={{marginTop:6,maxHeight:160,overflow:'auto',border:'1px solid #f1f5f9',borderRadius:8}}>
+                      <div style={{marginTop:6,maxHeight:160,overflow:'auto',border:'1px solid #f1f5f9',borderRadius:6}}>
                         {b.failed_recipients.map((f, idx) => (
                           <div key={idx} style={{display:'flex',justifyContent:'space-between',gap:8,padding:'5px 10px',borderBottom:'1px solid #f8fafc',fontSize:12}}>
                             <span style={{fontFamily:'monospace',color:'#0f172a'}}>{f.phone || '—'}</span>
-                            <span style={{color:'#b91c1c',textAlign:'right',maxWidth:'60%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={f.error}>{f.error || 'failed'}</span>
+                            <span style={{color:'#B3261E',textAlign:'right',maxWidth:'60%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={f.error}>{f.error || 'failed'}</span>
                           </div>
                         ))}
                       </div>
@@ -927,11 +926,11 @@ function SmsBySenderSummary() {
                   <div style={{display:'flex',gap:8}}>
                     <button className="senda-btn senda-btn-sm" disabled={busy===b.message_id}
                       onClick={()=>doResend(b.message_id)}
-                      style={{height:34,background:BRAND,color:'#fff',border:'none',opacity:busy===b.message_id?.6:1}}>
+                      style={{height:32,background:BRAND,color:'#fff',border:'none',opacity:busy===b.message_id?.6:1}}>
                       {busy===b.message_id ? 'Working…' : `Resend ${b.failed_count} failed`}
                     </button>
                     <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={busy===b.message_id}
-                      onClick={()=>doNotify(b.message_id)} style={{height:34}}>
+                      onClick={()=>doNotify(b.message_id)} style={{height:32}}>
                       Notify user
                     </button>
                   </div>
@@ -1064,9 +1063,9 @@ function SmsBySenderTab() {
   };
 
   const StatChip = ({ label, value, color }) => (
-    <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 120px', minWidth:120}}>
-      <p style={{fontSize:12,color:'#64748b',margin:0,fontWeight:600}}>{label}</p>
-      <p style={{fontSize:20,fontWeight:700,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
+    <div className="senda-stat">
+      <div className="senda-stat-label">{label}</div>
+      <div className="senda-stat-value" style={color ? { color } : undefined}>{(value||0).toLocaleString()}</div>
     </div>
   );
 
@@ -1074,17 +1073,17 @@ function SmsBySenderTab() {
   const filteredSenders = senders;
 
   return (
-    <div className="senda-fade-in">
+    <div>
       {/* Sender picker */}
-      <div className="senda-card" style={{padding:16, marginBottom:16}}>
-        <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Sender name</label>
+      <div className="senda-card" style={{padding:12, marginBottom:16}}>
+        <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Sender name</label>
         <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
           <input className="senda-input" placeholder="Search sender name or owner…"
             value={senderSearch} onChange={e=>setSenderSearch(e.target.value)}
-            style={{height:40,fontSize:14,maxWidth:300}}/>
+            style={{height:32,fontSize:14,maxWidth:300}}/>
           <select className="senda-input" value={selected}
             onChange={e=>{ setSelected(e.target.value); setPage(1); }}
-            style={{height:40,fontSize:14,maxWidth:420}}>
+            style={{height:32,fontSize:14,maxWidth:420}}>
             <option value="">
               {loadingSenders
                 ? '— Searching… —'
@@ -1117,7 +1116,7 @@ function SmsBySenderTab() {
           </div>
 
           {/* Summary chips — counted per recipient (bulk sends are expanded). */}
-          <div style={{display:'flex',gap:12,marginBottom:8,flexWrap:'wrap'}}>
+          <div className="senda-stat-grid">
             <StatChip label="Recipients (filtered)" value={summary.total} />
             <StatChip label="Sent" value={summary.sent} color={BRAND} />
             <StatChip label="Delivered" value={summary.delivered} color={GREEN} />
@@ -1136,14 +1135,14 @@ function SmsBySenderTab() {
           </div>
 
           {summary.truncated && (
-            <div style={{background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px',marginBottom:16,fontSize:12.5,color:'#991b1b'}}>
+            <div style={{background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px',marginBottom:16,fontSize:12.5,color:'#8F1D17'}}>
               This sender has a very large history — showing the most recent {(summary.total||0).toLocaleString()} recipients only. Narrow with the date range or export CSV for the full set.
             </div>
           )}
 
           {/* Honest note when results are tenant-scoped (no per-message sender attribution). */}
           {summary.scope === 'tenant' && (
-            <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'10px 14px',marginBottom:16,fontSize:12.5,color:'#92400e'}}>
+            <div style={{background:'#FDF8EE',border:'1px solid #fde68a',borderRadius:6,padding:'7px 12px',marginBottom:16,fontSize:12.5,color:'#92400e'}}>
               These sends aren’t individually tagged with a sender name, so we’re showing
               <b> all outbound SMS for the account “{summary.tenant_name || '—'}”</b>
               {summary.tenant_sender_count > 1
@@ -1153,19 +1152,19 @@ function SmsBySenderTab() {
           )}
 
           {/* Filters */}
-          <div className="senda-card" style={{padding:16, marginBottom:16}}>
+          <div className="senda-card" style={{padding:12, marginBottom:16}}>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10}}>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>Search recipient / message</label>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>Search recipient / message</label>
                 <input className="senda-input" placeholder="e.g. 2557… or text…"
                   value={search} onChange={e=>setSearch(e.target.value)}
-                  style={{height:38,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>Status</label>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>Status</label>
                 <select className="senda-input" value={statusF}
                   onChange={e=>{ setStatusF(e.target.value); setPage(1); }}
-                  style={{height:38,fontSize:13}}>
+                  style={{height:32,fontSize:13}}>
                   <option value="all">All</option>
                   <option value="sent">Sent</option>
                   <option value="delivered">Delivered</option>
@@ -1175,39 +1174,39 @@ function SmsBySenderTab() {
                 </select>
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>From</label>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>From</label>
                 <input type="date" className="senda-input" value={dateFrom}
                   onChange={e=>{ setDateFrom(e.target.value); setPage(1); }}
-                  style={{height:38,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>To</label>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>To</label>
                 <input type="date" className="senda-input" value={dateTo}
                   onChange={e=>{ setDateTo(e.target.value); setPage(1); }}
-                  style={{height:38,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>From time</label>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>From time</label>
                 <input type="time" className="senda-input" value={timeFrom}
                   onChange={e=>{ setTimeFrom(e.target.value); setPage(1); }}
-                  style={{height:38,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>To time</label>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>To time</label>
                 <input type="time" className="senda-input" value={timeTo}
                   onChange={e=>{ setTimeTo(e.target.value); setPage(1); }}
-                  style={{height:38,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
               </div>
               <div style={{display:'flex',alignItems:'flex-end',gap:8}}>
-                <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{height:38,display:'inline-flex',alignItems:'center',gap:6}}>
+                <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{height:32,display:'inline-flex',alignItems:'center',gap:6}}>
                   <RefreshCw size={14} strokeWidth={2.2}/> Refresh
                 </button>
                 <button className="senda-btn senda-btn-sm" onClick={exportCsv}
-                  style={{height:38,background:BRAND,color:'#fff',border:'none'}}>Export CSV</button>
+                  style={{height:32,background:BRAND,color:'#fff',border:'none'}}>Export CSV</button>
               </div>
             </div>
             <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:10}}>
-              <span style={{fontSize:12,color:'#64748b',fontWeight:700}}>Quick:</span>
+              <span style={{fontSize:12,color:'#64748b',fontWeight:600}}>Quick:</span>
               <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:30}} onClick={() => setRange(isoDay(0), isoDay(0))}>Today</button>
               <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:30}} onClick={() => setRange(isoDay(-1), isoDay(-1))}>Yesterday</button>
               <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:30}} onClick={() => setRange(isoDay(-6), isoDay(0))}>Last 7 days</button>
@@ -1234,21 +1233,21 @@ function SmsBySenderTab() {
                         <td style={{fontSize:12,color:'#475569'}}>{m.sender || '—'}</td>
                         <td style={{fontSize:12,color:'#475569'}}>{m.provider || '—'}</td>
                         <td><Badge status={m.status}/></td>
-                        <td style={{fontSize:12,color:'#b91c1c',maxWidth:220,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{m.error || '—'}</td>
-                        <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{m.sent_at ? new Date(m.sent_at).toLocaleString() : '—'}</td>
+                        <td style={{fontSize:12,color:'#B3261E',maxWidth:220,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{m.error || '—'}</td>
+                        <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDate(m.sent_at)}</td>
                         <td><button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={(e)=>{e.stopPropagation(); setDetail(m);}} style={{height:30}}>View</button></td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              {items.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No messages found for this sender.</div>}
+              {items.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No messages found for this sender.</div>}
 
-              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
                 <span style={{fontSize:12,color:'#64748b'}}>Page {meta.page || page} of {pages} · {total} total</span>
                 <div style={{display:'flex',gap:4}}>
-                  <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)<=1} onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:(meta.page||page)<=1?.4:1}}>← Prev</button>
-                  <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:(meta.page||page)>=pages?.4:1}}>Next →</button>
+                  <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)<=1} onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:(meta.page||page)<=1?.4:1}}>Previous</button>
+                  <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:(meta.page||page)>=pages?.4:1}}>Next</button>
                 </div>
               </div>
             </div>
@@ -1260,41 +1259,41 @@ function SmsBySenderTab() {
       {detail && createPortal(
         <div onClick={()=>setDetail(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
           <div onClick={e=>e.stopPropagation()} style={{width:'min(560px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
-              <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>Message detail</h3>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px',borderBottom:'1px solid #e2e8f0'}}>
+              <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>Message detail</h3>
               <button className="senda-btn senda-btn-sm" onClick={()=>setDetail(null)} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
             </div>
-            <div style={{flex:1,overflowY:'auto',padding:'18px 20px'}}>
+            <div style={{flex:1,overflowY:'auto',padding:'12px'}}>
               <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:'8px 16px',fontSize:13,marginBottom:16}}>
                 <span style={{color:'#64748b'}}>Recipient</span><span style={{fontFamily:'monospace',fontWeight:600}}>{detail.recipient || '—'}</span>
                 <span style={{color:'#64748b'}}>Name</span><span>{detail.name || '—'}</span>
                 <span style={{color:'#64748b'}}>Sender</span><span>{detail.sender || '—'}</span>
                 <span style={{color:'#64748b'}}>Provider</span><span>{detail.provider || '—'}</span>
                 <span style={{color:'#64748b'}}>Status</span><span><Badge status={detail.status}/></span>
-                <span style={{color:'#64748b'}}>Sent at</span><span>{detail.sent_at ? new Date(detail.sent_at).toLocaleString() : '—'}</span>
-                <span style={{color:'#64748b'}}>Delivered at</span><span>{detail.delivered_at ? new Date(detail.delivered_at).toLocaleString() : '—'}</span>
+                <span style={{color:'#64748b'}}>Sent at</span><span>{fmtDate(detail.sent_at)}</span>
+                <span style={{color:'#64748b'}}>Delivered at</span><span>{fmtDate(detail.delivered_at)}</span>
               </div>
 
-              <div style={{fontSize:12,fontWeight:700,color:'#475569',marginBottom:6}}>Message</div>
-              <div style={{background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',fontSize:13,color:'#0f172a',whiteSpace:'pre-wrap',wordBreak:'break-word',marginBottom:16}}>
+              <div style={{fontSize:12,fontWeight:600,color:'#475569',marginBottom:6}}>Message</div>
+              <div style={{background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:6,padding:'8px 12px',fontSize:13,color:'#0f172a',whiteSpace:'pre-wrap',wordBreak:'break-word',marginBottom:16}}>
                 {detail.message || '—'}
               </div>
 
-              <div style={{fontSize:12,fontWeight:700,color:'#475569',marginBottom:6}}>
+              <div style={{fontSize:12,fontWeight:600,color:'#475569',marginBottom:6}}>
                 Failure reason {detail.provider ? `(${detail.provider} response)` : ''}
               </div>
               {detail.error ? (
-                <div style={{background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'12px 14px'}}>
-                  <div style={{fontSize:13,color:'#991b1b',whiteSpace:'pre-wrap',wordBreak:'break-word'}}>{detail.error}</div>
+                <div style={{background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'8px 12px'}}>
+                  <div style={{fontSize:13,color:'#8F1D17',whiteSpace:'pre-wrap',wordBreak:'break-word'}}>{detail.error}</div>
                   {detail.error_code ? (
-                    <div style={{marginTop:8,fontSize:12,color:'#b91c1c'}}>Provider code: <b style={{fontFamily:'monospace'}}>{detail.error_code}</b></div>
+                    <div style={{marginTop:8,fontSize:12,color:'#B3261E'}}>Provider code: <b style={{fontFamily:'monospace'}}>{detail.error_code}</b></div>
                   ) : null}
                   {detail.hint ? (
                     <div style={{marginTop:8,paddingTop:8,borderTop:'1px dashed #fecaca',fontSize:12.5,color:'#92400e'}}>{detail.hint}</div>
                   ) : null}
                 </div>
               ) : detail.status === 'failed' ? (
-                <div style={{background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'12px 14px',fontSize:12.5,color:'#92400e'}}>
+                <div style={{background:'#FDF8EE',border:'1px solid #fde68a',borderRadius:6,padding:'8px 12px',fontSize:12.5,color:'#92400e'}}>
                   No provider response was recorded for this message — it was sent before failure reasons were captured, so the exact reason isn’t available. Any message sent from now on will show the provider’s own response here.
                 </div>
               ) : (

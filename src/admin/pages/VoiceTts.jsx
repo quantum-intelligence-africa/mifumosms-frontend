@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { AppContext, VOICE_BASE_URL, getToken, makeSendaSpeech } from '../core';
+import { AppContext, getToken, makeSendaSpeech, PageHead, VOICE_BASE_URL } from '../core';
 
 export function VoiceTtsTab() {
   const { showToast } = React.useContext(AppContext);
@@ -113,16 +113,11 @@ export function VoiceTtsTab() {
   const changed = url.trim().replace(/\/+$/, '') !== (conn.url || '') || !!key.trim();
   return (
     <div style={{ maxWidth: 820 }}>
-      <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 4px', color: 'var(--text)' }}>SENDA voices — connect, listen and choose</h2>
-      <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 16px' }}>
-        Connect SENDA's own voice server once, then pick a voice, listen to any sentence in it, and save the one you want.
-        Each sentence takes about a minute to generate on the current server, so this voice is for audio prepared ahead of a call, not for live speech.
-      </p>
-
-      <div className="senda-card" style={{ padding: 18, display: 'grid', gap: 14, marginBottom: 16 }}>
+      <PageHead note="A sentence takes about a minute to make, so these voices are for audio prepared ahead of a call, not for live speech."/>
+      <div className="senda-card" style={{ padding:12, display: 'grid', gap:12, marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Connection</div>
-          <span className="senda-badge" style={{ background: conn.connected ? '#dcfce7' : '#f1f5f9', color: conn.connected ? '#166534' : '#475569' }}>
+          <div style={{ fontSize: 14, fontWeight:600, color: 'var(--text)' }}>Connection</div>
+          <span className="senda-badge" style={{ background: conn.connected ? '#E9F5EE' : '#f1f5f9', color: conn.connected ? '#14743B' : '#475569' }}>
             {busy === 'load' ? 'Loading…' : conn.connected ? 'Connected' : 'Not connected'}
           </span>
           {conn.connected && conn.voice ? <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Chosen voice: <b style={{ color: 'var(--text)' }}>{chosenLabel}</b></span> : null}
@@ -144,7 +139,7 @@ export function VoiceTtsTab() {
       </div>
 
       {conn.connected && (
-        <div className="senda-card" style={{ padding: 18, display: 'grid', gap: 14 }}>
+        <div className="senda-card" style={{ padding:12, display: 'grid', gap:12 }}>
           {voices.length === 0 ? (
             <div>
               <button type="button" className="senda-btn senda-btn-sm senda-btn-ghost" style={{ border: '1px solid var(--line)' }} disabled={!!busy} onClick={() => loadVoices(conn.voice)}>
@@ -158,9 +153,9 @@ export function VoiceTtsTab() {
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {voices.map(v => (
                     <button key={v.id} type="button" onClick={() => setVoice(v.id)} disabled={!!busy}
-                            style={{ padding: '8px 14px', borderRadius: 99, fontSize: 13, fontWeight: 600, cursor: busy ? 'default' : 'pointer',
+                            style={{ padding: '8px 14px', borderRadius:4, fontSize: 13, fontWeight: 600, cursor: busy ? 'default' : 'pointer',
                                      border: `1px solid ${voice === v.id ? '#2563eb' : 'var(--line)'}`,
-                                     background: voice === v.id ? '#dbeafe' : 'transparent', color: voice === v.id ? '#1d4ed8' : 'var(--text)' }}>
+                                     background: voice === v.id ? '#EEF4FD' : 'transparent', color: voice === v.id ? '#1d4ed8' : 'var(--text)' }}>
                       {v.label}{conn.voice === v.id ? ' ✓' : ''}
                     </button>
                   ))}
@@ -184,8 +179,8 @@ export function VoiceTtsTab() {
           )}
 
           {clips.map(c => (
-            <div key={c.id} className="senda-card" style={{ padding: 14, background: 'var(--tint)' }}>
-              <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>{c.voiceLabel}{c.seconds ? <span style={{ fontWeight: 400, color: 'var(--muted)' }}> · generated in {c.seconds}s</span> : null}</div>
+            <div key={c.id} className="senda-card" style={{ padding:12, background: 'var(--tint)' }}>
+              <div style={{ fontWeight:600, fontSize: 13, marginBottom: 4 }}>{c.voiceLabel}{c.seconds ? <span style={{ fontWeight: 400, color: 'var(--muted)' }}> · generated in {c.seconds}s</span> : null}</div>
               <div style={{ fontSize: 12.5, color: 'var(--muted)', marginBottom: 8 }}>{c.text}</div>
               <audio controls src={c.src} style={{ width: '100%' }} />
             </div>
@@ -193,7 +188,7 @@ export function VoiceTtsTab() {
         </div>
       )}
 
-      {error && <div style={{ color: '#dc2626', fontSize: 13, marginTop: 12 }}>{error}</div>}
+      {error && <div style={{ color: '#B3261E', fontSize: 13, marginTop: 12 }}>{error}</div>}
     </div>
   );
 }

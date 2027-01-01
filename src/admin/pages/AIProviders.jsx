@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, X, XCircle } from 'lucide-react';
-import { AppContext, BRAND, GREEN, RED, defaultNameFor, errorText, voiceAdminFetch } from '../core';
+import { AppContext, BRAND, defaultNameFor, errorText, GREEN, PageHead, RED, voiceAdminFetch } from '../core';
 
 // ─── AI Provider (senda_voice_backend / audioanalysis) ─────────────────────────
 // Global, admin-managed AI credential — used for *every* tenant's post-call
@@ -88,7 +88,7 @@ function HfModelFields({ creds, setCred, isNew, row, catalog }) {
   const [advanced, setAdvanced] = useState(false);
   const saved = Object.fromEntries((row?.configured_fields || []).filter(f => f.key !== 'api_key').map(f => [f.key, f.preview]));
   const value = (key, fallback = '') => creds[key] ?? saved[key] ?? fallback;
-  const label = { fontSize:12, fontWeight: 700, color: '#475569' };
+  const label = { fontSize:12, fontWeight:600, color: '#475569' };
   const box = { display: 'flex', flexDirection: 'column', gap: 4 };
   const speech = catalog?.speech_models || [];
   const analysis = (catalog?.models || []).filter(m => m.usable);
@@ -101,7 +101,7 @@ function HfModelFields({ creds, setCred, isNew, row, catalog }) {
     <>
       <div style={box}>
         <label style={label}>Speech model (turns the call audio into text)</label>
-        <select className="senda-input" style={{height:38,fontSize:13}} value={chosenSpeech?.id || value('asr_model', catalog.recommended.speech)}
+        <select className="senda-input" style={{height:32,fontSize:13}} value={chosenSpeech?.id || value('asr_model', catalog.recommended.speech)}
           onChange={e => setCred('asr_model', e.target.value)}>
           {speech.map(m => (
             <option key={m.id} value={m.id}>
@@ -115,9 +115,9 @@ function HfModelFields({ creds, setCred, isNew, row, catalog }) {
       {chosenSpeech?.hosting === 'dedicated' && (
         <div style={box}>
           <label style={label}>Your endpoint for this model <span style={{color:RED}}>*</span></label>
-          <input className="senda-input" style={{height:38,fontSize:13}} value={value('asr_endpoint_url')} placeholder="https://….endpoints.huggingface.cloud"
+          <input className="senda-input" style={{height:32,fontSize:13}} value={value('asr_endpoint_url')} placeholder="https://….endpoints.huggingface.cloud"
             onChange={e => setCred('asr_endpoint_url', e.target.value)}/>
-          <span style={{fontSize:12,color:'#b45309'}}>
+          <span style={{fontSize:12,color:'#92500A'}}>
             No hosted provider serves this model, so you create your own server for it: on huggingface.co open the model page, click Deploy → Inference Endpoints, create it,
             then copy the endpoint URL here. The token above needs permission to call your Inference Endpoints. Without an endpoint, calls will fail to transcribe.
             The recommended Whisper large-v3 needs none of this.
@@ -127,7 +127,7 @@ function HfModelFields({ creds, setCred, isNew, row, catalog }) {
 
       <div style={box}>
         <label style={label}>Analysis model (writes the summary, topics and next steps)</label>
-        <select className="senda-input" style={{height:38,fontSize:13}} value={disabled ? '__none__' : value('llm_model', catalog.recommended.analysis)}
+        <select className="senda-input" style={{height:32,fontSize:13}} value={disabled ? '__none__' : value('llm_model', catalog.recommended.analysis)}
           onChange={e => {
             if (e.target.value === '__none__') { setCred('llm_disabled', true); }
             else { setCred('llm_disabled', false); setCred('llm_model', e.target.value); }
@@ -143,13 +143,13 @@ function HfModelFields({ creds, setCred, isNew, row, catalog }) {
 
       <div style={box}>
         <label style={label}>Second speech model for "re-run with another model" (optional)</label>
-        <select className="senda-input" style={{height:38,fontSize:13}} value={value('asr_fallback_model', '')} onChange={e => setCred('asr_fallback_model', e.target.value)}>
+        <select className="senda-input" style={{height:32,fontSize:13}} value={value('asr_fallback_model', '')} onChange={e => setCred('asr_fallback_model', e.target.value)}>
           <option value="">None</option>
           {speech.filter(m => m.id !== (chosenSpeech?.id || catalog.recommended.speech)).map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
         </select>
       </div>
 
-      <button type="button" onClick={() => setAdvanced(a => !a)} style={{alignSelf:'flex-start',background:'none',border:'none',color:BRAND,fontSize:12,fontWeight:700,cursor:'pointer',padding:0}}>
+      <button type="button" onClick={() => setAdvanced(a => !a)} style={{alignSelf:'flex-start',background:'none',border:'none',color:BRAND,fontSize:12,fontWeight:600,cursor:'pointer',padding:0}}>
         {advanced ? '▾ Hide advanced settings' : '▸ Advanced settings (rarely needed)'}
       </button>
       {advanced && (
@@ -163,7 +163,7 @@ function HfModelFields({ creds, setCred, isNew, row, catalog }) {
           ].map(([key, text, type]) => (
             <div key={key} style={box}>
               <label style={label}>{text}</label>
-              <input className="senda-input" style={{height:36,fontSize:13}} type={type} step={type === 'number' ? 'any' : undefined} value={creds[key] ?? ''} placeholder={saved[key] || ''}
+              <input className="senda-input" style={{height:32,fontSize:13}} type={type} step={type === 'number' ? 'any' : undefined} value={creds[key] ?? ''} placeholder={saved[key] || ''}
                 onChange={e => setCred(key, e.target.value)}/>
             </div>
           ))}
@@ -251,21 +251,21 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
   return createPortal(
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
       <div onClick={e=>e.stopPropagation()} style={{width:'min(480px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{isNew ? 'Add AI provider' : `Edit ${row.name}`}</h3>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px',borderBottom:'1px solid #e2e8f0'}}>
+          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>{isNew ? 'Add AI provider' : `Edit ${row.name}`}</h3>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
         </div>
-        <div style={{flex:1,overflowY:'auto',padding:'18px 20px',display:'flex',flexDirection:'column',gap:14}}>
-          {error && <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px'}}>{error}</div>}
+        <div style={{flex:1,overflowY:'auto',padding:'12px',display:'flex',flexDirection:'column',gap:12}}>
+          {error && <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px'}}>{error}</div>}
 
           <div style={{display:'flex',flexDirection:'column',gap:4}}>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Name</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Name</label>
             <input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. OpenAI — Production"
-              className="senda-input" style={{height:38,fontSize:13}}/>
+              className="senda-input" style={{height:32,fontSize:13}}/>
           </div>
 
           <div style={{display:'flex',flexDirection:'column',gap:4}}>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Provider type</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Provider type</label>
             <select value={providerType} disabled={!isNew}
               onChange={e=>{
                 const next = e.target.value;
@@ -274,7 +274,7 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
                 setCreds({});
                 setIsDefault(false);
               }}
-              className="senda-input" style={{height:38,fontSize:13,cursor:isNew?'pointer':'not-allowed'}}>
+              className="senda-input" style={{height:32,fontSize:13,cursor:isNew?'pointer':'not-allowed'}}>
               {AI_PROVIDER_TYPES.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
           </div>
@@ -288,14 +288,14 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
 
           {providerType === 'huggingface' && (
             <div style={{display:'flex',flexDirection:'column',gap:4}}>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Hugging Face token{isNew ? <span style={{color:RED}}> *</span> : ''}</label>
-              <input type="password" className="senda-input" style={{height:38,fontSize:13}} value={creds.api_key ?? ''} placeholder={isNew ? 'hf_…' : '••••••••'}
+              <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Hugging Face token{isNew ? <span style={{color:RED}}> *</span> : ''}</label>
+              <input type="password" className="senda-input" style={{height:32,fontSize:13}} value={creds.api_key ?? ''} placeholder={isNew ? 'hf_…' : '••••••••'}
                 onChange={e => setCred('api_key', e.target.value)}/>
               <span style={{fontSize:12,color:'#64748b'}}>Needs permission to call Inference Providers. Kept on the server, never shown again.</span>
             </div>
           )}
           {providerType === 'anthropic' && (
-            <div style={{fontSize:12,color:'#1e40af',background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:8,padding:'8px 10px'}}>
+            <div style={{fontSize:12,color:'#1e40af',background:'#F3F7FD',border:'1px solid #bfdbfe',borderRadius:6,padding:'8px 10px'}}>
               Select this Claude credential in AI Assistant → AI & voice to power assistant answers. The same model is used for question generation; it is not the platform default.
             </div>
           )}
@@ -307,12 +307,12 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
             </label>
           ) : (
             <div key={f.key} style={{display:'flex',flexDirection:'column',gap:4}}>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>
                 {f.label}{f.required && isNew ? <span style={{color:RED}}> *</span> : ''}
               </label>
               <input type={f.secret ? 'password' : f.type === 'number' ? 'number' : 'text'} step={f.type === 'number' ? 'any' : undefined}
                 value={creds[f.key] ?? ''} onChange={e=>setCred(f.key, e.target.value)}
-                placeholder={isNew || !f.secret ? (f.placeholder || '') : '••••••••'} className="senda-input" style={{height:38,fontSize:13}}/>
+                placeholder={isNew || !f.secret ? (f.placeholder || '') : '••••••••'} className="senda-input" style={{height:32,fontSize:13}}/>
             </div>
           ))}
 
@@ -328,20 +328,20 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
           )}
 
           <div style={{display:'flex',flexDirection:'column',gap:6,borderTop:'1px solid #f1f5f9',paddingTop:14}}>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Used by</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Used by</label>
             {tenantId ? (
-              <div style={{display:'flex',alignItems:'center',gap:8,justifyContent:'space-between',background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:8,padding:'8px 12px'}}>
+              <div style={{display:'flex',alignItems:'center',gap:8,justifyContent:'space-between',background:'#F3F7FD',border:'1px solid #bfdbfe',borderRadius:6,padding:'8px 12px'}}>
                 <span style={{fontSize:12.5,color:'#1e40af',fontWeight:600}}>Only this organization: {tenantName || tenantId}</span>
                 <button type="button" onClick={()=>{ setTenantId(null); setTenantName(''); setOrgQuery(''); }}
-                  style={{fontSize:12,fontWeight:700,color:BRAND,background:'none',border:'none',cursor:'pointer',whiteSpace:'nowrap'}}>Make global</button>
+                  style={{fontSize:12,fontWeight:600,color:BRAND,background:'none',border:'none',cursor:'pointer',whiteSpace:'nowrap'}}>Make global</button>
               </div>
             ) : (
               <>
                 <div style={{fontSize:12,color:'#64748b'}}>Global — every organization. To use this key for only one organization's analysis, search and pick it below.</div>
                 <input value={orgQuery} onChange={e=>setOrgQuery(e.target.value)} placeholder="Search an organization by name…"
-                  className="senda-input" style={{height:38,fontSize:13}}/>
+                  className="senda-input" style={{height:32,fontSize:13}}/>
                 {orgQuery.trim().length >= 2 && (
-                  <div style={{border:'1px solid #e2e8f0',borderRadius:8,maxHeight:170,overflowY:'auto'}}>
+                  <div style={{border:'1px solid #e2e8f0',borderRadius:6,maxHeight:170,overflowY:'auto'}}>
                     {orgSearching ? <div style={{padding:'8px 12px',fontSize:12,color:'#64748b'}}>Searching…</div>
                       : orgResults.length === 0 ? <div style={{padding:'8px 12px',fontSize:12,color:'#64748b'}}>No organizations found.</div>
                       : orgResults.map(o => (
@@ -357,14 +357,14 @@ function AIProviderEditDrawer({ row, onClose, onSaved }) {
           </div>
         </div>
 
-        <div style={{borderTop:'1px solid #e2e8f0',padding:'14px 20px',display:'flex',gap:8}}>
+        <div style={{borderTop:'1px solid #e2e8f0',padding:'10px 12px',display:'flex',gap:8}}>
           <button disabled={!canSubmit} onClick={save}
-            style={{height:38,padding:'0 18px',borderRadius:9,border:'none',cursor:canSubmit?'pointer':'default',
-              fontSize:13,fontWeight:700,background:BRAND,color:'#fff',opacity:canSubmit?1:.5}}>
+            style={{height:32,padding:'0 12px',borderRadius:6,border:'none',cursor:canSubmit?'pointer':'default',
+              fontSize:13,fontWeight:600,background:BRAND,color:'#fff',opacity:canSubmit?1:.5}}>
             {saving ? 'Saving…' : 'Save'}
           </button>
           <button onClick={onClose} disabled={saving}
-            style={{height:38,padding:'0 16px',borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',
+            style={{height:32,padding:'0 12px',borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',
               fontWeight:600,fontSize:13,cursor:saving?'default':'pointer'}}>
             Cancel
           </button>
@@ -392,8 +392,8 @@ export function AIProvidersTab() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const th = {padding:'9px 14px',fontSize:12,fontWeight:600,color:'#64748b',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
-  const td = {padding:'10px 14px',verticalAlign:'middle',fontSize:12.5,color:'#334155'};
+  const th = {padding:'7px 12px',fontSize:12,fontWeight:600,color:'#64748b',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'7px 12px',verticalAlign:'middle',fontSize:12.5,color:'#334155'};
 
   const makeDefault = async (row) => {
     const res = await voiceAdminFetch(`/audio/provider-credentials/${row.id}/`, { method: 'PATCH', body: JSON.stringify({ is_default: true }) }, onLogout);
@@ -417,27 +417,21 @@ export function AIProvidersTab() {
   };
 
   return (
-    <div style={{padding:'22px 24px',maxWidth:1400,margin:'0 auto'}}>
-      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}}>
-        <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>AI Provider</h2>
-          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0',maxWidth:640,lineHeight:1.45}}>
-            AI credentials for post-call analysis and AI-assisted flow steps. Anthropic Claude can be selected as an assistant reasoning model or used for question generation, but is not the platform default. Credentials are global (every organization) by default; you can also assign one to an organization using the “Used by” field. Organizations never see these keys.
-          </p>
-        </div>
-        <button onClick={()=>setEditing({})}
-          style={{height:36,padding:'0 16px',borderRadius:9,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:13,cursor:'pointer'}}>
+    <div>
+      <PageHead note="A key is shared by every organization unless it is assigned to one under “Used by”. Organizations never see these keys.">
+          <button onClick={()=>setEditing({})}
+          style={{height:32,padding:'0 12px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:13,cursor:'pointer'}}>
           + Add provider
         </button>
-      </div>
+      </PageHead>
 
       {error && (
-        <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px',marginBottom:14}}>
+        <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px',marginBottom:14}}>
           {error}
         </div>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden',overflowX:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
           <thead>
             <tr style={{background:'#f8fafc',textAlign:'left'}}>
@@ -452,9 +446,9 @@ export function AIProvidersTab() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} style={{padding:24,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
+              <tr><td colSpan={7} style={{padding:12,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={7} style={{padding:24,textAlign:'center',color:'#64748b'}}>
+              <tr><td colSpan={7} style={{padding:12,textAlign:'center',color:'#64748b'}}>
                 No AI provider configured yet — post-call analysis will do nothing until one is added.
               </td></tr>
             ) : rows.map(row => (
@@ -464,7 +458,7 @@ export function AIProvidersTab() {
                 <td style={td}>{AI_PROVIDER_TYPES.find(p=>p.value===row.provider_type)?.label || row.provider_type}</td>
                 <td style={td}>
                   {row.tenant_name
-                    ? <span style={{fontSize:12,fontWeight:700,color:'#1e40af',background:'#dbeafe',borderRadius:999,padding:'3px 9px'}}>{row.tenant_name}</span>
+                    ? <span style={{fontSize:12,fontWeight:600,color:'#1e40af',background:'#EEF4FD',borderRadius:4,padding:'1px 7px'}}>{row.tenant_name}</span>
                     : <span style={{color:'#64748b'}}>Global</span>}
                 </td>
                 <td style={td}>
@@ -479,26 +473,26 @@ export function AIProvidersTab() {
                 <td style={td}>{row.is_active ? <CheckCircle2 size={15} color={GREEN}/> : <XCircle size={15} color={'#cbd5e1'}/>}</td>
                 <td style={td}>
                   {row.provider_type === 'anthropic'
-                    ? <span style={{fontSize:12,fontWeight:700,color:'#1e40af',background:'#dbeafe',borderRadius:999,padding:'3px 10px'}}>Not default</span>
+                    ? <span style={{fontSize:12,fontWeight:600,color:'#1e40af',background:'#EEF4FD',borderRadius:4,padding:'1px 7px'}}>Not default</span>
                     : row.is_default
-                    ? <span style={{fontSize:12,fontWeight:700,color:'#047857',background:'#d1fae5',borderRadius:999,padding:'3px 10px'}}>Default</span>
+                    ? <span style={{fontSize:12,fontWeight:600,color:'#047857',background:'#E9F5EE',borderRadius:4,padding:'1px 7px'}}>Default</span>
                     : <button onClick={()=>makeDefault(row)} disabled={!row.is_active}
-                        style={{height:28,padding:'0 10px',borderRadius:7,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,cursor:row.is_active?'pointer':'default',opacity:row.is_active?1:.5}}>
+                        style={{height:28,padding:'0 10px',borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,cursor:row.is_active?'pointer':'default',opacity:row.is_active?1:.5}}>
                         Make default
                       </button>}
                 </td>
                 <td style={td}>
                   <div style={{display:'flex',gap:6}}>
                     <button onClick={()=>runTest(row)} disabled={tests[row.id]?.running}
-                      style={{height:30,padding:'0 12px',borderRadius:7,border:'1.5px solid #bfdbfe',background:'#eff6ff',color:BRAND,fontSize:12,fontWeight:700,cursor:'pointer'}}>
+                      style={{height:30,padding:'0 12px',borderRadius:6,border:'1.5px solid #bfdbfe',background:'#F3F7FD',color:BRAND,fontSize:12,fontWeight:600,cursor:'pointer'}}>
                       {tests[row.id]?.running ? 'Testing…' : 'Test'}
                     </button>
                     <button onClick={()=>setEditing(row)}
-                      style={{height:30,padding:'0 12px',borderRadius:7,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,cursor:'pointer'}}>
+                      style={{height:30,padding:'0 12px',borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,cursor:'pointer'}}>
                       Edit
                     </button>
                     <button onClick={()=>remove(row)}
-                      style={{height:30,padding:'0 12px',borderRadius:7,border:'1.5px solid #fecaca',background:'#fff',color:RED,fontSize:12,fontWeight:600,cursor:'pointer'}}>
+                      style={{height:30,padding:'0 12px',borderRadius:6,border:'1.5px solid #fecaca',background:'#fff',color:RED,fontSize:12,fontWeight:600,cursor:'pointer'}}>
                       Delete
                     </button>
                   </div>
@@ -507,8 +501,8 @@ export function AIProvidersTab() {
               {tests[row.id] && !tests[row.id].running && (
                 <tr>
                   <td colSpan={7} style={{padding:'0 16px 12px'}}>
-                    <div style={{border:'1px solid ' + (tests[row.id].ok ? '#a7f3d0' : '#fecaca'), background: tests[row.id].ok ? '#ecfdf5' : '#fef2f2', borderRadius:10, padding:'10px 14px', fontSize:12.5}}>
-                      <b style={{color: tests[row.id].ok ? '#047857' : '#b91c1c'}}>{tests[row.id].ok ? 'Working' : 'Not working'}</b>
+                    <div style={{border:'1px solid ' + (tests[row.id].ok ? '#a7f3d0' : '#fecaca'), background: tests[row.id].ok ? '#F1F9F4' : '#FDF5F4', borderRadius:6, padding:'7px 12px', fontSize:12.5}}>
+                      <b style={{color: tests[row.id].ok ? '#047857' : '#B3261E'}}>{tests[row.id].ok ? 'Working' : 'Not working'}</b>
                       {(tests[row.id].checks || []).map((c, i) => (
                         <div key={i} style={{marginTop:4,color:'#334155'}}>
                           {c.ok ? '✓' : '✗'} <b>{c.name}</b>: {c.detail}{c.ms ? <span style={{color:'#64748b'}}> · {c.ms} ms</span> : null}

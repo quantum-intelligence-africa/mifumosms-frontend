@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Clock, Megaphone, RefreshCw, Search, Send, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { AppContext, BRAND, BROADCAST_API, RED, adminFetch, smsSegments, useBreakpoint } from '../core';
+import { fmtDate, adminFetch, AppContext, BRAND, BROADCAST_API, RED, smsSegments, useBreakpoint } from '../core';
 
 const AUDIENCES = [
   { id:'direct_users', label:'Direct Users', desc:'Accounts registered directly on the platform.' },
@@ -26,18 +26,18 @@ const WA_PURPOSES = [
 ];
 
 const WA_STATUS = {
-  draft:['#f1f5f9','#475569'], scheduled:['#dbeafe','#1e40af'], queued:['#dbeafe','#1e40af'], sending:['#fef3c7','#92400e'], paused:['#fde68a','#92400e'],
-  completed:['#d1fae5','#065f46'], failed:['#fee2e2','#991b1b'], cancelled:['#f1f5f9','#475569'],
+  draft:['#f1f5f9','#475569'], scheduled:['#EEF4FD','#1e40af'], queued:['#EEF4FD','#1e40af'], sending:['#FCF3E3','#92400e'], paused:['#fde68a','#92400e'],
+  completed:['#E9F5EE','#14743B'], failed:['#FBECEB','#8F1D17'], cancelled:['#f1f5f9','#475569'],
 };
 
 // A numbered section of the WhatsApp broadcast page: a title, a one-line explanation, and the content.
 function WaStep({ n, title, sub, action, children }) {
   return (
-    <section style={{background:'#fff',border:'1px solid #e8edf3',borderRadius:12,boxShadow:'0 1px 2px rgba(15,23,42,.04)',overflow:'hidden'}}>
-      <header style={{display:'flex',alignItems:'center',gap:12,padding:'14px 20px',borderBottom:'1px solid #e2e8f0',background:'#fbfcfe'}}>
-        {n && <span aria-hidden="true" style={{width:26,height:26,borderRadius:'50%',background:'#0A5CDB',color:'#fff',fontSize:13,fontWeight:700,display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{n}</span>}
+    <section style={{background:'#fff',border:'1px solid #e8edf3',borderRadius:6,overflow:'hidden'}}>
+      <header style={{display:'flex',alignItems:'center',gap:12,padding:'10px 12px',borderBottom:'1px solid #e2e8f0',background:'#fbfcfe'}}>
+        {n && <span aria-hidden="true" style={{width:26,height:26,borderRadius:'50%',background:'#0A5CDB',color:'#fff',fontSize:13,fontWeight:600,display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{n}</span>}
         <div style={{minWidth:0,flex:1}}>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{title}</h3>
+          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>{title}</h3>
           {sub && <div style={{fontSize:12.5,color:'#64748b',marginTop:2}}>{sub}</div>}
         </div>
         {action}
@@ -49,10 +49,10 @@ function WaStep({ n, title, sub, action, children }) {
 
 // One big number with a label, coloured by meaning (green: good, amber: attention, slate: neutral).
 function WaStat({ value, label, tone }) {
-  const t = { green:['#f0fdf4','#bbf7d0','#166534'], amber:['#fffbeb','#fde68a','#92400e'], slate:['#f8fafc','#e2e8f0','#0f172a'] }[tone] || ['#f8fafc','#e2e8f0','#0f172a'];
+  const t = { green:['#F1F9F4','#bbf7d0','#14743B'], amber:['#FDF8EE','#fde68a','#92400e'], slate:['#f8fafc','#e2e8f0','#0f172a'] }[tone] || ['#f8fafc','#e2e8f0','#0f172a'];
   return (
-    <div style={{background:t[0],border:`1px solid ${t[1]}`,borderRadius:12,padding:'12px 16px'}}>
-      <div style={{fontSize:28,fontWeight:700,lineHeight:1.1,color:t[2]}}>{Number(value || 0).toLocaleString()}</div>
+    <div style={{background:t[0],border:`1px solid ${t[1]}`,borderRadius:6,padding:'8px 12px'}}>
+      <div style={{fontSize:20,fontWeight:600,lineHeight:1.1,color:t[2]}}>{Number(value || 0).toLocaleString()}</div>
       <div style={{fontSize:12.5,color:'#64748b',marginTop:2}}>{label}</div>
     </div>
   );
@@ -105,8 +105,8 @@ function WaBroadcastPanel() {
 
   const template = templates.find(t => `${t.name}|${t.language}` === tplKey);
   const isMarketing = WA_PURPOSES.find(p => p[0] === purpose)?.[2];
-  const field = { width:'100%', padding:'9px 11px', border:'1px solid #e2e8f0', borderRadius:8, fontSize:13, boxSizing:'border-box', background:'#fff' };
-  const lbl   = { fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:4 };
+  const field = { width:'100%', padding:'9px 11px', border:'1px solid #e2e8f0', borderRadius:6, fontSize:13, boxSizing:'border-box', background:'#fff' };
+  const lbl   = { fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:4 };
 
   const loadRecent = useCallback(() => {
     call('GET', '/').then(r => { if (r.results) setRecent(r.results.slice(0, 8)); }).catch(() => {});
@@ -219,30 +219,24 @@ function WaBroadcastPanel() {
   const canCheck = !!template && !busy && (audMode === 'senda' || (audMode === 'segment' && (segAudience === 'direct_users' || partnerId)) || (audMode === 'phones' && phones.trim())) && (!isMarketing || consent)
     && (template.tokens || []).every(tok => (map[tok]?.source !== 'static') || (map[tok]?.text || '').trim());
 
-  if (numbers === null) return <div style={{padding:24,color:'#64748b',fontSize:13}}>Loading…</div>;
+  if (numbers === null) return <div style={{padding:12,color:'#64748b',fontSize:13}}>Loading…</div>;
   if (numbers.length === 0) return (
-    <div style={{padding:24,maxWidth:640}}>
-      <div style={{fontSize:13,color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'12px 16px'}}>
+    <div style={{maxWidth:640}}>
+      <div style={{fontSize:13,color:'#92400e',background:'#FDF8EE',border:'1px solid #fde68a',borderRadius:6,padding:'8px 12px'}}>
         {error || <>No WhatsApp number is available for broadcasting. Save the platform number under <b>WhatsApp Credentials</b> (with its WABA ID) while signed in with the account that owns it.</>}
       </div>
     </div>);
 
-  const stepBody = { padding:'18px 20px', display:'grid', gap:16 };
+  const stepBody = { padding:'12px', display:'grid', gap:16 };
   const hint = { fontSize:12, color:'#64748b', margin:'4px 0 0', lineHeight:1.5 };
-  const pill = (bg, color) => ({ display:'inline-block', padding:'2px 10px', borderRadius:99, fontSize:12, fontWeight:700, background:bg, color, whiteSpace:'nowrap' });
+  const pill = (bg, color) => ({ display:'inline-block', padding:'2px 10px', borderRadius:99, fontSize:12, fontWeight:600, background:bg, color, whiteSpace:'nowrap' });
   const noWrap = { whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' };
   const sourceLabel = { name:"Each person's name", phone:'Phone number', email:'Email', static:'Same text for everyone…' };
 
   return (
-    <div style={{padding:'0 0 48px',maxWidth:1440,display:'grid',gap:18}}>
-      <div>
-        <h2 style={{fontSize:20,fontWeight:700,color:'#0f172a',margin:0}}>WhatsApp Broadcast</h2>
-        <p style={{fontSize:13,color:'#64748b',margin:'4px 0 0',maxWidth:760,lineHeight:1.55}}>
-          Send an approved WhatsApp template to your users. People who opted out, are suppressed or have an invalid number are left out automatically,
-          and you see exactly who will receive it before anything is sent.
-        </p>
-      </div>
-      {error && <div role="alert" style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px'}}>{error}</div>}
+    <div style={{padding:'0 0 48px',maxWidth:1440,display:'grid',gap:16}}>
+      <p className="sa-note">People who opted out, are suppressed or have an invalid number are left out automatically.</p>
+      {error && <div role="alert" style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px'}}>{error}</div>}
 
       <style>{`.wab-grid{display:grid;gap:18px;align-items:start;grid-template-columns:minmax(0,1fr)}.wab-form,.wab-preview{display:grid;gap:18px;min-width:0}@media (min-width:1100px){.wab-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.wab-preview{order:-1}}`}</style>
       <div className="wab-grid">
@@ -250,7 +244,7 @@ function WaBroadcastPanel() {
       {/* 1 — the message */}
       <WaStep n="1" title="Message" sub="Pick the WhatsApp number and the approved template to send.">
         <div style={stepBody}>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:14}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:12}}>
             <div>
               <label style={lbl} htmlFor="wab-num">Send from</label>
               <select id="wab-num" style={field} value={numberId} onChange={e=>setNumberId(e.target.value)}>
@@ -274,15 +268,15 @@ function WaBroadcastPanel() {
               <option value="">{tplState.loading ? 'Loading templates…' : templates.length ? 'Choose a template…' : 'No usable approved templates found'}</option>
               {templates.map(t => <option key={`${t.name}|${t.language}`} value={`${t.name}|${t.language}`}>{t.name} ({t.language}) · {t.category.charAt(0) + t.category.slice(1).toLowerCase()}</option>)}
             </select>
-            {tplState.error && <p style={{...hint,color:'#b91c1c'}}>{tplState.error}</p>}
+            {tplState.error && <p style={{...hint,color:'#B3261E'}}>{tplState.error}</p>}
           </div>
           {template && (
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:18,alignItems:'start'}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:16,alignItems:'start'}}>
               <div>
-                <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6}}>How it looks</div>
-                <div style={{background:'#e7f5ec',borderRadius:12,padding:14}}>
-                  <div style={{background:'#fff',borderRadius:'4px 12px 12px 12px',padding:'10px 12px',fontSize:13.5,color:'#0f172a',whiteSpace:'pre-wrap',lineHeight:1.5,boxShadow:'0 1px 1px rgba(0,0,0,.08)',maxWidth:420}}>
-                    {template.header && <div style={{fontWeight:700,marginBottom:4}}>{template.header}</div>}
+                <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>How it looks</div>
+                <div style={{background:'#e7f5ec',borderRadius:6,padding:12}}>
+                  <div style={{background:'#fff',borderRadius:'4px 12px 12px 12px',padding:'7px 12px',fontSize:13,color:'#0f172a',whiteSpace:'pre-wrap',lineHeight:1.5,maxWidth:420}}>
+                    {template.header && <div style={{fontWeight:600,marginBottom:4}}>{template.header}</div>}
                     {template.body}
                     {template.footer && <div style={{fontSize:12,color:'#64748b',marginTop:6}}>{template.footer}</div>}
                   </div>
@@ -290,10 +284,10 @@ function WaBroadcastPanel() {
               </div>
               {(template.tokens || []).length > 0 && (
                 <div style={{display:'grid',gap:10}}>
-                  <div style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Fill in the template values</div>
+                  <div style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Fill in the template values</div>
                   {template.tokens.map(tok => (
-                    <div key={tok} style={{display:'grid',gap:6,background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:10}}>
-                      <div style={{fontSize:12.5,fontWeight:700,color:'#334155'}}>{`{{${tok}}}`} <span style={{fontWeight:500,color:'#64748b'}}>becomes</span></div>
+                    <div key={tok} style={{display:'grid',gap:6,background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:6,padding:10}}>
+                      <div style={{fontSize:12.5,fontWeight:600,color:'#334155'}}>{`{{${tok}}}`} <span style={{fontWeight:500,color:'#64748b'}}>becomes</span></div>
                       <select style={field} aria-label={`Value for ${tok}`} value={map[tok]?.source || 'name'} onChange={e=>setMap(m=>({...m,[tok]:{...m[tok],source:e.target.value}}))}>
                         {Object.entries(sourceLabel).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                       </select>
@@ -309,15 +303,15 @@ function WaBroadcastPanel() {
       {/* 2 — who */}
       <WaStep n="2" title="Who to send to" sub="Everyone, a group chosen by how they use SMS, or your own list of numbers.">
         <div style={stepBody}>
-          <div role="tablist" style={{display:'inline-flex',gap:4,padding:4,background:'#f1f5f9',borderRadius:10,justifySelf:'start',flexWrap:'wrap'}}>
+          <div role="tablist" style={{display:'inline-flex',gap:4,padding:4,background:'#f1f5f9',borderRadius:6,justifySelf:'start',flexWrap:'wrap'}}>
             {[['senda','All users / by activity'],['segment','Users by SMS segment'],['phones','Phone numbers']].map(([id,label]) => (
               <button key={id} role="tab" aria-selected={audMode===id} onClick={()=>setAudMode(id)}
-                style={{border:'none',cursor:'pointer',padding:'7px 14px',borderRadius:8,fontSize:13,fontWeight:700,background:audMode===id?'#fff':'transparent',color:audMode===id?'#0f172a':'#64748b',boxShadow:audMode===id?'0 1px 2px rgba(15,23,42,.12)':'none'}}>{label}</button>))}
+                style={{border:'none',cursor:'pointer',padding:'7px 14px',borderRadius:6,fontSize:13,fontWeight:600,background:audMode===id?'#fff':'transparent',color:audMode===id?'#0f172a':'#64748b',boxShadow:'none'}}>{label}</button>))}
           </div>
 
           {audMode === 'segment' ? (
-            <div style={{display:'grid',gap:14}}>
-              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:14}}>
+            <div style={{display:'grid',gap:12}}>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:12}}>
                 <div>
                   <label style={lbl} htmlFor="wab-seg-aud">Audience</label>
                   <select id="wab-seg-aud" style={field} value={segAudience} onChange={e=>setSegAudience(e.target.value)}>
@@ -346,7 +340,7 @@ function WaBroadcastPanel() {
               </label>
             </div>
           ) : audMode === 'senda' ? (
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:14}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
               <div style={{gridColumn:'span 2',minWidth:240}}>
                 <label style={lbl} htmlFor="wab-kind">Who</label>
                 <select id="wab-kind" style={field} value={kind} onChange={e=>setKind(e.target.value)}>
@@ -374,7 +368,7 @@ function WaBroadcastPanel() {
               <span><b>Skip recipients who already received this exact message.</b> Good for repeating broadcasts, so nobody gets it twice.</span>
             </label>
             {isMarketing && (
-              <label style={{display:'flex',gap:10,alignItems:'flex-start',fontSize:13,color:'#78350f',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'10px 12px',cursor:'pointer'}}>
+              <label style={{display:'flex',gap:10,alignItems:'flex-start',fontSize:13,color:'#78350f',background:'#FDF8EE',border:'1px solid #fde68a',borderRadius:6,padding:'7px 12px',cursor:'pointer'}}>
                 <input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} style={{marginTop:3}}/>
                 <span><b>Permission to send marketing.</b> I confirm these people agreed to receive marketing messages from SENDA on WhatsApp.</span>
               </label>)}
@@ -384,7 +378,7 @@ function WaBroadcastPanel() {
               <span><b>Schedule this broadcast</b> to run automatically (like a campaign)</span>
             </label>
             {scheduleOn && (
-              <div style={{padding:16,borderRadius:12,border:`1.5px solid ${BRAND}33`,background:`${BRAND}08`,display:'grid',gap:12}}>
+              <div style={{padding:12,borderRadius:6,border:`1.5px solid ${BRAND}33`,background:`${BRAND}08`,display:'grid',gap:12}}>
                 <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:12}}>
                   <div>
                     <label style={lbl} htmlFor="wab-first">First send</label>
@@ -419,21 +413,21 @@ function WaBroadcastPanel() {
         <div style={stepBody}>
           <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
             <button className="senda-btn senda-btn-sm" onClick={check} disabled={!canCheck}
-              style={{height:40,padding:'0 18px',border:`1.5px solid ${BRAND}`,color:BRAND,background:'#fff',fontWeight:700,opacity:canCheck?1:.5,cursor:canCheck?'pointer':'not-allowed'}}>
+              style={{height:32,padding:'0 12px',border:`1.5px solid ${BRAND}`,color:BRAND,background:'#fff',fontWeight:600,opacity:canCheck?1:.5,cursor:canCheck?'pointer':'not-allowed'}}>
               {busy==='check' ? 'Checking…' : preview ? 'Refresh preview' : 'Preview recipients'}
             </button>
             {scheduleOn ? (
               <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={saveSchedule} disabled={!canCheck || !firstRun}
-                style={{height:40,padding:'0 18px',fontWeight:700,opacity:(canCheck && firstRun)?1:.5,cursor:(canCheck && firstRun)?'pointer':'not-allowed'}}>
+                style={{height:32,padding:'0 12px',fontWeight:600,opacity:(canCheck && firstRun)?1:.5,cursor:(canCheck && firstRun)?'pointer':'not-allowed'}}>
                 <Clock size={15} strokeWidth={2.2} style={{marginRight:6}}/>{busy==='schedule' ? 'Saving…' : 'Save schedule'}
               </button>
             ) : (
               <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={send} disabled={!canSend}
-                style={{height:40,padding:'0 18px',fontWeight:700,opacity:canSend?1:.5,cursor:canSend?'pointer':'not-allowed'}}>
+                style={{height:32,padding:'0 12px',fontWeight:600,opacity:canSend?1:.5,cursor:canSend?'pointer':'not-allowed'}}>
                 <Send size={15} strokeWidth={2.2} style={{marginRight:6}}/>{busy==='send' ? 'Starting…' : preview ? `Send to ${preview.eligible} people` : 'Send Broadcast'}
               </button>)}
           </div>
-          {missing.length > 0 && <div style={{fontSize:12.5,color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:8,padding:'8px 12px'}}>{missing.map((m, i) => <div key={i}>• {m}</div>)}</div>}
+          {missing.length > 0 && <div style={{fontSize:12.5,color:'#92400e',background:'#FDF8EE',border:'1px solid #fde68a',borderRadius:6,padding:'8px 12px'}}>{missing.map((m, i) => <div key={i}>• {m}</div>)}</div>}
           {missing.length === 0 && !scheduleOn && !preview && <div style={{fontSize:12.5,color:'#64748b'}}>Run a preview to see how many recipients are eligible before sending.</div>}
           {scheduleOn && !preview && missing.length === 0 && <div style={{fontSize:12.5,color:'#64748b'}}>Save schedule checks the recipients first, then schedules it.</div>}
 
@@ -445,8 +439,8 @@ function WaBroadcastPanel() {
             </div>
             {(preview.skipped_by_reason || []).length > 0 && (
               <div style={{fontSize:12.5,color:'#475569'}}>Left out: {preview.skipped_by_reason.map(r => `${r.label} (${r.count})`).join(' · ')}</div>)}
-            {(preview.problems || []).map((p, i) => <div key={i} style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:8,padding:'8px 12px'}}>{p}</div>)}
-            {preview.credits && !preview.credits.enough && <div style={{fontSize:13,color:'#b91c1c'}}>Not enough WhatsApp credits: needs {preview.credits.required}, you have {preview.credits.available}.</div>}
+            {(preview.problems || []).map((p, i) => <div key={i} style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'8px 12px'}}>{p}</div>)}
+            {preview.credits && !preview.credits.enough && <div style={{fontSize:13,color:'#B3261E'}}>Not enough WhatsApp credits: needs {preview.credits.required}, you have {preview.credits.available}.</div>}
 
             {(preview.people || []).length > 0 && (() => {
               const all = preview.people;
@@ -462,13 +456,13 @@ function WaBroadcastPanel() {
               const removeShown = () => setExcluded(x => Array.from(new Set([...x, ...shown.filter(u => u.will_receive).map(u => u.id)])));
               const th = { whiteSpace:'nowrap' };
               return (
-                <div style={{border:'1px solid #e8edf3',borderRadius:12,overflow:'hidden'}}>
-                  <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',padding:'10px 14px',background:'#f8fafc',borderBottom:'1px solid #e8edf3'}}>
+                <div style={{border:'1px solid #e8edf3',borderRadius:6,overflow:'hidden'}}>
+                  <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',padding:'7px 12px',background:'#f8fafc',borderBottom:'1px solid #e8edf3'}}>
                     <input style={{...field,width:280,padding:'7px 11px'}} placeholder="Search name, email or business" aria-label="Search people" value={peopleQuery}
                       onChange={e=>{setPeopleQuery(e.target.value);setPeoplePage(1);}}/>
                     <span style={{fontSize:12.5,color:'#64748b'}}>{shown.length} {q ? 'found' : 'people'}</span>
                     <span style={{marginLeft:'auto',display:'flex',gap:8,flexWrap:'wrap'}}>
-                      {q && shown.some(u => u.will_receive) && <button className="senda-btn senda-btn-sm" onClick={removeShown} style={{background:'#fee2e2',color:'#dc2626',border:'none'}}>Remove these {shown.filter(u => u.will_receive).length}</button>}
+                      {q && shown.some(u => u.will_receive) && <button className="senda-btn senda-btn-sm" onClick={removeShown} style={{background:'#FBECEB',color:'#B3261E',border:'none'}}>Remove these {shown.filter(u => u.will_receive).length}</button>}
                       {excluded.length > 0 && <button className="senda-btn senda-btn-sm" onClick={()=>setExcluded([])} style={{background:'#e0f2fe',color:'#0369a1',border:'none'}}>Add back all removed ({excluded.length})</button>}
                     </span>
                   </div>
@@ -489,21 +483,21 @@ function WaBroadcastPanel() {
                             {has('registered') && <td style={{whiteSpace:'nowrap',color:'#64748b'}}>{u.registered || '—'}</td>}
                             {has('last_seen') && <td style={{whiteSpace:'nowrap',color:'#64748b'}}>{u.last_seen || 'never'}</td>}
                             {has('credits') && <td>{u.credits}</td>}{has('used') && <td>{u.used}</td>}
-                            <td style={{minWidth:130}}>{u.will_receive ? <span style={pill('#dcfce7','#166534')}>Will receive</span> : (<>
-                              <span style={pill('#fef3c7','#92400e')}>{isOut(u) ? 'Removed' : 'Left out'}</span>
+                            <td style={{minWidth:130}}>{u.will_receive ? <span style={pill('#E9F5EE','#14743B')}>Will receive</span> : (<>
+                              <span style={pill('#FCF3E3','#92400e')}>{isOut(u) ? 'Removed' : 'Left out'}</span>
                               {!isOut(u) && u.reason && <div style={{fontSize:12,color:'#92400e',marginTop:2,maxWidth:220,whiteSpace:'normal',lineHeight:1.3}}>{u.reason}</div>}
                             </>)}</td>
                             <td style={{textAlign:'right',whiteSpace:'nowrap',position:'sticky',right:0,background:'#fff'}}>
                               {(u.will_receive || isOut(u)) && (
                                 <button className="senda-btn senda-btn-sm" onClick={()=>toggle(u)}
-                                  style={{background:isOut(u)?'#e0f2fe':'#fee2e2',color:isOut(u)?'#0369a1':'#dc2626',border:'none'}}>{isOut(u) ? 'Add back' : 'Remove'}</button>)}
+                                  style={{background:isOut(u)?'#e0f2fe':'#FBECEB',color:isOut(u)?'#0369a1':'#B3261E',border:'none'}}>{isOut(u) ? 'Add back' : 'Remove'}</button>)}
                             </td>
                           </tr>))}
-                        {rows.length === 0 && <tr><td colSpan={10} style={{padding:20,textAlign:'center',color:'#64748b'}}>Nobody matches your search.</td></tr>}
+                        {rows.length === 0 && <tr><td colSpan={10} style={{padding:12,textAlign:'center',color:'#64748b'}}>Nobody matches your search.</td></tr>}
                       </tbody>
                     </table>
                   </div>
-                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap',padding:'10px 14px',borderTop:'1px solid #e8edf3',fontSize:12.5,color:'#64748b'}}>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap',padding:'7px 12px',borderTop:'1px solid #e8edf3',fontSize:12.5,color:'#64748b'}}>
                     <span>{all.length >= 3000 ? 'Showing the first 3,000 people; everyone eligible still receives it.' : `Page ${page} of ${pages}`}</span>
                     <span style={{display:'flex',gap:8}}>
                       <button className="senda-btn senda-btn-sm" disabled={page<=1} onClick={()=>setPeoplePage(page-1)} style={{background:'#f1f5f9',color:'#334155',border:'none',opacity:page<=1?.5:1}}>Previous</button>
@@ -514,9 +508,9 @@ function WaBroadcastPanel() {
             })()}
 
             {(preview.samples || []).slice(0, 2).map(s => (
-              <div key={s.phone} style={{background:'#e7f5ec',borderRadius:12,padding:12}}>
+              <div key={s.phone} style={{background:'#e7f5ec',borderRadius:6,padding:12}}>
                 <div style={{fontSize:12,color:'#4d7c5b',marginBottom:6}}>Example for {s.name || s.phone}</div>
-                <div style={{background:'#fff',borderRadius:'4px 12px 12px 12px',padding:'9px 12px',fontSize:13,color:'#0f172a',whiteSpace:'pre-wrap',maxWidth:460,boxShadow:'0 1px 1px rgba(0,0,0,.08)'}}>{s.text}</div>
+                <div style={{background:'#fff',borderRadius:'4px 12px 12px 12px',padding:'9px 12px',fontSize:13,color:'#0f172a',whiteSpace:'pre-wrap',maxWidth:460}}>{s.text}</div>
               </div>))}
           </>)}
         </div>
@@ -530,12 +524,12 @@ function WaBroadcastPanel() {
             {schedules.map(r => (
               <div key={r.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap',padding:'12px 0',borderTop:'1px solid #f1f5f9'}}>
                 <div style={{minWidth:0}}>
-                  <div style={{fontSize:13.5,fontWeight:600,color:'#0f172a'}}>{r.name}</div>
-                  <div style={{fontSize:12,color:'#64748b'}}>{({daily:'Every day',weekly:'Every week',monthly:'Every month'})[r.frequency] || r.frequency} · next {new Date(r.next_run_at).toLocaleString()} · ran {r.run_count} times{r.active ? '' : ' · paused'}</div>
+                  <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>{r.name}</div>
+                  <div style={{fontSize:12,color:'#64748b'}}>{({daily:'Every day',weekly:'Every week',monthly:'Every month'})[r.frequency] || r.frequency} · next {fmtDate(r.next_run_at)} · ran {r.run_count} times{r.active ? '' : ' · paused'}</div>
                 </div>
                 <div style={{display:'flex',gap:8}}>
                   <button className="senda-btn senda-btn-sm" onClick={()=>setScheduleActive(r, !r.active)} style={{background:'#f1f5f9',color:'#334155',border:'none'}}>{r.active ? 'Pause' : 'Resume'}</button>
-                  <button className="senda-btn senda-btn-sm" onClick={()=>removeSchedule(r)} style={{background:'#fee2e2',color:'#dc2626',border:'none'}}>Remove</button>
+                  <button className="senda-btn senda-btn-sm" onClick={()=>removeSchedule(r)} style={{background:'#FBECEB',color:'#B3261E',border:'none'}}>Remove</button>
                 </div>
               </div>))}
           </div>
@@ -547,11 +541,11 @@ function WaBroadcastPanel() {
           {recent.length === 0 ? <div style={{fontSize:13,color:'#64748b',padding:'12px 0'}}>Nothing sent yet.</div> : recent.map(c => (
             <div key={c.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap',padding:'12px 0',borderTop:'1px solid #f1f5f9'}}>
               <div style={{minWidth:0}}>
-                <div style={{fontSize:13.5,fontWeight:600,color:'#0f172a'}}>{c.name}</div>
+                <div style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>{c.name}</div>
                 <div style={{fontSize:12,color:'#64748b'}}>{c.template_name} · {c.stats.recipients} people · sent {c.stats.submitted} · delivered {c.stats.delivered} · read {c.stats.read} · failed {c.stats.failed}</div>
               </div>
               <div style={{display:'flex',alignItems:'center',gap:10}}>
-                <span style={{padding:'3px 10px',borderRadius:99,fontSize:12,fontWeight:700,background:(WA_STATUS[c.status]||WA_STATUS.draft)[0],color:(WA_STATUS[c.status]||WA_STATUS.draft)[1]}}>{c.status}</span>
+                <span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:(WA_STATUS[c.status]||WA_STATUS.draft)[0],color:(WA_STATUS[c.status]||WA_STATUS.draft)[1]}}>{c.status}</span>
                 <button onClick={()=>setReportId(c.id)} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:12.5,color:'#0A5CDB',fontWeight:600}}>Full report</button>
               </div>
             </div>))}
@@ -583,46 +577,46 @@ function WaReport({ id, onClose }) {
   const st = c ? (WA_STATUS[c.status] || WA_STATUS.draft) : WA_STATUS.draft;
   const stat = c?.stats || {};
   const pages = Math.max(1, Math.ceil(count / pageSize));
-  const th = { textAlign:'left', padding:'9px 12px', fontSize:12, fontWeight:700, color:'#64748b', whiteSpace:'nowrap' };
-  const td = { padding:'10px 12px', fontSize:12.5, borderTop:'1px solid #f1f5f9', whiteSpace:'nowrap' };
-  const when = v => v ? new Date(v).toLocaleString() : '—';
+  const th = { textAlign:'left', padding:'9px 12px', fontSize:12, fontWeight:600, color:'#64748b', whiteSpace:'nowrap' };
+  const td = { padding:'7px 12px', fontSize:12.5, borderTop:'1px solid #f1f5f9', whiteSpace:'nowrap' };
+  const when = v => fmtDate(v);
   const pageBtn = (label, disabled, go) => (
     <button className="senda-btn senda-btn-sm" disabled={disabled} onClick={go} style={{background:'#f1f5f9',color:'#475569',border:'none',opacity:disabled?.5:1}}>{label}</button>);
   return (
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',zIndex:1000,display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'4vh 16px',overflowY:'auto'}}>
-      <div onClick={e=>e.stopPropagation()} style={{background:'#fff',borderRadius:12,width:'100%',maxWidth:980,boxShadow:'0 20px 50px rgba(15,23,42,.25)',overflow:'hidden'}}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
+      <div onClick={e=>e.stopPropagation()} style={{background:'#fff',borderRadius:6,width:'100%',maxWidth:980,boxShadow:'0 20px 50px rgba(15,23,42,.25)',overflow:'hidden'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,padding:'12px',borderBottom:'1px solid #e2e8f0'}}>
           <div style={{minWidth:0}}>
-            <div style={{fontSize:16,fontWeight:700,color:'#0f172a'}}>{c ? c.name : 'Report'}</div>
-            {c && <div style={{fontSize:12.5,color:'#64748b',marginTop:2}}>{c.template_name} · {c.audience_label || ''} · {when(c.started_at || c.scheduled_at || c.created_at)} · <span style={{padding:'2px 9px',borderRadius:99,fontSize:12,fontWeight:700,background:st[0],color:st[1]}}>{c.status}</span></div>}
+            <div style={{fontSize:14,fontWeight:600,color:'#0f172a'}}>{c ? c.name : 'Report'}</div>
+            {c && <div style={{fontSize:12.5,color:'#64748b',marginTop:2}}>{c.template_name} · {c.audience_label || ''} · {when(c.started_at || c.scheduled_at || c.created_at)} · <span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:st[0],color:st[1]}}>{c.status}</span></div>}
           </div>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{background:'#f1f5f9',color:'#475569',border:'none'}}>Close</button>
         </div>
-        {error && <div style={{margin:16,fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px'}}>{error}</div>}
-        {c && (<div style={{padding:'16px 20px',display:'grid',gap:14}}>
+        {error && <div style={{margin:16,fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px'}}>{error}</div>}
+        {c && (<div style={{padding:'12px',display:'grid',gap:12}}>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(110px,1fr))',gap:10}}>
             <WaStat value={stat.recipients} label="People" tone="slate"/><WaStat value={stat.sent} label="Sent" tone="green"/><WaStat value={stat.delivered} label="Delivered" tone="green"/>
             <WaStat value={stat.read} label="Read" tone="green"/><WaStat value={stat.failed} label="Failed" tone={stat.failed ? 'amber' : 'slate'}/><WaStat value={stat.skipped} label="Left out" tone="slate"/>
           </div>
           {(c.skipped_by_reason || []).length > 0 && <div style={{fontSize:12.5,color:'#64748b'}}>Left out: {c.skipped_by_reason.map(x => `${x.label} (${x.count})`).join(' · ')}</div>}
-          {(c.failures_by_error || []).length > 0 && <div style={{fontSize:12.5,color:'#991b1b',background:'#fef2f2',borderRadius:10,padding:'8px 12px'}}>Why some failed: {c.failures_by_error.map(x => `${x.message || x.code} (${x.count})`).join(' · ')}</div>}
-          {c.failure_reason && <div style={{fontSize:12.5,color:'#991b1b'}}>{c.failure_reason}</div>}
-          {c.returned && <div style={{fontSize:12.5,color:'#166534',background:'#f0fdf4',borderRadius:10,padding:'8px 12px'}}>{c.returned.count} of {c.returned.of} signed in afterwards. <span style={{color:'#64748b'}}>{c.returned.note}</span></div>}
+          {(c.failures_by_error || []).length > 0 && <div style={{fontSize:12.5,color:'#8F1D17',background:'#FDF5F4',borderRadius:6,padding:'8px 12px'}}>Why some failed: {c.failures_by_error.map(x => `${x.message || x.code} (${x.count})`).join(' · ')}</div>}
+          {c.failure_reason && <div style={{fontSize:12.5,color:'#8F1D17'}}>{c.failure_reason}</div>}
+          {c.returned && <div style={{fontSize:12.5,color:'#14743B',background:'#F1F9F4',borderRadius:6,padding:'8px 12px'}}>{c.returned.count} of {c.returned.of} signed in afterwards. <span style={{color:'#64748b'}}>{c.returned.note}</span></div>}
           <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-            <input value={q} onChange={e=>{ setPage(1); setQ(e.target.value); }} placeholder="Search name or number" style={{padding:'8px 11px',border:'1px solid #e2e8f0',borderRadius:8,fontSize:13,minWidth:200}}/>
-            <select value={status} onChange={e=>{ setPage(1); setStatus(e.target.value); }} style={{padding:'8px 10px',border:'1px solid #e2e8f0',borderRadius:8,fontSize:13,background:'#fff'}}>
+            <input value={q} onChange={e=>{ setPage(1); setQ(e.target.value); }} placeholder="Search name or number" style={{padding:'8px 11px',border:'1px solid #e2e8f0',borderRadius:6,fontSize:13,minWidth:200}}/>
+            <select value={status} onChange={e=>{ setPage(1); setStatus(e.target.value); }} style={{padding:'8px 10px',border:'1px solid #e2e8f0',borderRadius:6,fontSize:13,background:'#fff'}}>
               <option value="">All people</option>{['read','delivered','sent','submitted','failed','skipped','pending'].map(x => <option key={x} value={x}>{x}</option>)}
             </select>
             <span style={{fontSize:12.5,color:'#64748b',alignSelf:'center'}}>{count} people</span>
           </div>
-          <div style={{overflowX:'auto',border:'1px solid #e2e8f0',borderRadius:10}}>
+          <div style={{overflowX:'auto',border:'1px solid #e2e8f0',borderRadius:6}}>
             <table style={{width:'100%',borderCollapse:'collapse'}}>
               <thead><tr style={{background:'#fbfcfe'}}><th style={th}>Name</th><th style={th}>Phone</th><th style={th}>Status</th><th style={th}>Sent</th><th style={th}>Delivered</th><th style={th}>Read</th><th style={th}>Detail</th></tr></thead>
               <tbody>
-                {rows.length === 0 && <tr><td colSpan={7} style={{...td,textAlign:'center',color:'#64748b',padding:24}}>No people match.</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={7} style={{...td,textAlign:'center',color:'#64748b',padding:12}}>No people match.</td></tr>}
                 {rows.map(r => (<tr key={r.id}>
                   <td style={{...td,fontWeight:600}}>{r.name || '—'}</td><td style={{...td,fontFamily:'monospace'}}>{r.phone}</td>
-                  <td style={td}><span style={{fontWeight:700,color:r.status==='failed'?'#dc2626':r.status==='skipped'?'#92400e':'#0f172a'}}>{r.status}</span></td>
+                  <td style={td}><span style={{fontWeight:600,color:r.status==='failed'?'#B3261E':r.status==='skipped'?'#92400e':'#0f172a'}}>{r.status}</span></td>
                   <td style={{...td,color:'#64748b'}}>{when(r.submitted_at)}</td><td style={{...td,color:'#64748b'}}>{when(r.delivered_at)}</td><td style={{...td,color:'#64748b'}}>{when(r.read_at)}</td>
                   <td style={{...td,color:'#64748b',maxWidth:260,overflow:'hidden',textOverflow:'ellipsis'}}>{r.error_message || r.skip_detail || r.skip_reason || ''}</td>
                 </tr>))}
@@ -658,19 +652,19 @@ function WaHistory() {
       .catch(e => setError(e.message)).finally(() => setLoading(false));
   }, [page, status, onLogout]);
   useEffect(() => { load(); }, [load]);
-  const th = { textAlign:'left', padding:'10px 14px', fontSize:12, fontWeight:700, color:'#64748b', whiteSpace:'nowrap' };
-  const td = { padding:'12px 14px', fontSize:13, color:'#0f172a', borderTop:'1px solid #f1f5f9', whiteSpace:'nowrap' };
-  const num = (v, color) => <span style={{fontWeight:700,color}}>{Number(v || 0).toLocaleString()}</span>;
+  const th = { textAlign:'left', padding:'7px 12px', fontSize:12, fontWeight:600, color:'#64748b', whiteSpace:'nowrap' };
+  const td = { padding:'8px 12px', fontSize:13, color:'#0f172a', borderTop:'1px solid #f1f5f9', whiteSpace:'nowrap' };
+  const num = (v, color) => <span style={{fontWeight:600,color}}>{Number(v || 0).toLocaleString()}</span>;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   return (
     <WaStep title="WhatsApp broadcast history" sub="Everything sent from here, newest first."
       action={<div style={{display:'flex',gap:8}}>
-        <select value={status} onChange={e=>{ setPage(1); setStatus(e.target.value); }} style={{padding:'7px 10px',border:'1px solid #e2e8f0',borderRadius:8,fontSize:12.5,background:'#fff'}}>
+        <select value={status} onChange={e=>{ setPage(1); setStatus(e.target.value); }} style={{padding:'7px 10px',border:'1px solid #e2e8f0',borderRadius:6,fontSize:12.5,background:'#fff'}}>
           <option value="">All statuses</option>{['completed','sending','queued','scheduled','draft','paused','failed','cancelled'].map(x => <option key={x} value={x}>{x}</option>)}
         </select>
         <button className="senda-btn senda-btn-sm" onClick={load} style={{background:'#f1f5f9',color:'#475569',border:'none'}}>{loading ? 'Loading…' : 'Refresh'}</button>
       </div>}>
-      {error && <div style={{margin:16,fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px'}}>{error}</div>}
+      {error && <div style={{margin:16,fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px'}}>{error}</div>}
       <div style={{overflowX:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse'}}>
           <thead><tr style={{background:'#fbfcfe'}}>
@@ -684,19 +678,19 @@ function WaHistory() {
                 <td style={{...td,color:'#64748b'}}>{new Date(c.started_at || c.scheduled_at || c.created_at).toLocaleString()}</td>
                 <td style={{...td,maxWidth:240,overflow:'hidden',textOverflow:'ellipsis'}}><div style={{fontWeight:600,overflow:'hidden',textOverflow:'ellipsis'}}>{c.name}</div><div style={{fontSize:12,color:'#64748b'}}>{c.template_name}</div></td>
                 <td style={td}>{c.audience_label || '—'}</td>
-                <td style={td}><span style={{padding:'3px 10px',borderRadius:99,fontSize:12,fontWeight:700,background:st[0],color:st[1]}}>{c.status}</span></td>
+                <td style={td}><span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:st[0],color:st[1]}}>{c.status}</span></td>
                 <td style={td}>{num(c.stats.recipients, '#0f172a')}</td>
-                <td style={td}>{num(c.stats.sent, '#16a34a')}</td>
+                <td style={td}>{num(c.stats.sent, '#1B7F45')}</td>
                 <td style={td}>{num(c.stats.delivered, '#0A5CDB')}</td>
                 <td style={td}>{num(c.stats.read, '#7c3aed')}</td>
-                <td style={td}>{num(c.stats.failed, c.stats.failed ? '#dc2626' : '#94a3b8')}</td>
-                <td style={td}><button onClick={()=>setOpenId(c.id)} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:12.5,color:'#0A5CDB',fontWeight:700}}>Full report</button></td>
+                <td style={td}>{num(c.stats.failed, c.stats.failed ? '#B3261E' : '#94a3b8')}</td>
+                <td style={td}><button onClick={()=>setOpenId(c.id)} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontSize:12.5,color:'#0A5CDB',fontWeight:600}}>Full report</button></td>
               </tr>); })}
           </tbody>
         </table>
       </div>
       {pages > 1 && (
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 16px',borderTop:'1px solid #f1f5f9',fontSize:12.5,color:'#64748b'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 12px',borderTop:'1px solid #f1f5f9',fontSize:12.5,color:'#64748b'}}>
           <span>{total} broadcasts · page {page} of {pages}</span>
           <div style={{display:'flex',gap:8}}>
             <button className="senda-btn senda-btn-sm" disabled={page<=1} onClick={()=>setPage(page-1)} style={{background:'#f1f5f9',color:'#475569',border:'none',opacity:page<=1?.5:1}}>Previous</button>
@@ -713,7 +707,7 @@ export function BroadcastTab() {
   const [waView, setWaView] = useState('compose');
   const pill = (id, label) => (
     <button onClick={()=>setChannel(id)} className="senda-btn senda-btn-sm"
-      style={{background:channel===id?'#0f172a':'#f1f5f9',color:channel===id?'#fff':'#475569',border:'none'}}>{label}</button>);
+      style={{background:channel===id?'#E3ECFB':'transparent',color:channel===id?'#084BB3':'#55607A',border:'none'}}>{label}</button>);
   return (
     <>
       <div style={{display:'flex',gap:6,marginBottom:14,alignItems:'center',flexWrap:'wrap'}}>
@@ -722,7 +716,7 @@ export function BroadcastTab() {
           <span style={{width:1,height:20,background:'#e2e8f0',margin:'0 6px'}}/>
           {[['compose','Compose'],['history','History']].map(([id,label]) => (
             <button key={id} onClick={()=>setWaView(id)} className="senda-btn senda-btn-sm"
-              style={{background:waView===id?'#0A5CDB':'#fff',color:waView===id?'#fff':'#475569',border:waView===id?'none':'1px solid #e2e8f0'}}>{label}</button>))}
+              style={{background:waView===id?'#E3ECFB':'transparent',color:waView===id?'#084BB3':'#55607A',border:waView===id?'none':'1px solid #e2e8f0'}}>{label}</button>))}
         </>)}
       </div>
       {channel === 'sms' ? <SmsBroadcastTab/> : waView === 'history' ? <WaHistory/> : <WaBroadcastPanel/>}
@@ -1182,46 +1176,46 @@ function SmsBroadcastTab() {
     (singleMode === 'search' ? !!selectedSender : singlePhone.trim().length > 0);
 
   const Pill = ({ children, color }) => (
-    <span style={{ display:'inline-block', padding:'2px 10px', borderRadius:99, fontSize:12,
-      fontWeight:700, background:`${color}1a`, color }}>{children}</span>
+    <span style={{ display:'inline-block', padding:'1px 7px', borderRadius:4, fontSize:12,
+      fontWeight:600, background:`${color}1a`, color }}>{children}</span>
   );
-  const statusColor = (s) => s === 'completed' ? '#16a34a' : s === 'failed' ? '#dc2626'
+  const statusColor = (s) => s === 'completed' ? '#1B7F45' : s === 'failed' ? '#B3261E'
     : s === 'running' ? BRAND : '#64748b';
 
   return (
-    <div className="senda-fade-in">
+    <div>
       {/* Sub-nav */}
-      <div style={{ display:'flex', gap:8, marginBottom:18 }}>
+      <div style={{ display:'flex', gap:8, marginBottom:16 }}>
         {[{id:'compose',label:'Compose'},{id:'single',label:'Direct message'},{id:'scheduled',label:'Scheduled'},{id:'history',label:'History'}].map(t => (
           <button key={t.id} onClick={()=>setView(t.id)}
             className="senda-btn senda-btn-sm"
-            style={{ background: view===t.id ? BRAND : '#fff', color: view===t.id ? '#fff' : '#475569',
-              border:`1.5px solid ${view===t.id ? BRAND : '#e2e8f0'}`, height:34 }}>
+            style={{ background: view===t.id ?'#E3ECFB':'transparent', color: view===t.id ?'#084BB3':'#55607A',
+              border:`1.5px solid ${view===t.id ? BRAND : '#e2e8f0'}`, height:32 }}>
             {t.label}
           </button>
         ))}
       </div>
 
       {view === 'compose' && (
-        <div style={{ display:'grid', gridTemplateColumns:isMobile?'1fr':'minmax(0,1.6fr) minmax(0,1fr)', gap:18, alignItems:'start' }}>
+        <div style={{ display:'grid', gridTemplateColumns:isMobile?'1fr':'minmax(0,1.6fr) minmax(0,1fr)', gap:16, alignItems:'start' }}>
           {/* Compose card */}
-          <div className="senda-card" style={{ padding:22 }}>
+          <div className="senda-card" style={{ padding:12 }}>
             <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:16 }}>
               <Megaphone size={20} color={BRAND} strokeWidth={2.2}/>
-              <h3 style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>New Broadcast</h3>
+              <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>New Broadcast</h3>
             </div>
 
-            <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:8 }}>Target audience</label>
-            <div style={{ display:'flex', flexDirection:'column', gap:10, marginBottom:18 }}>
+            <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:8 }}>Target audience</label>
+            <div style={{ display:'flex', flexDirection:'column', gap:10, marginBottom:16 }}>
               {AUDIENCES.map(a => (
                 <button key={a.id} onClick={()=>setAudience(a.id)} disabled={live}
-                  style={{ textAlign:'left', padding:'12px 14px', borderRadius:11, cursor: live?'default':'pointer',
+                  style={{ textAlign:'left', padding:'8px 12px', borderRadius:6, cursor: live?'default':'pointer',
                     border:`1.5px solid ${audience===a.id ? BRAND : '#e2e8f0'}`,
                     background: audience===a.id ? `${BRAND}0d` : '#fff', transition:'all .15s' }}>
                   <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                     <span style={{ width:16, height:16, borderRadius:'50%', flexShrink:0,
                       border:`5px solid ${audience===a.id ? BRAND : '#cbd5e1'}`, background:'#fff' }}/>
-                    <span style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>{a.label}</span>
+                    <span style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>{a.label}</span>
                   </div>
                   <div style={{ fontSize:12, color:'#64748b', marginTop:4, marginLeft:24 }}>{a.desc}</div>
                 </button>
@@ -1229,8 +1223,8 @@ function SmsBroadcastTab() {
             </div>
 
             {audience === 'partners' && (
-              <div style={{ marginBottom:18 }}>
-                <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:8 }}>Partner — whose clients to message</label>
+              <div style={{ marginBottom:16 }}>
+                <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:8 }}>Partner — whose clients to message</label>
                 <select value={partnerId} onChange={e=>setPartnerId(e.target.value)} disabled={live || loadingPartinas}
                   className="senda-input" style={{ cursor: live ? 'default':'pointer' }}>
                   <option value="">{loadingPartinas ? 'Loading partners…' : 'Select a partner…'}</option>
@@ -1241,31 +1235,31 @@ function SmsBroadcastTab() {
                   ))}
                 </select>
                 {!loadingPartinas && partinas.length === 0 && <div style={{ fontSize:12, color:'#64748b', marginTop:6 }}>No partners found.</div>}
-                {partnerNeeded && <div style={{ fontSize:12, color:'#d97706', marginTop:6 }}>Choose a partner to continue.</div>}
+                {partnerNeeded && <div style={{ fontSize:12, color:'#92500A', marginTop:6 }}>Choose a partner to continue.</div>}
               </div>
             )}
 
-            <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:8 }}>Send under</label>
+            <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:8 }}>Send under</label>
             <div style={{ display:'flex', gap:10, marginBottom: senderMode === 'custom' ? 10 : 18 }}>
               {[
                 { id:'tenant', label:"Each user's own sender ID", desc:'Sent under every recipient’s own approved sender name.' },
                 { id:'custom', label:'One shared sender ID',       desc:'Send the whole audience under a single sender name.' },
               ].map(m => (
                 <button key={m.id} onClick={()=>setSenderMode(m.id)} disabled={live}
-                  style={{ flex:1, textAlign:'left', padding:'11px 13px', borderRadius:11, cursor: live?'default':'pointer',
+                  style={{ flex:1, textAlign:'left', padding:'11px 13px', borderRadius:6, cursor: live?'default':'pointer',
                     border:`1.5px solid ${senderMode===m.id ? BRAND : '#e2e8f0'}`,
                     background: senderMode===m.id ? `${BRAND}0d` : '#fff', transition:'all .15s' }}>
                   <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                     <span style={{ width:15, height:15, borderRadius:'50%', flexShrink:0,
                       border:`5px solid ${senderMode===m.id ? BRAND : '#cbd5e1'}`, background:'#fff' }}/>
-                    <span style={{ fontSize:13, fontWeight:700, color:'#0f172a' }}>{m.label}</span>
+                    <span style={{ fontSize:13, fontWeight:600, color:'#0f172a' }}>{m.label}</span>
                   </div>
                   <div style={{ fontSize:12, color:'#64748b', marginTop:4, marginLeft:23 }}>{m.desc}</div>
                 </button>
               ))}
             </div>
             {senderMode === 'custom' && (
-              <div style={{ marginBottom:18 }}>
+              <div style={{ marginBottom:16 }}>
                 <input value={customSenderId} onChange={e=>setCustomSenderId(e.target.value)} disabled={live}
                   placeholder="SENDA" maxLength={64} className="senda-input"/>
                 <div style={{ fontSize:12, color:'#64748b', marginTop:6 }}>
@@ -1275,7 +1269,7 @@ function SmsBroadcastTab() {
             )}
 
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, marginBottom:8 }}>
-              <label style={{ fontSize:12, fontWeight:700, color:'#334155' }}>Message</label>
+              <label style={{ fontSize:12, fontWeight:600, color:'#334155' }}>Message</label>
               <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                 <select defaultValue="" onChange={e=>{ if(e.target.value){ applyTemplate(e.target.value); e.target.value=''; } }}
                   disabled={live || templates.length===0}
@@ -1291,7 +1285,7 @@ function SmsBroadcastTab() {
             </div>
             <textarea value={message} onChange={e=>setMessage(e.target.value)} disabled={live}
               rows={5} placeholder="Type the SMS to broadcast… e.g. Habari ndugu {{name}}, ..."
-              className="senda-input" style={{ height:'auto', padding:'12px 14px', resize:'vertical', lineHeight:1.5 }}/>
+              className="senda-input" style={{ height:'auto', padding:'8px 12px', resize:'vertical', lineHeight:1.5 }}/>
             <div style={{ fontSize:12, color:'#64748b', marginTop:6 }}>
               {seg.len} chars · {seg.segments} SMS segment{seg.segments!==1?'s':''} · optional: add <code style={{ background:'#f1f5f9', padding:'1px 5px', borderRadius:4, color:'#475569' }}>{'{{name}}'}</code> to insert each recipient's name from the database
             </div>
@@ -1305,7 +1299,7 @@ function SmsBroadcastTab() {
               </div>
             )}
 
-            <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', margin:'18px 0 8px' }}>Recipient segment</label>
+            <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', margin:'18px 0 8px' }}>Recipient segment</label>
             <select value={segment} onChange={e=>setSegment(e.target.value)} disabled={live}
               className="senda-input" style={{ cursor: live ? 'default':'pointer' }}>
               {SEGMENTS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
@@ -1325,10 +1319,10 @@ function SmsBroadcastTab() {
             </label>
 
             {scheduleOn && (
-              <div style={{ marginTop:12, padding:'16px', borderRadius:12, border:`1.5px solid ${BRAND}33`, background:`${BRAND}08`, display:'flex', flexDirection:'column', gap:14 }}>
+              <div style={{ marginTop:12, padding:'16px', borderRadius:6, border:`1.5px solid ${BRAND}33`, background:`${BRAND}08`, display:'flex', flexDirection:'column', gap:12 }}>
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 140px', gap:12 }}>
                   <div>
-                    <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:6 }}>Repeat</label>
+                    <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:6 }}>Repeat</label>
                     <select value={frequency} onChange={e=>setFrequency(e.target.value)} className="senda-input" style={{ cursor:'pointer' }}>
                       <option value="once">Once — at the chosen time</option>
                       <option value="daily">Every day</option>
@@ -1336,30 +1330,30 @@ function SmsBroadcastTab() {
                     </select>
                   </div>
                   <div>
-                    <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:6 }}>Time</label>
+                    <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:6 }}>Time</label>
                     <input type="time" value={sendTime} onChange={e=>setSendTime(e.target.value)} className="senda-input"/>
                   </div>
                 </div>
 
                 {frequency === 'weekly' && (
                   <div>
-                    <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:6 }}>On these days</label>
+                    <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:6 }}>On these days</label>
                     <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
                       {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i) => (
                         <button key={d} type="button" onClick={()=>toggleWeekday(i)}
-                          style={{ width:42, height:34, borderRadius:8, fontSize:12, fontWeight:700, cursor:'pointer',
+                          style={{ width:42, height:34, borderRadius:6, fontSize:12, fontWeight:600, cursor:'pointer',
                             border:`1.5px solid ${weekdays.includes(i) ? BRAND : '#e2e8f0'}`,
-                            background: weekdays.includes(i) ? BRAND : '#fff', color: weekdays.includes(i) ? '#fff' : '#475569' }}>
+                            background: weekdays.includes(i) ?'#E3ECFB':'transparent', color: weekdays.includes(i) ?'#084BB3':'#55607A' }}>
                           {d}
                         </button>
                       ))}
                     </div>
-                    {weekdays.length === 0 && <div style={{ fontSize:12, color:'#d97706', marginTop:6 }}>Pick at least one day.</div>}
+                    {weekdays.length === 0 && <div style={{ fontSize:12, color:'#92500A', marginTop:6 }}>Pick at least one day.</div>}
                   </div>
                 )}
 
                 <div>
-                  <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:6 }}>Label (optional)</label>
+                  <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:6 }}>Label (optional)</label>
                   <input type="text" value={scheduleName} onChange={e=>setScheduleName(e.target.value)} placeholder="e.g. Daily welcome SMS" className="senda-input"/>
                 </div>
 
@@ -1369,20 +1363,20 @@ function SmsBroadcastTab() {
               </div>
             )}
 
-            <div style={{ display:'flex', gap:10, marginTop:20 }}>
+            <div style={{ display:'flex', gap:10, marginTop:16 }}>
               <button className="senda-btn senda-btn-sm" onClick={doPreview} disabled={!canPreview}
-                style={{ height:40, border:`1.5px solid ${BRAND}`, color:BRAND, background:'#fff', fontWeight:700, opacity: canPreview ? 1 : .5, cursor: canPreview ? 'pointer':'not-allowed' }}>
+                style={{ height:32, border:`1.5px solid ${BRAND}`, color:BRAND, background:'#fff', fontWeight:600, opacity: canPreview ? 1 : .5, cursor: canPreview ? 'pointer':'not-allowed' }}>
                 {previewing ? 'Checking…' : 'Preview recipients'}
               </button>
               {scheduleOn ? (
                 <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={saveSchedule} disabled={!canSchedule}
-                  style={{ height:40, fontWeight:700, opacity: canSchedule ? 1 : .5, cursor: canSchedule ? 'pointer':'not-allowed' }}>
+                  style={{ height:32, fontWeight:600, opacity: canSchedule ? 1 : .5, cursor: canSchedule ? 'pointer':'not-allowed' }}>
                   <Clock size={15} strokeWidth={2.2} style={{ marginRight:6 }}/>{savingSchedule ? 'Saving…' : 'Save schedule'}
                 </button>
               ) : (
                 <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={()=>setConfirmOpen(true)}
                   disabled={!canSend}
-                  style={{ height:40, fontWeight:700, opacity: canSend ? 1 : .5, cursor: canSend ? 'pointer':'not-allowed' }}>
+                  style={{ height:32, fontWeight:600, opacity: canSend ? 1 : .5, cursor: canSend ? 'pointer':'not-allowed' }}>
                   <Send size={15} strokeWidth={2.2} style={{ marginRight:6 }}/>Send Broadcast
                 </button>
               )}
@@ -1392,26 +1386,26 @@ function SmsBroadcastTab() {
           </div>
 
           {/* Right column: preview / live progress */}
-          <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
+          <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
             {/* Nothing to show yet: say what this side is for instead of leaving it blank */}
             {!progress && !stats && (
               <div className="senda-card" style={{ padding:'28px 24px', background:'#fff', border:'1.5px dashed #dbe3ee' }}>
-                <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a', margin:0 }}>Who will receive this?</h3>
+                <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a', margin:0 }}>Who will receive this?</h3>
                 <p style={{ fontSize:13, color:'#64748b', margin:'6px 0 16px', lineHeight:1.55 }}>
                   Choose your audience and write the message, then click <b>Preview recipients</b>. You will see here:
                 </p>
                 {['How many people are eligible, and why anyone is left out', 'A sample of the message as each person will get it', 'The live progress once you send'].map((t, i) => (
                   <div key={i} style={{ display:'flex', gap:10, alignItems:'flex-start', fontSize:13, color:'#334155', marginBottom:10 }}>
-                    <span style={{ width:20, height:20, borderRadius:'50%', background:`${BRAND}14`, color:BRAND, fontSize:12, fontWeight:700, display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{i + 1}</span>
+                    <span style={{ width:20, height:20, borderRadius:'50%', background:`${BRAND}14`, color:BRAND, fontSize:12, fontWeight:600, display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{i + 1}</span>
                     <span>{t}</span>
                   </div>
                 ))}
               </div>
             )}
             {progress && (
-              <div className="senda-card" style={{ padding:20 }}>
+              <div className="senda-card" style={{ padding:12 }}>
                 <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12 }}>
-                  <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>{live ? 'Sending…' : 'Last broadcast'}</h3>
+                  <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>{live ? 'Sending…' : 'Last broadcast'}</h3>
                   <Pill color={statusColor(progress.status)}>{progress.status}</Pill>
                 </div>
                 <div style={{ height:10, borderRadius:99, background:'#e2e8f0', overflow:'hidden' }}>
@@ -1423,28 +1417,28 @@ function SmsBroadcastTab() {
                 </div>
                 <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:10, marginTop:16 }}>
                   {[
-                    { label:'Sent',     value:progress.success_count, color:'#16a34a' },
-                    { label:'Failed',   value:progress.failed_count,  color:'#dc2626' },
-                    { label:'Skipped',  value:progress.skipped_count, color:'#d97706' },
+                    { label:'Sent',     value:progress.success_count, color:'#1B7F45' },
+                    { label:'Failed',   value:progress.failed_count,  color:'#B3261E' },
+                    { label:'Skipped',  value:progress.skipped_count, color:'#92500A' },
                     { label:'SMS used', value:progress.sms_used,      color:BRAND },
                   ].map(s => (
-                    <div key={s.label} style={{ textAlign:'center', padding:'12px 6px', borderRadius:11, background:'#f8fafc', border:'1px solid #e2e8f0' }}>
-                      <div style={{ fontSize:22, fontWeight:700, color:s.color }}>{(s.value||0).toLocaleString()}</div>
+                    <div key={s.label} style={{ textAlign:'center', padding:'12px 6px', borderRadius:6, background:'#f8fafc', border:'1px solid #e2e8f0' }}>
+                      <div style={{ fontSize:16, fontWeight:600, color:s.color }}>{(s.value||0).toLocaleString()}</div>
                       <div style={{ fontSize:12, color:'#64748b', fontWeight:600 }}>{s.label}</div>
                     </div>
                   ))}
                 </div>
                 {live && <div style={{ fontSize:12, color:'#64748b', marginTop:12, display:'flex', alignItems:'center', gap:6 }}>
                   <RefreshCw size={12} className="senda-spin"/> Live — refreshing every 2s</div>}
-                {progress.last_error && <div style={{ fontSize:12, color:'#dc2626', marginTop:10 }}>Last error: {progress.last_error}</div>}
+                {progress.last_error && <div style={{ fontSize:12, color:'#B3261E', marginTop:10 }}>Last error: {progress.last_error}</div>}
               </div>
             )}
 
             {stats && !live && (
-              <div className="senda-card" style={{ padding:20 }}>
-                <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:4 }}>Eligible recipients</h3>
+              <div className="senda-card" style={{ padding:12 }}>
+                <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a', marginBottom:4 }}>Eligible recipients</h3>
                 <div style={{ display:'flex', alignItems:'baseline', gap:10, marginBottom:4 }}>
-                  <span style={{ fontSize:40, fontWeight:700, color:BRAND, lineHeight:1 }}>{eligibleCount.toLocaleString()}</span>
+                  <span style={{ fontSize:40, fontWeight:600, color:BRAND, lineHeight:1 }}>{eligibleCount.toLocaleString()}</span>
                   <span style={{ fontSize:13, color:'#64748b' }}>of {stats.total_in_audience.toLocaleString()} in audience</span>
                 </div>
                 <div style={{ fontSize:12, color:'#64748b', marginBottom:14 }}>
@@ -1455,8 +1449,8 @@ function SmsBroadcastTab() {
                   These will <b>not</b> receive the message.
                 </div>
                 {message.trim() && visibleRecipients[0]?.tenant_name && (
-                  <div style={{ marginBottom:14, padding:'10px 12px', borderRadius:10, background:'#f0f9ff', border:'1px solid #e0f2fe' }}>
-                    <div style={{ fontSize:12, fontWeight:700, color:'#0369a1', marginBottom:4 }}>
+                  <div style={{ marginBottom:14, padding:'7px 12px', borderRadius:6, background:'#f0f9ff', border:'1px solid #e0f2fe' }}>
+                    <div style={{ fontSize:12, fontWeight:600, color:'#0369a1', marginBottom:4 }}>
                       Example — as {visibleRecipients[0].tenant_name} will receive it
                     </div>
                     <div style={{ fontSize:12.5, color:'#0f172a', lineHeight:1.55, whiteSpace:'pre-wrap' }}>
@@ -1469,18 +1463,18 @@ function SmsBroadcastTab() {
                 {visibleRecipients.length > 0 && (
                   <input type="search" value={recipientSearch} onChange={e=>setRecipientSearch(e.target.value)}
                     placeholder="Search sender ID, email or name…"
-                    style={{ width:'100%', boxSizing:'border-box', marginBottom:8, padding:'8px 12px', fontSize:12.5, border:'1px solid #e2e8f0', borderRadius:10, outline:'none' }}/>
+                    style={{ width:'100%', boxSizing:'border-box', marginBottom:8, padding:'8px 12px', fontSize:12.5, border:'1px solid #e2e8f0', borderRadius:6, outline:'none' }}/>
                 )}
                 {visibleRecipients.length > 0 ? (
-                  <div style={{ maxHeight:280, overflowY:'auto', border:'1px solid #e2e8f0', borderRadius:10 }}>
+                  <div style={{ maxHeight:280, overflowY:'auto', border:'1px solid #e2e8f0', borderRadius:6 }}>
                     <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12 }}>
                       <thead>
                         <tr style={{ position:'sticky', top:0, background:'#f8fafc' }}>
-                          <th style={{ textAlign:'left', padding:'8px 12px', color:'#64748b', fontWeight:700 }}>Recipient</th>
-                          <th style={{ textAlign:'left', padding:'8px 12px', color:'#64748b', fontWeight:700 }}>Phone</th>
-                          <th style={{ textAlign:'left', padding:'8px 12px', color:'#64748b', fontWeight:700 }}>Sender Name</th>
-                          <th style={{ textAlign:'right', padding:'8px 12px', color:'#64748b', fontWeight:700 }}>Credits</th>
-                          <th style={{ textAlign:'right', padding:'8px 12px', color:'#64748b', fontWeight:700 }}>Used</th>
+                          <th style={{ textAlign:'left', padding:'8px 12px', color:'#64748b', fontWeight:600 }}>Recipient</th>
+                          <th style={{ textAlign:'left', padding:'8px 12px', color:'#64748b', fontWeight:600 }}>Phone</th>
+                          <th style={{ textAlign:'left', padding:'8px 12px', color:'#64748b', fontWeight:600 }}>Sender Name</th>
+                          <th style={{ textAlign:'right', padding:'8px 12px', color:'#64748b', fontWeight:600 }}>Credits</th>
+                          <th style={{ textAlign:'right', padding:'8px 12px', color:'#64748b', fontWeight:600 }}>Used</th>
                           <th style={{ width:36 }}></th>
                         </tr>
                       </thead>
@@ -1501,7 +1495,7 @@ function SmsBroadcastTab() {
                             <td style={{ padding:'8px 6px', textAlign:'center' }}>
                               <button type="button" title="Remove from this send" onClick={()=>removeRecipient(r.tenant_id)}
                                 style={{ background:'none', border:'none', cursor:'pointer', padding:4, borderRadius:6, color:'#64748b', display:'inline-flex' }}
-                                onMouseEnter={e=>{e.currentTarget.style.color=RED; e.currentTarget.style.background='#fef2f2';}}
+                                onMouseEnter={e=>{e.currentTarget.style.color=RED; e.currentTarget.style.background='#FDF5F4';}}
                                 onMouseLeave={e=>{e.currentTarget.style.color='#94a3b8'; e.currentTarget.style.background='none';}}>
                                 <X size={14} strokeWidth={2.2}/>
                               </button>
@@ -1521,11 +1515,11 @@ function SmsBroadcastTab() {
 
       {view === 'single' && (
        <>
-        <div style={{ display:'grid', gridTemplateColumns:isMobile?'1fr':'minmax(0,1fr) minmax(0,1fr)', gap:18, alignItems:'start' }}>
-          <div className="senda-card" style={{ padding:22 }}>
+        <div style={{ display:'grid', gridTemplateColumns:isMobile?'1fr':'minmax(0,1fr) minmax(0,1fr)', gap:16, alignItems:'start' }}>
+          <div className="senda-card" style={{ padding:12 }}>
             <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:6 }}>
               <Send size={18} color={BRAND} strokeWidth={2.2}/>
-              <h3 style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>Send a direct message</h3>
+              <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>Send a direct message</h3>
             </div>
             <div style={{ fontSize:12, color:'#64748b', marginBottom:16 }}>Search a sender name to message its owner, or type any phone number.</div>
 
@@ -1534,8 +1528,8 @@ function SmsBroadcastTab() {
               {[{id:'search',label:'Search sender / user'},{id:'number',label:'Type a number'}].map(m => (
                 <button key={m.id} onClick={()=>setSingleMode(m.id)}
                   className="senda-btn senda-btn-sm"
-                  style={{ flex:1, height:36, fontWeight:700, fontSize:12.5,
-                    background: singleMode===m.id ? BRAND : '#fff', color: singleMode===m.id ? '#fff' : '#475569',
+                  style={{ flex:1, height:32, fontWeight:600, fontSize:12.5,
+                    background: singleMode===m.id ?'#E3ECFB':'transparent', color: singleMode===m.id ?'#084BB3':'#55607A',
                     border:`1.5px solid ${singleMode===m.id ? BRAND : '#e2e8f0'}` }}>
                   {m.label}
                 </button>
@@ -1544,7 +1538,7 @@ function SmsBroadcastTab() {
 
             {singleMode === 'search' ? (
               <div style={{ marginBottom:16 }}>
-                <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:8 }}>Search by sender name, business, phone or email</label>
+                <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:8 }}>Search by sender name, business, phone or email</label>
                 <div style={{ position:'relative' }}>
                   <Search size={15} color="#94a3b8" style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)' }}/>
                   <input value={senderQuery} onChange={e=>{ setSenderQuery(e.target.value); setSelectedSender(null); }}
@@ -1552,27 +1546,27 @@ function SmsBroadcastTab() {
                 </div>
 
                 {selectedSender ? (
-                  <div style={{ marginTop:12, padding:'12px 14px', borderRadius:11, border:`1.5px solid ${BRAND}`, background:`${BRAND}0d` }}>
+                  <div style={{ marginTop:12, padding:'8px 12px', borderRadius:6, border:`1.5px solid ${BRAND}`, background:`${BRAND}0d` }}>
                     <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10 }}>
                       <div style={{ minWidth:0 }}>
-                        <div style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>{selectedSender.account_name || '—'}</div>
+                        <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>{selectedSender.account_name || '—'}</div>
                         <div style={{ fontSize:12, color:'#64748b', marginTop:2 }}>
                           <Pill color={BRAND}>{selectedSender.sender_id}</Pill> · {selectedSender.phone_masked || 'no phone'}{selectedSender.owner_email ? ` · ${selectedSender.owner_email}` : ''}
                         </div>
                       </div>
                       <button onClick={()=>setSelectedSender(null)} className="senda-btn senda-btn-sm" style={{ height:30, border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569' }}>Change</button>
                     </div>
-                    {!selectedSender.has_phone && <div style={{ fontSize:12, color:'#dc2626', marginTop:8 }}>This user has no phone on record — switch to “Type a number”.</div>}
+                    {!selectedSender.has_phone && <div style={{ fontSize:12, color:'#B3261E', marginTop:8 }}>This user has no phone on record — switch to “Type a number”.</div>}
                   </div>
                 ) : (senderQuery.trim().length >= 2) && (
-                  <div style={{ marginTop:10, border:'1px solid #e2e8f0', borderRadius:11, maxHeight:260, overflowY:'auto' }}>
-                    {searchingSenders ? <div style={{ padding:14, fontSize:12, color:'#64748b' }}>Searching…</div>
-                     : senderResults.length === 0 ? <div style={{ padding:14, fontSize:12, color:'#64748b' }}>No approved senders match “{senderQuery.trim()}”.</div>
+                  <div style={{ marginTop:10, border:'1px solid #e2e8f0', borderRadius:6, maxHeight:260, overflowY:'auto' }}>
+                    {searchingSenders ? <div style={{ padding:12, fontSize:12, color:'#64748b' }}>Searching…</div>
+                     : senderResults.length === 0 ? <div style={{ padding:12, fontSize:12, color:'#64748b' }}>No approved senders match “{senderQuery.trim()}”.</div>
                      : senderResults.map(r => (
                       <button key={r.sender_request_id} onClick={()=>{ setSelectedSender(r); }}
-                        style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', border:'none', borderBottom:'1px solid #f1f5f9', background:'#fff', cursor:'pointer' }}>
+                        style={{ display:'block', width:'100%', textAlign:'left', padding:'7px 12px', border:'none', borderBottom:'1px solid #f1f5f9', background:'#fff', cursor:'pointer' }}>
                         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10 }}>
-                          <span style={{ fontSize:13, fontWeight:700, color:'#0f172a' }}>{r.account_name || '—'}</span>
+                          <span style={{ fontSize:13, fontWeight:600, color:'#0f172a' }}>{r.account_name || '—'}</span>
                           <Pill color={BRAND}>{r.sender_id}</Pill>
                         </div>
                         <div style={{ fontSize:12, color:'#64748b', marginTop:3 }}>
@@ -1585,28 +1579,28 @@ function SmsBroadcastTab() {
               </div>
             ) : (
               <div style={{ marginBottom:16 }}>
-                <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:8 }}>Recipient phone number</label>
+                <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:8 }}>Recipient phone number</label>
                 <input value={singlePhone} onChange={e=>setSinglePhone(e.target.value)}
                   placeholder="+255…, 0712…, 0654… — any format" className="senda-input"/>
-                <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', margin:'14px 0 8px' }}>Sender name <span style={{ color:'#64748b', fontWeight:500 }}>(optional — defaults to SENDA)</span></label>
+                <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', margin:'14px 0 8px' }}>Sender name <span style={{ color:'#64748b', fontWeight:500 }}>(optional — defaults to SENDA)</span></label>
                 <input value={singleSenderId} onChange={e=>setSingleSenderId(e.target.value)} maxLength={11}
                   placeholder="e.g. SENDA" className="senda-input"/>
               </div>
             )}
 
-            <label style={{ fontSize:12, fontWeight:700, color:'#334155', display:'block', marginBottom:8 }}>Message</label>
+            <label style={{ fontSize:12, fontWeight:600, color:'#334155', display:'block', marginBottom:8 }}>Message</label>
             <textarea value={singleMessage} onChange={e=>setSingleMessage(e.target.value)} rows={5}
-              placeholder="Type the SMS…" className="senda-input" style={{ height:'auto', padding:'12px 14px', resize:'vertical', lineHeight:1.5 }}/>
+              placeholder="Type the SMS…" className="senda-input" style={{ height:'auto', padding:'8px 12px', resize:'vertical', lineHeight:1.5 }}/>
             <div style={{ fontSize:12, color:'#64748b', marginTop:6 }}>{singleSeg.len} chars · {singleSeg.segments} SMS segment{singleSeg.segments!==1?'s':''}</div>
 
             <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={sendSingle} disabled={!canSendSingle}
-              style={{ height:42, marginTop:18, width:'100%', fontWeight:700, opacity: canSendSingle ? 1 : .5, cursor: canSendSingle ? 'pointer':'not-allowed' }}>
+              style={{ height:32, marginTop:16, width:'100%', fontWeight:600, opacity: canSendSingle ? 1 : .5, cursor: canSendSingle ? 'pointer':'not-allowed' }}>
               <Send size={15} strokeWidth={2.2} style={{ marginRight:6 }}/>{sendingSingle ? 'Sending…' : 'Send message'}
             </button>
           </div>
 
-          <div className="senda-card" style={{ padding:20 }}>
-            <h3 style={{ fontSize:14, fontWeight:700, color:'#0f172a', marginBottom:10 }}>How it works</h3>
+          <div className="senda-card" style={{ padding:12 }}>
+            <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a', marginBottom:10 }}>How it works</h3>
             <ul style={{ margin:0, paddingLeft:18, fontSize:12.5, color:'#475569', lineHeight:1.7 }}>
               <li><b>Search sender / user</b> — find an approved sender name (or its owner by business, phone or email) and the message goes to that user’s phone, sent under their own approved sender ID.</li>
               <li><b>Type a number</b> — send to any phone in any format (<code style={{ background:'#f1f5f9', padding:'1px 5px', borderRadius:4 }}>+255…</code>, <code style={{ background:'#f1f5f9', padding:'1px 5px', borderRadius:4 }}>07…</code>, <code style={{ background:'#f1f5f9', padding:'1px 5px', borderRadius:4 }}>06…</code>, or bare). The number is normalised automatically.</li>
@@ -1616,14 +1610,14 @@ function SmsBroadcastTab() {
         </div>
 
         {/* Direct message history */}
-        <div className="senda-card" style={{ padding:0, marginTop:18, overflow:'hidden' }}>
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
+        <div className="senda-card" style={{ padding:0, marginTop:16, overflow:'hidden' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px', borderBottom:'1px solid #e2e8f0' }}>
             <div>
-              <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>Direct message history</h3>
+              <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>Direct message history</h3>
               <div style={{ fontSize:12, color:'#64748b', marginTop:2 }}>Your most recent direct (single) sends.</div>
             </div>
             <button onClick={loadSingleHistory} disabled={loadingSingleHistory}
-              className="senda-btn senda-btn-sm" style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569', fontWeight:700 }}>
+              className="senda-btn senda-btn-sm" style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569', fontWeight:600 }}>
               {loadingSingleHistory ? 'Refreshing…' : 'Refresh'}
             </button>
           </div>
@@ -1632,30 +1626,30 @@ function SmsBroadcastTab() {
               <thead>
                 <tr style={{ background:'#f8fafc' }}>
                   {['Recipient','Sender Used','Message','Status','Date/Time'].map(h => (
-                    <th key={h} style={{ textAlign:'left', padding:'10px 16px', color:'#64748b', fontWeight:700, whiteSpace:'nowrap' }}>{h}</th>
+                    <th key={h} style={{ textAlign:'left', padding:'8px 12px', color:'#64748b', fontWeight:600, whiteSpace:'nowrap' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {loadingSingleHistory && singleHistory.length === 0 ? (
-                  <tr><td colSpan={5} style={{ padding:20, color:'#64748b' }}>Loading…</td></tr>
+                  <tr><td colSpan={5} style={{ padding:12, color:'#64748b' }}>Loading…</td></tr>
                 ) : singleHistory.length === 0 ? (
-                  <tr><td colSpan={5} style={{ padding:20, color:'#64748b' }}>No direct messages sent yet.</td></tr>
+                  <tr><td colSpan={5} style={{ padding:12, color:'#64748b' }}>No direct messages sent yet.</td></tr>
                 ) : singleHistory.map(r => (
                   <tr key={r.id} style={{ borderTop:'1px solid #f1f5f9' }}>
-                    <td style={{ padding:'10px 16px' }}>
+                    <td style={{ padding:'8px 12px' }}>
                       <div style={{ color:'#0f172a' }}>{r.tenant_name || '—'}</div>
                       <div style={{ color:'#64748b', fontFamily:'monospace' }}>{r.recipient_phone}</div>
                     </td>
-                    <td style={{ padding:'10px 16px' }}><Pill color={BRAND}>{r.sender_id_used || '—'}</Pill></td>
-                    <td style={{ padding:'10px 16px', color:'#475569', maxWidth:280 }}>
+                    <td style={{ padding:'8px 12px' }}><Pill color={BRAND}>{r.sender_id_used || '—'}</Pill></td>
+                    <td style={{ padding:'8px 12px', color:'#475569', maxWidth:280 }}>
                       <div style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }} title={r.message_body || ''}>{r.message_body || '—'}</div>
                     </td>
-                    <td style={{ padding:'10px 16px' }}>
-                      <Pill color={r.status==='sent' ? '#16a34a' : '#dc2626'}>{r.status}</Pill>
-                      {r.error_message && <div style={{ color:'#dc2626', fontSize:12, marginTop:3 }}>{r.error_message}</div>}
+                    <td style={{ padding:'8px 12px' }}>
+                      <Pill color={r.status==='sent' ? '#1B7F45' : '#B3261E'}>{r.status}</Pill>
+                      {r.error_message && <div style={{ color:'#B3261E', fontSize:12, marginTop:3 }}>{r.error_message}</div>}
                     </td>
-                    <td style={{ padding:'10px 16px', color:'#64748b', whiteSpace:'nowrap' }}>{r.created_at ? new Date(r.created_at).toLocaleString() : '—'}</td>
+                    <td style={{ padding:'8px 12px', color:'#64748b', whiteSpace:'nowrap' }}>{fmtDate(r.created_at)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1672,44 +1666,44 @@ function SmsBroadcastTab() {
         const audienceOf = (s) => `${AUDIENCES.find(a=>a.id===s.audience)?.label || s.audience}${s.partner_name ? ` · ${s.partner_name}` : ''}`;
         return (<>
         <div className="senda-card" style={{ padding:0, overflow:'hidden' }}>
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, padding:'16px 20px', borderBottom:'1px solid #e2e8f0', flexWrap:'wrap' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, padding:'12px', borderBottom:'1px solid #e2e8f0', flexWrap:'wrap' }}>
             <div style={{ minWidth:0 }}>
-              <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>Scheduled broadcasts</h3>
+              <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>Scheduled broadcasts</h3>
               <div style={{ fontSize:12, color:'#64748b', marginTop:2 }}>Automatic recurring campaigns. Create one from the Compose tab.</div>
             </div>
             <button className="senda-btn senda-btn-sm" onClick={loadSchedules} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569', flexShrink:0 }}>
               <RefreshCw size={13} strokeWidth={2.2} style={{ marginRight:6 }}/>Refresh
             </button>
           </div>
-          {loadingSchedules ? <div style={{ padding:24, color:'#64748b', fontSize:13 }}>Loading…</div>
-           : schedules.length === 0 ? <div style={{ padding:24, color:'#64748b', fontSize:13 }}>No schedules yet. Tick “Schedule this broadcast” in Compose to create one.</div>
+          {loadingSchedules ? <div style={{ padding:12, color:'#64748b', fontSize:13 }}>Loading…</div>
+           : schedules.length === 0 ? <div style={{ padding:12, color:'#64748b', fontSize:13 }}>No schedules yet. Tick “Schedule this broadcast” in Compose to create one.</div>
            : isMobile ? (
             /* Mobile: stacked cards */
-            <div style={{ display:'flex', flexDirection:'column', gap:12, padding:16 }}>
+            <div style={{ display:'flex', flexDirection:'column', gap:12, padding:12 }}>
               {schedules.map(s => (
-                <div key={s.id} style={{ border:'1px solid #e2e8f0', borderRadius:12, padding:14, opacity:s.is_active?1:.7 }}>
+                <div key={s.id} style={{ border:'1px solid #e2e8f0', borderRadius:6, padding:12, opacity:s.is_active?1:.7 }}>
                   <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:10, marginBottom:8 }}>
-                    <div style={{ fontWeight:700, color:'#0f172a', fontSize:14, minWidth:0, wordBreak:'break-word' }}>{s.name || 'Untitled schedule'}</div>
-                    <Pill color={s.is_active ? '#16a34a' : '#94a3b8'}>{s.is_active ? 'Active' : 'Paused'}</Pill>
+                    <div style={{ fontWeight:600, color:'#0f172a', fontSize:14, minWidth:0, wordBreak:'break-word' }}>{s.name || 'Untitled schedule'}</div>
+                    <Pill color={s.is_active ? '#1B7F45' : '#94a3b8'}>{s.is_active ? 'Active' : 'Paused'}</Pill>
                   </div>
                   <div style={{ display:'grid', gridTemplateColumns:'auto 1fr', gap:'4px 10px', fontSize:12.5, color:'#475569', marginBottom:10 }}>
                     <span style={{ color:'#64748b' }}>Audience</span><span>{audienceOf(s)}</span>
                     <span style={{ color:'#64748b' }}>Repeat</span><span>{repeatOf(s)}</span>
-                    <span style={{ color:'#64748b' }}>Next run</span><span>{s.is_active && s.next_run_at ? new Date(s.next_run_at).toLocaleString() : '—'}</span>
+                    <span style={{ color:'#64748b' }}>Next run</span><span>{s.is_active && fmtDate(s.next_run_at)}</span>
                     <span style={{ color:'#64748b' }}>Runs</span><span>{s.total_runs || 0}</span>
                   </div>
-                  <div style={{ fontSize:12.5, color:'#475569', background:'#f8fafc', borderRadius:8, padding:'8px 10px', marginBottom:12, lineHeight:1.5, maxHeight:66, overflow:'hidden' }}>{s.message}</div>
+                  <div style={{ fontSize:12.5, color:'#475569', background:'#f8fafc', borderRadius:6, padding:'8px 10px', marginBottom:12, lineHeight:1.5, maxHeight:66, overflow:'hidden' }}>{s.message}</div>
                   <div style={{ display:'flex', gap:8 }}>
                     <button className="senda-btn senda-btn-sm" onClick={()=>openEdit(s)}
-                      style={{ flex:1, height:34, border:'1.5px solid #bfdbfe', background:'#fff', color:'#0A5CDB', fontWeight:700 }}>
+                      style={{ flex:1, height:32, border:'1.5px solid #bfdbfe', background:'#fff', color:'#0A5CDB', fontWeight:600 }}>
                       Edit
                     </button>
                     <button className="senda-btn senda-btn-sm" onClick={()=>toggleSchedule(s)}
-                      style={{ flex:1, height:34, border:'1.5px solid #e2e8f0', background:'#fff', color:s.is_active ? '#d97706' : '#16a34a', fontWeight:700 }}>
+                      style={{ flex:1, height:32, border:'1.5px solid #e2e8f0', background:'#fff', color:s.is_active ? '#92500A' : '#1B7F45', fontWeight:600 }}>
                       {s.is_active ? 'Pause' : 'Resume'}
                     </button>
                     <button className="senda-btn senda-btn-sm" onClick={()=>deleteSchedule(s)}
-                      style={{ flex:1, height:34, border:'1.5px solid #fecaca', background:'#fff', color:'#dc2626', fontWeight:700 }}>
+                      style={{ flex:1, height:32, border:'1.5px solid #fecaca', background:'#fff', color:'#B3261E', fontWeight:600 }}>
                       Delete
                     </button>
                   </div>
@@ -1723,31 +1717,31 @@ function SmsBroadcastTab() {
               <thead>
                 <tr style={{ background:'#f8fafc' }}>
                   {['Label','Audience','Repeat','Next run','Runs','Status','Message',''].map(h => (
-                    <th key={h} style={{ textAlign:'left', padding:'10px 14px', color:'#64748b', fontWeight:700, fontSize:12, whiteSpace:'nowrap' }}>{h}</th>
+                    <th key={h} style={{ textAlign:'left', padding:'7px 12px', color:'#64748b', fontWeight:600, fontSize:12, whiteSpace:'nowrap' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {schedules.map(s => (
                   <tr key={s.id} style={{ borderTop:'1px solid #f1f5f9' }}>
-                    <td style={{ padding:'10px 14px', color:'#0f172a', fontWeight:600 }}>{s.name || '—'}</td>
-                    <td style={{ padding:'10px 14px', color:'#475569' }}>{audienceOf(s)}</td>
-                    <td style={{ padding:'10px 14px', color:'#475569' }}>{repeatOf(s)}</td>
-                    <td style={{ padding:'10px 14px', color:'#64748b', whiteSpace:'nowrap' }}>{s.is_active && s.next_run_at ? new Date(s.next_run_at).toLocaleString() : '—'}</td>
-                    <td style={{ padding:'10px 14px', color:'#475569', fontWeight:700 }}>{s.total_runs || 0}</td>
-                    <td style={{ padding:'10px 14px' }}><Pill color={s.is_active ? '#16a34a' : '#94a3b8'}>{s.is_active ? 'Active' : 'Paused'}</Pill></td>
-                    <td style={{ padding:'10px 14px', color:'#475569', maxWidth:220, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{s.message}</td>
-                    <td style={{ padding:'10px 14px', whiteSpace:'nowrap' }}>
+                    <td style={{ padding:'7px 12px', color:'#0f172a', fontWeight:600 }}>{s.name || '—'}</td>
+                    <td style={{ padding:'7px 12px', color:'#475569' }}>{audienceOf(s)}</td>
+                    <td style={{ padding:'7px 12px', color:'#475569' }}>{repeatOf(s)}</td>
+                    <td style={{ padding:'7px 12px', color:'#64748b', whiteSpace:'nowrap' }}>{s.is_active && fmtDate(s.next_run_at)}</td>
+                    <td style={{ padding:'7px 12px', color:'#475569', fontWeight:600 }}>{s.total_runs || 0}</td>
+                    <td style={{ padding:'7px 12px' }}><Pill color={s.is_active ? '#1B7F45' : '#94a3b8'}>{s.is_active ? 'Active' : 'Paused'}</Pill></td>
+                    <td style={{ padding:'7px 12px', color:'#475569', maxWidth:220, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{s.message}</td>
+                    <td style={{ padding:'7px 12px', whiteSpace:'nowrap' }}>
                       <button className="senda-btn senda-btn-sm" onClick={()=>openEdit(s)}
-                        style={{ height:30, border:'1.5px solid #bfdbfe', background:'#fff', color:'#0A5CDB', fontWeight:700, marginRight:8 }}>
+                        style={{ height:30, border:'1.5px solid #bfdbfe', background:'#fff', color:'#0A5CDB', fontWeight:600, marginRight:8 }}>
                         Edit
                       </button>
                       <button className="senda-btn senda-btn-sm" onClick={()=>toggleSchedule(s)}
-                        style={{ height:30, border:'1.5px solid #e2e8f0', background:'#fff', color:s.is_active ? '#d97706' : '#16a34a', fontWeight:700, marginRight:8 }}>
+                        style={{ height:30, border:'1.5px solid #e2e8f0', background:'#fff', color:s.is_active ? '#92500A' : '#1B7F45', fontWeight:600, marginRight:8 }}>
                         {s.is_active ? 'Pause' : 'Resume'}
                       </button>
                       <button className="senda-btn senda-btn-sm" onClick={()=>deleteSchedule(s)}
-                        style={{ height:30, border:'1.5px solid #fecaca', background:'#fff', color:'#dc2626', fontWeight:700 }}>
+                        style={{ height:30, border:'1.5px solid #fecaca', background:'#fff', color:'#B3261E', fontWeight:600 }}>
                         Delete
                       </button>
                     </td>
@@ -1760,25 +1754,25 @@ function SmsBroadcastTab() {
         </div>
         {editing && editForm && createPortal((() => {
           const seg = smsSegments(editForm.message);
-          const field = { fontSize:12.5, fontWeight:700, color:'#334155', display:'block', marginBottom:7 };
+          const field = { fontSize:12.5, fontWeight:600, color:'#334155', display:'block', marginBottom:7 };
           const freqs = [['once','Once'],['daily','Every day'],['weekly','Every week']];
           return (
-          <div onClick={()=>!savingEdit && setEditing(null)} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.5)', zIndex:9999, display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
-            <div onClick={e=>e.stopPropagation()} style={{ background:'#fff', borderRadius:12, width:'100%', maxWidth:600, maxHeight:'calc(100vh - 32px)', display:'flex', flexDirection:'column', overflow:'hidden', boxShadow:'0 24px 60px rgba(15,23,42,.35)' }}>
+          <div onClick={()=>!savingEdit && setEditing(null)} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.5)', zIndex:9999, display:'flex', alignItems:'center', justifyContent:'center', padding:12 }}>
+            <div onClick={e=>e.stopPropagation()} style={{ background:'#fff', borderRadius:6, width:'100%', maxWidth:600, maxHeight:'calc(100vh - 32px)', display:'flex', flexDirection:'column', overflow:'hidden', boxShadow:'0 24px 60px rgba(15,23,42,.35)' }}>
               <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:12, padding:'20px 24px 14px', borderBottom:'1px solid #e2e8f0' }}>
                 <div style={{ minWidth:0 }}>
-                  <h3 style={{ fontSize:18, fontWeight:700, color:'#0f172a', margin:0 }}>Edit scheduled broadcast</h3>
+                  <h3 style={{ fontSize:16, fontWeight:600, color:'#0f172a', margin:0 }}>Edit scheduled broadcast</h3>
                   <div style={{ fontSize:12.5, color:'#64748b', marginTop:6, display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
                     <span>Sends to</span>
-                    <span style={{ background:'#eff6ff', color:'#084BB3', borderRadius:99, padding:'3px 11px', fontWeight:700 }}>{audienceOf(editing)}</span>
+                    <span style={{ background:'#F3F7FD', color:'#084BB3', borderRadius:4, padding:'3px 11px', fontWeight:600 }}>{audienceOf(editing)}</span>
                     <span style={{ color:'#64748b' }}>· audience is fixed, changes apply from the next run</span>
                   </div>
                 </div>
                 <button type="button" aria-label="Close" onClick={()=>setEditing(null)} disabled={savingEdit}
-                  style={{ border:'none', background:'#f1f5f9', color:'#475569', width:32, height:32, borderRadius:10, cursor:'pointer', fontSize:18, lineHeight:1, flexShrink:0 }}>×</button>
+                  style={{ border:'none', background:'#f1f5f9', color:'#475569', width:32, height:32, borderRadius:6, cursor:'pointer', fontSize:16, lineHeight:1, flexShrink:0 }}>×</button>
               </div>
 
-              <div style={{ padding:'20px 24px', overflowY:'auto', display:'grid', gap:20 }}>
+              <div style={{ padding:'12px 16px', overflowY:'auto', display:'grid', gap:16 }}>
                 <div>
                   <label style={field}>Label <span style={{ color:'#64748b', fontWeight:500 }}>(optional, only you see it)</span></label>
                   <input className="senda-input" value={editForm.name} maxLength={120} onChange={e=>setEditForm(f=>({ ...f, name:e.target.value }))}/>
@@ -1787,19 +1781,19 @@ function SmsBroadcastTab() {
                 <div>
                   <label style={field}>Message</label>
                   <textarea className="senda-input" rows={6} value={editForm.message} onChange={e=>setEditForm(f=>({ ...f, message:e.target.value }))}
-                    style={{ height:'auto', padding:'12px 14px', resize:'vertical', lineHeight:1.55 }}/>
+                    style={{ height:'auto', padding:'8px 12px', resize:'vertical', lineHeight:1.55 }}/>
                   <div style={{ display:'flex', justifyContent:'space-between', gap:10, flexWrap:'wrap', fontSize:12, color:'#64748b', marginTop:6 }}>
                     <span>Use {'{{name}}'} and {'{{business_name}}'} to personalise</span>
                     <span>{seg.len} characters · {seg.segments} SMS segment{seg.segments!==1?'s':''}</span>
                   </div>
                 </div>
 
-                <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:12, padding:16, display:'grid', gap:14 }}>
-                  <div style={{ fontSize:13, fontWeight:700, color:'#0f172a' }}>When to send</div>
-                  <div style={{ display:'flex', gap:6, background:'#e2e8f0', padding:4, borderRadius:12 }}>
+                <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:6, padding:12, display:'grid', gap:12 }}>
+                  <div style={{ fontSize:13, fontWeight:600, color:'#0f172a' }}>When to send</div>
+                  <div style={{ display:'flex', gap:6, background:'#e2e8f0', padding:4, borderRadius:6 }}>
                     {freqs.map(([v, lbl]) => (
                       <button key={v} type="button" onClick={()=>setEditForm(f=>({ ...f, frequency:v }))}
-                        style={{ flex:1, height:36, border:'none', borderRadius:9, cursor:'pointer', fontSize:13, fontWeight:700, background:editForm.frequency===v ? '#fff' : 'transparent', color:editForm.frequency===v ? '#084BB3' : '#64748b', boxShadow:editForm.frequency===v ? '0 1px 3px rgba(15,23,42,.15)' : 'none' }}>{lbl}</button>
+                        style={{ flex:1, height:32, border:'none', borderRadius:6, cursor:'pointer', fontSize:13, fontWeight:600, background:editForm.frequency===v ? '#fff' : 'transparent', color:editForm.frequency===v ? '#084BB3' : '#64748b', boxShadow:'none' }}>{lbl}</button>
                     ))}
                   </div>
                   {editForm.frequency === 'weekly' && (
@@ -1808,7 +1802,7 @@ function SmsBroadcastTab() {
                         const on = editForm.weekdays.includes(d);
                         return (
                           <button key={d} type="button" onClick={()=>setEditForm(f=>({ ...f, weekdays: on ? f.weekdays.filter(x=>x!==d) : [...f.weekdays, d].sort() }))}
-                            style={{ flex:'1 1 56px', height:36, borderRadius:10, border:'1.5px solid '+(on ? '#0A5CDB' : '#dbe2ec'), background:on ? '#0A5CDB' : '#fff', color:on ? '#fff' : '#475569', fontSize:12.5, fontWeight:700, cursor:'pointer' }}>{lbl}</button>
+                            style={{ flex:'1 1 56px', height:32, borderRadius:6, border:'1.5px solid '+(on ? '#0A5CDB' : '#dbe2ec'), background:on ?'#E3ECFB':'transparent', color:on ?'#084BB3':'#55607A', fontSize:12.5, fontWeight:600, cursor:'pointer' }}>{lbl}</button>
                         );
                       })}
                     </div>
@@ -1819,15 +1813,15 @@ function SmsBroadcastTab() {
                   </div>
                 </div>
 
-                <label style={{ display:'flex', alignItems:'center', gap:10, fontSize:13.5, color:'#334155', cursor:'pointer' }}>
+                <label style={{ display:'flex', alignItems:'center', gap:10, fontSize:13, color:'#334155', cursor:'pointer' }}>
                   <input type="checkbox" checked={editForm.skip_already_sent} onChange={e=>setEditForm(f=>({ ...f, skip_already_sent:e.target.checked }))} style={{ width:18, height:18 }}/>
                   Skip people who already received this message
                 </label>
               </div>
 
               <div style={{ display:'flex', gap:10, justifyContent:'flex-end', padding:'14px 24px', borderTop:'1px solid #e2e8f0', background:'#fff' }}>
-                <button className="senda-btn senda-btn-sm" disabled={savingEdit} onClick={()=>setEditing(null)} style={{ height:40, padding:'0 20px', border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569', fontWeight:700 }}>Cancel</button>
-                <button className="senda-btn senda-btn-primary senda-btn-sm" disabled={savingEdit} onClick={saveEdit} style={{ height:40, padding:'0 24px', fontWeight:700 }}>{savingEdit ? 'Saving…' : 'Save changes'}</button>
+                <button className="senda-btn senda-btn-sm" disabled={savingEdit} onClick={()=>setEditing(null)} style={{ height:32, padding:'0 12px', border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569', fontWeight:600 }}>Cancel</button>
+                <button className="senda-btn senda-btn-primary senda-btn-sm" disabled={savingEdit} onClick={saveEdit} style={{ height:32, padding:'0 24px', fontWeight:600 }}>{savingEdit ? 'Saving…' : 'Save changes'}</button>
               </div>
             </div>
           </div>
@@ -1837,37 +1831,37 @@ function SmsBroadcastTab() {
 
       {view === 'history' && (
         <div className="senda-card" style={{ padding:0, overflow:'hidden' }}>
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
-            <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>Broadcast history</h3>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px', borderBottom:'1px solid #e2e8f0' }}>
+            <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>Broadcast history</h3>
             <button className="senda-btn senda-btn-sm" onClick={loadHistory} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569' }}>
               <RefreshCw size={13} strokeWidth={2.2} style={{ marginRight:6 }}/>Refresh
             </button>
           </div>
-          {loadingHistory ? <div style={{ padding:24, color:'#64748b', fontSize:13 }}>Loading…</div>
-           : history.length === 0 ? <div style={{ padding:24, color:'#64748b', fontSize:13 }}>No broadcasts yet.</div>
+          {loadingHistory ? <div style={{ padding:12, color:'#64748b', fontSize:13 }}>Loading…</div>
+           : history.length === 0 ? <div style={{ padding:12, color:'#64748b', fontSize:13 }}>No broadcasts yet.</div>
            : (
             <div style={{ overflowX:'auto' }}>
             <table style={{ width:'100%', minWidth:820, borderCollapse:'collapse', fontSize:13 }}>
               <thead>
                 <tr style={{ background:'#f8fafc' }}>
                   {['Date','Audience','Target','Status','Sent','Failed','SMS used','Message',''].map(h => (
-                    <th key={h} style={{ textAlign:'left', padding:'10px 14px', color:'#64748b', fontWeight:700, fontSize:12, whiteSpace:'nowrap' }}>{h}</th>
+                    <th key={h} style={{ textAlign:'left', padding:'7px 12px', color:'#64748b', fontWeight:600, fontSize:12, whiteSpace:'nowrap' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {history.map(b => (
                   <tr key={b.broadcast_id} style={{ borderTop:'1px solid #f1f5f9' }}>
-                    <td style={{ padding:'10px 14px', color:'#64748b', whiteSpace:'nowrap' }}>{b.created_at ? new Date(b.created_at).toLocaleString() : '—'}</td>
-                    <td style={{ padding:'10px 14px' }}>{AUDIENCES.find(a=>a.id===b.audience)?.label || b.audience}</td>
-                    <td style={{ padding:'10px 14px', color:'#475569' }}>{b.partner_name || (b.audience==='direct_users' ? '—' : '')}</td>
-                    <td style={{ padding:'10px 14px' }}><Pill color={statusColor(b.status)}>{b.status}</Pill></td>
-                    <td style={{ padding:'10px 14px', color:'#16a34a', fontWeight:700 }}>{b.success_count}</td>
-                    <td style={{ padding:'10px 14px', color:'#dc2626', fontWeight:700 }}>{b.failed_count}</td>
-                    <td style={{ padding:'10px 14px', color:BRAND, fontWeight:700 }}>{(b.sms_used||0).toLocaleString()}</td>
-                    <td style={{ padding:'10px 14px', color:'#475569', maxWidth:240, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{b.message}</td>
-                    <td style={{ padding:'10px 14px' }}>
-                      <button className="senda-btn senda-btn-sm" onClick={()=>loadLogs(b)} style={{ height:30, border:'1.5px solid #e2e8f0', background:'#fff', color:BRAND, fontWeight:700 }}>Audit log</button>
+                    <td style={{ padding:'7px 12px', color:'#64748b', whiteSpace:'nowrap' }}>{fmtDate(b.created_at)}</td>
+                    <td style={{ padding:'7px 12px' }}>{AUDIENCES.find(a=>a.id===b.audience)?.label || b.audience}</td>
+                    <td style={{ padding:'7px 12px', color:'#475569' }}>{b.partner_name || (b.audience==='direct_users' ? '—' : '')}</td>
+                    <td style={{ padding:'7px 12px' }}><Pill color={statusColor(b.status)}>{b.status}</Pill></td>
+                    <td style={{ padding:'7px 12px', color:'#1B7F45', fontWeight:600 }}>{b.success_count}</td>
+                    <td style={{ padding:'7px 12px', color:'#B3261E', fontWeight:600 }}>{b.failed_count}</td>
+                    <td style={{ padding:'7px 12px', color:BRAND, fontWeight:600 }}>{(b.sms_used||0).toLocaleString()}</td>
+                    <td style={{ padding:'7px 12px', color:'#475569', maxWidth:240, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{b.message}</td>
+                    <td style={{ padding:'7px 12px' }}>
+                      <button className="senda-btn senda-btn-sm" onClick={()=>loadLogs(b)} style={{ height:30, border:'1.5px solid #e2e8f0', background:'#fff', color:BRAND, fontWeight:600 }}>Audit log</button>
                     </td>
                   </tr>
                 ))}
@@ -1880,9 +1874,9 @@ function SmsBroadcastTab() {
 
       {/* Confirm dialog */}
       {confirmOpen && stats && createPortal(
-        <div onClick={()=>setConfirmOpen(false)} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:16 }}>
-          <div onClick={e=>e.stopPropagation()} className="senda-card" style={{ padding:24, maxWidth:420, width:'100%' }}>
-            <h3 style={{ fontSize:17, fontWeight:700, color:'#0f172a', marginBottom:10 }}>Send broadcast?</h3>
+        <div onClick={()=>setConfirmOpen(false)} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:1000, padding:12 }}>
+          <div onClick={e=>e.stopPropagation()} className="senda-card" style={{ padding:12, maxWidth:420, width:'100%' }}>
+            <h3 style={{ fontSize:16, fontWeight:600, color:'#0f172a', marginBottom:10 }}>Send broadcast?</h3>
             <p style={{ fontSize:13, color:'#475569', lineHeight:1.6 }}>
               This will message <b>{eligibleCount.toLocaleString()}</b> recipient{eligibleCount!==1?'s':''}
               {audience === 'partners' && preview?.partner_name ? <> from partner <b>{preview.partner_name}</b></> : ' (direct users)'}
@@ -1892,9 +1886,9 @@ function SmsBroadcastTab() {
               {stats.excluded_no_sender>0 && <> <b>{stats.excluded_no_sender}</b> without an approved sender ID will be skipped.</>}
               {excludedIds.size>0 && <> <b>{excludedIds.size}</b> you removed will be skipped.</>}
             </p>
-            <div style={{ display:'flex', gap:10, marginTop:20, justifyContent:'flex-end' }}>
-              <button className="senda-btn senda-btn-sm" onClick={()=>setConfirmOpen(false)} style={{ height:38, border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569' }}>Cancel</button>
-              <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={doSend} style={{ height:38, fontWeight:700 }}>Send now</button>
+            <div style={{ display:'flex', gap:10, marginTop:16, justifyContent:'flex-end' }}>
+              <button className="senda-btn senda-btn-sm" onClick={()=>setConfirmOpen(false)} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff', color:'#475569' }}>Cancel</button>
+              <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={doSend} style={{ height:32, fontWeight:600 }}>Send now</button>
             </div>
           </div>
         </div>, document.body)}
@@ -1903,9 +1897,9 @@ function SmsBroadcastTab() {
       {logs && createPortal(
         <div onClick={()=>setLogs(null)} style={{ position:'fixed', inset:0, background:'rgba(15,23,42,.45)', display:'flex', justifyContent:'flex-end', zIndex:1000 }}>
           <div onClick={e=>e.stopPropagation()} style={{ width:'min(720px,100%)', height:'100%', background:'#fff', display:'flex', flexDirection:'column' }}>
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'16px 20px', borderBottom:'1px solid #e2e8f0' }}>
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px', borderBottom:'1px solid #e2e8f0' }}>
               <div>
-                <h3 style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>Audit log</h3>
+                <h3 style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>Audit log</h3>
                 <div style={{ fontSize:12, color:'#64748b', fontFamily:'monospace' }}>{logs.broadcast.broadcast_id}</div>
               </div>
               <button className="senda-btn senda-btn-sm" onClick={()=>setLogs(null)} style={{ height:32, border:'1.5px solid #e2e8f0', background:'#fff' }}><X size={16}/></button>
@@ -1917,12 +1911,12 @@ function SmsBroadcastTab() {
                 <div style={{ display:'flex', gap:8 }}>
                   {[
                     { id:'all',    label:`All ${logs.summary.total}`,        color:'#475569' },
-                    { id:'sent',   label:`Sent ${logs.summary.sent}`,        color:'#16a34a' },
-                    { id:'failed', label:`Failed ${logs.summary.failed}`,    color:'#dc2626' },
+                    { id:'sent',   label:`Sent ${logs.summary.sent}`,        color:'#1B7F45' },
+                    { id:'failed', label:`Failed ${logs.summary.failed}`,    color:'#B3261E' },
                   ].map(f => (
                     <button key={f.id} onClick={()=>loadLogs(logs.broadcast, f.id)} disabled={loadingLogs}
                       className="senda-btn senda-btn-sm"
-                      style={{ height:30, padding:'0 12px', fontWeight:700, fontSize:12,
+                      style={{ height:30, padding:'0 12px', fontWeight:600, fontSize:12,
                         background: logsFilter===f.id ? f.color : '#fff',
                         color: logsFilter===f.id ? '#fff' : f.color,
                         border:`1.5px solid ${logsFilter===f.id ? f.color : '#e2e8f0'}` }}>
@@ -1936,7 +1930,7 @@ function SmsBroadcastTab() {
                   return (
                     <button onClick={resendAllFailed} disabled={resendingAll || loadingLogs}
                       className="senda-btn senda-btn-sm"
-                      style={{ height:30, padding:'0 14px', fontWeight:700, fontSize:12,
+                      style={{ height:30, padding:'0 14px', fontWeight:600, fontSize:12,
                         background: BRAND, color:'#fff', border:`1.5px solid ${BRAND}`,
                         opacity: (resendingAll || loadingLogs) ? .6 : 1,
                         cursor: (resendingAll || loadingLogs) ? 'default' : 'pointer' }}>
@@ -1948,18 +1942,18 @@ function SmsBroadcastTab() {
             )}
 
             <div style={{ flex:1, overflowY:'auto' }}>
-              {loadingLogs && <div style={{ padding:14, fontSize:12, color:'#64748b' }}>Loading…</div>}
+              {loadingLogs && <div style={{ padding:12, fontSize:12, color:'#64748b' }}>Loading…</div>}
               <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12 }}>
                 <thead>
                   <tr style={{ position:'sticky', top:0, background:'#f8fafc' }}>
                     {['Recipient','Sender Used','Status','Date/Time'].map(h => (
-                      <th key={h} style={{ textAlign:'left', padding:'8px 14px', color:'#64748b', fontWeight:700 }}>{h}</th>
+                      <th key={h} style={{ textAlign:'left', padding:'8px 14px', color:'#64748b', fontWeight:600 }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {logs.rows.length === 0 ? (
-                    <tr><td colSpan={4} style={{ padding:20, color:'#64748b' }}>No sends recorded yet.</td></tr>
+                    <tr><td colSpan={4} style={{ padding:12, color:'#64748b' }}>No sends recorded yet.</td></tr>
                   ) : logs.rows.map((r,i) => (
                     <tr key={i} style={{ borderTop:'1px solid #f1f5f9' }}>
                       <td style={{ padding:'8px 14px' }}>
@@ -1968,8 +1962,8 @@ function SmsBroadcastTab() {
                       </td>
                       <td style={{ padding:'8px 14px' }}><Pill color={BRAND}>{r.sender_name_used}</Pill></td>
                       <td style={{ padding:'8px 14px' }}>
-                        <Pill color={r.delivery_status==='sent' ? '#16a34a' : '#dc2626'}>{r.delivery_status}</Pill>
-                        {r.error_message && <div style={{ color:'#dc2626', fontSize:12, marginTop:3 }}>{r.error_message}</div>}
+                        <Pill color={r.delivery_status==='sent' ? '#1B7F45' : '#B3261E'}>{r.delivery_status}</Pill>
+                        {r.error_message && <div style={{ color:'#B3261E', fontSize:12, marginTop:3 }}>{r.error_message}</div>}
                         {r.delivery_status === 'failed' && (() => {
                           const key = `${i}`;
                           const sending = resending[key] === 'sending';
@@ -1989,7 +1983,7 @@ function SmsBroadcastTab() {
                                 onClick={()=>resendRow(r, key)}
                                 disabled={sending}
                                 className="senda-btn senda-btn-sm"
-                                style={{ height:26, padding:'0 12px', fontWeight:700,
+                                style={{ height:26, padding:'0 12px', fontWeight:600,
                                   border:`1.5px solid ${BRAND}`, background:'#fff', color:BRAND,
                                   cursor: sending ? 'default' : 'pointer', opacity: sending ? .6 : 1 }}>
                                 {sending ? 'Resending…' : (hasValidPhone ? 'Resend' : 'Save & resend')}
@@ -1998,7 +1992,7 @@ function SmsBroadcastTab() {
                           );
                         })()}
                       </td>
-                      <td style={{ padding:'8px 14px', color:'#64748b', whiteSpace:'nowrap' }}>{r.created_at ? new Date(r.created_at).toLocaleString() : '—'}</td>
+                      <td style={{ padding:'8px 14px', color:'#64748b', whiteSpace:'nowrap' }}>{fmtDate(r.created_at)}</td>
                     </tr>
                   ))}
                 </tbody>

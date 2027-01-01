@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Clock, CreditCard, Gift, RefreshCw, Users, Wallet } from 'lucide-react';
-import { AppContext, BRAND, Badge, ErrorState, LoadingState, PagerFooter, RED, SectionHeader, adminFetch, usePagedList } from '../core';
+import { fmtDay, fmtDate, adminFetch, AppContext, Badge, ErrorState, LoadingState, PagerFooter, RED, usePagedList } from '../core';
 
 // Shared across the "All Customers" and "Low Balance" panels — direct
 // customers and partner/white-label clients are tracked in the same
@@ -24,11 +24,11 @@ function AllBalancesPanel() {
     <div>
       <div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search customer…" value={search}
-          onChange={e=>setSearch(e.target.value)} style={{width:260,height:38,fontSize:13}}/>
+          onChange={e=>setSearch(e.target.value)} style={{width:260,height:32,fontSize:13}}/>
         <div style={{display:'flex',gap:4}}>
           {CUSTOMER_TYPE_FILTERS.map(f=>(
             <button key={f.id} className="senda-btn senda-btn-sm" onClick={()=>setType(f.id)}
-              style={{background:type===f.id?BRAND:'#f1f5f9',color:type===f.id?'#fff':'#64748b',border:'none'}}>
+              style={{background:type===f.id?'#E3ECFB':'transparent',color:type===f.id?'#084BB3':'#55607A',border:'none'}}>
               {f.label}
             </button>
           ))}
@@ -57,14 +57,14 @@ function AllBalancesPanel() {
                     <td style={{fontSize:12,color:'#64748b'}}>{r.phone || '—'}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.total_purchased ?? '—'}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.total_used ?? '—'}</td>
-                    <td style={{fontSize:12,fontWeight:700,color: r.sms_balance<=50?RED:'#0f172a'}}>{r.sms_balance}</td>
+                    <td style={{fontSize:12,fontWeight:600,color: r.sms_balance<=50?RED:'#0f172a'}}>{r.sms_balance}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.sender_id || '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {rows.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No customers with an approved sender ID yet.</div>}
+          {rows.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No customers with an approved sender ID yet.</div>}
           <PagerFooter pageSize={pageSize} setPageSize={setPageSize} page={page} setPage={setPage} hasNext={hasNext} count={count} label="customers"/>
         </div>
       )}
@@ -118,11 +118,11 @@ function LowBalanceCustomersPanel() {
     <div>
       <div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search customer…" value={search}
-          onChange={e=>setSearch(e.target.value)} style={{width:260,height:38,fontSize:13}}/>
+          onChange={e=>setSearch(e.target.value)} style={{width:260,height:32,fontSize:13}}/>
         <div style={{display:'flex',gap:4}}>
           {['all','low','exhausted'].map(f=>(
             <button key={f} className="senda-btn senda-btn-sm" onClick={()=>setStatusFilter(f)}
-              style={{background:statusFilter===f?BRAND:'#f1f5f9',color:statusFilter===f?'#fff':'#64748b',border:'none'}}>
+              style={{background:statusFilter===f?'#E3ECFB':'transparent',color:statusFilter===f?'#084BB3':'#55607A',border:'none'}}>
               {f==='all'?'All':f==='low'?`Still has credits${summary?.low!=null?` (${summary.low})`:''}`:`Used it all${summary?.exhausted!=null?` (${summary.exhausted})`:''}`}
             </button>
           ))}
@@ -130,7 +130,7 @@ function LowBalanceCustomersPanel() {
         <div style={{display:'flex',gap:4}}>
           {CUSTOMER_TYPE_FILTERS.map(f=>(
             <button key={f.id} className="senda-btn senda-btn-sm" onClick={()=>setType(f.id)}
-              style={{background:type===f.id?BRAND:'#f1f5f9',color:type===f.id?'#fff':'#64748b',border:'none'}}>
+              style={{background:type===f.id?'#E3ECFB':'transparent',color:type===f.id?'#084BB3':'#55607A',border:'none'}}>
               {f.label}
             </button>
           ))}
@@ -162,17 +162,17 @@ function LowBalanceCustomersPanel() {
                     <td style={{fontSize:12,color:'#64748b'}}>{r.phone || '—'}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.total_purchased ?? '—'}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.total_used ?? '—'}</td>
-                    <td style={{fontSize:12,fontWeight:700,color:RED}}>{r.sms_balance}</td>
+                    <td style={{fontSize:12,fontWeight:600,color:RED}}>{r.sms_balance}</td>
                     <td>
                       <span style={{fontSize:12,fontWeight:600,padding:'2px 8px',borderRadius:6,
-                        background:r.status==='exhausted'?'#fef2f2':'#fffbeb',
-                        color:r.status==='exhausted'?RED:'#b45309'}}>
+                        background:r.status==='exhausted'?'#FDF5F4':'#FDF8EE',
+                        color:r.status==='exhausted'?RED:'#92500A'}}>
                         {r.status==='exhausted'?'Used it all':'Still has credits'}
                       </span>
                     </td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.threshold}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.sender_id || '—'}</td>
-                    <td style={{fontSize:12,color:'#64748b'}}>{r.last_notified_at ? new Date(r.last_notified_at).toLocaleString() : 'never'}</td>
+                    <td style={{fontSize:12,color:'#64748b'}}>{r.last_notified_at ? fmtDate(r.last_notified_at) : 'never'}</td>
                     <td>
                       <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={resending===r.tenant_id}
                         onClick={()=>resend(r.tenant_id)} style={{fontSize:12}}>
@@ -184,7 +184,7 @@ function LowBalanceCustomersPanel() {
               </tbody>
             </table>
           </div>
-          {rows.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No customers at or below the low-balance threshold.</div>}
+          {rows.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No customers at or below the low-balance threshold.</div>}
           <PagerFooter pageSize={pageSize} setPageSize={setPageSize} page={page} setPage={setPage} hasNext={hasNext} count={count} label="customers"/>
         </div>
       )}
@@ -250,11 +250,11 @@ function FreeCreditExpiryCustomersPanel() {
     <div>
       <div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search customer…" value={search}
-          onChange={e=>setSearch(e.target.value)} style={{width:260,height:38,fontSize:13}}/>
+          onChange={e=>setSearch(e.target.value)} style={{width:260,height:32,fontSize:13}}/>
         <div style={{display:'flex',gap:4}}>
           {['all','active','expiring_soon','exhausted','expired'].map(f=>(
             <button key={f} className="senda-btn senda-btn-sm" onClick={()=>setStatus(f)}
-              style={{background:status===f?BRAND:'#f1f5f9',color:status===f?'#fff':'#64748b',border:'none'}}>
+              style={{background:status===f?'#E3ECFB':'transparent',color:status===f?'#084BB3':'#55607A',border:'none'}}>
               {f==='all'?'All':f==='expiring_soon'?'Expiring Soon':f.charAt(0).toUpperCase()+f.slice(1)}
             </button>
           ))}
@@ -268,37 +268,37 @@ function FreeCreditExpiryCustomersPanel() {
         </button>
       </div>
       <div style={{display:'flex',gap:4,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
-        <span style={{fontSize:12,color:'#64748b',fontWeight:700,marginRight:2}}>SOURCE</span>
+        <span style={{fontSize:12,color:'#64748b',fontWeight:600,marginRight:2}}>SOURCE</span>
         {FREE_CREDIT_SOURCES.map(f=>(
           <button key={f.id} className="senda-btn senda-btn-sm" onClick={()=>setSource(f.id)}
-            style={{background:source===f.id?(f.id==='purchase_backed'?'#16a34a':BRAND):'#f1f5f9',color:source===f.id?'#fff':'#64748b',border:'none'}}>
+            style={{background:source===f.id?'#E3ECFB':'transparent',color:source===f.id?'#084BB3':'#55607A',border:'none'}}>
             {f.label}
           </button>
         ))}
       </div>
       {summary && (
         <div style={{display:'flex',gap:16,marginBottom:14,flexWrap:'wrap'}}>
-          <div className="senda-card" style={{padding:'10px 16px'}}>
+          <div className="senda-card" style={{padding:'8px 12px'}}>
             <div style={{fontSize:12,color:'#64748b'}}>Total granted</div>
-            <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{summary.total}</div>
+            <div style={{fontSize:16,fontWeight:600,color:'#0f172a'}}>{summary.total}</div>
           </div>
-          <div className="senda-card" style={{padding:'10px 16px'}} title="Grants proven by a real, paid, completed purchase — the current rule.">
-            <div style={{fontSize:12,color:'#16a34a'}}>✓ Purchase-backed</div>
-            <div style={{fontSize:18,fontWeight:700,color:'#16a34a'}}>{summary.purchase_backed ?? 0} <span style={{fontSize:12,fontWeight:400,color:'#64748b'}}>of {summary.total}</span></div>
+          <div className="senda-card" style={{padding:'8px 12px'}} title="Grants proven by a real, paid, completed purchase — the current rule.">
+            <div style={{fontSize:12,color:'#1B7F45'}}>✓ Purchase-backed</div>
+            <div style={{fontSize:16,fontWeight:600,color:'#1B7F45'}}>{summary.purchase_backed ?? 0} <span style={{fontSize:12,fontWeight:400,color:'#64748b'}}>of {summary.total}</span></div>
           </div>
           {!!(summary.legacy_approval_only) && (
-            <div className="senda-card" style={{padding:'10px 16px'}} title="Created before the purchase requirement existed — no purchase to show.">
+            <div className="senda-card" style={{padding:'8px 12px'}} title="Created before the purchase requirement existed — no purchase to show.">
               <div style={{fontSize:12,color:'#64748b'}}>Legacy (approval-only)</div>
-              <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{summary.legacy_approval_only}</div>
+              <div style={{fontSize:16,fontWeight:600,color:'#0f172a'}}>{summary.legacy_approval_only}</div>
             </div>
           )}
-          <div className="senda-card" style={{padding:'10px 16px'}}>
+          <div className="senda-card" style={{padding:'8px 12px'}}>
             <div style={{fontSize:12,color:'#64748b'}}>Have used some free credits</div>
-            <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{summary.used_any} <span style={{fontSize:12,fontWeight:400,color:'#64748b'}}>of {summary.total}</span></div>
+            <div style={{fontSize:16,fontWeight:600,color:'#0f172a'}}>{summary.used_any} <span style={{fontSize:12,fontWeight:400,color:'#64748b'}}>of {summary.total}</span></div>
           </div>
-          <div className="senda-card" style={{padding:'10px 16px'}}>
+          <div className="senda-card" style={{padding:'8px 12px'}}>
             <div style={{fontSize:12,color:'#64748b'}}>Total free credits used</div>
-            <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{summary.total_credits_used}</div>
+            <div style={{fontSize:16,fontWeight:600,color:'#0f172a'}}>{summary.total_credits_used}</div>
           </div>
         </div>
       )}
@@ -317,14 +317,14 @@ function FreeCreditExpiryCustomersPanel() {
                   <tr key={r.grant_id}>
                     <td style={{fontSize:12,fontWeight:600,color:'#0f172a'}}>{r.tenant_name}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.email || '—'}</td>
-                    <td style={{fontSize:12,fontWeight:700,color:'#0f172a'}}>{r.free_credits_remaining}</td>
+                    <td style={{fontSize:12,fontWeight:600,color:'#0f172a'}}>{r.free_credits_remaining}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.free_credits_used} / {r.free_credits_initial}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.sms_used}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.sms_balance}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.sender_id || '—'}</td>
                     <td style={{fontSize:12,whiteSpace:'nowrap'}}>
                       {r.triggering_purchase ? (
-                        <span style={{color:'#16a34a',fontWeight:600}} title={`Invoice ${r.triggering_purchase.invoice_number} — ${r.triggering_purchase.credits} credits for TZS ${r.triggering_purchase.amount.toLocaleString()}, completed ${r.triggering_purchase.completed_at ? new Date(r.triggering_purchase.completed_at).toLocaleString() : '—'}`}>
+                        <span style={{color:'#1B7F45',fontWeight:600}} title={`Invoice ${r.triggering_purchase.invoice_number} — ${r.triggering_purchase.credits} credits for TZS ${r.triggering_purchase.amount.toLocaleString()}, completed ${fmtDate(r.triggering_purchase.completed_at)}`}>
                           ✓ {r.triggering_purchase.credits} credits · TZS {r.triggering_purchase.amount.toLocaleString()}
                         </span>
                       ) : (
@@ -333,8 +333,8 @@ function FreeCreditExpiryCustomersPanel() {
                         </span>
                       )}
                     </td>
-                    <td style={{fontSize:12,color:'#64748b'}}>{r.granted_at ? new Date(r.granted_at).toLocaleDateString() : '—'}</td>
-                    <td style={{fontSize:12,color:'#64748b'}}>{r.expires_at ? new Date(r.expires_at).toLocaleDateString() : '—'}</td>
+                    <td style={{fontSize:12,color:'#64748b'}}>{fmtDay(r.granted_at)}</td>
+                    <td style={{fontSize:12,color:'#64748b'}}>{fmtDay(r.expires_at)}</td>
                     <td><Badge status={r.status}/></td>
                     <td style={{whiteSpace:'nowrap'}}>
                       <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={!!resending}
@@ -360,7 +360,7 @@ function FreeCreditExpiryCustomersPanel() {
               </tbody>
             </table>
           </div>
-          {rows.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No customers match this filter. If you expect direct customers here, try "Sync missing grants" above.</div>}
+          {rows.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No customers match this filter. If you expect direct customers here, try "Sync missing grants" above.</div>}
           <PagerFooter pageSize={pageSize} setPageSize={setPageSize} page={page} setPage={setPage} hasNext={hasNext} count={count} label="grants"/>
         </div>
       )}
@@ -389,10 +389,10 @@ function SmsAlertsHistoryPanel() {
   return (
     <div>
       <div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
-        <select className="senda-input" value={category} onChange={e=>setCategory(e.target.value)} style={{height:38,fontSize:13,width:220}}>
+        <select className="senda-input" value={category} onChange={e=>setCategory(e.target.value)} style={{height:32,fontSize:13,width:220}}>
           {CREDIT_ALERT_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
         </select>
-        <select className="senda-input" value={status} onChange={e=>setStatus(e.target.value)} style={{height:38,fontSize:13,width:160}}>
+        <select className="senda-input" value={status} onChange={e=>setStatus(e.target.value)} style={{height:32,fontSize:13,width:160}}>
           <option value="">All statuses</option>
           <option value="sent">Sent</option>
           <option value="failed">Failed</option>
@@ -419,13 +419,13 @@ function SmsAlertsHistoryPanel() {
                     <td style={{fontSize:12,color:'#64748b'}}>{r.sender_id_used || '—'}</td>
                     <td><Badge status={r.status}/></td>
                     <td style={{fontSize:12,color:RED,maxWidth:220,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.error_message || ''}</td>
-                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{r.created_at ? new Date(r.created_at).toLocaleString() : '—'}</td>
+                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDate(r.created_at)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {rows.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No notifications logged yet.</div>}
+          {rows.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No notifications logged yet.</div>}
           <PagerFooter pageSize={pageSize} setPageSize={setPageSize} page={page} setPage={setPage} hasNext={hasNext} count={count} label="notifications"/>
         </div>
       )}
@@ -447,7 +447,7 @@ function PendingPaymentCustomersPanel() {
       </p>
       <div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search customer…" value={search}
-          onChange={e=>setSearch(e.target.value)} style={{width:260,height:38,fontSize:13}}/>
+          onChange={e=>setSearch(e.target.value)} style={{width:260,height:32,fontSize:13}}/>
         <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={reload}>
           <RefreshCw size={13}/> Refresh
         </button>
@@ -470,15 +470,15 @@ function PendingPaymentCustomersPanel() {
                     <td style={{fontSize:12,color:'#64748b'}}>{r.buyer_phone || '—'}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.invoice_number}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>TZS {Number(r.amount).toLocaleString()}</td>
-                    <td style={{fontSize:12,color:'#64748b'}}>{r.credits ?? '—'} <span style={{color:'#cbd5e1'}}>{r.purchase_type}</span></td>
+                    <td style={{fontSize:12,color:'#64748b'}}>{r.credits ?? '—'} <span style={{color:'#64748b'}}>{r.purchase_type}</span></td>
                     <td style={{fontSize:12,color:'#64748b'}}>{r.age_hours}h</td>
-                    <td style={{fontSize:12,color:'#64748b'}}>{r.last_reminder_sms_at ? new Date(r.last_reminder_sms_at).toLocaleString() : '—'}</td>
+                    <td style={{fontSize:12,color:'#64748b'}}>{fmtDate(r.last_reminder_sms_at)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {rows.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No reminders sent yet within the current max-age window.</div>}
+          {rows.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No reminders sent yet within the current max-age window.</div>}
           <PagerFooter pageSize={pageSize} setPageSize={setPageSize} page={page} setPage={setPage} hasNext={hasNext} count={count} label="customers"/>
         </div>
       )}
@@ -496,12 +496,11 @@ export function CreditAlertsTab() {
     { id:'history',      label:'Notification History', Icon:Clock },
   ];
   return (
-    <div className="senda-fade-in">
-      <SectionHeader title="Credit Alerts" subtitle="Low-balance and free-credit-expiry notifications."/>
+    <div>
       <div style={{display:'flex',gap:4,marginBottom:16,flexWrap:'wrap'}}>
         {tabs.map(t => (
           <button key={t.id} className="senda-btn senda-btn-sm" onClick={()=>setSub(t.id)}
-            style={{background:sub===t.id?BRAND:'#f1f5f9',color:sub===t.id?'#fff':'#64748b',border:'none',display:'flex',alignItems:'center',gap:6}}>
+            style={{background:sub===t.id?'#E3ECFB':'transparent',color:sub===t.id?'#084BB3':'#55607A',border:'none',display:'flex',alignItems:'center',gap:6}}>
             <t.Icon size={13}/> {t.label}
           </button>
         ))}

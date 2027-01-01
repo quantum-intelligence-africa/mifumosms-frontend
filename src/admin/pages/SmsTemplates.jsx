@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppContext, BRAND, BROADCAST_API, SectionHeader, adminFetch } from '../core';
+import { fmtDate, adminFetch, AppContext, BRAND, BROADCAST_API } from '../core';
 
 // ─── SMS Templates (ready-made broadcast messages) ──────────────────────────
 const TEMPLATE_CATEGORIES = [
@@ -57,9 +57,7 @@ export function SmsTemplatesTab() {
   const uncategorized = templates.filter(t => !t.category);
 
   return (
-    <div className="senda-fade-in">
-      <SectionHeader title="SMS Templates" subtitle="Ready-made Swahili marketing SMS. Edit, then send to the Broadcast composer." />
-
+    <div>
       <div style={{ display:'flex', flexWrap:'wrap', gap:6, margin:'14px 0' }}>
         {TEMPLATE_CATEGORIES.map(c => (
           <button key={c.id} type="button" onClick={() => setCategory(c.id)}
@@ -67,7 +65,7 @@ export function SmsTemplatesTab() {
             style={{
               border: category===c.id ? `1.5px solid ${BRAND}` : '1.5px solid #e2e8f0',
               background: category===c.id ? `${BRAND}14` : '#fff',
-              color: category===c.id ? BRAND : '#475569', fontWeight:700,
+              color: category===c.id ? BRAND : '#475569', fontWeight:600,
             }}>
             {c.id}. {c.label}
           </button>
@@ -84,22 +82,22 @@ export function SmsTemplatesTab() {
           {grouped.map(t => {
             const isEditing = editingId === t.id;
             return (
-              <div key={t.id} className="senda-card" style={{ padding:'14px 16px' }}>
+              <div key={t.id} className="senda-card" style={{ padding:'10px 12px' }}>
                 <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, marginBottom:8 }}>
-                  <span style={{ fontSize:12, fontWeight:700, color:'#0f172a' }}>{t.name}</span>
-                  <span className="senda-badge" style={{ background:'#eff6ff', color:BRAND }}>
+                  <span style={{ fontSize:12, fontWeight:600, color:'#0f172a' }}>{t.name}</span>
+                  <span className="senda-badge" style={{ background:'#F3F7FD', color:BRAND }}>
                     Used {t.usage_count || 0}×
                   </span>
                 </div>
                 {isEditing ? (
                   <textarea value={editBody} onChange={e=>setEditBody(e.target.value)} rows={4}
-                    className="senda-input" style={{ height:'auto', padding:'10px 12px', resize:'vertical', lineHeight:1.5, fontSize:13 }}/>
+                    className="senda-input" style={{ height:'auto', padding:'7px 12px', resize:'vertical', lineHeight:1.5, fontSize:13 }}/>
                 ) : (
                   <p style={{ fontSize:13, color:'#334155', lineHeight:1.6, margin:0, whiteSpace:'pre-wrap' }}>{t.body}</p>
                 )}
                 <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginTop:10, gap:8, flexWrap:'wrap' }}>
                   <span style={{ fontSize:12, color:'#64748b' }}>
-                    {t.last_used_at ? `Last used ${new Date(t.last_used_at).toLocaleString()}` : 'Never used yet'}
+                    {t.last_used_at ? `Last used ${fmtDate(t.last_used_at)}` : 'Never used yet'}
                   </span>
                   <div style={{ display:'flex', gap:8 }}>
                     {isEditing ? (
@@ -109,7 +107,7 @@ export function SmsTemplatesTab() {
                           Cancel
                         </button>
                         <button type="button" onClick={()=>saveEdit(t)} disabled={saving}
-                          className="senda-btn senda-btn-sm" style={{ border:'none', background:BRAND, color:'#fff', fontWeight:700 }}>
+                          className="senda-btn senda-btn-sm" style={{ border:'none', background:BRAND, color:'#fff', fontWeight:600 }}>
                           {saving ? 'Saving…' : 'Save'}
                         </button>
                       </>
@@ -120,7 +118,7 @@ export function SmsTemplatesTab() {
                           Edit
                         </button>
                         <button type="button" onClick={()=>useForBroadcast(t)}
-                          className="senda-btn senda-btn-sm" style={{ border:'none', background:BRAND, color:'#fff', fontWeight:700 }}>
+                          className="senda-btn senda-btn-sm" style={{ border:'none', background:BRAND, color:'#fff', fontWeight:600 }}>
                           Use for broadcast
                         </button>
                       </>
@@ -133,17 +131,17 @@ export function SmsTemplatesTab() {
 
           {category === 'A' && uncategorized.length > 0 && (
             <>
-              <p style={{ fontSize:12, fontWeight:700, color:'#64748b', marginTop:14 }}>Uncategorized (saved from the Broadcast composer)</p>
+              <p style={{ fontSize:12, fontWeight:600, color:'#64748b', marginTop:14 }}>Uncategorized (saved from the Broadcast composer)</p>
               {uncategorized.map(t => (
-                <div key={t.id} className="senda-card" style={{ padding:'14px 16px' }}>
+                <div key={t.id} className="senda-card" style={{ padding:'10px 12px' }}>
                   <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, marginBottom:8 }}>
-                    <span style={{ fontSize:12, fontWeight:700, color:'#0f172a' }}>{t.name}</span>
-                    <span className="senda-badge" style={{ background:'#eff6ff', color:BRAND }}>Used {t.usage_count || 0}×</span>
+                    <span style={{ fontSize:12, fontWeight:600, color:'#0f172a' }}>{t.name}</span>
+                    <span className="senda-badge" style={{ background:'#F3F7FD', color:BRAND }}>Used {t.usage_count || 0}×</span>
                   </div>
                   <p style={{ fontSize:13, color:'#334155', lineHeight:1.6, margin:0, whiteSpace:'pre-wrap' }}>{t.body}</p>
                   <div style={{ display:'flex', justifyContent:'flex-end', marginTop:10 }}>
                     <button type="button" onClick={()=>useForBroadcast(t)}
-                      className="senda-btn senda-btn-sm" style={{ border:'none', background:BRAND, color:'#fff', fontWeight:700 }}>
+                      className="senda-btn senda-btn-sm" style={{ border:'none', background:BRAND, color:'#fff', fontWeight:600 }}>
                       Use for broadcast
                     </button>
                   </div>

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Toast, AppContext, BRAND, ErrorState, LoadingState, RED, adminFetch, useBreakpoint } from '../core';
+import { fmtDay, fmtDate, adminFetch, AppContext, BRAND, ErrorState, LoadingState, RED, Toast, useBreakpoint } from '../core';
 
 // ─── Call Center Plans ─────────────────────────────────────────────────────────
 // Edit the call-center packages (price, limits, features) — a change is live for
@@ -84,14 +84,14 @@ export function CallCenterPlansTab() {
 
   const tabBtn = (id, label, extra) => (
     <button key={id} onClick={() => setView(id)} className="senda-btn"
-      style={{ height:34, padding:'0 14px', fontSize:13, fontWeight:700, borderRadius:8, border:'none', cursor:'pointer',
-        background: view === id ? BRAND : '#f1f5f9', color: view === id ? '#fff' : '#475569' }}>
+      style={{ height:32, padding:'0 14px', fontSize:13, fontWeight:600, borderRadius:6, border:'none', cursor:'pointer',
+        background: view === id ?'#E3ECFB':'transparent', color: view === id ?'#084BB3':'#55607A' }}>
       {label}{extra}
     </button>
   );
 
   return (
-    <div className="senda-fade-in">
+    <div>
       {toast && <Toast message={toast.message} type={toast.type} onDone={() => setToast(null)}/>}
 
       <div style={{ display:'flex', flexWrap:'wrap', gap:10, alignItems:'center', justifyContent:'space-between', marginBottom:16 }}>
@@ -101,13 +101,13 @@ export function CallCenterPlansTab() {
           {tabBtn('notices', 'Plan expiry notices')}
         </div>
         <div style={{ display:'flex', gap:8 }}>
-          <button className="senda-btn" onClick={() => setTrialOpen(true)} style={{ height:34, padding:'0 14px', fontSize:13, fontWeight:700, borderRadius:8, border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer' }}>
+          <button className="senda-btn" onClick={() => setTrialOpen(true)} style={{ height:32, padding:'0 14px', fontSize:13, fontWeight:600, borderRadius:6, border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer' }}>
             Start a free trial
           </button>
-          <button className="senda-btn" onClick={() => setAssign(true)} style={{ height:34, padding:'0 14px', fontSize:13, fontWeight:700, borderRadius:8, border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer' }}>
+          <button className="senda-btn" onClick={() => setAssign(true)} style={{ height:32, padding:'0 14px', fontSize:13, fontWeight:600, borderRadius:6, border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer' }}>
             Put an organization on a plan
           </button>
-          <button className="senda-btn senda-btn-primary" onClick={() => setEditing({ __new:true })} style={{ height:34, padding:'0 14px', fontSize:13 }}>
+          <button className="senda-btn senda-btn-primary" onClick={() => setEditing({ __new:true })} style={{ height:32, padding:'0 14px', fontSize:13 }}>
             + New plan
           </button>
         </div>
@@ -118,29 +118,29 @@ export function CallCenterPlansTab() {
           <div style={{ fontSize:12, color:'#64748b', marginBottom:12 }}>
             Prices and limits are live the moment you save. An empty limit means unlimited. A plan with no price shows “Custom pricing / contact sales”.
           </div>
-          <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(260px, 1fr))', gap:14 }}>
+          <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(260px, 1fr))', gap:12 }}>
             {plans.map(p => (
-              <div key={p.key} className="senda-card" style={{ padding:18, borderTop:`3px solid ${p.is_popular ? BRAND : '#e2e8f0'}`, opacity: p.is_active ? 1 : 0.55 }}>
+              <div key={p.key} className="senda-card" style={{ padding:12, borderTop:`3px solid ${p.is_popular ? BRAND : '#e2e8f0'}`, opacity: p.is_active ? 1 : 0.55 }}>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'start', gap:8 }}>
                   <div>
-                    <div style={{ fontSize:12, fontWeight:700, color:'#cbd5e1'}}>{p.key}</div>
-                    <div style={{ fontSize:17, fontWeight:700, color:'#0f172a' }}>{p.name}</div>
+                    <div style={{ fontSize:12, fontWeight:600, color:'#64748b'}}>{p.key}</div>
+                    <div style={{ fontSize:16, fontWeight:600, color:'#0f172a' }}>{p.name}</div>
                   </div>
                   <div style={{ display:'flex', gap:4, flexWrap:'wrap', justifyContent:'flex-end' }}>
-                    {p.is_popular && <span style={{ background:BRAND, color:'#fff', fontSize:12, fontWeight:700, padding:'2px 8px', borderRadius:99 }}>POPULAR</span>}
-                    {!p.is_active && <span style={{ background:'#f1f5f9', color:'#64748b', fontSize:12, fontWeight:700, padding:'2px 8px', borderRadius:99 }}>HIDDEN</span>}
+                    {p.is_popular && <span style={{ background:BRAND, color:'#fff', fontSize:12, fontWeight:600, padding:'1px 7px', borderRadius:4 }}>POPULAR</span>}
+                    {!p.is_active && <span style={{ background:'#f1f5f9', color:'#64748b', fontSize:12, fontWeight:600, padding:'1px 7px', borderRadius:4 }}>HIDDEN</span>}
                   </div>
                 </div>
-                <div style={{ fontSize:20, fontWeight:700, margin:'10px 0 2px', color:'#0f172a' }}>
+                <div style={{ fontSize:16, fontWeight:600, margin:'10px 0 2px', color:'#0f172a' }}>
                   {p.price === null ? 'Custom' : `${p.currency} ${Number(p.price).toLocaleString()}`}
                   {p.price !== null && <span style={{ fontSize:12, fontWeight:500, color:'#64748b' }}> / {p.billing_cycle === 'yearly' ? 'year' : 'month'}</span>}
                 </div>
                 <div style={{ fontSize:12, color:'#64748b', minHeight:18, marginBottom:10 }}>{p.tagline}</div>
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:6, fontSize:12, marginBottom:12 }}>
                   {CC_LIMIT_FIELDS.map(([k, label]) => (
-                    <div key={k} style={{ background:'#f8fafc', borderRadius:8, padding:'6px 8px' }}>
-                      <div style={{ fontWeight:700, color:'#0f172a' }}>{ccLimitText(p[k])}</div>
-                      <div style={{ fontSize:12, color:'#64748b', fontWeight:700}}>{label}</div>
+                    <div key={k} style={{ background:'#f8fafc', borderRadius:6, padding:'6px 8px' }}>
+                      <div style={{ fontWeight:600, color:'#0f172a' }}>{ccLimitText(p[k])}</div>
+                      <div style={{ fontSize:12, color:'#64748b', fontWeight:600}}>{label}</div>
                     </div>
                   ))}
                 </div>
@@ -148,8 +148,8 @@ export function CallCenterPlansTab() {
                   {p.subscribers || 0} active subscriber{(p.subscribers || 0) === 1 ? '' : 's'}
                 </div>
                 <div style={{ display:'flex', gap:8 }}>
-                  <button className="senda-btn senda-btn-primary" style={{ height:32, fontSize:12, flex:1 }} onClick={() => setEditing(p)}>Edit</button>
-                  <button className="senda-btn" style={{ height:32, fontSize:12, borderRadius:8, border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer', padding:'0 12px' }}
+                  <button className="senda-btn senda-btn-ghost senda-btn-sm" style={{ flex:1 }} onClick={() => setEditing(p)}>Edit</button>
+                  <button className="senda-btn" style={{ height:32, fontSize:12, borderRadius:6, border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer', padding:'0 12px' }}
                     onClick={() => post(`/call-center/plans/${p.key}/active`, { active: !p.is_active }, p.is_active ? 'Plan hidden from customers.' : 'Plan is visible to customers.')}>
                     {p.is_active ? 'Hide' : 'Show'}
                   </button>
@@ -167,8 +167,8 @@ export function CallCenterPlansTab() {
           <div style={{ display:'flex', gap:6, marginBottom:12, flexWrap:'wrap' }}>
             {['pending', 'awaiting_payment', 'active', 'trial', 'expired', 'all'].map(f => (
               <button key={f} onClick={() => setSubFilter(f)}
-                style={{ height:28, padding:'0 12px', fontSize:12, fontWeight:700, borderRadius:99, border:'none', cursor:'pointer',
-                  background: subFilter === f ? '#0f172a' : '#f1f5f9', color: subFilter === f ? '#fff' : '#475569', textTransform:'capitalize' }}>{f.replace('_', ' ')}</button>
+                style={{ height:28, padding:'0 12px', fontSize:12, fontWeight:600, borderRadius:4, border:'none', cursor:'pointer',
+                  background: subFilter === f ?'#E3ECFB':'transparent', color: subFilter === f ?'#084BB3':'#55607A', textTransform:'capitalize' }}>{f.replace('_', ' ')}</button>
             ))}
           </div>
           {subs.length === 0 ? (
@@ -180,23 +180,23 @@ export function CallCenterPlansTab() {
                 <tbody>
                   {subs.map(s => (
                     <tr key={s.id}>
-                      <td style={{ fontWeight:700 }}>{s.tenant?.name}</td>
+                      <td style={{ fontWeight:600 }}>{s.tenant?.name}</td>
                       <td>{s.plan?.name}</td>
                       <td style={{ fontSize:12 }}>
                         {s.is_trial ? (
-                          <span style={{ background:'#ede9fe', color:'#6d28d9', fontWeight:700, fontSize:12, padding:'2px 8px', borderRadius:99 }}>
+                          <span style={{ background:'#EEF0F4', color:'#4A5468', fontWeight:600, fontSize:12, padding:'1px 7px', borderRadius:4 }}>
                             Free trial{s.feature_overrides ? ` · ${Object.keys(s.feature_overrides).filter(k => s.feature_overrides[k]).length} features` : ''}
                           </span>
                         ) : ({ purchase:'Paid online', admin:'Assigned', request:'Requested' }[s.source] || s.source)}
                       </td>
                       <td style={{ textTransform:'capitalize' }}>{(s.status || '').replace('_', ' ')}</td>
-                      <td>{s.requested_by || '—'}<div style={{ fontSize:12, color:'#64748b' }}>{s.requested_at ? new Date(s.requested_at).toLocaleDateString() : ''}</div></td>
-                      <td style={{ fontSize:12 }}>{s.period_start ? `${new Date(s.period_start).toLocaleDateString()} → ${s.period_end ? new Date(s.period_end).toLocaleDateString() : 'open'}` : '—'}</td>
+                      <td>{s.requested_by || '—'}<div style={{ fontSize:12, color:'#64748b' }}>{s.requested_at ? fmtDay(s.requested_at) : ''}</div></td>
+                      <td style={{ fontSize:12 }}>{s.period_start ? `${fmtDay(s.period_start)} → ${s.period_end ? fmtDay(s.period_end) : 'open'}` : '—'}</td>
                       <td style={{ fontSize:12 }}>{s.amount ? `${s.currency} ${Number(s.amount).toLocaleString()}` : (s.is_trial ? 'Free' : '—')}</td>
                       <td style={{ fontSize:12 }}>
                         {s.invoice_number ? (<>
                           {s.invoice_number}
-                          <div style={{ fontSize:12, color:'#64748b' }}>{s.invoice_sent_at ? `emailed ${new Date(s.invoice_sent_at).toLocaleDateString()}` : 'not emailed'}</div>
+                          <div style={{ fontSize:12, color:'#64748b' }}>{s.invoice_sent_at ? `emailed ${fmtDay(s.invoice_sent_at)}` : 'not emailed'}</div>
                         </>) : '—'}
                         {s.payment_reference ? <div style={{ fontSize:12, color:'#64748b' }}>ref {s.payment_reference}</div> : null}
                       </td>
@@ -204,16 +204,16 @@ export function CallCenterPlansTab() {
                         {s.status === 'pending' && (
                           <>
                             <button className="senda-btn senda-btn-primary" style={{ height:28, fontSize:12 }} onClick={() => setActing(s)}>Activate</button>{' '}
-                            <button className="senda-btn" style={{ height:28, fontSize:12, border:'1px solid #fecaca', color:RED, background:'#fff', borderRadius:8, cursor:'pointer', padding:'0 10px' }}
+                            <button className="senda-btn" style={{ height:28, fontSize:12, border:'1px solid #fecaca', color:RED, background:'#fff', borderRadius:6, cursor:'pointer', padding:'0 10px' }}
                               onClick={() => { if (window.confirm(`Reject ${s.tenant?.name}'s request for ${s.plan?.name}?`)) post(`/call-center/subscriptions/${s.id}/reject`, {}, 'Request rejected.'); }}>Reject</button>
                           </>
                         )}
                         {s.invoice_number && (
-                          <button className="senda-btn" style={{ height:28, fontSize:12, border:'1px solid #e2e8f0', background:'#fff', borderRadius:8, cursor:'pointer', padding:'0 10px', marginRight:6 }}
+                          <button className="senda-btn" style={{ height:28, fontSize:12, border:'1px solid #e2e8f0', background:'#fff', borderRadius:6, cursor:'pointer', padding:'0 10px', marginRight:6 }}
                             onClick={() => post(`/call-center/subscriptions/${s.id}/resend-invoice`, {}, 'Invoice emailed.')}>Resend invoice</button>
                         )}
                         {s.status === 'active' && (
-                          <button className="senda-btn" style={{ height:28, fontSize:12, border:'1px solid #fecaca', color:RED, background:'#fff', borderRadius:8, cursor:'pointer', padding:'0 10px' }}
+                          <button className="senda-btn" style={{ height:28, fontSize:12, border:'1px solid #fecaca', color:RED, background:'#fff', borderRadius:6, cursor:'pointer', padding:'0 10px' }}
                             onClick={() => { if (window.confirm(`Cancel ${s.tenant?.name}'s ${s.plan?.name} plan? They fall back to the entry-plan limits for anything new.`)) post(`/call-center/subscriptions/${s.id}/cancel`, {}, 'Subscription cancelled.'); }}>Cancel</button>
                         )}
                       </td>
@@ -256,14 +256,14 @@ function CcModal({ title, onClose, children, footer, width = 520 }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return createPortal(
-    <div onMouseDown={onClose} style={{ position:'fixed', inset:0, zIndex:3000, background:'rgba(15,23,42,.55)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
+    <div onMouseDown={onClose} style={{ position:'fixed', inset:0, zIndex:3000, background:'rgba(15,23,42,.55)', display:'flex', alignItems:'center', justifyContent:'center', padding:12 }}>
       <div role="dialog" aria-modal="true" aria-label={title} onMouseDown={e => e.stopPropagation()}
-        style={{ background:'#fff', borderRadius:12, width:'100%', maxWidth:width, maxHeight:'calc(100vh - 32px)', display:'flex', flexDirection:'column', boxShadow:'0 24px 60px rgba(0,0,0,.28)' }}>
-        <div style={{ padding:'14px 18px', borderBottom:'1px solid #f1f5f9', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
-          <div style={{ fontSize:15, fontWeight:700, color:'#0f172a' }}>{title}</div>
-          <button type="button" onClick={onClose} aria-label="Close" style={{ border:'none', background:'#f1f5f9', width:28, height:28, borderRadius:8, cursor:'pointer', fontSize:16, lineHeight:1, color:'#475569' }}>×</button>
+        style={{ background:'#fff', borderRadius:6, width:'100%', maxWidth:width, maxHeight:'calc(100vh - 32px)', display:'flex', flexDirection:'column', boxShadow:'0 24px 60px rgba(0,0,0,.28)' }}>
+        <div style={{ padding:'10px 12px', borderBottom:'1px solid #f1f5f9', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
+          <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>{title}</div>
+          <button type="button" onClick={onClose} aria-label="Close" style={{ border:'none', background:'#f1f5f9', width:28, height:28, borderRadius:6, cursor:'pointer', fontSize:14, lineHeight:1, color:'#475569' }}>×</button>
         </div>
-        <div style={{ padding:18, overflowY:'auto', display:'flex', flexDirection:'column', gap:12, minHeight:0 }}>{children}</div>
+        <div style={{ padding:12, overflowY:'auto', display:'flex', flexDirection:'column', gap:12, minHeight:0 }}>{children}</div>
         <div style={{ padding:'12px 18px', borderTop:'1px solid #f1f5f9', display:'flex', justifyContent:'flex-end', gap:8 }}>{footer}</div>
       </div>
     </div>,
@@ -274,7 +274,7 @@ function CcModal({ title, onClose, children, footer, width = 520 }) {
 function CcField({ label, hint, children }) {
   return (
     <label style={{ display:'block' }}>
-      <div style={{ fontSize:12, fontWeight:700, color:'#475569', marginBottom:4 }}>{label}</div>
+      <div style={{ fontSize:12, fontWeight:600, color:'#475569', marginBottom:4 }}>{label}</div>
       {children}
       {hint && <div style={{ fontSize:12, color:'#64748b', marginTop:3 }}>{hint}</div>}
     </label>
@@ -316,10 +316,10 @@ function CcPlanEditor({ plan, onClose, onSaved, onLogout }) {
   return (
     <CcModal title={isNew ? 'New call-center plan' : `Edit ${plan.name}`} onClose={onClose}
       footer={<>
-        <button className="senda-btn" onClick={onClose} disabled={busy} style={{ height:34, padding:'0 14px', border:'1px solid #e2e8f0', background:'#fff', borderRadius:8, cursor:'pointer' }}>Cancel</button>
-        <button className="senda-btn senda-btn-primary" onClick={save} disabled={busy || !f.name.trim() || (isNew && !f.key.trim())} style={{ height:34, padding:'0 16px' }}>{busy ? 'Saving…' : 'Save'}</button>
+        <button className="senda-btn" onClick={onClose} disabled={busy} style={{ height:32, padding:'0 14px', border:'1px solid #e2e8f0', background:'#fff', borderRadius:6, cursor:'pointer' }}>Cancel</button>
+        <button className="senda-btn senda-btn-primary" onClick={save} disabled={busy || !f.name.trim() || (isNew && !f.key.trim())} style={{ height:32, padding:'0 12px' }}>{busy ? 'Saving…' : 'Save'}</button>
       </>}>
-      {err && <div style={{ background:'#fee2e2', color:'#991b1b', padding:'8px 12px', borderRadius:8, fontSize:12 }}>{err}</div>}
+      {err && <div style={{ background:'#FBECEB', color:'#8F1D17', padding:'8px 12px', borderRadius:6, fontSize:12 }}>{err}</div>}
       {isNew && <CcField label="Key" hint="Short and permanent, e.g. enterprise. Cannot be changed later."><input className="senda-input" style={CC_INPUT} value={f.key} onChange={e => set('key', e.target.value)}/></CcField>}
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
         <CcField label="Name"><input className="senda-input" style={CC_INPUT} value={f.name} onChange={e => set('name', e.target.value)}/></CcField>
@@ -333,19 +333,19 @@ function CcPlanEditor({ plan, onClose, onSaved, onLogout }) {
           <select className="senda-input" style={CC_INPUT} value={f.billing_cycle} onChange={e => set('billing_cycle', e.target.value)}><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select>
         </CcField>
       </div>
-      <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginTop:4 }}>Limits <span style={{ fontWeight:500, color:'#64748b' }}>— leave empty for unlimited</span></div>
+      <div style={{ fontSize:12, fontWeight:600, color:'#0f172a', marginTop:4 }}>Limits <span style={{ fontWeight:500, color:'#64748b' }}>— leave empty for unlimited</span></div>
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
         {CC_LIMIT_FIELDS.map(([k, label]) => (
           <CcField key={k} label={label}><input className="senda-input" style={CC_INPUT} type="number" min="0" placeholder="Unlimited" value={f[k]} onChange={e => set(k, e.target.value)}/></CcField>
         ))}
       </div>
-      <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginTop:4 }}>Included features</div>
+      <div style={{ fontSize:12, fontWeight:600, color:'#0f172a', marginTop:4 }}>Included features</div>
       {Object.entries(CC_FLAG_LABELS).map(([k, label]) => (
         <label key={k} style={{ display:'flex', gap:8, alignItems:'center', fontSize:13 }}>
           <input type="checkbox" checked={!!f.feature_flags?.[k]} onChange={e => set('feature_flags', { ...f.feature_flags, [k]: e.target.checked })}/> {label}
         </label>
       ))}
-      <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginTop:4 }}>Call center capabilities</div>
+      <div style={{ fontSize:12, fontWeight:600, color:'#0f172a', marginTop:4 }}>Call center capabilities</div>
       {Object.entries(CC_CAPABILITY_LABELS).map(([k, label]) => (
         <label key={k} style={{ display:'flex', gap:8, alignItems:'center', fontSize:13 }}>
           <input type="checkbox" checked={f.feature_flags?.[k] ?? true} onChange={e => set('feature_flags', { ...f.feature_flags, [k]: e.target.checked })}/> {label}
@@ -354,7 +354,7 @@ function CcPlanEditor({ plan, onClose, onSaved, onLogout }) {
       <CcField label="Extra bullet points shown on the plan card" hint="One per line (max 12).">
         <textarea className="senda-input" rows={4} style={{ height:'auto', padding:8 }} value={f.features} onChange={e => set('features', e.target.value)}/>
       </CcField>
-      <div style={{ display:'flex', gap:18, flexWrap:'wrap', fontSize:13 }}>
+      <div style={{ display:'flex', gap:16, flexWrap:'wrap', fontSize:13 }}>
         <label><input type="checkbox" checked={f.is_popular} onChange={e => set('is_popular', e.target.checked)}/> Mark as most popular</label>
         <label><input type="checkbox" checked={f.is_custom} onChange={e => set('is_custom', e.target.checked)}/> Custom / contact sales (no self-service request)</label>
         <label><input type="checkbox" checked={f.is_active} onChange={e => set('is_active', e.target.checked)}/> Visible to customers</label>
@@ -371,8 +371,8 @@ function CcActivateDialog({ sub, onClose, onConfirm }) {
   return (
     <CcModal title={`Activate ${sub.plan?.name} for ${sub.tenant?.name}`} onClose={onClose} width={440}
       footer={<>
-        <button className="senda-btn" onClick={onClose} disabled={busy} style={{ height:34, padding:'0 14px', border:'1px solid #e2e8f0', background:'#fff', borderRadius:8, cursor:'pointer' }}>Cancel</button>
-        <button className="senda-btn senda-btn-primary" disabled={busy} style={{ height:34, padding:'0 16px' }}
+        <button className="senda-btn" onClick={onClose} disabled={busy} style={{ height:32, padding:'0 14px', border:'1px solid #e2e8f0', background:'#fff', borderRadius:6, cursor:'pointer' }}>Cancel</button>
+        <button className="senda-btn senda-btn-primary" disabled={busy} style={{ height:32, padding:'0 12px' }}
           onClick={async () => { setBusy(true); await onConfirm({ months: Number(months) || 1, payment_reference: ref, notes }); setBusy(false); }}>{busy ? 'Activating…' : 'Activate'}</button>
       </>}>
       <div style={{ fontSize:12, color:'#64748b' }}>Confirm the payment first — activating switches the plan on straight away and replaces any plan they currently have.</div>
@@ -414,17 +414,17 @@ function CcTenantPicker({ onPick, onLogout }) {
 
   const choose = (t) => { setPicked(t); onPick(t.id); };
   const planBadge = (t) => t.plan
-    ? <span style={{ fontSize:12, fontWeight:700, padding:'2px 8px', borderRadius:99, background: t.is_trial ? '#ede9fe' : '#dcfce7', color: t.is_trial ? '#6d28d9' : '#166534', whiteSpace:'nowrap' }}>{t.plan}{t.is_trial ? ' · trial' : ''}</span>
+    ? <span style={{ fontSize:12, fontWeight:600, padding:'1px 7px', borderRadius:4, background: t.is_trial ? '#EEF0F4' : '#E9F5EE', color: t.is_trial ? '#4A5468' : '#14743B', whiteSpace:'nowrap' }}>{t.plan}{t.is_trial ? ' · trial' : ''}</span>
     : <span style={{ fontSize:12, color:'#64748b', whiteSpace:'nowrap' }}>no plan</span>;
 
   if (picked) {
     return (
       <CcField label="Organization">
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:8, padding:'8px 12px', fontSize:13 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:8, background:'#F3F7FD', border:'1px solid #bfdbfe', borderRadius:6, padding:'8px 12px', fontSize:13 }}>
           <span style={{ minWidth:0 }}><strong>{picked.name}</strong><br/><span style={{ color:'#64748b', fontSize:12 }}>{picked.owner_email}</span></span>
           <span style={{ display:'flex', alignItems:'center', gap:10 }}>
             {planBadge(picked)}
-            <button type="button" onClick={() => { setPicked(null); onPick(''); }} style={{ border:'none', background:'none', cursor:'pointer', color:BRAND, fontSize:12, fontWeight:700 }}>Change</button>
+            <button type="button" onClick={() => { setPicked(null); onPick(''); }} style={{ border:'none', background:'none', cursor:'pointer', color:BRAND, fontSize:12, fontWeight:600 }}>Change</button>
           </span>
         </div>
       </CcField>
@@ -433,7 +433,7 @@ function CcTenantPicker({ onPick, onLogout }) {
   return (
     <CcField label={`Organization${total && q.trim().length >= 2 ? ` (${total.toLocaleString()} found)` : ''}`}>
       <input className="senda-input" style={CC_INPUT} value={q} onChange={e => setQ(e.target.value)} placeholder="Search by name, email, phone number or sender ID" autoFocus/>
-      {q.trim().length < 2 ? null : <div style={{ border:'1px solid #e2e8f0', borderRadius:8, marginTop:6, maxHeight:220, overflowY:'auto', background:'#fff' }}>
+      {q.trim().length < 2 ? null : <div style={{ border:'1px solid #e2e8f0', borderRadius:6, marginTop:6, maxHeight:220, overflowY:'auto', background:'#fff' }}>
         {rows.map(t => (
           <div key={t.id} onClick={() => choose(t)}
             onMouseEnter={e => { e.currentTarget.style.background = '#f8fafc'; }} onMouseLeave={e => { e.currentTarget.style.background = '#fff'; }}
@@ -446,9 +446,9 @@ function CcTenantPicker({ onPick, onLogout }) {
           </div>
         ))}
         {loading && <div style={{ padding:10, textAlign:'center', color:'#64748b', fontSize:12 }}>Loading…</div>}
-        {!loading && rows.length === 0 && <div style={{ padding:14, textAlign:'center', color:'#64748b', fontSize:13 }}>No organizations found.</div>}
+        {!loading && rows.length === 0 && <div style={{ padding:12, textAlign:'center', color:'#64748b', fontSize:13 }}>No organizations found.</div>}
         {!loading && hasMore && (
-          <button type="button" onClick={() => load(rows.length, false)} style={{ width:'100%', padding:10, border:'none', background:'#f8fafc', color:BRAND, fontWeight:700, fontSize:12, cursor:'pointer' }}>
+          <button type="button" onClick={() => load(rows.length, false)} style={{ width:'100%', padding:10, border:'none', background:'#f8fafc', color:BRAND, fontWeight:600, fontSize:12, cursor:'pointer' }}>
             Load more
           </button>
         )}
@@ -474,8 +474,8 @@ function CcTrialDialog({ plans, onClose, onConfirm, onLogout }) {
   return (
     <CcModal title="Start a free trial" onClose={onClose} width={500}
       footer={<>
-        <button className="senda-btn" onClick={onClose} disabled={busy} style={{ height:34, padding:'0 14px', border:'1px solid #e2e8f0', background:'#fff', borderRadius:8, cursor:'pointer' }}>Cancel</button>
-        <button className="senda-btn senda-btn-primary" disabled={busy || !tenantId || !plan} style={{ height:34, padding:'0 16px' }}
+        <button className="senda-btn" onClick={onClose} disabled={busy} style={{ height:32, padding:'0 14px', border:'1px solid #e2e8f0', background:'#fff', borderRadius:6, cursor:'pointer' }}>Cancel</button>
+        <button className="senda-btn senda-btn-primary" disabled={busy || !tenantId || !plan} style={{ height:32, padding:'0 12px' }}
           onClick={async () => { setBusy(true); await onConfirm(body()); setBusy(false); }}>{busy ? 'Starting…' : 'Start trial'}</button>
       </>}>
       <div style={{ fontSize:12, color:'#64748b' }}>
@@ -486,7 +486,7 @@ function CcTrialDialog({ plans, onClose, onConfirm, onLogout }) {
         <CcField label="Plan (limits)"><select className="senda-input" style={CC_INPUT} value={plan} onChange={e => setPlan(e.target.value)}>{plans.map(p => <option key={p.key} value={p.key}>{p.name}</option>)}</select></CcField>
         <CcField label="Days" hint="1–90"><input className="senda-input" style={CC_INPUT} type="number" min="1" max="90" value={days} onChange={e => setDays(e.target.value)}/></CcField>
       </div>
-      <div style={{ fontSize:12, fontWeight:700, color:'#0f172a' }}>Features during the trial</div>
+      <div style={{ fontSize:12, fontWeight:600, color:'#0f172a' }}>Features during the trial</div>
       {[['all', 'Every feature'], ['plan', "Only what the plan includes"], ['some', 'Only the features I choose']].map(([v, label]) => (
         <label key={v} style={{ display:'flex', gap:8, alignItems:'center', fontSize:13 }}>
           <input type="radio" name="trial-mode" checked={mode === v} onChange={() => setMode(v)}/> {label}
@@ -519,8 +519,8 @@ function CcAssignDialog({ plans, onClose, onConfirm, onLogout }) {
   return (
     <CcModal title="Put an organization on a plan" onClose={onClose} width={440}
       footer={<>
-        <button className="senda-btn" onClick={onClose} disabled={busy} style={{ height:34, padding:'0 14px', border:'1px solid #e2e8f0', background:'#fff', borderRadius:8, cursor:'pointer' }}>Cancel</button>
-        <button className="senda-btn senda-btn-primary" disabled={busy || !tenantId.trim() || !plan} style={{ height:34, padding:'0 16px' }}
+        <button className="senda-btn" onClick={onClose} disabled={busy} style={{ height:32, padding:'0 14px', border:'1px solid #e2e8f0', background:'#fff', borderRadius:6, cursor:'pointer' }}>Cancel</button>
+        <button className="senda-btn senda-btn-primary" disabled={busy || !tenantId.trim() || !plan} style={{ height:32, padding:'0 12px' }}
           onClick={async () => { setBusy(true); await onConfirm({ tenant_id: tenantId.trim(), plan, months: Number(months) || 1, payment_reference: ref }); setBusy(false); }}>{busy ? 'Saving…' : 'Assign'}</button>
       </>}>
       <CcTenantPicker onPick={setTenantId} onLogout={onLogout}/>
@@ -536,7 +536,7 @@ const EXN_BASE = '/call-center/expiry-notices';
 
 const EXN_SMS_MAX = 320;
 
-const EXN_BTN = { height:34, padding:'0 14px', fontSize:13, fontWeight:700, borderRadius:8, border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer' };
+const EXN_BTN = { height:34, padding:'0 14px', fontSize:13, fontWeight:600, borderRadius:6, border:'1px solid #e2e8f0', background:'#fff', cursor:'pointer' };
 
 // "7, 1" -> { list:[7,1], error:'' }
 function exnParseDays(text) {
@@ -556,11 +556,11 @@ function exnParseDays(text) {
 
 const exnLines = (text) => String(text || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
 
-const exnDate = (d) => d ? new Date(d).toLocaleDateString() : '—';
+const exnDate = (d) => fmtDay(d);
 
 const exnStatusBadge = (s) => {
-  const m = { sent:['#dcfce7','#166534'], failed:['#fee2e2','#991b1b'], skipped:['#f1f5f9','#475569'] }[s] || ['#f1f5f9','#475569'];
-  return <span style={{ background:m[0], color:m[1], fontSize:12, fontWeight:700, padding:'2px 8px', borderRadius:99 }}>{s || '—'}</span>;
+  const m = { sent:['#E9F5EE','#14743B'], failed:['#FBECEB','#8F1D17'], skipped:['#f1f5f9','#475569'] }[s] || ['#f1f5f9','#475569'];
+  return <span style={{ background:m[0], color:m[1], fontSize:12, fontWeight:600, padding:'1px 7px', borderRadius:4 }}>{s || '—'}</span>;
 };
 
 function ExnSwitch({ label, checked, onChange, disabled, hint }) {
@@ -582,7 +582,7 @@ function ExnDaysField({ label, text, setText, hint }) {
           ? <span style={{ fontSize:12, color:RED }}>{error}</span>
           : list.length === 0
             ? <span style={{ fontSize:12, color:'#64748b' }}>No warnings before the end date.</span>
-            : list.map(n => <span key={n} style={{ background:'#eff6ff', color:'#084BB3', fontSize:12, fontWeight:700, padding:'2px 10px', borderRadius:99 }}>{n} day{n === 1 ? '' : 's'} before</span>)}
+            : list.map(n => <span key={n} style={{ background:'#F3F7FD', color:'#084BB3', fontSize:12, fontWeight:600, padding:'1px 7px', borderRadius:4 }}>{n} day{n === 1 ? '' : 's'} before</span>)}
       </div>
     </CcField>
   );
@@ -590,7 +590,7 @@ function ExnDaysField({ label, text, setText, hint }) {
 
 function ExnErrorBox({ message, onRetry }) {
   return (
-    <div style={{ padding:14, background:'#fef2f2', border:'1px solid #fecaca', borderRadius:8, color:'#991b1b', fontSize:13, display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap' }}>
+    <div style={{ padding:12, background:'#FDF5F4', border:'1px solid #fecaca', borderRadius:6, color:'#8F1D17', fontSize:13, display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap' }}>
       <span>{message}</span>
       {onRetry && <button className="senda-btn" onClick={onRetry} style={EXN_BTN}>Retry</button>}
     </div>
@@ -604,9 +604,9 @@ function ExnSmsBox({ label, value, onChange, placeholders }) {
   return (
     <CcField label={label} hint={`Placeholders: ${placeholders.join('  ')}`}>
       <textarea className="senda-input" rows={3} style={{ height:'auto', padding:8, fontSize:13, borderColor: over ? RED : undefined }} value={value || ''} onChange={e => onChange(e.target.value)}/>
-      <div style={{ fontSize:12, color: over ? RED : '#94a3b8', textAlign:'right' }}>{(value || '').length} / {EXN_SMS_MAX}</div>
-      <div style={{ fontSize:12, background:'#f8fafc', border:'1px dashed #cbd5e1', borderRadius:8, padding:'6px 10px', color:'#334155' }}>
-        <span style={{ fontSize:12, fontWeight:700, color:'#64748b'}}>Preview </span>{preview || '—'}
+      <div style={{ fontSize:12, color: over ? RED : '#64748b', textAlign:'right' }}>{(value || '').length} / {EXN_SMS_MAX}</div>
+      <div style={{ fontSize:12, background:'#f8fafc', border:'1px dashed #cbd5e1', borderRadius:6, padding:'6px 10px', color:'#334155' }}>
+        <span style={{ fontSize:12, fontWeight:600, color:'#64748b'}}>Preview </span>{preview || '—'}
       </div>
     </CcField>
   );
@@ -633,8 +633,8 @@ function ExnSettingsCard({ onLogout, setToast }) {
   }, [onLogout]);
   useEffect(() => { load(); }, [load]);
 
-  if (loadErr) return <div className="senda-card" style={{ padding:18 }}><ExnErrorBox message={loadErr} onRetry={load}/></div>;
-  if (!s) return <div className="senda-card" style={{ padding:18 }}><LoadingState label="Loading settings..."/></div>;
+  if (loadErr) return <div className="senda-card" style={{ padding:12 }}><ExnErrorBox message={loadErr} onRetry={load}/></div>;
+  if (!s) return <div className="senda-card" style={{ padding:12 }}><LoadingState label="Loading settings..."/></div>;
 
   const set = (k, v) => setS(prev => ({ ...prev, [k]: v }));
   const paid = exnParseDays(paidTxt), trial = exnParseDays(trialTxt);
@@ -662,39 +662,39 @@ function ExnSettingsCard({ onLogout, setToast }) {
   };
 
   return (
-    <div className="senda-card" style={{ padding:18, display:'flex', flexDirection:'column', gap:14 }}>
+    <div className="senda-card" style={{ padding:12, display:'flex', flexDirection:'column', gap:12 }}>
       <div>
-        <div style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>1. When to warn</div>
+        <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>1. When to warn</div>
         <div style={{ fontSize:12, color:'#64748b' }}>Platform-wide rules. The normal plan emails to account users keep working; extra contacts per organization are set in part 2.</div>
       </div>
       <ExnSwitch label={<strong>Send plan expiry notices</strong>} checked={s.enabled} onChange={v => set('enabled', v)} hint="Master switch. Off means nobody gets a notice from this feature."/>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:14 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:12 }}>
         <ExnDaysField label="Paid plans: warn this many days before" text={paidTxt} setText={setPaidTxt} hint="Whole numbers 1-60, up to 8, e.g. 7, 1"/>
         <ExnDaysField label="Free trials: warn this many days before" text={trialTxt} setText={setTrialTxt} hint="Whole numbers 1-60, up to 8, e.g. 3, 1"/>
       </div>
-      <div style={{ display:'flex', gap:22, flexWrap:'wrap' }}>
+      <div style={{ display:'flex', gap:16, flexWrap:'wrap' }}>
         <ExnSwitch label="Tell them when the plan has ended" checked={s.notify_ended} onChange={v => set('notify_ended', v)}/>
         <ExnSwitch label="Tell them when a payment fails" checked={s.notify_payment_failed} onChange={v => set('notify_payment_failed', v)}/>
       </div>
       <div>
-        <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginBottom:6 }}>Channels</div>
-        <div style={{ display:'flex', gap:22, flexWrap:'wrap' }}>
+        <div style={{ fontSize:12, fontWeight:600, color:'#0f172a', marginBottom:6 }}>Channels</div>
+        <div style={{ display:'flex', gap:16, flexWrap:'wrap' }}>
           <ExnSwitch label="Email" checked={s.email_enabled} onChange={v => set('email_enabled', v)}/>
           <ExnSwitch label="SMS" checked={s.sms_enabled} onChange={v => set('sms_enabled', v)}/>
           <ExnSwitch label="WhatsApp" checked={s.whatsapp_enabled} onChange={v => set('whatsapp_enabled', v)}/>
         </div>
       </div>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))', gap:14 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))', gap:12 }}>
         <ExnSmsBox label="SMS text: plan ending soon" value={s.sms_text_expiring} onChange={v => set('sms_text_expiring', v)} placeholders={placeholders}/>
         <ExnSmsBox label="SMS text: plan ended" value={s.sms_text_ended} onChange={v => set('sms_text_ended', v)} placeholders={placeholders}/>
       </div>
       <div>
-        <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginBottom:6 }}>WhatsApp template</div>
+        <div style={{ fontSize:12, fontWeight:600, color:'#0f172a', marginBottom:6 }}>WhatsApp template</div>
         <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:10 }}>
           <CcField label="Template name"><input className="senda-input" style={CC_INPUT} value={s.whatsapp_template_name || ''} onChange={e => set('whatsapp_template_name', e.target.value)}/></CcField>
           <CcField label="Language"><input className="senda-input" style={CC_INPUT} value={s.whatsapp_template_language || ''} onChange={e => set('whatsapp_template_language', e.target.value)} placeholder="en"/></CcField>
         </div>
-        <div style={{ fontSize:12, padding:'8px 10px', borderRadius:8, background: s.whatsapp_ready ? '#f0fdf4' : '#fffbeb', color: s.whatsapp_ready ? '#166534' : '#92400e' }}>
+        <div style={{ fontSize:12, padding:'8px 10px', borderRadius:6, background: s.whatsapp_ready ? '#F1F9F4' : '#FDF8EE', color: s.whatsapp_ready ? '#14743B' : '#92400e' }}>
           {s.whatsapp_ready
             ? 'WhatsApp is ready: an approved template is configured.'
             : 'WhatsApp is not ready yet, so WhatsApp notices will be skipped.'}
@@ -703,7 +703,7 @@ function ExnSettingsCard({ onLogout, setToast }) {
       </div>
       {saveErr && <ExnErrorBox message={saveErr}/>}
       <div style={{ display:'flex', gap:10, alignItems:'center' }}>
-        <button className="senda-btn senda-btn-primary" disabled={busy || invalid} onClick={save} style={{ height:36, padding:'0 18px' }}>{busy ? 'Saving…' : 'Save settings'}</button>
+        <button className="senda-btn senda-btn-primary" disabled={busy || invalid} onClick={save} style={{ height:32, padding:'0 12px' }}>{busy ? 'Saving…' : 'Save settings'}</button>
         {invalid && <span style={{ fontSize:12, color:RED }}>Fix the highlighted fields first.</span>}
       </div>
     </div>
@@ -783,15 +783,15 @@ function ExnTenantForm({ tenantId, onLogout, setToast, onSaved }) {
   const chNames = [f.email_enabled && 'Email', f.sms_enabled && 'SMS', f.whatsapp_enabled && 'WhatsApp'].filter(Boolean);
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
-      <div style={{ background:'#f8fafc', borderRadius:8, padding:'10px 12px', fontSize:13 }}>
+    <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+      <div style={{ background:'#f8fafc', borderRadius:6, padding:'7px 12px', fontSize:13 }}>
         <strong>{d.tenant_name}</strong>
         <div style={{ color:'#64748b', fontSize:12 }}>
           {plan ? <>Current plan: <strong>{plan.name}</strong>{plan.is_trial ? ' (free trial)' : ''}, ends {exnDate(plan.period_end)}{plan.days_left != null ? ` (${plan.days_left} day${plan.days_left === 1 ? '' : 's'} left)` : ''}</> : 'No active plan.'}
         </div>
       </div>
       <div>
-        <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginBottom:4 }}>Account users who already get the normal email</div>
+        <div style={{ fontSize:12, fontWeight:600, color:'#0f172a', marginBottom:4 }}>Account users who already get the normal email</div>
         {(d.account_users || []).length === 0
           ? <div style={{ fontSize:12, color:'#64748b' }}>No account users found.</div>
           : <div style={{ fontSize:12, color:'#475569', display:'flex', flexDirection:'column', gap:2 }}>{d.account_users.map((u, i) => <span key={i}>{u.name || '—'} · {u.email}</span>)}</div>}
@@ -800,7 +800,7 @@ function ExnTenantForm({ tenantId, onLogout, setToast, onSaved }) {
         </div>
       </div>
       <ExnSwitch label={<strong>Also notify the extra contacts below</strong>} checked={f.use_extra} onChange={v => set('use_extra', v)}/>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:14 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:12 }}>
         <CcField label="Extra emails" hint="One per line.">
           <textarea className="senda-input" rows={4} style={{ height:'auto', padding:8, fontSize:13 }} value={f.emails} onChange={e => set('emails', e.target.value)}/>
         </CcField>
@@ -809,8 +809,8 @@ function ExnTenantForm({ tenantId, onLogout, setToast, onSaved }) {
         </CcField>
       </div>
       <div>
-        <div style={{ fontSize:12, fontWeight:700, color:'#0f172a', marginBottom:6 }}>Channels for this organization</div>
-        <div style={{ display:'flex', gap:22, flexWrap:'wrap' }}>
+        <div style={{ fontSize:12, fontWeight:600, color:'#0f172a', marginBottom:6 }}>Channels for this organization</div>
+        <div style={{ display:'flex', gap:16, flexWrap:'wrap' }}>
           <ExnSwitch label="Email" checked={f.email_enabled} onChange={v => set('email_enabled', v)}/>
           <ExnSwitch label="SMS" checked={f.sms_enabled} onChange={v => set('sms_enabled', v)}/>
           <ExnSwitch label="WhatsApp" checked={f.whatsapp_enabled} onChange={v => set('whatsapp_enabled', v)}/>
@@ -818,21 +818,21 @@ function ExnTenantForm({ tenantId, onLogout, setToast, onSaved }) {
       </div>
       <ExnSwitch label="Use different days for this organization" checked={f.override} onChange={v => set('override', v)}/>
       {f.override && (
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:14 }}>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:12 }}>
           <ExnDaysField label="Paid plan: days before the end" text={f.paid} setText={v => set('paid', v)} hint="1-60, up to 8"/>
           <ExnDaysField label="Trial: days before the end" text={f.trial} setText={v => set('trial', v)} hint="1-60, up to 8"/>
         </div>
       )}
       {saveErr && <ExnErrorBox message={saveErr}/>}
-      <div><button className="senda-btn senda-btn-primary" disabled={busy || invalid} onClick={save} style={{ height:36, padding:'0 18px' }}>{busy ? 'Saving…' : 'Save for this organization'}</button></div>
+      <div><button className="senda-btn senda-btn-primary" disabled={busy || invalid} onClick={save} style={{ height:32, padding:'0 12px' }}>{busy ? 'Saving…' : 'Save for this organization'}</button></div>
 
       <div style={{ borderTop:'1px solid #e2e8f0', paddingTop:14, display:'flex', flexDirection:'column', gap:10 }}>
-        <div style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>Send a test</div>
-        <div style={{ display:'flex', gap:14, flexWrap:'wrap', fontSize:13 }}>
+        <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>Send a test</div>
+        <div style={{ display:'flex', gap:12, flexWrap:'wrap', fontSize:13 }}>
           <label><input type="radio" name="exn-test-event" checked={testEvent === 'expiring'} onChange={() => setTestEvent('expiring')}/> Ending soon</label>
           <label><input type="radio" name="exn-test-event" checked={testEvent === 'ended'} onChange={() => setTestEvent('ended')}/> Plan ended</label>
         </div>
-        <div style={{ fontSize:12, color:'#475569', background:'#fffbeb', border:'1px solid #fde68a', borderRadius:8, padding:'8px 10px' }}>
+        <div style={{ fontSize:12, color:'#475569', background:'#FDF8EE', border:'1px solid #fde68a', borderRadius:6, padding:'8px 10px' }}>
           This will go only to what is typed in the boxes above (not saved ones, not the account users): {testEmails.length ? testEmails.join(', ') : 'no emails'}; {testPhones.length ? testPhones.join(', ') : 'no phone numbers'}. Channels: {chNames.length ? chNames.join(', ') : 'none switched on'}.
         </div>
         <div><button className="senda-btn" disabled={testing || chNames.length === 0 || (testEmails.length + testPhones.length) === 0} onClick={sendTest} style={EXN_BTN}>{testing ? 'Sending…' : 'Send test'}</button></div>
@@ -862,18 +862,18 @@ function ExnUpcoming({ onLogout, onOpen, refreshKey }) {
   useEffect(() => { load(); }, [load, refreshKey]);
 
   return (
-    <div className="senda-card" style={{ padding:18 }}>
+    <div className="senda-card" style={{ padding:12 }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap', marginBottom:12 }}>
-        <div style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>3. Coming up</div>
+        <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>3. Coming up</div>
         <div style={{ display:'flex', gap:6 }}>
           {[14, 30, 60].map(n => (
-            <button key={n} onClick={() => setDays(n)} style={{ height:28, padding:'0 12px', fontSize:12, fontWeight:700, borderRadius:99, border:'none', cursor:'pointer', background: days === n ? '#0f172a' : '#f1f5f9', color: days === n ? '#fff' : '#475569' }}>{n} days</button>
+            <button key={n} onClick={() => setDays(n)} style={{ height:28, padding:'0 12px', fontSize:12, fontWeight:600, borderRadius:4, border:'none', cursor:'pointer', background: days === n ?'#E3ECFB':'transparent', color: days === n ?'#084BB3':'#55607A' }}>{n} days</button>
           ))}
         </div>
       </div>
       {err ? <ExnErrorBox message={err} onRetry={load}/>
         : rows === null ? <LoadingState label="Loading..."/>
-        : rows.length === 0 ? <div style={{ padding:24, textAlign:'center', color:'#64748b', fontSize:13 }}>No plans end in the next {days} days.</div>
+        : rows.length === 0 ? <div style={{ padding:12, textAlign:'center', color:'#64748b', fontSize:13 }}>No plans end in the next {days} days.</div>
         : (
           <div className="senda-table-wrap"><table className="senda-table">
             <thead><tr><th>Organization</th><th>Plan</th><th>Ends on</th><th>Days left</th><th>Notices already sent</th><th>Extra contacts</th></tr></thead>
@@ -882,10 +882,10 @@ function ExnUpcoming({ onLogout, onOpen, refreshKey }) {
                 const soon = r.days_left != null && r.days_left <= 7;
                 return (
                   <tr key={r.tenant_id} onClick={() => onOpen(r.tenant_id)} style={{ cursor:'pointer', background: soon ? '#fff7ed' : undefined }}>
-                    <td style={{ fontWeight:700 }}>{r.tenant_name}</td>
-                    <td>{r.plan}{r.is_trial && <span style={{ marginLeft:6, background:'#ede9fe', color:'#6d28d9', fontSize:12, fontWeight:700, padding:'1px 6px', borderRadius:99 }}>TRIAL</span>}</td>
+                    <td style={{ fontWeight:600 }}>{r.tenant_name}</td>
+                    <td>{r.plan}{r.is_trial && <span style={{ marginLeft:6, background:'#EEF0F4', color:'#4A5468', fontSize:12, fontWeight:600, padding:'1px 6px', borderRadius:4 }}>TRIAL</span>}</td>
                     <td>{exnDate(r.period_end)}</td>
-                    <td style={{ fontWeight:700, color: soon ? '#c2410c' : undefined }}>{r.days_left}</td>
+                    <td style={{ fontWeight:600, color: soon ? '#c2410c' : undefined }}>{r.days_left}</td>
                     <td style={{ fontSize:12 }}>{(r.notices_sent || []).length ? r.notices_sent.map(n => `${n}d`).join(', ') : 'none yet'}</td>
                     <td style={{ fontSize:12 }}>{r.extra_emails || 0} email, {r.extra_phones || 0} phone</td>
                   </tr>
@@ -913,9 +913,9 @@ function ExnLog({ onLogout, refreshKey }) {
   useEffect(() => { load(); }, [load, refreshKey]);
 
   return (
-    <div className="senda-card" style={{ padding:18 }}>
+    <div className="senda-card" style={{ padding:12 }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap', marginBottom:8 }}>
-        <div style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>4. Sent notices</div>
+        <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>4. Sent notices</div>
         <div style={{ display:'flex', gap:8 }}>
           {tenantId && <button className="senda-btn" style={EXN_BTN} onClick={() => { setTenantId(''); setPickerKey(k => k + 1); }}>Show all organizations</button>}
           <button className="senda-btn" style={EXN_BTN} onClick={load}>Refresh</button>
@@ -925,15 +925,15 @@ function ExnLog({ onLogout, refreshKey }) {
       <div style={{ fontSize:12, color:'#64748b', marginBottom:10 }}>Pick an organization to filter; otherwise the latest 100 notices across all organizations are shown.</div>
       {err ? <ExnErrorBox message={err} onRetry={load}/>
         : rows === null ? <LoadingState label="Loading..."/>
-        : rows.length === 0 ? <div style={{ padding:24, textAlign:'center', color:'#64748b', fontSize:13 }}>No notices have been sent yet.</div>
+        : rows.length === 0 ? <div style={{ padding:12, textAlign:'center', color:'#64748b', fontSize:13 }}>No notices have been sent yet.</div>
         : (
           <div className="senda-table-wrap"><table className="senda-table">
             <thead><tr><th>Time</th><th>Organization</th><th>Event</th><th>Channel</th><th>Recipient</th><th>Status</th><th>Error</th></tr></thead>
             <tbody>
               {rows.map(r => (
                 <tr key={r.id}>
-                  <td style={{ fontSize:12, whiteSpace:'nowrap' }}>{r.created_at ? new Date(r.created_at).toLocaleString() : '—'}</td>
-                  <td style={{ fontWeight:700 }}>{r.tenant_name}{r.is_test && <span style={{ marginLeft:6, background:'#f1f5f9', color:'#475569', fontSize:12, fontWeight:700, padding:'1px 6px', borderRadius:99 }}>TEST</span>}</td>
+                  <td style={{ fontSize:12, whiteSpace:'nowrap' }}>{fmtDate(r.created_at)}</td>
+                  <td style={{ fontWeight:600 }}>{r.tenant_name}{r.is_test && <span style={{ marginLeft:6, background:'#f1f5f9', color:'#475569', fontSize:12, fontWeight:600, padding:'1px 6px', borderRadius:4 }}>TEST</span>}</td>
                   <td style={{ fontSize:12 }}>{r.event}</td>
                   <td style={{ textTransform:'capitalize' }}>{r.channel}</td>
                   <td style={{ fontSize:12 }}>{r.recipient}</td>
@@ -964,9 +964,9 @@ function CcExpiryNotices({ onLogout }) {
       {toast && <Toast message={toast.message} type={toast.type} onDone={() => setToast(null)}/>}
       <ExnSettingsCard onLogout={onLogout} setToast={setToast}/>
 
-      <div ref={formRef} className="senda-card" style={{ padding:18, display:'flex', flexDirection:'column', gap:12 }}>
+      <div ref={formRef} className="senda-card" style={{ padding:12, display:'flex', flexDirection:'column', gap:12 }}>
         <div>
-          <div style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>2. Who gets it</div>
+          <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>2. Who gets it</div>
           <div style={{ fontSize:12, color:'#64748b' }}>Choose an organization to add extra contacts, change its channels or days, and send a test.</div>
         </div>
         {(!sel || sel.viaPicker) && (
@@ -977,7 +977,7 @@ function CcExpiryNotices({ onLogout }) {
         )}
         {sel
           ? <ExnTenantForm key={sel.id} tenantId={sel.id} onLogout={onLogout} setToast={setToast} onSaved={() => setRefreshKey(k => k + 1)}/>
-          : <div style={{ padding:16, textAlign:'center', color:'#64748b', fontSize:13 }}>No organization chosen yet. Search above, or click a row under “Coming up”.</div>}
+          : <div style={{ padding:12, textAlign:'center', color:'#64748b', fontSize:13 }}>No organization chosen yet. Search above, or click a row under “Coming up”.</div>}
       </div>
 
       <ExnUpcoming onLogout={onLogout} onOpen={openFromTable} refreshKey={refreshKey}/>

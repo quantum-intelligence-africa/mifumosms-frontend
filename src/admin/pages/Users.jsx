@@ -1,10 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Ban, CheckCircle2, Download, Edit2, Key, Mail, MessageCircle, MessageSquare, RotateCcw, Send, Trash2, UserPlus, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import {
-  AppContext, BASE_URL, BRAND, Badge, ErrorState, FIELD_LABEL, Field, GREEN, LoadingState, RED, Spinner, adminFetch, getToken,
-  useBreakpoint,
-} from '../core';
+import { adminFetch, AppContext, Badge, BASE_URL, BRAND, ErrorState, Field, FIELD_LABEL, fmtDate, fmtDay, getToken, GREEN, LoadingState, PageHead, Spinner, useBreakpoint } from '../core';
 
 // ─── Users Management Tab ─────────────────────────────────────────────────────
 // Full CRUD lives here for a super_admin: create, edit profile, change role,
@@ -121,7 +118,7 @@ export function UsersTab() {
     }
   };
   const joinedActive = !!(joinedFrom || joinedTo);
-  const dateField = { padding:'5px 8px', border:'1px solid #e2e8f0', borderRadius:8, fontSize:12.5, background:'#fff', color:'#334155' };
+  const dateField = { height:32, padding:'0 8px', border:'1px solid #D5DAE2', borderRadius:6, fontSize:13, background:'#fff', color:'#334155', fontFamily:'inherit' };
 
   // Admin-granted per-user IVR/SMS access (independent of tenant role/plan) —
   // optimistic toggle with rollback on failure, mirrors senda_voice_backend's
@@ -287,74 +284,57 @@ export function UsersTab() {
       .finally(() => setBusyId(null));
   };
 
-  const iconBtn = { border:'none', background:'#f1f5f9', borderRadius:8, width:28, height:28, display:'inline-flex', alignItems:'center', justifyContent:'center', cursor:'pointer', color:'#64748b' };
+  const iconBtn = { border:'none', background:'#f1f5f9', borderRadius:6, width:28, height:28, display:'inline-flex', alignItems:'center', justifyContent:'center', cursor:'pointer', color:'#64748b' };
 
   return (
-    <div className="senda-fade-in">
-      <div style={{display:'flex',gap:10,marginBottom:16,flexWrap:'wrap',alignItems:'center'}}>
+    <div>
+      {isSuperAdmin && (
+        <PageHead>
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={exporting || total === 0} onClick={exportCsv}
+              title="Download the users shown by the current filters as a CSV file">
+              <Download size={14} strokeWidth={2.3}/> {exporting ? 'Exporting…' : 'Export CSV'}
+            </button>
+            <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={()=>setFormModal('create')}>
+              <UserPlus size={14} strokeWidth={2.3}/> Add user
+            </button>
+          </PageHead>
+      )}
+      <div style={{display:'flex',gap:8,marginBottom:12,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search by name, email..." value={search}
-          onChange={e=>{setSearch(e.target.value);setPage(1);}} style={{width:bp==='mobile'?'100%':260,height:38,fontSize:13}}/>
-        <div style={{display:'flex',gap:4}}>
-          {['all','admin','partner','user'].map(f=>(
-            <button key={f} className="senda-btn senda-btn-sm" onClick={()=>{setFilterRole(f);setPage(1);}}
-              style={{background:filterRole===f?BRAND:'#f1f5f9',color:filterRole===f?'#fff':'#64748b',border:'none'}}>
-              {f.charAt(0).toUpperCase()+f.slice(1)}
-            </button>
-          ))}
-        </div>
-        <div style={{display:'flex',gap:4}}>
-          {['all','active','suspended','deleted'].map(f=>(
-            <button key={f} className="senda-btn senda-btn-sm" onClick={()=>{setFilterStatus(f);setPage(1);}}
-              style={{background:filterStatus===f?(f==='suspended'||f==='deleted'?RED:f==='active'?GREEN:BRAND):'#f1f5f9',color:filterStatus===f?'#fff':'#64748b',border:'none'}}>
-              {f==='deleted' ? <><Trash2 size={12} strokeWidth={2.3}/> Trash</> : f.charAt(0).toUpperCase()+f.slice(1)}
-            </button>
-          ))}
-        </div>
-        <div style={{display:'flex',gap:4,alignItems:'center'}} title="Two-factor sign-in">
-          <span style={{fontSize:12,fontWeight:700,color:'#64748b'}}>2FA</span>
-          {['all','enabled','disabled'].map(f=>(
-            <button key={f} className="senda-btn senda-btn-sm" onClick={()=>{setFilter2fa(f);setPage(1);}}
-              style={{background:filter2fa===f?(f==='enabled'?GREEN:BRAND):'#f1f5f9',color:filter2fa===f?'#fff':'#64748b',border:'none'}}>
-              {f.charAt(0).toUpperCase()+f.slice(1)}
-            </button>
-          ))}
-        </div>
+          onChange={e=>{setSearch(e.target.value);setPage(1);}} style={{width:bp==='mobile'?'100%':260,height:32,fontSize:13}}/>
+        <select className="senda-input" aria-label="Role" value={filterRole} onChange={e=>{setFilterRole(e.target.value);setPage(1);}} style={{width:'auto'}}>
+          <option value="all">All roles</option><option value="user">Users</option><option value="partner">Partners</option><option value="admin">Admins</option>
+        </select>
+        <select className="senda-input" aria-label="Status" value={filterStatus} onChange={e=>{setFilterStatus(e.target.value);setPage(1);}} style={{width:'auto'}}>
+          <option value="all">Any status</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="deleted">In trash</option>
+        </select>
+        <select className="senda-input" aria-label="Two-factor sign-in" value={filter2fa} onChange={e=>{setFilter2fa(e.target.value);setPage(1);}} style={{width:'auto'}}>
+          <option value="all">Any sign-in</option><option value="enabled">Two-factor on</option><option value="disabled">Two-factor off</option>
+        </select>
         <div style={{display:'flex',gap:6,alignItems:'center',flexWrap:'wrap'}} title="Filter by the date people registered">
-          <span style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Registered</span>
+          <span style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Registered</span>
           <input type="month" aria-label="Registered in month" value={joinedMonth} onChange={e=>pickMonth(e.target.value)} style={dateField}/>
           <span style={{fontSize:12,color:'#64748b'}}>or</span>
           <input type="date" aria-label="Registered from" value={joinedFrom} max={joinedTo || undefined} onChange={e=>pickDate('from', e.target.value)} style={dateField}/>
           <span style={{fontSize:12,color:'#64748b'}}>to</span>
           <input type="date" aria-label="Registered to" value={joinedTo} min={joinedFrom || undefined} onChange={e=>pickDate('to', e.target.value)} style={dateField}/>
           {joinedActive && (
-            <button className="senda-btn senda-btn-sm" onClick={clearJoined} style={{background:'#fee2e2',color:'#dc2626',border:'none'}}>Clear</button>
+            <button className="senda-btn senda-btn-sm" onClick={clearJoined} style={{background:'#FBECEB',color:'#B3261E',border:'none'}}>Clear</button>
           )}
         </div>
-        <span style={{fontSize:12,color:'#64748b',marginLeft: isSuperAdmin ? 0 : 'auto'}}>{total} users{joinedActive ? ' registered in this period' : ''}</span>
+        <span style={{fontSize:12,color:'#64748b',marginLeft:'auto'}}>{total} users{joinedActive ? ' registered in this period' : ''}</span>
         {selectedIds.size > 0 && (
-          <div style={{display:'flex',alignItems:'center',gap:8,marginLeft:12,background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:10,padding:'4px 6px 4px 12px'}}>
-            <span style={{fontSize:12,fontWeight:700,color:BRAND}}>{selectedIds.size} selected</span>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginLeft:12,background:'#F3F7FD',border:'1px solid #bfdbfe',borderRadius:6,padding:'4px 6px 4px 12px'}}>
+            <span style={{fontSize:12,fontWeight:600,color:BRAND}}>{selectedIds.size} selected</span>
             <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={()=>setMsgModal(true)}>
               <Send size={13} strokeWidth={2.4}/> Message
             </button>
             <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={clearSelection} title="Clear selection">Clear</button>
           </div>
         )}
-        {isSuperAdmin && (
-          <div style={{marginLeft:'auto',display:'flex',gap:8}}>
-            <button className="senda-btn senda-btn-sm" disabled={exporting || total === 0} onClick={exportCsv}
-              title="Download the users shown by the current filters as a CSV file"
-              style={{background:'#f1f5f9',color:'#334155',border:'none',opacity:(exporting || total === 0)?.6:1}}>
-              <Download size={14} strokeWidth={2.3}/> {exporting ? 'Exporting…' : 'Export CSV'}
-            </button>
-            <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={()=>setFormModal('create')}>
-              <UserPlus size={14} strokeWidth={2.3}/> Add user
-            </button>
-          </div>
-        )}
       </div>
       {filterStatus==='deleted' && (
-        <div style={{display:'flex',alignItems:'center',gap:10,background:'#fef2f2',border:'1px solid #fecaca',color:'#991b1b',borderRadius:10,padding:'10px 14px',fontSize:13,marginBottom:14}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,background:'#FDF5F4',border:'1px solid #fecaca',color:'#8F1D17',borderRadius:6,padding:'7px 12px',fontSize:13,marginBottom:14}}>
           <Trash2 size={16} strokeWidth={2.2}/>
           <span><b>Trash</b> — deleted users. They cannot sign in. Use the restore button on a row to bring a user back.</span>
         </div>
@@ -377,27 +357,27 @@ export function UsersTab() {
                       <input type="checkbox" aria-label={`Select ${u.name}`} checked={selectedIds.has(u.id)} onChange={()=>toggleSelect(u.id)} style={{cursor:'pointer'}}/>
                     </td>
                     <td
-                      style={{fontWeight:600,color:BRAND,fontSize:12,cursor:'pointer',textDecoration:'underline',textDecorationStyle:'dotted',textUnderlineOffset:3}}
+                      style={{fontWeight:600,color:BRAND,fontSize:12,cursor:'pointer',whiteSpace:'nowrap'}}
                       title="Click to view full details"
                       onClick={()=>setSelectedUser(u)}
                     >{u.id}</td>
                     <td
-                      style={{fontWeight:600,color:'#0f172a',cursor:'pointer',textDecoration:'underline',textDecorationStyle:'dotted',textUnderlineOffset:3}}
+                      style={{fontWeight:600,color:'#0f172a',cursor:'pointer',whiteSpace:'nowrap'}}
                       title="Click to view full details"
                       onClick={()=>setSelectedUser(u)}
                     >{u.name}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>
                       {u.email}
                       {!trashed && (u.is_verified
-                        ? <span title="Email verified" style={{marginLeft:6,fontSize:12,fontWeight:700,color:'#065f46',background:'#d1fae5',borderRadius:99,padding:'1px 7px'}}>Verified</span>
+                        ? <span title="Email verified" style={{marginLeft:6,fontSize:12,fontWeight:600,color:'#14743B',background:'#E9F5EE',borderRadius:4,padding:'1px 7px'}}>Verified</span>
                         : <button onClick={()=>verifyEmail(u)} disabled={busy} title="Click to mark this email as verified"
-                            style={{marginLeft:6,fontSize:12,fontWeight:700,color:'#b45309',background:'#fef3c7',border:'none',borderRadius:99,padding:'1px 7px',cursor:'pointer'}}>Unverified · Verify</button>)}
+                            style={{marginLeft:6,fontSize:12,fontWeight:600,color:'#92500A',background:'#FCF3E3',border:'none',borderRadius:4,padding:'1px 7px',cursor:'pointer'}}>Unverified · Verify</button>)}
                     </td>
                     <td style={{fontFamily:'monospace',fontSize:12}}>{u.phone}</td>
                     <td>
                       {isSuperAdmin && !trashed ? (
                         <select value={u.role} disabled={busy} onChange={e=>changeRole(u, e.target.value)}
-                          style={{fontSize:12,fontWeight:700,padding:'4px 6px',borderRadius:8,border:'1px solid #e2e8f0',background:'#fff',color:'#0f172a',cursor:'pointer'}}>
+                          style={{fontSize:12,fontWeight:600,padding:'4px 6px',borderRadius:6,border:'1px solid #e2e8f0',background:'#fff',color:'#0f172a',cursor:'pointer'}}>
                           <option value="user">User</option>
                           <option value="partner">Partner</option>
                           <option value="admin">Admin</option>
@@ -411,11 +391,11 @@ export function UsersTab() {
                       {trashed ? <Badge status="deleted"/> : (
                         <button onClick={()=>toggleStatus(u)} disabled={busy}
                           title={u.status==='active' ? 'Click to suspend' : 'Click to reactivate'}
-                          style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:99,
-                            border:'none',cursor:busy?'default':'pointer',fontSize:12,fontWeight:700,opacity:busy?.6:1,
-                            background:u.status==='active'?'#d1fae5':'#fee2e2',
-                            color:u.status==='active'?'#065f46':'#dc2626'}}>
-                          <span style={{width:5,height:5,borderRadius:'50%',background:'currentColor'}}/>
+                          style={{display:'inline-flex',alignItems:'center',gap:6,padding:'1px 7px',borderRadius:4,
+                            border:'none',cursor:busy?'default':'pointer',fontSize:12,fontWeight:600,opacity:busy?.6:1,
+                            background:u.status==='active'?'#E9F5EE':'#FBECEB',
+                            color:u.status==='active'?'#14743B':'#B3261E'}}>
+                          
                           {u.status==='active' ? 'Active' : 'Suspended'}
                         </button>
                       )}
@@ -425,11 +405,11 @@ export function UsersTab() {
                         onClick={()=>toggleSmsAccess(u)}
                         disabled={trashed}
                         title={u.sms_access_enabled !== false ? 'Click to revoke SMS/messaging access' : 'Click to grant SMS/messaging access'}
-                        style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:99,
-                          border:'none',cursor:trashed?'default':'pointer',fontSize:12,fontWeight:700,opacity:trashed?.5:1,
-                          background:u.sms_access_enabled!==false?'#d1fae5':'#f1f5f9',
-                          color:u.sms_access_enabled!==false?'#065f46':'#64748b'}}>
-                        <span style={{width:5,height:5,borderRadius:'50%',background:'currentColor'}}/>
+                        style={{display:'inline-flex',alignItems:'center',gap:6,padding:'1px 7px',borderRadius:4,
+                          border:'none',cursor:trashed?'default':'pointer',fontSize:12,fontWeight:600,opacity:trashed?.5:1,
+                          background:u.sms_access_enabled!==false?'#E9F5EE':'#f1f5f9',
+                          color:u.sms_access_enabled!==false?'#14743B':'#64748b'}}>
+                        
                         {u.sms_access_enabled !== false ? 'Granted' : 'Off'}
                       </button>
                     </td>
@@ -438,11 +418,11 @@ export function UsersTab() {
                         onClick={()=>toggleIvrAccess(u)}
                         disabled={trashed}
                         title={u.ivr_access_enabled ? 'Click to revoke Voice/IVR flow access' : 'Click to grant Voice/IVR flow access'}
-                        style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:99,
-                          border:'none',cursor:trashed?'default':'pointer',fontSize:12,fontWeight:700,opacity:trashed?.5:1,
-                          background:u.ivr_access_enabled?'#d1fae5':'#f1f5f9',
-                          color:u.ivr_access_enabled?'#065f46':'#64748b'}}>
-                        <span style={{width:5,height:5,borderRadius:'50%',background:'currentColor'}}/>
+                        style={{display:'inline-flex',alignItems:'center',gap:6,padding:'1px 7px',borderRadius:4,
+                          border:'none',cursor:trashed?'default':'pointer',fontSize:12,fontWeight:600,opacity:trashed?.5:1,
+                          background:u.ivr_access_enabled?'#E9F5EE':'#f1f5f9',
+                          color:u.ivr_access_enabled?'#14743B':'#64748b'}}>
+                        
                         {u.ivr_access_enabled ? 'Granted' : 'Off'}
                       </button>
                     </td>
@@ -451,11 +431,11 @@ export function UsersTab() {
                         onClick={()=>toggleInboxAccess(u)}
                         disabled={trashed}
                         title={u.team_inbox_access_enabled ? 'Click to revoke Team Inbox access' : 'Click to grant Team Inbox access'}
-                        style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:99,
-                          border:'none',cursor:trashed?'default':'pointer',fontSize:12,fontWeight:700,opacity:trashed?.5:1,
-                          background:u.team_inbox_access_enabled?'#d1fae5':'#f1f5f9',
-                          color:u.team_inbox_access_enabled?'#065f46':'#64748b'}}>
-                        <span style={{width:5,height:5,borderRadius:'50%',background:'currentColor'}}/>
+                        style={{display:'inline-flex',alignItems:'center',gap:6,padding:'1px 7px',borderRadius:4,
+                          border:'none',cursor:trashed?'default':'pointer',fontSize:12,fontWeight:600,opacity:trashed?.5:1,
+                          background:u.team_inbox_access_enabled?'#E9F5EE':'#f1f5f9',
+                          color:u.team_inbox_access_enabled?'#14743B':'#64748b'}}>
+                        
                         {u.team_inbox_access_enabled ? 'Granted' : 'Off'}
                       </button>
                     </td>
@@ -464,15 +444,15 @@ export function UsersTab() {
                         onClick={()=>toggleTwoFactor(u)}
                         disabled={trashed || busy}
                         title={u.two_factor_enabled ? 'Email code required at login. Click to turn off' : (u.is_verified ? 'Click to require an email code at login' : 'Email not verified: cannot turn on')}
-                        style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 10px',borderRadius:99,
-                          border:'none',cursor:trashed||busy?'default':'pointer',fontSize:12,fontWeight:700,opacity:trashed?.5:1,
-                          background:u.two_factor_enabled?'#d1fae5':'#f1f5f9',
-                          color:u.two_factor_enabled?'#065f46':'#64748b'}}>
-                        <span style={{width:5,height:5,borderRadius:'50%',background:'currentColor'}}/>
+                        style={{display:'inline-flex',alignItems:'center',gap:6,padding:'1px 7px',borderRadius:4,
+                          border:'none',cursor:trashed||busy?'default':'pointer',fontSize:12,fontWeight:600,opacity:trashed?.5:1,
+                          background:u.two_factor_enabled?'#E9F5EE':'#f1f5f9',
+                          color:u.two_factor_enabled?'#14743B':'#64748b'}}>
+                        
                         {u.two_factor_enabled ? 'On' : 'Off'}
                       </button>
                     </td>
-                    <td style={{fontSize:12,color:'#64748b'}}>{u.joined_at ? new Date(u.joined_at).toLocaleDateString() : '—'}</td>
+                    <td style={{fontSize:12,color:'#64748b'}}>{fmtDay(u.joined_at)}</td>
                     <td>
                       <div style={{display:'flex',gap:5}}>
                         {trashed ? (
@@ -491,7 +471,7 @@ export function UsersTab() {
                                 <button style={iconBtn} disabled={busy} onClick={()=>resetPassword(u)} title="Reset password">
                                   <Key size={13} strokeWidth={2.2}/>
                                 </button>
-                                <button style={{...iconBtn,background:'#fee2e2',color:'#dc2626'}} disabled={busy} onClick={()=>deleteUser(u)} title="Delete user">
+                                <button style={{...iconBtn,background:'#FBECEB',color:'#B3261E'}} disabled={busy} onClick={()=>deleteUser(u)} title="Delete user">
                                   <Trash2 size={13} strokeWidth={2.2}/>
                                 </button>
                               </>
@@ -506,19 +486,19 @@ export function UsersTab() {
               </tbody>
             </table>
           </div>
-          {items.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No users found.</div>}
+          {items.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No users found.</div>}
           {/* Pagination */}
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
             <span style={{fontSize:12,color:'#64748b'}}>Page {page} of {pages} · {total} total</span>
             <div style={{display:'flex',gap:4}}>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page===1} onClick={()=>setPage(p=>p-1)} style={{opacity:page===1?.4:1}}>← Prev</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page===1} onClick={()=>setPage(p=>p-1)} style={{opacity:page===1?.4:1}}>Previous</button>
               {Array.from({length:Math.min(pages,7)},(_,i)=>i+1).map(p=>(
                 <button key={p} className="senda-btn senda-btn-sm" onClick={()=>setPage(p)}
-                  style={{background:p===page?BRAND:'#f1f5f9',color:p===page?'#fff':'#64748b',border:'none',minWidth:30}}>
+                  style={{background:p===page?'#E3ECFB':'transparent',color:p===page?'#084BB3':'#55607A',border:'none',minWidth:30}}>
                   {p}
                 </button>
               ))}
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:page>=pages?.4:1}}>Next →</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:page>=pages?.4:1}}>Next</button>
             </div>
           </div>
         </div>
@@ -592,23 +572,23 @@ function UserMessageModal({ userIds, onClose, onSent }) {
 
   const chanBtn = (key, label, Icon) => (
     <button type="button" onClick={()=>toggle(key)}
-      style={{display:'inline-flex',alignItems:'center',gap:7,padding:'8px 14px',borderRadius:10,fontSize:13,fontWeight:700,cursor:'pointer',
+      style={{display:'inline-flex',alignItems:'center',gap:7,padding:'8px 14px',borderRadius:6,fontSize:13,fontWeight:600,cursor:'pointer',
         border:`1.5px solid ${channels[key] ? BRAND : '#e2e8f0'}`,
-        background:channels[key] ? '#eff6ff' : '#fff',
+        background:channels[key] ? '#F3F7FD' : '#fff',
         color:channels[key] ? BRAND : '#64748b'}}>
       <Icon size={15} strokeWidth={2.3}/> {label}
     </button>
   );
 
   return (
-    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,padding:16}}>
-      <div onClick={e=>e.stopPropagation()} className="senda-card" style={{width:'100%',maxWidth:520,background:'#fff',borderRadius:12,padding:22,maxHeight:'90vh',overflowY:'auto'}}>
+    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000,padding:12}}>
+      <div onClick={e=>e.stopPropagation()} className="senda-card" style={{width:'100%',maxWidth:520,background:'#fff',borderRadius:6,padding:12,maxHeight:'90vh',overflowY:'auto'}}>
         <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:12,marginBottom:4}}>
           <div>
-            <h3 style={{margin:0,fontSize:17,fontWeight:700,color:'#0f172a'}}>Message {count} user{count===1?'':'s'}</h3>
+            <h3 style={{margin:0,fontSize:16,fontWeight:600,color:'#0f172a'}}>Message {count} user{count===1?'':'s'}</h3>
             <p style={{margin:'4px 0 0',fontSize:12.5,color:'#64748b'}}>Choose the channel(s) and write your message.</p>
           </div>
-          <button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:'#64748b',fontSize:20,lineHeight:1}}>×</button>
+          <button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:'#64748b',fontSize:16,lineHeight:1}}>×</button>
         </div>
 
         <div style={{display:'flex',gap:8,flexWrap:'wrap',margin:'16px 0 6px'}}>
@@ -619,21 +599,21 @@ function UserMessageModal({ userIds, onClose, onSent }) {
 
         {channels.email && (
           <div style={{marginTop:12}}>
-            <label style={{display:'block',fontSize:12,fontWeight:700,color:'#334155',marginBottom:5}}>Email subject</label>
+            <label style={{display:'block',fontSize:12,fontWeight:600,color:'#334155',marginBottom:5}}>Email subject</label>
             <input value={subject} onChange={e=>setSubject(e.target.value)} placeholder="e.g. An update from SENDA"
-              style={{width:'100%',padding:'9px 11px',border:'1px solid #e2e8f0',borderRadius:9,fontSize:13.5,color:'#0f172a',boxSizing:'border-box'}}/>
+              style={{width:'100%',padding:'9px 11px',border:'1px solid #e2e8f0',borderRadius:6,fontSize:13,color:'#0f172a',boxSizing:'border-box'}}/>
           </div>
         )}
 
         <div style={{marginTop:12}}>
-          <label style={{display:'block',fontSize:12,fontWeight:700,color:'#334155',marginBottom:5}}>Message</label>
+          <label style={{display:'block',fontSize:12,fontWeight:600,color:'#334155',marginBottom:5}}>Message</label>
           <textarea value={message} onChange={e=>setMessage(e.target.value)} rows={5} placeholder="Write the message your selected users will receive…"
-            style={{width:'100%',padding:'10px 11px',border:'1px solid #e2e8f0',borderRadius:9,fontSize:13.5,color:'#0f172a',resize:'vertical',boxSizing:'border-box',fontFamily:'inherit'}}/>
+            style={{width:'100%',padding:'10px 11px',border:'1px solid #e2e8f0',borderRadius:6,fontSize:13,color:'#0f172a',resize:'vertical',boxSizing:'border-box',fontFamily:'inherit'}}/>
           {channels.sms && <p style={{margin:'6px 0 0',fontSize:12,color:'#64748b'}}>SMS is sent under the platform sender and only reaches users with a phone number.</p>}
-          {channels.whatsapp && <p style={{margin:'4px 0 0',fontSize:12,color:'#b45309'}}>WhatsApp only reaches users with an open 24-hour session; others are reported as failed.</p>}
+          {channels.whatsapp && <p style={{margin:'4px 0 0',fontSize:12,color:'#92500A'}}>WhatsApp only reaches users with an open 24-hour session; others are reported as failed.</p>}
         </div>
 
-        <div style={{display:'flex',justifyContent:'flex-end',gap:8,marginTop:18}}>
+        <div style={{display:'flex',justifyContent:'flex-end',gap:8,marginTop:16}}>
           <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={onClose} disabled={sending}>Cancel</button>
           <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={send} disabled={sending || !picked.length}>
             <Send size={13} strokeWidth={2.4}/> {sending ? 'Sending…' : `Send to ${count}`}
@@ -718,36 +698,36 @@ function UserFormModal({ user, onClose, onSaved }) {
     }
   };
 
-  const inputSm = { height:42, fontSize:13.5, borderRadius:10 };
+  const inputSm = { height:42, fontSize:13, borderRadius:6 };
 
   return createPortal((
     <div onClick={onClose} style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(15,23,42,0.55)',
       backdropFilter:'blur(3px)',display:'flex',alignItems:'flex-start',justifyContent:'center',
-      padding:'24px 16px',overflowY:'auto'}}>
-      <div onClick={e=>e.stopPropagation()} className="senda-fade-up"
-        style={{width:'100%',maxWidth:420,margin:'auto',background:'#fff',borderRadius:12,
+      padding:'20px 12px',overflowY:'auto'}}>
+      <div onClick={e=>e.stopPropagation()}
+        style={{width:'100%',maxWidth:420,margin:'auto',background:'#fff',borderRadius:6,
           boxShadow:'0 24px 70px rgba(15,23,42,.28)',display:'flex',flexDirection:'column',
           maxHeight:'calc(100vh - 48px)',overflow:'hidden'}}>
 
-        <div style={{display:'flex',alignItems:'center',gap:13,padding:'20px 22px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:13,padding:'16px',borderBottom:'1px solid #e2e8f0',flexShrink:0}}>
           <div style={{flex:1,minWidth:0}}>
-            <h3 style={{fontSize:16,fontWeight:700,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit user' : 'Add user'}</h3>
+            <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',letterSpacing:'-.2px'}}>{editing ? 'Edit user' : 'Add user'}</h3>
             <p style={{fontSize:12,color:'#64748b',marginTop:1}}>{editing ? `Editing ${user.id}` : 'Create a new account'}</p>
           </div>
-          <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:9,
+          <button onClick={onClose} aria-label="Close" style={{border:'none',background:'#f1f5f9',borderRadius:6,
             width:32,height:32,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#64748b',flexShrink:0}}>
             <X size={16}/>
           </button>
         </div>
 
-        <div style={{padding:'18px 22px',overflowY:'auto',flex:1}}>
+        <div style={{padding:'12px 16px',overflowY:'auto',flex:1}}>
           <label style={FIELD_LABEL}>Full name</label>
           <input className="senda-input" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="e.g. Jane Mwakalinga" style={{...inputSm,marginBottom:14}}/>
 
           <label style={FIELD_LABEL}>Email</label>
           <input type="email" className="senda-input" value={email} onChange={e=>setEmail(e.target.value)} placeholder="jane@example.com" style={{...inputSm,marginBottom:14}}/>
 
-          <label style={FIELD_LABEL}>Phone <span style={{color:'#cbd5e1',fontWeight:500}}>· optional</span></label>
+          <label style={FIELD_LABEL}>Phone <span style={{color:'#64748b',fontWeight:500}}>· optional</span></label>
           <input className="senda-input" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+255700000000" style={{...inputSm,marginBottom:14}}/>
 
           {editing && (
@@ -761,7 +741,7 @@ function UserFormModal({ user, onClose, onSaved }) {
                 <input type="checkbox" checked={mustChange} onChange={e=>setMustChange(e.target.checked)}/> Must choose a new password at next login
               </label>
               {user?.two_factor_enabled && email.trim().toLowerCase() !== (user.email || '').toLowerCase() && (
-                <p style={{fontSize:12,color:'#b45309',background:'#fffbeb',borderRadius:8,padding:'8px 10px',marginTop:10}}>
+                <p style={{fontSize:12,color:'#92500A',background:'#FDF8EE',borderRadius:6,padding:'8px 10px',marginTop:10}}>
                   Two-factor is on for this user. Login codes will go to the new email address, and the change is recorded.
                 </p>
               )}
@@ -778,13 +758,13 @@ function UserFormModal({ user, onClose, onSaved }) {
                 <option value="super_admin">Super Admin</option>
               </select>
 
-              <label style={FIELD_LABEL}>Password <span style={{color:'#cbd5e1',fontWeight:500}}>· leave blank to auto-generate</span></label>
+              <label style={FIELD_LABEL}>Password <span style={{color:'#64748b',fontWeight:500}}>· leave blank to auto-generate</span></label>
               <input type="text" className="senda-input" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Leave blank to auto-generate" style={{...inputSm}}/>
             </>
           )}
         </div>
 
-        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'14px 22px',borderTop:'1px solid #e2e8f0',flexShrink:0,background:'#fff'}}>
+        <div style={{display:'flex',gap:10,justifyContent:'flex-end',padding:'10px 12px',borderTop:'1px solid #e2e8f0',flexShrink:0,background:'#fff'}}>
           <button className="senda-btn senda-btn-ghost senda-btn-sm" onClick={onClose} disabled={saving}>Cancel</button>
           <button className="senda-btn senda-btn-primary senda-btn-sm" onClick={submit} disabled={saving}>
             {saving ? <><Spinner size={14} color="#fff"/> Saving…</> : editing ? 'Save changes' : 'Create user'}
@@ -821,35 +801,35 @@ function TwoFactorCard({ userId, onChanged }) {
       .finally(() => setBusy(false));
   };
 
-  const outcomeColor = { success: '#065f46', failure: '#dc2626', info: '#64748b' };
+  const outcomeColor = { success: '#14743B', failure: '#B3261E', info: '#64748b' };
   return (
-    <div className="senda-card" style={{padding:20}}>
+    <div className="senda-card" style={{padding:12}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:12,flexWrap:'wrap'}}>
-        <h3 style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Two-factor sign-in</h3>
+        <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a'}}>Two-factor sign-in</h3>
         {info && (
           <button className={`senda-btn senda-btn-sm ${info.two_factor_enabled ? '' : 'senda-btn-primary'}`} disabled={busy || (!info.two_factor_enabled && !info.can_enable)}
             onClick={()=>change(!info.two_factor_enabled)}
-            style={info.two_factor_enabled ? {background:'#fee2e2',color:'#dc2626',border:'none'} : undefined}>
+            style={info.two_factor_enabled ? {background:'#FBECEB',color:'#B3261E',border:'none'} : undefined}>
             {busy ? 'Saving…' : info.two_factor_enabled ? 'Turn off' : 'Turn on'}
           </button>
         )}
       </div>
-      {err && <p style={{fontSize:13,color:'#dc2626'}}>{err}</p>}
+      {err && <p style={{fontSize:13,color:'#B3261E'}}>{err}</p>}
       {!info && !err && <p style={{fontSize:13,color:'#64748b'}}>Loading…</p>}
       {info && (
         <>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:14}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:12}}>
             <Field label="Status" value={info.two_factor_enabled ? 'On' : 'Off'}/>
             <Field label="Method" value={info.method ? 'Email code' : '—'}/>
             <Field label="Code sent to" value={info.destination || '—'}/>
             <Field label="Email verified" value={info.email_verified ? 'Yes' : 'No'}/>
-            <Field label="Turned on" value={info.enabled_at ? new Date(info.enabled_at).toLocaleString() : '—'}/>
-            <Field label="Last changed" value={info.updated_at ? `${new Date(info.updated_at).toLocaleString()}${info.updated_by ? ' by ' + info.updated_by : ''}` : '—'}/>
+            <Field label="Turned on" value={fmtDate(info.enabled_at)}/>
+            <Field label="Last changed" value={info.updated_at ? `${fmtDate(info.updated_at)}${info.updated_by ? ' by ' + info.updated_by : ''}` : '—'}/>
           </div>
           {!info.two_factor_enabled && !info.can_enable && (
-            <p style={{fontSize:12,color:'#b45309',background:'#fffbeb',borderRadius:8,padding:'8px 10px',marginTop:12}}>{info.cannot_enable_reason} Mark the email as verified in Edit user, then turn this on.</p>
+            <p style={{fontSize:12,color:'#92500A',background:'#FDF8EE',borderRadius:6,padding:'8px 10px',marginTop:12}}>{info.cannot_enable_reason} Mark the email as verified in Edit user, then turn this on.</p>
           )}
-          <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'16px 0 6px'}}>Recent activity</p>
+          <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'16px 0 6px'}}>Recent activity</p>
           {(info.recent_events || []).length === 0 ? <p style={{fontSize:13,color:'#64748b'}}>No activity yet.</p> : (
             <ul style={{listStyle:'none',margin:0,padding:0,display:'grid',gap:6}}>
               {info.recent_events.slice(0, 10).map(ev => (
@@ -857,7 +837,7 @@ function TwoFactorCard({ userId, onChanged }) {
                   <span style={{color:outcomeColor[ev.outcome] || '#64748b',fontWeight:600}}>
                     {ev.label}{ev.actor ? ` · ${ev.actor}` : ''}{ev.detail ? ` · ${ev.detail}` : ''}
                   </span>
-                  <span style={{color:'#64748b',whiteSpace:'nowrap'}}>{new Date(ev.at).toLocaleString()}</span>
+                  <span style={{color:'#64748b',whiteSpace:'nowrap'}}>{fmtDate(ev.at)}</span>
                 </li>
               ))}
             </ul>
@@ -911,22 +891,22 @@ function PasskeysCard({ userId, isSuperAdmin }) {
   };
 
   return (
-    <div className="senda-card" style={{padding:20}}>
+    <div className="senda-card" style={{padding:12}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,marginBottom:12,flexWrap:'wrap'}}>
-        <h3 style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Passkeys</h3>
+        <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a'}}>Passkeys</h3>
         {info && (
           <button className={`senda-btn senda-btn-sm ${info.passkey_required ? '' : 'senda-btn-primary'}`} disabled={busy}
             onClick={()=>setRequired(!info.passkey_required)}
-            style={info.passkey_required ? {background:'#fee2e2',color:'#dc2626',border:'none'} : undefined}>
+            style={info.passkey_required ? {background:'#FBECEB',color:'#B3261E',border:'none'} : undefined}>
             {info.passkey_required ? 'Stop requiring passkey' : 'Require passkey'}
           </button>
         )}
       </div>
-      {err && <p style={{fontSize:13,color:'#dc2626'}}>{err}</p>}
+      {err && <p style={{fontSize:13,color:'#B3261E'}}>{err}</p>}
       {!info && !err && <p style={{fontSize:13,color:'#64748b'}}>Loading…</p>}
       {info && (
         <>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:14,marginBottom:12}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:12,marginBottom:12}}>
             <Field label="Registered passkeys" value={(info.passkeys || []).filter(p => !p.revoked_at).length}/>
             <Field label="Passkey required" value={info.passkey_required ? 'Yes (password sign-in refused once they have one)' : 'No'}/>
           </div>
@@ -937,10 +917,10 @@ function PasskeysCard({ userId, isSuperAdmin }) {
                   <span style={{color:pk.revoked_at ? '#94a3b8' : '#0f172a',fontWeight:600}}>
                     {pk.name} · {pk.rp_id}{pk.revoked_at ? ' · revoked' : ''}
                     <span style={{display:'block',fontWeight:400,color:'#64748b'}}>
-                      Added {new Date(pk.created_at).toLocaleDateString()} · {pk.last_used_at ? `last used ${new Date(pk.last_used_at).toLocaleString()}` : 'never used'}
+                      Added {fmtDay(pk.created_at)} · {pk.last_used_at ? `last used ${fmtDate(pk.last_used_at)}` : 'never used'}
                     </span>
                   </span>
-                  {!pk.revoked_at && <button className="senda-btn senda-btn-sm" disabled={busy} onClick={()=>revoke(pk)} style={{background:'#fee2e2',color:'#dc2626',border:'none'}}>Revoke</button>}
+                  {!pk.revoked_at && <button className="senda-btn senda-btn-sm" disabled={busy} onClick={()=>revoke(pk)} style={{background:'#FBECEB',color:'#B3261E',border:'none'}}>Revoke</button>}
                 </li>
               ))}
             </ul>
@@ -1108,19 +1088,19 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
       .finally(() => setBusy(false));
   };
 
-  const actionBtn = { border:'none', borderRadius:8, height:32, padding:'0 12px', display:'inline-flex', alignItems:'center', gap:6, cursor:'pointer', fontSize:12, fontWeight:700 };
+  const actionBtn = { border:'none', borderRadius:6, height:32, padding:'0 12px', display:'inline-flex', alignItems:'center', gap:6, cursor:'pointer', fontSize:12, fontWeight:600 };
 
   return createPortal((
     <div style={{position:'fixed',inset:0,zIndex:9000,background:'#f8fafc',display:'flex',flexDirection:'column',overflow:'hidden'}}>
 
       {/* ── Top bar ── */}
-      <div style={{minHeight:64,background:'#fff',borderBottom:'1px solid #e2e8f0',display:'flex',alignItems:'center',padding:'10px 24px',gap:16,flexShrink:0,boxShadow:'0 1px 4px rgba(0,0,0,.04)',flexWrap:'wrap'}}>
-        <button onClick={onClose} style={{display:'flex',alignItems:'center',gap:6,border:'none',background:'#f1f5f9',borderRadius:8,height:34,padding:'0 12px',cursor:'pointer',fontSize:13,fontWeight:600,color:'#475569',flexShrink:0}}>
+      <div style={{minHeight:64,background:'#fff',borderBottom:'1px solid #e2e8f0',display:'flex',alignItems:'center',padding:'10px 24px',gap:16,flexShrink:0,flexWrap:'wrap'}}>
+        <button onClick={onClose} style={{display:'flex',alignItems:'center',gap:6,border:'none',background:'#f1f5f9',borderRadius:6,height:32,padding:'0 12px',cursor:'pointer',fontSize:13,fontWeight:600,color:'#475569',flexShrink:0}}>
           ← Back
         </button>
         <div style={{flex:'1 1 240px',minWidth:0}}>
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
-            <span style={{fontSize:16,fontWeight:700,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{d.name}</span>
+            <span style={{fontSize:14,fontWeight:600,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{d.name}</span>
             <Badge status={d.is_deleted ? 'deleted' : d.role}/>
             {!d.is_deleted && <Badge status={d.status}/>}
           </div>
@@ -1133,18 +1113,18 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
             </button>
           )}
           {!d.is_deleted && (
-            <button style={{...actionBtn,background:d.status==='active'?'#fee2e2':'#d1fae5',color:d.status==='active'?'#dc2626':'#065f46'}} disabled={busy} onClick={toggleStatus}>
+            <button style={{...actionBtn,background:d.status==='active'?'#FBECEB':'#E9F5EE',color:d.status==='active'?'#B3261E':'#14743B'}} disabled={busy} onClick={toggleStatus}>
               {d.status==='active' ? <Ban size={13} strokeWidth={2.2}/> : <CheckCircle2 size={13} strokeWidth={2.2}/>}
               {d.status==='active' ? 'Suspend' : 'Activate'}
             </button>
           )}
           {!d.is_deleted && (
-            <button style={{...actionBtn,background:d.sms_access_enabled!==false?'#fee2e2':'#d1fae5',color:d.sms_access_enabled!==false?'#dc2626':'#065f46'}} disabled={busy} onClick={toggleSms}>
+            <button style={{...actionBtn,background:d.sms_access_enabled!==false?'#FBECEB':'#E9F5EE',color:d.sms_access_enabled!==false?'#B3261E':'#14743B'}} disabled={busy} onClick={toggleSms}>
               {d.sms_access_enabled !== false ? 'Revoke SMS' : 'Grant SMS'}
             </button>
           )}
           {!d.is_deleted && (
-            <button style={{...actionBtn,background:d.ivr_access_enabled?'#fee2e2':'#d1fae5',color:d.ivr_access_enabled?'#dc2626':'#065f46'}} disabled={busy} onClick={toggleIvr}>
+            <button style={{...actionBtn,background:d.ivr_access_enabled?'#FBECEB':'#E9F5EE',color:d.ivr_access_enabled?'#B3261E':'#14743B'}} disabled={busy} onClick={toggleIvr}>
               {d.ivr_access_enabled ? 'Revoke IVR' : 'Grant IVR'}
             </button>
           )}
@@ -1155,11 +1135,11 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
           )}
           {isSuperAdmin && (
             d.is_deleted ? (
-              <button style={{...actionBtn,background:'#d1fae5',color:'#065f46'}} disabled={busy} onClick={restoreUser}>
+              <button style={{...actionBtn,background:'#E9F5EE',color:'#14743B'}} disabled={busy} onClick={restoreUser}>
                 <RotateCcw size={13} strokeWidth={2.2}/> Restore
               </button>
             ) : (
-              <button style={{...actionBtn,background:'#fee2e2',color:'#dc2626'}} disabled={busy} onClick={deleteUser}>
+              <button style={{...actionBtn,background:'#FBECEB',color:'#B3261E'}} disabled={busy} onClick={deleteUser}>
                 <Trash2 size={13} strokeWidth={2.2}/> Delete
               </button>
             )
@@ -1175,7 +1155,7 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
           { id:'transactions', label:'Transactions', count: transactions.length },
         ].map(t=>(
           <button key={t.id} onClick={()=>setActiveView(t.id)}
-            style={{height:42,padding:'0 18px',border:'none',background:'transparent',cursor:'pointer',
+            style={{height:32,padding:'0 12px',border:'none',background:'transparent',cursor:'pointer',
               fontSize:13,fontWeight:activeView===t.id?700:500,
               color:activeView===t.id?BRAND:'#64748b',
               borderBottom:activeView===t.id?`2px solid ${BRAND}`:'2px solid transparent',
@@ -1183,9 +1163,9 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
             }}>
             {t.label}
             {t.count != null && (
-              <span style={{padding:'1px 7px',borderRadius:99,fontSize:12,fontWeight:700,
+              <span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,
                 background:activeView===t.id?`${BRAND}18`:'#f1f5f9',
-                color:activeView===t.id?BRAND:'#94a3b8'}}>
+                color:activeView===t.id?BRAND:'#64748b'}}>
                 {t.count}
               </span>
             )}
@@ -1194,7 +1174,7 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
       </div>
 
       {/* ── Body ── */}
-      <div style={{flex:1,overflowY:'auto',padding:24}}>
+      <div style={{flex:1,overflowY:'auto',padding:12}}>
         {loading ? <LoadingState/> : error ? <ErrorState message={error} onRetry={fetchDetail}/> : (
           <>
             {activeView === 'overview' && (
@@ -1207,16 +1187,16 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
                     { label:'Transactions',    value:(d.transactions_count ?? transactions.length).toLocaleString() },
                     { label:'Total Spent',     value:(d.total_spent||0).toLocaleString() },
                   ].map(k=>(
-                    <div key={k.label} className="senda-card" style={{padding:'14px 18px',minWidth:140,flex:'1 1 140px'}}>
-                      <p style={{fontSize:12,color:'#64748b',fontWeight:700}}>{k.label}</p>
-                      <p style={{fontSize:20,fontWeight:700,color:'#0f172a',marginTop:4}}>{k.value}</p>
+                    <div key={k.label} className="senda-card" style={{padding:'10px 12px',minWidth:140,flex:'1 1 140px'}}>
+                      <p style={{fontSize:12,color:'#64748b',fontWeight:600}}>{k.label}</p>
+                      <p style={{fontSize:16,fontWeight:600,color:'#0f172a',marginTop:4}}>{k.value}</p>
                     </div>
                   ))}
                 </div>
 
-                <div className="senda-card" style={{padding:20}}>
-                  <h3 style={{fontSize:14,fontWeight:700,color:'#0f172a',marginBottom:12}}>Profile</h3>
-                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:14}}>
+                <div className="senda-card" style={{padding:12}}>
+                  <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',marginBottom:12}}>Profile</h3>
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:12}}>
                     <Field label="Full name" value={d.name}/>
                     <Field label="Email" value={d.email}/>
                     <Field label="Phone" value={d.phone || '—'}/>
@@ -1241,8 +1221,8 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
                     <Field label="SMS access" value={d.sms_access_enabled !== false ? 'Granted' : 'Off'}/>
                     <Field label="IVR access" value={d.ivr_access_enabled ? 'Granted' : 'Off'}/>
                     <Field label="Team Inbox access" value={d.team_inbox_access_enabled ? 'Granted' : 'Off'}/>
-                    <Field label="Joined" value={d.joined_at ? new Date(d.joined_at).toLocaleString() : '—'}/>
-                    <Field label="Last seen" value={d.last_seen_at ? new Date(d.last_seen_at).toLocaleString() : 'Never'}/>
+                    <Field label="Joined" value={fmtDate(d.joined_at)}/>
+                    <Field label="Last seen" value={d.last_seen_at ? fmtDate(d.last_seen_at) : 'Never'}/>
                   </div>
                 </div>
 
@@ -1251,10 +1231,10 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
                 {!d.is_deleted && <PasskeysCard userId={user.id} isSuperAdmin={isSuperAdmin}/>}
 
                 {isSuperAdmin && !d.is_deleted && (
-                  <div className="senda-card" style={{padding:20}}>
-                    <h3 style={{fontSize:14,fontWeight:700,color:'#0f172a',marginBottom:10}}>Role</h3>
+                  <div className="senda-card" style={{padding:12}}>
+                    <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',marginBottom:10}}>Role</h3>
                     <select value={d.role} disabled={busy} onChange={e=>changeRole(e.target.value)}
-                      style={{fontSize:13,fontWeight:600,padding:'8px 12px',borderRadius:10,border:'1px solid #e2e8f0',background:'#fff',color:'#0f172a',cursor:'pointer'}}>
+                      style={{fontSize:13,fontWeight:600,padding:'8px 12px',borderRadius:6,border:'1px solid #e2e8f0',background:'#fff',color:'#0f172a',cursor:'pointer'}}>
                       <option value="user">User</option>
                       <option value="partner">Partner</option>
                       <option value="admin">Admin</option>
@@ -1267,7 +1247,7 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
 
             {activeView === 'senderids' && (
               senderIdsLoading ? <LoadingState/> : senderIds.length === 0 ? (
-                <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No sender IDs for this user.</div>
+                <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No sender IDs for this user.</div>
               ) : (
                 <div className="senda-card senda-table-wrap" style={{overflow:'hidden'}}>
                   <div style={{overflowX:'auto'}}>
@@ -1281,7 +1261,7 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
                             <td style={{fontWeight:600,color:'#0f172a'}}>{s.name || s.sender_name || s.requested_sender_id || s.sender_id}</td>
                             <td style={{fontSize:12,color:'#64748b'}}>{s.request_type || s.type || '—'}</td>
                             <td><Badge status={s.status}/></td>
-                            <td style={{fontSize:12,color:'#64748b'}}>{s.created_at ? new Date(s.created_at).toLocaleDateString() : '—'}</td>
+                            <td style={{fontSize:12,color:'#64748b'}}>{fmtDay(s.created_at)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1293,7 +1273,7 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
 
             {activeView === 'transactions' && (
               transactionsLoading ? <LoadingState/> : transactions.length === 0 ? (
-                <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No transactions for this user.</div>
+                <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No transactions for this user.</div>
               ) : (
                 <div className="senda-card senda-table-wrap" style={{overflow:'hidden'}}>
                   <div style={{overflowX:'auto'}}>
@@ -1304,7 +1284,7 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
                       <tbody>
                         {transactions.map(t=>(
                           <tr key={t.id}>
-                            <td style={{fontWeight:600,color:BRAND,fontSize:12}}>{t.id}</td>
+                            <td style={{fontWeight:600,color:BRAND,fontSize:12,whiteSpace:'nowrap'}}>{t.id}</td>
                             <td style={{fontSize:12}}>{t.package}</td>
                             <td style={{textAlign:'right',fontWeight:600}}>{(t.amount||0).toLocaleString()}</td>
                             <td style={{fontSize:12,color:'#64748b'}}>{t.method}</td>

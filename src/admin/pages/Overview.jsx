@@ -6,10 +6,7 @@ import {
   XAxis, YAxis,
 } from 'recharts';
 import { StatCard } from '../charts';
-import {
-  AMBER, AppContext, BRAND, CYAN, ChartTooltip, GREEN, LoadingState, ORANGE, RED, SectionHeader, VIOLET, adminFetch,
-  useBreakpoint,
-} from '../core';
+import { adminFetch, AMBER, AppContext, BRAND, ChartTooltip, CYAN, GREEN, LoadingState, ORANGE, RED, SectionHeader, useBreakpoint, VIOLET } from '../core';
 
 // ─── Short-lived response cache (sessionStorage): tabs paint instantly from the
 // last fetched copy while a fresh request runs in the background. Cleared when
@@ -80,14 +77,14 @@ function OverviewProfit({ period }) {
   const tzs = (n) => (n == null ? '—' : `TZS ${Math.round(n).toLocaleString()}`);
   const n0 = (n) => Math.round(n || 0).toLocaleString();
   const pct = (p) => (p == null ? '—' : `${p}%`);
-  const tone = (p) => (p == null ? '#94a3b8' : p >= 0 ? '#059669' : '#dc2626');
+  const tone = (p) => (p == null ? '#94a3b8' : p >= 0 ? '#14743B' : '#B3261E');
   const periodName = (data?.period?.label || { today: 'Today', current_month: 'This month', last_month: 'Last month', current_year: 'This year' }[period] || '').toLowerCase();
 
-  const wrap = { marginBottom: 18 };
-  const label = { fontSize:12, fontWeight: 700, color: '#64748b', marginBottom: 6 };
+  const wrap = { marginBottom:16 };
+  const label = { fontSize:12, fontWeight:600, color: '#64748b', marginBottom: 6 };
 
   if (loading && !data) {
-    const box = { height: 76, borderRadius: 10, background: 'linear-gradient(90deg,#f1f5f9,#e8edf3,#f1f5f9)' };
+    const box = { height: 76, borderRadius:6, background: '#EEF0F4' };
     return (
       <div style={wrap}>
         <div style={label}>Money · Revenue, Cost and Profit</div>
@@ -100,7 +97,7 @@ function OverviewProfit({ period }) {
     return (
       <div style={wrap}>
         <div style={label}>Money · Revenue, Cost and Profit</div>
-        <div style={{ fontSize: 12, color: '#dc2626' }}>Could not load revenue, cost and profit. <button type="button" onClick={load} style={{ border: 'none', background: 'none', color: BRAND, cursor: 'pointer', fontWeight: 700 }}>Try again</button></div>
+        <div style={{ fontSize: 12, color: '#B3261E' }}>Could not load revenue, cost and profit. <button type="button" onClick={load} style={{ border: 'none', background: 'none', color: BRAND, cursor: 'pointer', fontWeight:600 }}>Try again</button></div>
       </div>
     );
   }
@@ -108,7 +105,7 @@ function OverviewProfit({ period }) {
   const t = data.total;
   const missing = t.missing || [];
   const names = { sms: 'SMS', sender_id: 'Sender IDs', call_center: 'Call center' };
-  const noRate = <span style={{ color: '#dc2626', fontWeight: 600 }}>No cost set</span>;
+  const noRate = <span style={{ color: '#B3261E', fontWeight: 600 }}>No cost set</span>;
   const showRates = editing || missing.length > 0;
 
   const rows = [
@@ -133,9 +130,9 @@ function OverviewProfit({ period }) {
   ];
 
   const bigCard = (title, value, color, sub) => (
-    <div className="senda-card" style={{ padding: 16 }}>
-      <div style={{ fontSize:12, color: '#64748b', fontWeight: 700}}>{title}</div>
-      <div style={{ fontSize: 22, fontWeight: 700, color: color || '#0f172a', marginTop: 4 }}>{value}</div>
+    <div className="senda-card" style={{ padding:12 }}>
+      <div style={{ fontSize:12, color: '#64748b', fontWeight:600}}>{title}</div>
+      <div style={{ fontSize:16, fontWeight:600, color: color || '#0f172a', marginTop: 4 }}>{value}</div>
       {sub && <div style={{ fontSize:12, color: '#64748b', marginTop: 3 }}>{sub}</div>}
     </div>
   );
@@ -143,7 +140,7 @@ function OverviewProfit({ period }) {
     <div>
       <label style={{ fontSize:12, color: '#64748b', display: 'block', marginBottom: 4 }}>{text}</label>
       <input type="number" min="0" step="0.01" value={draft[key]} placeholder={ph} onChange={e => setDraft({ ...draft, [key]: e.target.value })}
-        className="senda-input" style={{ width: 190, height: 34 }} />
+        className="senda-input" style={{ width: 190, height:32 }} />
     </div>
   );
 
@@ -163,7 +160,7 @@ function OverviewProfit({ period }) {
       </div>
 
       {missing.length > 0 && (
-        <div style={{ fontSize: 12, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '8px 12px', marginBottom: 10 }}>
+        <div style={{ fontSize: 12, color: '#92400e', background: '#FDF8EE', border: '1px solid #fde68a', borderRadius:6, padding: '8px 12px', marginBottom: 10 }}>
           Profit is not shown yet because the cost of <b>{missing.map(k => names[k]).join(', ')}</b> is not set. Enter it below (use 0 if it costs us nothing).
         </div>
       )}
@@ -182,10 +179,10 @@ function OverviewProfit({ period }) {
             <tbody>
               {rows.map(r => (
                 <tr key={r.key}>
-                  <td style={{ fontWeight: 700 }}>{r.name}</td>
+                  <td style={{ fontWeight:600 }}>{r.name}</td>
                   <td>{tzs(r.sec.revenue)}</td>
                   <td>{r.sec.cost == null ? noRate : tzs(r.sec.cost)}</td>
-                  <td style={{ fontWeight: 700, color: tone(r.sec.profit) }}>{tzs(r.sec.profit)}</td>
+                  <td style={{ fontWeight:600, color: tone(r.sec.profit) }}>{tzs(r.sec.profit)}</td>
                   <td>{pct(r.sec.margin_pct)}</td>
                   <td style={{ fontSize:12, color: '#64748b', minWidth: 230 }}>
                     <div><b>Revenue:</b> {r.revenue}</div>
@@ -199,12 +196,12 @@ function OverviewProfit({ period }) {
                 </tr>
               ))}
               <tr>
-                <td style={{ fontWeight: 700 }}>Other</td><td>{tzs(data.other.revenue)}</td><td>—</td><td>—</td><td>—</td>
+                <td style={{ fontWeight:600 }}>Other</td><td>{tzs(data.other.revenue)}</td><td>—</td><td>—</td><td>—</td>
                 <td style={{ fontSize:12, color: '#64748b' }}>Manual entries staff recorded. Counted in the total, with no cost.</td>
               </tr>
               <tr style={{ background: '#f8fafc' }}>
-                <td style={{ fontWeight: 700 }}>All together</td><td style={{ fontWeight: 700 }}>{tzs(t.revenue)}</td><td style={{ fontWeight: 700 }}>{tzs(t.cost)}</td>
-                <td style={{ fontWeight: 700, color: tone(t.profit) }}>{tzs(t.profit)}</td><td style={{ fontWeight: 700 }}>{pct(t.margin_pct)}</td>
+                <td style={{ fontWeight:600 }}>All together</td><td style={{ fontWeight:600 }}>{tzs(t.revenue)}</td><td style={{ fontWeight:600 }}>{tzs(t.cost)}</td>
+                <td style={{ fontWeight:600, color: tone(t.profit) }}>{tzs(t.profit)}</td><td style={{ fontWeight:600 }}>{pct(t.margin_pct)}</td>
                 <td style={{ fontSize:12, color: '#64748b' }}>SMS + Sender IDs + Call center + Other</td>
               </tr>
             </tbody>
@@ -213,8 +210,8 @@ function OverviewProfit({ period }) {
       </div>
 
       {showRates && (
-        <div className="senda-card" style={{ padding: '14px 16px' }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>What each product costs us</div>
+        <div className="senda-card" style={{ padding:'10px 12px' }}>
+          <div style={{ fontSize: 13, fontWeight:600, color: '#0f172a', marginBottom: 4 }}>What each product costs us</div>
           <p style={{ fontSize:12, color: '#64748b', margin: '0 0 10px' }}>
             The amount we pay upstream. Leave a box empty if you do not know it yet. Changing a value works out cost and profit again for every period.
           </p>
@@ -224,8 +221,8 @@ function OverviewProfit({ period }) {
             {field('minute', 'Call center: cost per minute (TZS)', '17')}
             {field('number', 'Call center: cost of one phone number (TZS)', '150000')}
             <button type="button" onClick={saveRates} disabled={saving} className="senda-btn senda-btn-sm"
-              style={{ height: 34, border: 'none', background: BRAND, color: '#fff', fontWeight: 700, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : 'Save costs'}</button>
-            {missing.length === 0 && <button type="button" onClick={() => { setEditing(false); if (rate) setDraft(draftFrom(rate)); }} className="senda-btn senda-btn-sm" style={{ height: 34, border: '1px solid #e2e8f0', background: '#fff', color: '#475569' }}>Cancel</button>}
+              style={{ height:32, border: 'none', background: BRAND, color: '#fff', fontWeight:600, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : 'Save costs'}</button>
+            {missing.length === 0 && <button type="button" onClick={() => { setEditing(false); if (rate) setDraft(draftFrom(rate)); }} className="senda-btn senda-btn-sm" style={{ height:32, border: '1px solid #e2e8f0', background: '#fff', color: '#475569' }}>Cancel</button>}
           </div>
         </div>
       )}
@@ -381,9 +378,9 @@ export function OverviewTab() {
   if (loading) return <LoadingState label="Loading analytics..."/>;
 
   return (
-    <div className="senda-fade-in">
+    <div>
       {error && (
-        <div style={{ padding:'10px 14px', background:'#fef3c7', border:'1px solid #fde68a', borderRadius:10, marginBottom:16, fontSize:13, color:'#92400e', display:'flex', alignItems:'center', gap:8 }}>
+        <div style={{ padding:'7px 12px', background:'#FCF3E3', border:'1px solid #fde68a', borderRadius:6, marginBottom:16, fontSize:13, color:'#92400e', display:'flex', alignItems:'center', gap:8 }}>
           <AlertTriangle size={14} strokeWidth={2} color='#92400e' style={{flexShrink:0}}/> {error}
         </div>
       )}
@@ -391,14 +388,14 @@ export function OverviewTab() {
       {/* Header: title + period selector */}
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap',marginBottom:14}}>
         <div>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>Overview</h3>
+          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a'}}>Overview</h3>
           <p style={{fontSize:12,color:'#64748b',marginTop:2}}>
             One round-trip from <code style={{fontSize:12,color:'#475569'}}>/analytics/summary</code>
             {generatedAt && <> · Generated {new Date(generatedAt).toLocaleTimeString()}</>}
           </p>
         </div>
         <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
-          <span style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Period</span>
+          <span style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Period</span>
           {[
             { id:'today',         label:'Today' },
             { id:'current_month', label:'This Month' },
@@ -407,10 +404,10 @@ export function OverviewTab() {
           ].map(p => (
             <button key={p.id} onClick={() => setPeriod(p.id)}
               style={{
-                height:28, padding:'0 11px', borderRadius:7, border:'none', cursor:'pointer',
+                height:28, padding:'0 11px', borderRadius:6, border:'none', cursor:'pointer',
                 fontSize:12, fontWeight:600,
-                background: period === p.id ? BRAND : '#f1f5f9',
-                color:      period === p.id ? '#fff' : '#64748b',
+                background: period === p.id ?'#E3ECFB':'transparent',
+                color:      period === p.id ?'#084BB3':'#55607A',
               }}>{p.label}</button>
           ))}
         </div>
@@ -419,32 +416,32 @@ export function OverviewTab() {
       <OverviewProfit period={period}/>
 
       {/* ── Users (9 tiles) ─────────────────────────────────────────────── */}
-      <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6}}>Users · Registrations · Engagement</div>
+      <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Users · Registrations · Engagement</div>
       <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:isMobile?14:18}}>
         {userTiles.map(c => <StatCard key={c.title} {...c}/>)}
       </div>
 
       {/* ── Messages (6 tiles) ─────────────────────────────────────────── */}
-      <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6}}>Messages · Delivery Quality</div>
+      <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Messages · Delivery Quality</div>
       <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:isMobile?14:18}}>
         {messageTiles.map(c => <StatCard key={c.title} {...c}/>)}
       </div>
 
       {/* ── Revenue (2 tiles) ──────────────────────────────────────────── */}
-      <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6}}>Revenue</div>
+      <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Revenue</div>
       <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:isMobile?14:18}}>
         {revenueTiles.map(c => <StatCard key={c.title} {...c}/>)}
       </div>
 
       {/* ── Sender IDs (3 tiles) ───────────────────────────────────────── */}
-      <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6}}>Sender IDs</div>
+      <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Sender IDs</div>
       <div className="senda-stat-grid" style={{display:'grid',gap:12,marginBottom:isMobile?16:24}}>
         {senderTiles.map(c => <StatCard key={c.title} {...c}/>)}
       </div>
 
       {/* Row 1: SMS Volume vs Delivery */}
       <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'2fr 1fr',gap:isMobile?12:16,marginBottom:isMobile?12:16}}>
-        <div className="senda-card overview-chart-card" style={{padding:20}}>
+        <div className="senda-card overview-chart-card" style={{padding:12}}>
           <SectionHeader title="SMS Volume & Delivery Analysis" subtitle="Sent vs Delivered vs Failed — 12-month comparison"/>
           <div className="chart-h-responsive" style={{height:chartH}}>
             <ResponsiveContainer width="100%" height="100%">
@@ -473,7 +470,7 @@ export function OverviewTab() {
         </div>
 
         {/* Delivery Pie — derived from period stats (sms_sent − failed_messages) */}
-        <div className="senda-card overview-chart-card" style={{padding:20}}>
+        <div className="senda-card overview-chart-card" style={{padding:12}}>
           <SectionHeader title="Delivery Status" subtitle="Period (delivered = sent − failed)"/>
           <div className="chart-h-responsive" style={{height:chartH}}>
             <ResponsiveContainer width="100%" height="100%">
@@ -482,7 +479,7 @@ export function OverviewTab() {
                   paddingAngle={3} dataKey="value" nameKey="name" isAnimationActive={false}>
                   {deliveryPie.map((d,i) => <Cell key={i} fill={d.color} stroke="#fff" strokeWidth={2}/>)}
                 </Pie>
-                <Tooltip formatter={(v)=>v.toLocaleString()} contentStyle={{borderRadius:10,border:'none',background:'#1e293b',color:'#f1f5f9'}}/>
+                <Tooltip formatter={(v)=>v.toLocaleString()} contentStyle={{borderRadius:6,border:'none',background:'#1e293b',color:'#f1f5f9'}}/>
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:12}}/>
               </PieChart>
             </ResponsiveContainer>
@@ -491,7 +488,7 @@ export function OverviewTab() {
             <div style={{display:'flex',justifyContent:'space-around',marginTop:8}}>
               {deliveryPie.map(d=>(
                 <div key={d.name} style={{textAlign:'center'}}>
-                  <div style={{fontSize:13,fontWeight:700,color:d.color}}>{((d.value/totalPie)*100).toFixed(1)}%</div>
+                  <div style={{fontSize:13,fontWeight:600,color:d.color}}>{((d.value/totalPie)*100).toFixed(1)}%</div>
                   <div style={{fontSize:12,color:'#64748b'}}>{d.name}</div>
                 </div>
               ))}
@@ -502,7 +499,7 @@ export function OverviewTab() {
 
       {/* Row 2: Registrations + Paying vs Non-paying — both from server series */}
       <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:isMobile?12:16,marginBottom:isMobile?12:16}}>
-        <div className="senda-card overview-chart-card" style={{padding:20}}>
+        <div className="senda-card overview-chart-card" style={{padding:12}}>
           <SectionHeader title="Registrations" subtitle="New users per month — last 12 months"/>
           <div className="chart-h-responsive" style={{height:chartH}}>
             <ResponsiveContainer width="100%" height="100%">
@@ -525,7 +522,7 @@ export function OverviewTab() {
           </div>
         </div>
 
-        <div className="senda-card overview-chart-card" style={{padding:20}}>
+        <div className="senda-card overview-chart-card" style={{padding:12}}>
           <SectionHeader title="Paying vs Non-Paying" subtitle="End-of-month cumulative — last 12 months"/>
           <div className="chart-h-responsive" style={{height:chartH}}>
             <ResponsiveContainer width="100%" height="100%">
@@ -545,7 +542,7 @@ export function OverviewTab() {
 
       {/* Row 2b: Revenue monthly — from server series */}
       <div style={{display:'grid',gridTemplateColumns:'1fr',gap:isMobile?12:16,marginBottom:isMobile?12:16}}>
-        <div className="senda-card overview-chart-card" style={{padding:20}}>
+        <div className="senda-card overview-chart-card" style={{padding:12}}>
           <SectionHeader title="Revenue · Last 12 Months" subtitle="From canonical aggregator (matches transactions/admin totals)"/>
           <div className="chart-h-responsive" style={{height:chartH}}>
             <ResponsiveContainer width="100%" height="100%">
@@ -565,7 +562,7 @@ export function OverviewTab() {
 
       {/* Row 3: Delivery Rate Trend + Network Performance */}
       <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'2fr 1fr',gap:isMobile?12:16}}>
-        <div className="senda-card overview-chart-card" style={{padding:20}}>
+        <div className="senda-card overview-chart-card" style={{padding:12}}>
           <SectionHeader title="Delivery Rate Trend (with 3-Month MA)" subtitle="Rate % and moving average overlay — quality monitoring"/>
           <div className="chart-h-responsive" style={{height:chartH}}>
             <ResponsiveContainer width="100%" height="100%">
@@ -582,14 +579,14 @@ export function OverviewTab() {
           </div>
         </div>
 
-        <div className="senda-card overview-chart-card" style={{padding:20}}>
-          <SectionHeader title="Network Performance" subtitle="Delivery rate by carrier"/>
+        <div className="senda-card overview-chart-card" style={{padding:12}}>
+          <SectionHeader title="Network Performance"/>
           <div style={{display:'flex',flexDirection:'column',gap:12,marginTop:4}}>
             {networkPerf.map(n=>(
               <div key={n.network}>
                 <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
                   <span style={{fontSize:12,fontWeight:600,color:'#334155'}}>{n.network}</span>
-                  <span style={{fontSize:12,fontWeight:700,color:n.color}}>{n.rate}%</span>
+                  <span style={{fontSize:12,fontWeight:600,color:n.color}}>{n.rate}%</span>
                 </div>
                 <div style={{background:'#f1f5f9',borderRadius:99,height:6,overflow:'hidden'}}>
                   <div style={{width:`${n.rate}%`,background:n.color,height:'100%',borderRadius:99,transition:'width .8s ease'}}/>

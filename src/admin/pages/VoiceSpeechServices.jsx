@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { errorText, makeSendaSpeech, voiceAdminFetch } from '../core';
+import { fmtDate, errorText, makeSendaSpeech, PageHead, voiceAdminFetch } from '../core';
 
 // A call-trace step's time in the viewer's own timezone. The server records steps in UTC: newer rows carry the full moment (ts);
 // older ones only "HH:MM:SS" in UTC, which is placed on the call's own UTC date.
@@ -133,8 +133,8 @@ export function VoiceSpeechServicesTab() {
   const Usage = ({ title, unit, rows }) => {
     const names = Object.keys(rows || {});
     return (
-      <div style={{ marginBottom: 18 }}>
-        <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 8px', color: 'var(--text)' }}>{title}</h3>
+      <div style={{ marginBottom:16 }}>
+        <h3 style={{ fontSize: 14, fontWeight:600, margin: '0 0 8px', color: 'var(--text)' }}>{title}</h3>
         {names.length === 0 ? (
           <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>No requests in this period.</p>
         ) : (
@@ -161,26 +161,25 @@ export function VoiceSpeechServicesTab() {
   const Service = ({ title, name, detail, warn }) => (
     <div className="senda-card" style={{ padding: 12, flex: '1 1 220px' }}>
       <div style={{ fontSize:12, color: 'var(--muted)', marginBottom: 4 }}>{title}</div>
-      <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{name}</div>
-      <div style={{ fontSize: 12, color: warn ? 'var(--danger, #dc2626)' : 'var(--muted)', marginTop: 4 }}>{detail}</div>
+      <div style={{ fontSize:14, fontWeight:600, color: 'var(--text)' }}>{name}</div>
+      <div style={{ fontSize: 12, color: warn ? 'var(--danger, #B3261E)' : 'var(--muted)', marginTop: 4 }}>{detail}</div>
     </div>
   );
 
   const sp = data?.speaking;
   return (
     <div style={{ maxWidth: 1100 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--text)', flex: 1 }}>Speech services</h2>
+      <PageHead>
         <select className="senda-input" style={{ width: 150 }} value={days} onChange={(e) => setDays(Number(e.target.value))}>
           <option value={1}>Today</option>
           <option value={7}>Last 7 days</option>
           <option value={30}>Last 30 days</option>
         </select>
         <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={load} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
-      </div>
+      </PageHead>
       {error && (
-        <div className="senda-card" style={{ padding: 14, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ color: 'var(--danger, #dc2626)', fontSize: 13, flex: 1 }}>{error}</span>
+        <div className="senda-card" style={{ padding:12, marginBottom: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ color: 'var(--danger, #B3261E)', fontSize: 13, flex: 1 }}>{error}</span>
           <button className="senda-btn senda-btn-sm" onClick={load}>Try again</button>
         </div>
       )}
@@ -200,10 +199,10 @@ export function VoiceSpeechServicesTab() {
             <Service title="Speaking at once" name={`${data.usage.tts_concurrent_now} now`} detail={`Peak in this period: ${data.usage.tts_concurrent_peak}`} />
           </div>
           {form && data.settings && (
-            <div className="senda-card" style={{ padding: 14, marginBottom: 12 }}>
+            <div className="senda-card" style={{ padding:12, marginBottom: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flex: 1 }}>Services the assistant uses on calls</div>
-                <span style={{ fontSize: 12, fontWeight: 600, color: data.independent_of_livekit ? 'var(--success, #16a34a)' : 'var(--muted)' }}>
+                <div style={{ fontSize: 14, fontWeight:600, color: 'var(--text)', flex: 1 }}>Services the assistant uses on calls</div>
+                <span style={{ fontSize: 12, fontWeight: 600, color: data.independent_of_livekit ? 'var(--success, #1B7F45)' : 'var(--muted)' }}>
                   {data.independent_of_livekit ? 'Independent of LiveKit inference' : 'Some parts still use LiveKit inference'}
                 </span>
                 <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={allGoogle}>Use Google for all three</button>
@@ -247,10 +246,10 @@ export function VoiceSpeechServicesTab() {
                 </div>
               )}
               {form.think_source === 'gemini' && !data.settings.think_client_installed && (
-                <div style={{ fontSize: 12, color: 'var(--danger, #dc2626)', marginBottom: 8 }}>Thinking cannot be saved as Google Gemini yet: the client it needs is not installed on the server.</div>
+                <div style={{ fontSize: 12, color: 'var(--danger, #B3261E)', marginBottom: 8 }}>Thinking cannot be saved as Google Gemini yet: the client it needs is not installed on the server.</div>
               )}
               {thinkTest && (
-                <div style={{ fontSize: 12, marginBottom: 8, color: thinkTest.ok ? 'var(--text)' : 'var(--danger, #dc2626)' }}>
+                <div style={{ fontSize: 12, marginBottom: 8, color: thinkTest.ok ? 'var(--text)' : 'var(--danger, #B3261E)' }}>
                   {thinkTest.ok ? `Google answered in ${thinkTest.ms} ms (${thinkTest.model}): ${thinkTest.answer}` : (thinkTest.detail || 'The test failed.')}
                 </div>
               )}
@@ -367,7 +366,7 @@ export function VoiceSpeechServicesTab() {
                 <button className="senda-btn senda-btn-primary" onClick={saveSettings} disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
               </div>
               {form.source === 'swahili' && (
-                <div style={{ fontSize: 12, color: data.settings.swahili_connected ? 'var(--muted)' : 'var(--danger, #dc2626)', marginTop: 8 }}>
+                <div style={{ fontSize: 12, color: data.settings.swahili_connected ? 'var(--muted)' : 'var(--danger, #B3261E)', marginTop: 8 }}>
                   {!data.settings.swahili_connected ? 'Not connected yet: open Voice Test and connect the voice server first.'
                     : form.live_source === 'swahili'
                     ? 'One voice for the whole call. This voice needs about a minute per sentence, so a caller waits in silence that long before every sentence that has not been made ahead: on the first call for a greeting or question, and before every reply the assistant makes up. Lines already made play at once. English calls use the other voice on our server.'
@@ -378,24 +377,24 @@ export function VoiceSpeechServicesTab() {
               {usesEleven && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>ElevenLabs bills this key for what it listens to and speaks. It does not think: keep "Think with" on another service.</div>}
               {usesAzure && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>Microsoft bills this key for what it listens to and speaks. The key and region are on your Speech resource in the Azure portal, under "Keys and Endpoint". It does not think: keep "Think with" on another service.</div>}
               {usesGoogle && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8 }}>Google bills this key for what it listens to, thinks and speaks. Use "Speak it" below to hear a voice before saving.</div>}
-              {saved && <div style={{ fontSize: 12, color: 'var(--success, #16a34a)', marginTop: 8 }}>{saved}</div>}
+              {saved && <div style={{ fontSize: 12, color: 'var(--success, #1B7F45)', marginTop: 8 }}>{saved}</div>}
             </div>
           )}
-          <div className="senda-card" style={{ padding: 14, marginBottom: 12 }}>
+          <div className="senda-card" style={{ padding:12, marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', flex: 1 }}>What happened on recent calls</div>
-              <span style={{ fontSize: 12, color: (data.call_server || {}).last_seen ? 'var(--muted)' : 'var(--danger, #dc2626)' }}>
+              <div style={{ fontSize: 14, fontWeight:600, color: 'var(--text)', flex: 1 }}>What happened on recent calls</div>
+              <span style={{ fontSize: 12, color: (data.call_server || {}).last_seen ? 'var(--muted)' : 'var(--danger, #B3261E)' }}>
                 {(data.call_server || {}).last_seen
-                  ? `Call server last seen ${new Date(data.call_server.last_seen).toLocaleString()}${data.call_server.started ? `, started ${new Date(data.call_server.started).toLocaleString()}` : ''}${data.call_server.library ? ` (library ${data.call_server.library})` : ''}`
+                  ? `Call server last seen ${fmtDate(data.call_server.last_seen)}${data.call_server.started ? `, started ${fmtDate(data.call_server.started)}` : ''}${data.call_server.library ? ` (library ${data.call_server.library})` : ''}`
                   : 'The call server has not reported in since this was added. If a call was just made, it is not running.'}
               </span>
             </div>
             {(data.recent_calls || []).length === 0 && <div style={{ fontSize: 12, color: 'var(--muted)' }}>No calls have reached the call server since this was added. Make a call, then press Refresh.</div>}
             {(data.recent_calls || []).slice(0, 5).map((c, i) => (
               <div key={i} style={{ padding: '6px 0', borderTop: i ? '1px solid var(--border)' : 'none' }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{new Date(c.started).toLocaleString()} · call …{c.room}</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{fmtDate(c.started)} · call …{c.room}</div>
                 {c.steps.map((st, j) => (
-                  <div key={j} style={{ fontSize: 12, color: /CRASHED|ERROR|NOT READY|NO ASSISTANT|NO VOICE/.test(st.step) ? 'var(--danger, #dc2626)' : 'var(--muted)', paddingLeft: 10 }}>
+                  <div key={j} style={{ fontSize: 12, color: /CRASHED|ERROR|NOT READY|NO ASSISTANT|NO VOICE/.test(st.step) ? 'var(--danger, #B3261E)' : 'var(--muted)', paddingLeft: 10 }}>
                     {stepTime(c, st)} — {st.step}{st.detail ? `: ${st.detail}` : ''}
                   </div>
                 ))}
@@ -403,18 +402,18 @@ export function VoiceSpeechServicesTab() {
             ))}
           </div>
           {(data.problems || []).length > 0 && (
-            <div className="senda-card" style={{ padding: 14, marginBottom: 12 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--danger, #dc2626)', marginBottom: 6 }}>Recent speech problems on calls</div>
+            <div className="senda-card" style={{ padding:12, marginBottom: 12 }}>
+              <div style={{ fontSize: 14, fontWeight:600, color: 'var(--danger, #B3261E)', marginBottom: 6 }}>Recent speech problems on calls</div>
               {data.problems.slice(0, 6).map((pr, i) => (
                 <div key={i} style={{ fontSize: 12, color: 'var(--text)', padding: '4px 0', borderTop: i ? '1px solid var(--border)' : 'none' }}>
-                  <span style={{ color: 'var(--muted)' }}>{new Date(pr.at).toLocaleString()} · {NAMES[pr.provider] || pr.provider}: </span>{pr.message}
+                  <span style={{ color: 'var(--muted)' }}>{fmtDate(pr.at)} · {NAMES[pr.provider] || pr.provider}: </span>{pr.message}
                 </div>
               ))}
             </div>
           )}
-          <div className="senda-card" style={{ padding: 14, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div className="senda-card" style={{ padding:12, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 320px' }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>LiveKit fallback: {sp.fallback_on ? 'ON' : 'OFF'}</div>
+              <div style={{ fontSize: 14, fontWeight:600, color: 'var(--text)' }}>LiveKit fallback: {sp.fallback_on ? 'ON' : 'OFF'}</div>
               <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
                 {sp.fallback_on
                   ? 'While the chosen voice is not ready, speech goes to LiveKit hosted inference (billed by LiveKit).'
@@ -425,8 +424,8 @@ export function VoiceSpeechServicesTab() {
               {switching ? 'Saving…' : sp.fallback_on ? 'Turn fallback off' : 'Turn fallback on'}
             </button>
           </div>
-          <div className="senda-card" style={{ padding: 14, marginBottom: 18 }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>Test the voice</div>
+          <div className="senda-card" style={{ padding:12, marginBottom:16 }}>
+            <div style={{ fontSize: 14, fontWeight:600, color: 'var(--text)', marginBottom: 4 }}>Test the voice</div>
             <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>Type a sentence and listen to it here. No call is placed. With Google Gemini, ElevenLabs, Microsoft or Deepgram it uses the key, voice and model typed above, even before you save.</div>
             <textarea className="senda-input" rows={3} maxLength={300} value={testText} onChange={(e) => setTestText(e.target.value)}
               style={{ width: '100%', resize: 'vertical', marginBottom: 10, height: 'auto', padding: 10 }} placeholder="Type what the assistant should say (up to 300 characters)" />
@@ -446,7 +445,7 @@ export function VoiceSpeechServicesTab() {
               <button className="senda-btn senda-btn-primary" onClick={runTest} disabled={testing || !testText.trim()}>{testing ? (testWith === 'swahili' ? 'Making the audio… (1–2 minutes)' : 'Speaking…') : 'Speak it'}</button>
               <span style={{ fontSize: 12, color: 'var(--muted)' }}>{testText.length}/300</span>
             </div>
-            {test && !test.ok && <div style={{ fontSize: 13, color: 'var(--danger, #dc2626)', marginTop: 10 }}>{test.detail || 'The test failed.'}</div>}
+            {test && !test.ok && <div style={{ fontSize: 13, color: 'var(--danger, #B3261E)', marginTop: 10 }}>{test.detail || 'The test failed.'}</div>}
             {test && test.ok && test.prepared && (
               <div style={{ marginTop: 12 }}>
                 <audio controls autoPlay src={test.audio_url} style={{ width: '100%', maxWidth: 520 }} />
@@ -460,14 +459,14 @@ export function VoiceSpeechServicesTab() {
                   {`${test.audio_seconds} s of audio made in ${test.ms} ms; first sound after ${test.first_audio_ms} ms. Voice: ${test.voice}.`}
                 </div>
                 {test.streamed !== undefined && (
-                  <div style={{ fontSize: 12, marginTop: 4, color: test.first_audio_ms > 2000 ? 'var(--danger, #dc2626)' : 'var(--muted)' }}>
+                  <div style={{ fontSize: 12, marginTop: 4, color: test.first_audio_ms > 2000 ? 'var(--danger, #B3261E)' : 'var(--muted)' }}>
                     {test.first_audio_ms > 2000 ? `Callers will notice a pause of about ${(test.first_audio_ms / 1000).toFixed(1)} s before each sentence.`
                       : `Callers hear the first words after about ${(test.first_audio_ms / 1000).toFixed(1)} s.`}
                     {test.streamed ? ' The audio arrived in pieces as it was made.' : ' Google sent the audio in one piece.'}
                   </div>
                 )}
                 {test.speed != null && test.streamed === undefined && (
-                  <div style={{ fontSize: 12, marginTop: 4, color: test.speed < 1.5 ? 'var(--danger, #dc2626)' : 'var(--muted)' }}>
+                  <div style={{ fontSize: 12, marginTop: 4, color: test.speed < 1.5 ? 'var(--danger, #B3261E)' : 'var(--muted)' }}>
                     {test.speed < 1 ? `The server makes speech slower than it is spoken (${test.speed}x): callers will hear gaps on long sentences.`
                       : test.speed < 1.5 ? `The server only just keeps up (${test.speed}x real time): several calls at once may hear gaps.`
                       : `The server makes speech ${test.speed}x faster than it is spoken.`}

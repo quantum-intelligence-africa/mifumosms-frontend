@@ -1,10 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import {
-  AMBER, AppContext, BRAND, Badge, CYAN, ChartTooltip, GREEN, LoadingState, ORANGE, PINK, RED, SectionHeader, VIOLET, adminFetch,
-  compactNumber,
-  useBreakpoint,
-} from '../core';
+import { adminFetch, AMBER, AppContext, Badge, BRAND, ChartTooltip, compactNumber, CYAN, fmtDay, GREEN, LoadingState, ORANGE, PINK, RED, SectionHeader, StatTiles, useBreakpoint, VIOLET } from '../core';
 
 function parseNumberLoose(v) {
   if (typeof v === 'number') return v;
@@ -197,7 +193,7 @@ export function PackagesTab() {
       onClick={onClick}
       title={onClick ? (isOpen ? 'Click to collapse details' : 'Click to see purchases for this package') : undefined}
       style={{
-        padding: 18,
+        padding:12,
        
         position: 'relative',
         opacity: p.active === false ? 0.55 : 1,
@@ -212,18 +208,18 @@ export function PackagesTab() {
     >
       {p.popular && (
         <div style={{position:'absolute',top:12,right:12,background:accent,color:'#fff',
-          fontSize:12,fontWeight:700,padding:'2px 8px',borderRadius:99,letterSpacing:'.08em'}}>
+          fontSize:12,fontWeight:600,padding:'2px 8px',borderRadius:99,letterSpacing:'.08em'}}>
           POPULAR
         </div>
       )}
       {p.active === false && (
         <div style={{position:'absolute',top:12,right:p.popular?80:12,background:'#f1f5f9',color:'#64748b',
-          fontSize:12,fontWeight:700,padding:'2px 8px',borderRadius:99,letterSpacing:'.08em'}}>
+          fontSize:12,fontWeight:600,padding:'2px 8px',borderRadius:99,letterSpacing:'.08em'}}>
           INACTIVE
         </div>
       )}
-      <div style={{fontSize:12,fontWeight:700,color:'#cbd5e1',marginBottom:3}}>{p.id}</div>
-      <div style={{fontSize:17,fontWeight:700,color:'#0f172a',marginBottom:2}}>{p.name}</div>
+      <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:3}}>{p.id}</div>
+      <div style={{fontSize:16,fontWeight:600,color:'#0f172a',marginBottom:2}}>{p.name}</div>
       <div style={{fontSize:12,color:'#64748b',marginBottom:14,minHeight:18}}>{p.desc || ''}</div>
 
       {/* Core metrics row */}
@@ -233,9 +229,9 @@ export function PackagesTab() {
           { label:'Price TZS', value: compactNumber(p.price||0), color:'#0f172a' },
           { label:'TZS/unit',  value:p.per_sms ?? p.per_conversation ?? '—', color: GREEN },
         ].map(m=>(
-          <div key={m.label} style={{background:'#f8fafc',borderRadius:8,padding:'8px 10px'}}>
-            <div style={{fontSize:15,fontWeight:700,color:m.color}}>{m.value}</div>
-            <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:1}}>{m.label}</div>
+          <div key={m.label} style={{background:'#f8fafc',borderRadius:6,padding:'8px 10px'}}>
+            <div style={{fontSize:14,fontWeight:600,color:m.color}}>{m.value}</div>
+            <div style={{fontSize:12,color:'#64748b',fontWeight:600,marginTop:1}}>{m.label}</div>
           </div>
         ))}
       </div>
@@ -245,14 +241,14 @@ export function PackagesTab() {
         <div style={{borderTop:'1px solid #f1f5f9',paddingTop:12,display:'flex',gap:16}}>
           {p.purchase_count != null && (
             <div>
-              <div style={{fontSize:16,fontWeight:700,color:BRAND}}>{(p.purchase_count||0).toLocaleString()}</div>
-              <div style={{fontSize:12,color:'#64748b',fontWeight:700}}>Buyers</div>
+              <div style={{fontSize:14,fontWeight:600,color:BRAND}}>{(p.purchase_count||0).toLocaleString()}</div>
+              <div style={{fontSize:12,color:'#64748b',fontWeight:600}}>Buyers</div>
             </div>
           )}
           {p.total_revenue != null && (
             <div>
-              <div style={{fontSize:16,fontWeight:700,color:GREEN}}>{compactNumber(p.total_revenue)} TZS</div>
-              <div style={{fontSize:12,color:'#64748b',fontWeight:700}}>Revenue</div>
+              <div style={{fontSize:14,fontWeight:600,color:GREEN}}>{compactNumber(p.total_revenue)} TZS</div>
+              <div style={{fontSize:12,color:'#64748b',fontWeight:600}}>Revenue</div>
             </div>
           )}
         </div>
@@ -268,28 +264,26 @@ export function PackagesTab() {
     { id:'senderid', label:'Sender ID Reg',         count: senderTotal                },
   ];
 
-  const groupLabel = {fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'};
+  const groupLabel = {fontSize:12,fontWeight:600,color:'#64748b',margin:'14px 0 6px'};
   const statGrid   = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:10,marginBottom:12};
 
   if (loading) return <LoadingState label="Loading package analytics..."/>;
 
   return (
-    <div className="senda-fade-in">
+    <div>
       {error && (
-        <div style={{padding:'10px 14px',background:'#fef3c7',border:'1px solid #fde68a',borderRadius:10,marginBottom:16,fontSize:13,color:'#92400e'}}>
+        <div style={{padding:'7px 12px',background:'#FCF3E3',border:'1px solid #fde68a',borderRadius:6,marginBottom:16,fontSize:13,color:'#92400e'}}>
           {error}
         </div>
       )}
 
       {/* ── Cross-channel KPI strip ── */}
-      <div style={groupLabel}>Channel Summary</div>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:10,marginBottom:14}}>
-        {[
+      <StatTiles items={[
           { label:'Total Revenue',    value: compactNumber(totalRev)  + ' TZS',  accent: BRAND   },
           { label:'SMS Revenue',      value: compactNumber(smsRev)    + ' TZS',  accent: BRAND   },
           { label:'WhatsApp Revenue', value: compactNumber(waRev)     + ' TZS',  accent: WA_GREEN},
           { label:'Custom Revenue',   value: compactNumber(custRev)   + ' TZS',  accent: VIOLET  },
-          { label:'Sender ID Revenue',value: compactNumber(senderRev) + ' TZS',  accent: CYAN    },
+          { label:'Sender ID Revenue',value: 'TZS ' + compactNumber(senderRev),  accent: CYAN    },
           { label:'Total Buyers',     value: totalBuyers.toLocaleString(),        accent: AMBER   },
           { label:'Custom Buyers',    value: custBuyers.toLocaleString(),         accent: ORANGE  },
           { label:'Sender ID Reqs',   value: `${senderDone} / ${senderTotal}`,    accent: CYAN    },
@@ -300,35 +294,29 @@ export function PackagesTab() {
               : '—',
             accent: CYAN,
           },
-        ].map(k => (
-          <div key={k.label} className="senda-card" style={{padding:'14px 16px'}}>
-            <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{k.value}</div>
-            <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:3}}>{k.label}</div>
-          </div>
-        ))}
-      </div>
+        ]}/>
 
       {/* ── Sender ID Fee callout ── */}
       <div className="senda-card" style={{
-        display:'flex', alignItems:'center', justifyContent:'space-between', gap:14, flexWrap:'wrap',
-        padding:'14px 18px', marginBottom:20,
+        display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap:'wrap',
+        padding:'10px 12px', marginBottom:16,
        
       }}>
-        <div style={{display:'flex',alignItems:'center',gap:14,minWidth:0}}>
+        <div style={{display:'flex',alignItems:'center',gap:12,minWidth:0}}>
           <div style={{minWidth:0}}>
-            <div style={{fontSize:13,fontWeight:700,color:'#0f172a',letterSpacing:'.01em'}}>Sender ID Registration Fee</div>
+            <div style={{fontSize:13,fontWeight:600,color:'#0f172a',letterSpacing:'.01em'}}>Sender ID Registration Fee</div>
             <div style={{fontSize:12,color:'#64748b',marginTop:2,lineHeight:1.4}}>
-              One-time charge per sender-name approval request. Source: <code style={{fontSize:12,color:'#475569'}}>/api/messaging/sender-requests/fee/</code>
+              Charged once for each request
             </div>
           </div>
         </div>
         <div style={{textAlign:'right',flexShrink:0}}>
           {senderFee && senderFee.amount != null ? (
             <>
-              <div style={{fontSize:22,fontWeight:700,color:CYAN,lineHeight:1,letterSpacing:'-.5px'}}>
-                {Number(senderFee.amount).toLocaleString()} <span style={{fontSize:13,fontWeight:700,color:'#64748b'}}>{senderFee.currency}</span>
+              <div style={{fontSize:16,fontWeight:600,color:CYAN,lineHeight:1,letterSpacing:'-.5px'}}>
+                {Number(senderFee.amount).toLocaleString()} <span style={{fontSize:13,fontWeight:600,color:'#64748b'}}>{senderFee.currency}</span>
               </div>
-              <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:4}}>per request</div>
+              <div style={{fontSize:12,color:'#64748b',fontWeight:600,marginTop:4}}>per request</div>
             </>
           ) : (
             <div style={{fontSize:12,color:'#64748b'}}>Fee unavailable</div>
@@ -337,10 +325,10 @@ export function PackagesTab() {
       </div>
 
       {/* ── Charts row ── */}
-      <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 2fr',gap:16,marginBottom:20}}>
+      <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 2fr',gap:16,marginBottom:16}}>
         {/* Revenue channel mix donut */}
-        <div className="senda-card" style={{padding:20}}>
-          <SectionHeader title="Revenue by Channel" subtitle="SMS · WhatsApp · Custom"/>
+        <div className="senda-card" style={{padding:12}}>
+          <SectionHeader title="Revenue by Channel"/>
           <div style={{height:200}}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -348,8 +336,8 @@ export function PackagesTab() {
                   paddingAngle={4} dataKey="value" nameKey="name">
                   {revMix.map((d,i)=><Cell key={i} fill={d.color}/>)}
                 </Pie>
-                <Tooltip formatter={v=>`${compactNumber(v)} TZS`}
-                  contentStyle={{borderRadius:10,border:'none',background:'#1e293b',color:'#f1f5f9'}}/>
+                <Tooltip formatter={v=>`TZS ${compactNumber(v)}`}
+                  contentStyle={{borderRadius:6,border:'none',background:'#1e293b',color:'#f1f5f9'}}/>
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:12}}/>
               </PieChart>
             </ResponsiveContainer>
@@ -357,7 +345,7 @@ export function PackagesTab() {
           <div style={{display:'flex',justifyContent:'space-around',marginTop:4}}>
             {revMix.map(d=>(
               <div key={d.name} style={{textAlign:'center'}}>
-                <div style={{fontSize:12,fontWeight:700,color:d.color}}>{totalRev>0?((d.value/totalRev)*100).toFixed(1):0}%</div>
+                <div style={{fontSize:12,fontWeight:600,color:d.color}}>{totalRev>0?((d.value/totalRev)*100).toFixed(1):0}%</div>
                 <div style={{fontSize:12,color:'#64748b'}}>{d.name}</div>
               </div>
             ))}
@@ -365,7 +353,7 @@ export function PackagesTab() {
         </div>
 
         {/* Per-package activity (SMS + WA combined) */}
-        <div className="senda-card" style={{padding:20}}>
+        <div className="senda-card" style={{padding:12}}>
           <SectionHeader
             title="Activity per Package"
             subtitle={`${activePackages} active package${activePackages!==1?'s':''} · ${totalPurchases.toLocaleString()} total purchases`}
@@ -379,15 +367,15 @@ export function PackagesTab() {
             {[
               { label:'Purchases', value: totalPurchases.toLocaleString(),       color: BRAND  },
               { label:'Buyers',    value: totalUniqueBuyers.toLocaleString(),    color: VIOLET },
-              { label:'Revenue',   value: `${compactNumber(totalChartRev)} TZS`, color: GREEN  },
+              { label:'Revenue',   value: `TZS ${compactNumber(totalChartRev)}`, color: GREEN  },
               { label:'Packages',  value: `${activePackages} / ${allChartRows.length}`, color: AMBER  },
             ].map(s => (
               <div key={s.label} style={{
-                padding:'8px 12px', borderRadius:8,
+                padding:'8px 12px', borderRadius:6,
                 background:`${s.color}10`, borderLeft:`3px solid ${s.color}`,
               }}>
-                <div style={{fontSize:15, fontWeight:700, color:s.color, lineHeight:1}}>{s.value}</div>
-                <div style={{fontSize:12, fontWeight:700, color:'#64748b', marginTop:3}}>{s.label}</div>
+                <div style={{fontSize:14, fontWeight:600, color:s.color, lineHeight:1}}>{s.value}</div>
+                <div style={{fontSize:12, fontWeight:600, color:'#64748b', marginTop:3}}>{s.label}</div>
               </div>
             ))}
           </div>
@@ -406,7 +394,7 @@ export function PackagesTab() {
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{fontSize:12}}/>
                 <Bar yAxisId="left"  dataKey="Purchases" name="Purchases"   fill={BRAND}        radius={[4,4,0,0]} barSize={11} isAnimationActive={false}/>
                 <Bar yAxisId="left"  dataKey="Buyers"    name="Unique buyers" fill={VIOLET}      radius={[4,4,0,0]} barSize={11} isAnimationActive={false}/>
-                <Bar yAxisId="right" dataKey="Revenue"   name="Revenue (K TZS)" fill={`${GREEN}AA`} radius={[4,4,0,0]} barSize={11} isAnimationActive={false}/>
+                <Bar yAxisId="right" dataKey="Revenue"   name="Revenue (TZS thousands)" fill={`${GREEN}AA`} radius={[4,4,0,0]} barSize={11} isAnimationActive={false}/>
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -414,12 +402,12 @@ export function PackagesTab() {
       </div>
 
       {/* ── Section switcher ── */}
-      <div className="tab-wrapper" style={{marginBottom:20}}>
+      <div className="tab-wrapper" style={{marginBottom:16}}>
         {sections.map(s=>(
           <button key={s.id} className={`tab-btn${section===s.id?' active':''}`} onClick={()=>{ setSection(s.id); }}>
             {s.label}
             <span style={{marginLeft:6,fontSize:12,background:section===s.id?`${BRAND}18`:'#f1f5f9',
-              color:section===s.id?BRAND:'#94a3b8',padding:'1px 6px',borderRadius:99,fontWeight:700}}>
+              color:section===s.id?BRAND:'#64748b',padding:'1px 6px',borderRadius:4,fontWeight:600}}>
               {s.count}
             </span>
           </button>
@@ -429,7 +417,7 @@ export function PackagesTab() {
       {/* ── SMS Packages ── */}
       {section === 'sms' && (
         smsPkgs.length === 0
-          ? <div style={{padding:'40px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No SMS packages found.</div>
+          ? <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No SMS packages found.</div>
           : <ExpandableGrid
               items={smsPkgs}
               getId={(p) => p.id}
@@ -460,7 +448,7 @@ export function PackagesTab() {
       {/* ── WhatsApp Packages ── */}
       {section === 'whatsapp' && (
         waPkgs.length === 0
-          ? <div style={{padding:'40px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No WhatsApp packages found.</div>
+          ? <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No WhatsApp packages found.</div>
           : <ExpandableGrid
               items={waPkgs}
               getId={(p) => p.id}
@@ -489,27 +477,19 @@ export function PackagesTab() {
       {section === 'custom' && (
         <div>
           {/* Custom KPIs */}
-          <div style={groupLabel}>Custom Deals Metrics</div>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:10,marginBottom:20}}>
-            {[
+          <StatTiles items={[
               { label:'Custom Purchases',  value: custBuyers.toLocaleString(),                accent: VIOLET  },
               { label:'Completed',         value: custCompleted.toLocaleString(),             accent: GREEN   },
               { label:'Pending',           value: custPending.toLocaleString(),               accent: AMBER   },
               { label:'Failed',            value: custFailed.toLocaleString(),                accent: RED     },
-              { label:'Total Revenue',     value: compactNumber(custRev) + ' TZS',            accent: GREEN   },
-              { label:'Avg Deal Size',     value: compactNumber(custAvg) + ' TZS',            accent: BRAND   },
-              { label:'Largest Deal',      value: compactNumber(custMax) + ' TZS',            accent: ORANGE  },
-            ].map(k=>(
-              <div key={k.label} className="senda-card" style={{padding:'16px 18px'}}>
-                <div style={{fontSize:22,fontWeight:700,color:'#0f172a',letterSpacing:'-.5px'}}>{k.value}</div>
-                <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:4}}>{k.label}</div>
-              </div>
-            ))}
-          </div>
+              { label:'Total Revenue',     value: 'TZS ' + compactNumber(custRev),            accent: GREEN   },
+              { label:'Avg Deal Size',     value: 'TZS ' + compactNumber(custAvg),            accent: BRAND   },
+              { label:'Largest Deal',      value: 'TZS ' + compactNumber(custMax),            accent: ORANGE  },
+            ]}/>
 
           {/* Custom purchases table */}
           {effectiveCustomList.length === 0
-            ? <div style={{padding:'40px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No custom purchase records found.</div>
+            ? <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No custom purchase records found.</div>
             : (
               <div className="senda-card senda-table-wrap" style={{overflow:'hidden'}}>
                 <div style={{overflowX:'auto'}}>
@@ -531,12 +511,12 @@ export function PackagesTab() {
                             <td style={{fontWeight:600,color:VIOLET,fontSize:12}}>{c.id}</td>
                             <td style={{maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:12}}>{c.user_email||c.customer||'—'}</td>
                             <td style={{fontWeight:600}}>{Number(credits).toLocaleString()}</td>
-                            <td style={{fontWeight:700, color: customStatusOk(c) ? GREEN : '#0f172a'}}>{Number(amt).toLocaleString()}</td>
+                            <td style={{fontWeight:600, color: customStatusOk(c) ? GREEN : '#0f172a'}}>{Number(amt).toLocaleString()}</td>
                             <td style={{fontSize:12,color:'#475569'}}>{perUnit}</td>
                             <td><span style={{fontSize:12,background:'#f1f5f9',padding:'2px 8px',borderRadius:6}}>{c.method || '—'}</span></td>
                             <td><Badge status={c.status}/></td>
                             <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>
-                              {c.created_at ? new Date(c.created_at).toLocaleDateString() : (c.date || '—')}
+                              {c.created_at ? fmtDay(c.created_at) : (c.date || '—')}
                             </td>
                           </tr>
                         );
@@ -544,7 +524,7 @@ export function PackagesTab() {
                     </tbody>
                   </table>
                 </div>
-                <div style={{padding:'10px 16px',borderTop:'1px solid #f1f5f9',fontSize:12,color:'#64748b'}}>
+                <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',fontSize:12,color:'#64748b'}}>
                   {effectiveCustomList.length} custom deal{effectiveCustomList.length!==1?'s':''} · {custCompleted} completed · {custPending} pending · {custFailed} failed · Revenue {compactNumber(custRev)} TZS
                 </div>
               </div>
@@ -557,26 +537,18 @@ export function PackagesTab() {
       {section === 'senderid' && (
         <div>
           {/* Sender-reg KPIs */}
-          <div style={groupLabel}>Sender ID Metrics</div>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:10,marginBottom:20}}>
-            {[
+          <StatTiles items={[
               { label:'Total Requests',    value: senderTotal.toLocaleString(),                  accent: BRAND  },
               { label:'Completed',         value: senderDone.toLocaleString(),                   accent: GREEN  },
               { label:'Pending',           value: senderPending.toLocaleString(),                accent: AMBER  },
               { label:'Failed',            value: (senderSummary.failed_count ?? 0).toLocaleString(), accent: RED },
               { label:'Revenue (TZS)',     value: compactNumber(senderRev),                      accent: CYAN   },
               { label:'Current Fee',       value: senderFee?.amount != null ? `${Number(senderFee.amount).toLocaleString()} ${senderFee.currency||'TZS'}` : '—', accent: CYAN   },
-            ].map(k=>(
-              <div key={k.label} className="senda-card" style={{padding:'16px 18px'}}>
-                <div style={{fontSize:22,fontWeight:700,color:'#0f172a',letterSpacing:'-.5px'}}>{k.value}</div>
-                <div style={{fontSize:12,color:'#64748b',fontWeight:700,marginTop:4}}>{k.label}</div>
-              </div>
-            ))}
-          </div>
+            ]}/>
 
           {/* Sender-reg payments table */}
           {senderList.length === 0 ? (
-            <div style={{padding:'40px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No sender ID registration payments found.</div>
+            <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No sender ID registration payments found.</div>
           ) : (
             <div className="senda-card senda-table-wrap" style={{overflow:'hidden'}}>
               <div style={{overflowX:'auto'}}>
@@ -594,17 +566,17 @@ export function PackagesTab() {
                         <td style={{fontWeight:600,color:CYAN,fontSize:12}}>{p.id}</td>
                         <td style={{fontSize:12,color:'#475569',maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.user_email || p.user_id}</td>
                         <td style={{fontSize:12}}>{p.package || 'Sender ID Reg'}</td>
-                        <td style={{fontWeight:700,color: (p.status||'').toLowerCase()==='completed' ? GREEN : '#0f172a'}}>{Number(p.amount||0).toLocaleString()}</td>
+                        <td style={{fontWeight:600,color: (p.status||'').toLowerCase()==='completed' ? GREEN : '#0f172a'}}>{Number(p.amount||0).toLocaleString()}</td>
                         <td><span style={{fontSize:12,background:'#f1f5f9',padding:'2px 8px',borderRadius:6}}>{p.method || '—'}</span></td>
                         <td style={{fontSize:12,color:'#64748b',fontFamily:'ui-monospace,Menlo,monospace',maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.ref || '—'}</td>
                         <td><Badge status={p.status}/></td>
-                        <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{p.date || (p.created_at ? new Date(p.created_at).toLocaleDateString() : '—')}</td>
+                        <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{p.date || (fmtDay(p.created_at))}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <div style={{padding:'10px 16px',borderTop:'1px solid #f1f5f9',fontSize:12,color:'#64748b'}}>
+              <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',fontSize:12,color:'#64748b'}}>
                 {senderList.length} request{senderList.length!==1?'s':''} · {senderDone} completed · {senderPending} pending · Revenue {compactNumber(senderRev)} TZS
               </div>
             </div>
@@ -679,9 +651,9 @@ function PackageDetailPanel({ pkg, transactions, accent, onClose }) {
   const buyers    = new Set(rows.map(t => t.user_id || t.user_email).filter(Boolean)).size;
 
   const KPI = ({ label, value, color = '#0f172a' }) => (
-    <div style={{padding:'10px 12px', background:'#fff', borderRadius:8, boxShadow:'0 1px 2px rgba(15,23,42,.04)'}}>
-      <div style={{fontSize:18, fontWeight:700, color}}>{value}</div>
-      <div style={{fontSize:12, fontWeight:700, color:'#64748b', marginTop:3}}>{label}</div>
+    <div style={{padding:'7px 12px', background:'#fff', borderRadius:6}}>
+      <div style={{fontSize:16, fontWeight:600, color}}>{value}</div>
+      <div style={{fontSize:12, fontWeight:600, color:'#64748b', marginTop:3}}>{label}</div>
     </div>
   );
 
@@ -692,38 +664,38 @@ function PackageDetailPanel({ pkg, transactions, accent, onClose }) {
         background: '#f8fafc',
         border:`1px solid ${accent}33`,
        
-        borderRadius:12,
+        borderRadius:6,
         overflow:'hidden',
         animation:'pkgPanelDown .22s ease-out',
         boxShadow:`0 6px 20px ${accent}1A`,
       }}
     >
       {/* Header */}
-      <div style={{padding:'14px 18px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, borderBottom:`1px solid ${accent}1F`}}>
+      <div style={{padding:'10px 12px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, borderBottom:`1px solid ${accent}1F`}}>
         <div style={{display:'flex', alignItems:'center', gap:12, minWidth:0}}>
           <div style={{
-            width:40, height:40, borderRadius:10, background: accent,
+            width:40, height:40, borderRadius:6, background: accent,
             display:'flex', alignItems:'center', justifyContent:'center',
-            color:'#fff', fontWeight:700, fontSize:14, flexShrink:0,
+            color:'#fff', fontWeight:600, fontSize:14, flexShrink:0,
           }}>
             {(pkg.name || '?').charAt(0).toUpperCase()}
           </div>
           <div style={{minWidth:0}}>
             <div style={{display:'flex', alignItems:'center', gap:8, flexWrap:'wrap'}}>
-              <span style={{fontSize:16, fontWeight:700, color:'#0f172a'}}>{pkg.name}</span>
-              <span style={{fontSize:12, fontWeight:700, padding:'2px 8px', borderRadius:99, background:`${accent}18`, color:accent}}>
+              <span style={{fontSize:14, fontWeight:600, color:'#0f172a'}}>{pkg.name}</span>
+              <span style={{fontSize:12, fontWeight:600, padding:'1px 7px', borderRadius:4, background:`${accent}18`, color:accent}}>
                 {pkg._channel === 'whatsapp' ? 'WhatsApp' : 'SMS'}
               </span>
-              <span style={{fontSize:12, fontWeight:700, color:'#cbd5e1', letterSpacing:'.07em'}}>{pkg.id}</span>
+              <span style={{fontSize:12, fontWeight:600, color:'#64748b', letterSpacing:'.07em'}}>{pkg.id}</span>
             </div>
             <div style={{fontSize:12, color:'#64748b', marginTop:2}}>
-              {(pkg.credits||0).toLocaleString()} credits · {compactNumber(pkg.price||0)} TZS · {pkg.per_sms ?? pkg.per_conversation ?? '—'} TZS/unit
+              {(pkg.credits||0).toLocaleString()} credits · TZS {compactNumber(pkg.price||0)} · {pkg.per_sms ?? pkg.per_conversation ?? '—'} TZS/unit
             </div>
           </div>
         </div>
         <button
           onClick={onClose}
-          style={{border:'none', background:'#fff', borderRadius:8, padding:'6px 12px', fontSize:12, fontWeight:600, color:'#475569', cursor:'pointer', boxShadow:'0 1px 2px rgba(15,23,42,.06)'}}
+          style={{border:'none', background:'#fff', borderRadius:6, padding:'6px 12px', fontSize:12, fontWeight:600, color:'#475569', cursor:'pointer'}}
         >Collapse ▴</button>
       </div>
 
@@ -742,7 +714,7 @@ function PackageDetailPanel({ pkg, transactions, accent, onClose }) {
 
         {/* Transactions table */}
         {rows.length === 0 ? (
-          <div style={{padding:'30px 20px', textAlign:'center', color:'#64748b', fontSize:13, background:'#fff', borderRadius:10, border:'1px dashed #e2e8f0'}}>
+          <div style={{padding:'30px 20px', textAlign:'center', color:'#64748b', fontSize:13, background:'#fff', borderRadius:6, border:'1px dashed #e2e8f0'}}>
             No purchases found for <strong style={{color:'#475569'}}>{pkg.name}</strong> in the loaded transaction sample.
           </div>
         ) : (
@@ -760,18 +732,18 @@ function PackageDetailPanel({ pkg, transactions, accent, onClose }) {
                     <tr key={t.id}>
                       <td style={{fontWeight:600, color:accent, fontSize:12}}>{t.id}</td>
                       <td style={{fontSize:12, color:'#475569', maxWidth:180, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{t.user_email || t.user_id}</td>
-                      <td style={{fontWeight:700, color: ['completed','success.'].includes((t.status||'').toLowerCase()) ? GREEN : '#0f172a'}}>{Number(t.amount||0).toLocaleString()}</td>
+                      <td style={{fontWeight:600, color: ['completed','success.'].includes((t.status||'').toLowerCase()) ? GREEN : '#0f172a'}}>{Number(t.amount||0).toLocaleString()}</td>
                       <td style={{fontSize:12}}>{Number(t.credits||0).toLocaleString()}</td>
                       <td><span style={{fontSize:12, background:'#f1f5f9', padding:'2px 8px', borderRadius:6}}>{t.method || '—'}</span></td>
                       <td style={{fontSize:12, color:'#64748b', fontFamily:'ui-monospace,Menlo,monospace', maxWidth:180, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{t.ref || '—'}</td>
                       <td><Badge status={t.status}/></td>
-                      <td style={{fontSize:12, color:'#64748b', whiteSpace:'nowrap'}}>{t.date || (t.created_at ? new Date(t.created_at).toLocaleDateString() : '—')}</td>
+                      <td style={{fontSize:12, color:'#64748b', whiteSpace:'nowrap'}}>{t.date || (fmtDay(t.created_at))}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div style={{padding:'10px 16px', borderTop:'1px solid #f1f5f9', fontSize:12, color:'#64748b'}}>
+            <div style={{padding:'8px 12px', borderTop:'1px solid #f1f5f9', fontSize:12, color:'#64748b'}}>
               {rows.length} purchase{rows.length!==1?'s':''} · {completed.length} completed · {pending.length} pending · {failed.length} failed · Revenue {compactNumber(revenue)} TZS
             </div>
           </div>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppContext, adminFetch } from '../core';
+import { adminFetch, AppContext, fmtDate, PageHead } from '../core';
 
 // ─── Mobile App (mifumosms_backend / senda_admin.MobileAppConfig) ─────────────
 // One place to control what the SENDA mobile app does when it opens: nothing,
@@ -64,44 +64,37 @@ export function MobileAppTab() {
       .finally(() => setSaving(false));
   };
 
-  const card  = { background:'#fff', border:'1px solid #e2e8f0', borderRadius:12, padding:18, marginBottom:16 };
+  const card  = { background:'#fff', border:'1px solid #e2e8f0', borderRadius:6, padding:12, marginBottom:16 };
   const label = { display:'block', fontSize:12, fontWeight:600, color:'#334155', marginBottom:5 };
-  const hint  = { fontSize:11.5, color:'#64748b', marginTop:4, lineHeight:1.45 };
-  const input = (k) => ({ width:'100%', boxSizing:'border-box', padding:'8px 10px', fontSize:13, borderRadius:8, outline:'none',
+  const hint  = { fontSize:12.5, color:'#64748b', marginTop:4, lineHeight:1.45 };
+  const input = (k) => ({ width:'100%', boxSizing:'border-box', padding:'8px 10px', fontSize:13, borderRadius:6, outline:'none',
     border:`1px solid ${fieldError.field===k ? '#f87171' : '#cbd5e1'}`, background:'#fff', color:'#0f172a' });
-  const err = (k) => fieldError.field===k ? <div style={{fontSize:11.5,color:'#b91c1c',marginTop:4}}>{fieldError.message}</div> : null;
+  const err = (k) => fieldError.field===k ? <div style={{fontSize:12.5,color:'#B3261E',marginTop:4}}>{fieldError.message}</div> : null;
   const on = info.maintenance_active;
   const latest = buildValue(form.android_latest_build), minimum = buildValue(form.android_min_build);
 
-  if (loading) return <div style={{padding:24,color:'#64748b',fontSize:13}}>Loading…</div>;
+  if (loading) return <div style={{padding:12,color:'#64748b',fontSize:13}}>Loading…</div>;
   if (error) return (
-    <div style={{padding:24,maxWidth:720}}>
-      <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px'}}>{error}</div>
+    <div style={{maxWidth:720}}>
+      <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px'}}>{error}</div>
     </div>
   );
 
   return (
-    <div style={{padding:24,maxWidth:720}}>
-      <div style={{marginBottom:18}}>
-        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Mobile App</h2>
-        <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0 0'}}>
-          Controls what the SENDA mobile app shows when it opens. The app checks this at launch; changes reach phones within moments, without a new build.
-          {info.updated_at ? ` Last changed ${new Date(info.updated_at).toLocaleString()}${info.updated_by ? ` by ${info.updated_by}` : ''}.` : ''}
-        </p>
-      </div>
-
+    <div style={{maxWidth:720}}>
+      <PageHead note={`Changes reach phones at the next launch of the app.${info.updated_at ? ` Last changed ${fmtDate(info.updated_at)}${info.updated_by ? ` by ${info.updated_by}` : ''}.` : ''}`}/>
       {/* Maintenance */}
-      <div style={{...card, borderColor: on ? '#fca5a5' : '#e2e8f0', background: on ? '#fef2f2' : '#fff'}}>
+      <div style={{...card, borderColor: on ? '#fca5a5' : '#e2e8f0', background: on ? '#FDF5F4' : '#fff'}}>
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16}}>
           <div>
-            <div style={{fontSize:14,fontWeight:700,color:'#0f172a'}}>Maintenance mode</div>
-            <div style={{fontSize:12.5,color: on ? '#b91c1c' : '#64748b',marginTop:3}}>
+            <div style={{fontSize:14,fontWeight:600,color:'#0f172a'}}>Maintenance mode</div>
+            <div style={{fontSize:12.5,color: on ? '#B3261E' : '#64748b',marginTop:3}}>
               {on ? 'ON — everyone who opens the app sees the maintenance screen and cannot use it.' : 'Off — the app opens normally.'}
             </div>
           </div>
           <button onClick={toggleMaintenance} disabled={toggling}
-            style={{flexShrink:0,padding:'8px 16px',borderRadius:99,border:'none',cursor:toggling?'default':'pointer',fontSize:12.5,fontWeight:700,
-              opacity:toggling?.6:1, background:on?'#16a34a':'#dc2626', color:'#fff'}}>
+            style={{flexShrink:0,padding:'8px 16px',borderRadius:4,border:'none',cursor:toggling?'default':'pointer',fontSize:12.5,fontWeight:600,
+              opacity:toggling?.6:1, background:on?'#1B7F45':'#B3261E', color:'#fff'}}>
             {toggling ? 'Saving…' : on ? 'Turn off — reopen the app' : 'Turn on maintenance'}
           </button>
         </div>
@@ -124,7 +117,7 @@ export function MobileAppTab() {
 
       {/* Android */}
       <div style={card}>
-        <div style={{fontSize:14,fontWeight:700,color:'#0f172a',marginBottom:12}}>Android updates</div>
+        <div style={{fontSize:14,fontWeight:600,color:'#0f172a',marginBottom:12}}>Android updates</div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12}}>
           <div>
             <label style={label}>Latest version name</label>
@@ -161,7 +154,7 @@ export function MobileAppTab() {
 
       {/* iOS */}
       <div style={card}>
-        <div style={{fontSize:14,fontWeight:700,color:'#0f172a',marginBottom:4}}>iPhone updates</div>
+        <div style={{fontSize:14,fontWeight:600,color:'#0f172a',marginBottom:4}}>iPhone updates</div>
         <div style={{...hint, marginTop:0, marginBottom:12}}>Leave empty until the app is on the App Store. iPhone versions are compared by version name.</div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
           <div>
@@ -183,13 +176,13 @@ export function MobileAppTab() {
       </div>
 
       {fieldError.message && !fieldError.field ? (
-        <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px',marginBottom:12}}>{fieldError.message}</div>
+        <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px',marginBottom:12}}>{fieldError.message}</div>
       ) : null}
       <button onClick={save} disabled={saving}
-        style={{padding:'9px 20px',borderRadius:8,border:'none',cursor:saving?'default':'pointer',fontSize:13,fontWeight:700,background:'#2563eb',color:'#fff',opacity:saving?.6:1}}>
+        style={{padding:'9px 20px',borderRadius:6,border:'none',cursor:saving?'default':'pointer',fontSize:13,fontWeight:600,background:'#2563eb',color:'#fff',opacity:saving?.6:1}}>
         {saving ? 'Saving…' : 'Save'}
       </button>
-      <span style={{fontSize:11.5,color:'#64748b',marginLeft:12}}>Only app builds that include the launch check respond to this. Older installed builds are not affected.</span>
+      <span style={{fontSize:12.5,color:'#64748b',marginLeft:12}}>Only app builds that include the launch check respond to this. Older installed builds are not affected.</span>
     </div>
   );
 }

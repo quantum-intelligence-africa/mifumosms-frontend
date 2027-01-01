@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AppContext, BRAND, RED, adminFetch, smsSegments } from '../core';
+import { fmtDate, adminFetch, AppContext, BRAND, RED, smsSegments } from '../core';
 
 // ─── Sender Approval SMS Settings ──────────────────────────────────────────────
 // Controls whether the approval SMS is sent when a sender name is approved AND the
@@ -103,7 +103,7 @@ function SenderApprovalSmsSettings() {
       }}>
       <span style={{
         position:'absolute', top:3, left: on ? 23 : 3, width:20, height:20, borderRadius:'50%',
-        background:'#fff', transition:'left .2s ease', boxShadow:'0 1px 3px rgba(0,0,0,.25)',
+        background:'#fff', transition:'left .2s ease',
       }}/>
     </button>
   );
@@ -121,14 +121,14 @@ function SenderApprovalSmsSettings() {
       <div key={msgKey} style={{padding:'18px 0', borderTop:'1px solid #f1f5f9'}}>
         <div style={{display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:16}}>
           <div style={{minWidth:0}}>
-            <p style={{fontSize:14,fontWeight:700,color:'#0f172a',margin:0}}>{title}</p>
+            <p style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>{title}</p>
             <p style={{fontSize:12,color:'#64748b',margin:'3px 0 0',lineHeight:1.5}}>{desc}</p>
           </div>
           <Switch on={on} busy={savingKey===toggleKey} label={title} onClick={() => toggle(toggleKey)} />
         </div>
 
         <div style={{marginTop:12, opacity: on ? 1 : 0.55}}>
-          <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>
+          <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>
             Message text
           </label>
           <textarea
@@ -138,7 +138,7 @@ function SenderApprovalSmsSettings() {
             placeholder="Enter the approval SMS message…"
             style={{
               width:'100%', boxSizing:'border-box', resize:'vertical',
-              padding:'10px 12px', borderRadius:8, border:'1px solid #e2e8f0',
+              padding:'7px 12px', borderRadius:6, border:'1px solid #e2e8f0',
               fontSize:13, lineHeight:1.5, color:'#0f172a', fontFamily:'inherit', outline:'none',
             }}
           />
@@ -151,23 +151,23 @@ function SenderApprovalSmsSettings() {
                   type="button"
                   onClick={() => setDrafts(prev => ({ ...prev, [msgKey]: (prev[msgKey] || '') + p }))}
                   style={{
-                    fontSize:12, fontFamily:'monospace', color:BRAND, background:'#eff6ff',
-                    border:'1px solid #dbeafe', borderRadius:6, padding:'2px 6px', cursor:'pointer',
+                    fontSize:12, fontFamily:'monospace', color:BRAND, background:'#F3F7FD',
+                    border:'1px solid #EEF4FD', borderRadius:6, padding:'2px 6px', cursor:'pointer',
                   }}>
                   {p}
                 </button>
               ))}
             </div>
-            <span style={{fontSize:12,color: draft.length>800?RED:'#94a3b8'}}>
+            <span style={{fontSize:12,color: draft.length>800?RED:'#64748b'}}>
               {draft.length} chars · {segs} SMS{segs===1?'':'s'}
             </span>
           </div>
 
           <div style={{
-            marginTop:10, padding:'10px 12px', background:'#f8fafc',
-            border:'1px solid #f1f5f9', borderRadius:8,
+            marginTop:10, padding:'7px 12px', background:'#f8fafc',
+            border:'1px solid #f1f5f9', borderRadius:6,
           }}>
-            <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
+            <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
             <p style={{fontSize:13,color:'#334155',margin:0,lineHeight:1.5,whiteSpace:'pre-wrap'}}>
               {renderSmsPreview(draft) || '—'}
             </p>
@@ -203,11 +203,11 @@ function SenderApprovalSmsSettings() {
   };
 
   return (
-    <div className="senda-card" style={{padding:24, marginBottom:20}}>
+    <div className="senda-card" style={{padding:12, marginBottom:16}}>
       <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>
         <div>
-          <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Sender Approval SMS</h3>
+          <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:0}}>Settings</p>
+          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:'3px 0 0'}}>Sender Approval SMS</h3>
         </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
@@ -384,11 +384,11 @@ function LowCreditWarningSettings() {
   const zeroSegs = smsSegments(drafts.zero_credit_message || '').segments;
 
   return (
-    <div className="senda-card" style={{padding:24, marginBottom:20}}>
+    <div className="senda-card" style={{padding:12, marginBottom:16}}>
       <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>
         <div>
-          <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Low SMS Credit Warning</h3>
+          <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:0}}>Settings</p>
+          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:'3px 0 0'}}>Low SMS Credit Warning</h3>
         </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
@@ -415,7 +415,7 @@ function LowCreditWarningSettings() {
           {/* Enable toggle */}
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16,padding:'16px 0',borderTop:'1px solid #f1f5f9'}}>
             <div>
-              <p style={{fontSize:14,fontWeight:700,color:'#0f172a',margin:0}}>Enabled</p>
+              <p style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>Enabled</p>
               <p style={{fontSize:12,color:'#64748b',margin:'3px 0 0',lineHeight:1.5}}>Send the warning SMS automatically when credits run low.</p>
             </div>
             <button
@@ -426,58 +426,58 @@ function LowCreditWarningSettings() {
                 cursor:savingToggle?'wait':'pointer', background: settings.enabled ? BRAND : '#cbd5e1',
                 transition:'background .2s ease', opacity:savingToggle?0.7:1,
               }}>
-              <span style={{position:'absolute',top:3,left: settings.enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease',boxShadow:'0 1px 3px rgba(0,0,0,.25)'}}/>
+              <span style={{position:'absolute',top:3,left: settings.enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease'}}/>
             </button>
           </div>
 
           <div style={{paddingTop:16, borderTop:'1px solid #f1f5f9', opacity: settings.enabled ? 1 : 0.55}}>
             {/* Threshold + sender id */}
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:14}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>
                   Threshold (credits)
                 </label>
                 <input
                   type="number" min="0" className="senda-input" value={drafts.threshold}
                   onChange={e => setDrafts(prev => ({ ...prev, threshold: e.target.value }))}
-                  style={{height:40,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
                 <p style={{fontSize:12,color:'#64748b',margin:'4px 0 0'}}>Warn when remaining credits ≤ this number.</p>
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>
                   Sender ID
                 </label>
                 <input
                   className="senda-input" value={drafts.sender_id} placeholder="SENDA (default)"
                   onChange={e => setDrafts(prev => ({ ...prev, sender_id: e.target.value }))}
-                  style={{height:40,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
                 <p style={{fontSize:12,color:'#64748b',margin:'4px 0 0'}}>Leave blank to use the platform default.</p>
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>
                   Resend every (days)
                 </label>
                 <input
                   type="number" min="1" className="senda-input" value={drafts.resend_cooldown_days}
                   onChange={e => setDrafts(prev => ({ ...prev, resend_cooldown_days: e.target.value }))}
-                  style={{height:40,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
                 <p style={{fontSize:12,color:'#64748b',margin:'4px 0 0'}}>How often to resend while at or below threshold.</p>
               </div>
             </div>
 
             {/* Recurring campaign controls */}
-            <div style={{marginTop:16,padding:'12px 14px',background: settings.campaign?.enabled ? '#f0fdf4' : '#fef2f2',border:`1px solid ${settings.campaign?.enabled ? '#dcfce7' : '#fee2e2'}`,borderRadius:10}}>
+            <div style={{marginTop:16,padding:'8px 12px',background: settings.campaign?.enabled ? '#F1F9F4' : '#FDF5F4',border:`1px solid ${settings.campaign?.enabled ? '#E9F5EE' : '#FBECEB'}`,borderRadius:6}}>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
                 <div>
-                  <p style={{fontSize:13,fontWeight:700,color:'#0f172a',margin:0,display:'flex',alignItems:'center',gap:6}}>
+                  <p style={{fontSize:13,fontWeight:600,color:'#0f172a',margin:0,display:'flex',alignItems:'center',gap:6}}>
                     Recurring reminder campaign
-                    <span style={{fontSize:12,fontWeight:700,padding:'2px 8px',borderRadius:6,color:'#fff',background:settings.campaign?.enabled?'#16a34a':'#94a3b8'}}>
+                    <span style={{fontSize:12,fontWeight:600,padding:'2px 8px',borderRadius:6,color:'#fff',background:settings.campaign?.enabled?'#1B7F45':'#94a3b8'}}>
                       {settings.campaign?.enabled ? 'Running' : 'Paused'}
                     </span>
                   </p>
                   <p style={{fontSize:12,color:'#64748b',margin:'4px 0 0'}}>
                     {settings.campaign?.last_run_at
-                      ? `Last checked ${new Date(settings.campaign.last_run_at).toLocaleString()} — ${settings.campaign.last_checked} checked, ${settings.campaign.last_sent} sent.`
+                      ? `Last checked ${fmtDate(settings.campaign.last_run_at)} — ${settings.campaign.last_checked} checked, ${settings.campaign.last_sent} sent.`
                       : 'Has not run yet.'}
                   </p>
                 </div>
@@ -488,7 +488,7 @@ function LowCreditWarningSettings() {
                   </button>
                   <button className="senda-btn senda-btn-sm" disabled={savingCampaign}
                     onClick={toggleCampaign}
-                    style={{background:settings.campaign?.enabled?'#fee2e2':'#dcfce7',color:settings.campaign?.enabled?RED:'#16a34a',border:'none',opacity:savingCampaign?0.6:1}}>
+                    style={{background:settings.campaign?.enabled?'#FBECEB':'#E9F5EE',color:settings.campaign?.enabled?RED:'#1B7F45',border:'none',opacity:savingCampaign?0.6:1}}>
                     {savingCampaign ? 'Saving…' : settings.campaign?.enabled ? 'Pause campaign' : 'Resume campaign'}
                   </button>
                 </div>
@@ -497,30 +497,30 @@ function LowCreditWarningSettings() {
 
             {/* Message */}
             <div style={{marginTop:14}}>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
               <textarea
                 value={drafts.message} rows={3}
                 onChange={e => setDrafts(prev => ({ ...prev, message: e.target.value }))}
                 placeholder="Enter the low-credit warning message…"
-                style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'10px 12px',borderRadius:8,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
+                style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'7px 12px',borderRadius:6,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginTop:6,flexWrap:'wrap'}}>
                 <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
                   <span style={{fontSize:12,color:'#64748b'}}>Placeholders:</span>
                   {LOW_CREDIT_PLACEHOLDERS.map(p => (
                     <button key={p} type="button"
                       onClick={() => setDrafts(prev => ({ ...prev, message: (prev.message || '') + p }))}
-                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#eff6ff',border:'1px solid #dbeafe',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
+                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#F3F7FD',border:'1px solid #EEF4FD',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
                       {p}
                     </button>
                   ))}
                 </div>
-                <span style={{fontSize:12,color:(drafts.message||'').length>800?RED:'#94a3b8'}}>
+                <span style={{fontSize:12,color:(drafts.message||'').length>800?RED:'#64748b'}}>
                   {(drafts.message||'').length} chars · {segs} SMS{segs===1?'':'s'}
                 </span>
               </div>
 
-              <div style={{marginTop:10,padding:'10px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:8}}>
-                <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
+              <div style={{marginTop:10,padding:'7px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:6}}>
+                <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
                 <p style={{fontSize:13,color:'#334155',margin:0,lineHeight:1.5,whiteSpace:'pre-wrap'}}>{preview || '—'}</p>
               </div>
 
@@ -533,8 +533,8 @@ function LowCreditWarningSettings() {
             </div>
 
             {/* Zero-credit message — the second, separate one-shot notice */}
-            <div style={{marginTop:18,paddingTop:16,borderTop:'1px solid #f1f5f9'}}>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>
+            <div style={{marginTop:16,paddingTop:16,borderTop:'1px solid #f1f5f9'}}>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>
                 Zero-credit message text
               </label>
               <p style={{fontSize:12,color:'#64748b',margin:'0 0 8px'}}>
@@ -544,25 +544,25 @@ function LowCreditWarningSettings() {
                 value={drafts.zero_credit_message} rows={3}
                 onChange={e => setDrafts(prev => ({ ...prev, zero_credit_message: e.target.value }))}
                 placeholder="Enter the zero-credit notice…"
-                style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'10px 12px',borderRadius:8,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
+                style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'7px 12px',borderRadius:6,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginTop:6,flexWrap:'wrap'}}>
                 <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
                   <span style={{fontSize:12,color:'#64748b'}}>Placeholders:</span>
                   {LOW_CREDIT_PLACEHOLDERS.map(p => (
                     <button key={p} type="button"
                       onClick={() => setDrafts(prev => ({ ...prev, zero_credit_message: (prev.zero_credit_message || '') + p }))}
-                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#eff6ff',border:'1px solid #dbeafe',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
+                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#F3F7FD',border:'1px solid #EEF4FD',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
                       {p}
                     </button>
                   ))}
                 </div>
-                <span style={{fontSize:12,color:(drafts.zero_credit_message||'').length>800?RED:'#94a3b8'}}>
+                <span style={{fontSize:12,color:(drafts.zero_credit_message||'').length>800?RED:'#64748b'}}>
                   {(drafts.zero_credit_message||'').length} chars · {zeroSegs} SMS{zeroSegs===1?'':'s'}
                 </span>
               </div>
 
-              <div style={{marginTop:10,padding:'10px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:8}}>
-                <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
+              <div style={{marginTop:10,padding:'7px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:6}}>
+                <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
                 <p style={{fontSize:13,color:'#334155',margin:0,lineHeight:1.5,whiteSpace:'pre-wrap'}}>{zeroPreview || '—'}</p>
               </div>
 
@@ -691,11 +691,11 @@ function PendingPaymentReminderSettingsCard() {
   const segs = smsSegments(drafts.message || '').segments;
 
   return (
-    <div className="senda-card" style={{padding:24, marginBottom:20}}>
+    <div className="senda-card" style={{padding:12, marginBottom:16}}>
       <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>
         <div>
-          <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Pending Payment Reminder</h3>
+          <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:0}}>Settings</p>
+          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:'3px 0 0'}}>Pending Payment Reminder</h3>
         </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
@@ -713,7 +713,7 @@ function PendingPaymentReminderSettingsCard() {
           {/* Enable toggle */}
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16,padding:'16px 0',borderTop:'1px solid #f1f5f9'}}>
             <div>
-              <p style={{fontSize:14,fontWeight:700,color:'#0f172a',margin:0}}>Enabled</p>
+              <p style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>Enabled</p>
               <p style={{fontSize:12,color:'#64748b',margin:'3px 0 0',lineHeight:1.5}}>Send the reminder (SMS + in-app popup) for unpaid orders.</p>
             </div>
             <button
@@ -724,71 +724,71 @@ function PendingPaymentReminderSettingsCard() {
                 cursor:savingToggle?'wait':'pointer', background: settings.enabled ? BRAND : '#cbd5e1',
                 transition:'background .2s ease', opacity:savingToggle?0.7:1,
               }}>
-              <span style={{position:'absolute',top:3,left: settings.enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease',boxShadow:'0 1px 3px rgba(0,0,0,.25)'}}/>
+              <span style={{position:'absolute',top:3,left: settings.enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease'}}/>
             </button>
           </div>
 
           <div style={{paddingTop:16, borderTop:'1px solid #f1f5f9', opacity: settings.enabled ? 1 : 0.55}}>
             {/* Wait hours + repeat interval */}
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:14}}>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>
                   Wait before first reminder (hours)
                 </label>
                 <input
                   type="number" min="0" className="senda-input" value={drafts.wait_hours}
                   onChange={e => setDrafts(prev => ({ ...prev, wait_hours: e.target.value }))}
-                  style={{height:40,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
                 <p style={{fontSize:12,color:'#64748b',margin:'4px 0 0'}}>Give the mobile money prompt time to complete first.</p>
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>
                   Repeat every (hours)
                 </label>
                 <input
                   type="number" min="1" className="senda-input" value={drafts.remind_interval_hours}
                   onChange={e => setDrafts(prev => ({ ...prev, remind_interval_hours: e.target.value }))}
-                  style={{height:40,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
                 <p style={{fontSize:12,color:'#64748b',margin:'4px 0 0'}}>12h ≈ twice a day, until paid.</p>
               </div>
               <div>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>
                   Stop reminding after (days)
                 </label>
                 <input
                   type="number" min="1" className="senda-input" value={drafts.max_age_days}
                   onChange={e => setDrafts(prev => ({ ...prev, max_age_days: e.target.value }))}
-                  style={{height:40,fontSize:13}}/>
+                  style={{height:32,fontSize:13}}/>
                 <p style={{fontSize:12,color:'#64748b',margin:'4px 0 0'}}>Don't nag orders older than this — they're probably abandoned.</p>
               </div>
             </div>
 
             {/* Message */}
             <div style={{marginTop:14}}>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
               <textarea
                 value={drafts.message} rows={3}
                 onChange={e => setDrafts(prev => ({ ...prev, message: e.target.value }))}
                 placeholder="Enter the pending-payment reminder message…"
-                style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'10px 12px',borderRadius:8,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
+                style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'7px 12px',borderRadius:6,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginTop:6,flexWrap:'wrap'}}>
                 <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
                   <span style={{fontSize:12,color:'#64748b'}}>Placeholders:</span>
                   {PENDING_PAYMENT_PLACEHOLDERS.map(p => (
                     <button key={p} type="button"
                       onClick={() => setDrafts(prev => ({ ...prev, message: (prev.message || '') + p }))}
-                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#eff6ff',border:'1px solid #dbeafe',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
+                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#F3F7FD',border:'1px solid #EEF4FD',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
                       {p}
                     </button>
                   ))}
                 </div>
-                <span style={{fontSize:12,color:(drafts.message||'').length>800?RED:'#94a3b8'}}>
+                <span style={{fontSize:12,color:(drafts.message||'').length>800?RED:'#64748b'}}>
                   {(drafts.message||'').length} chars · {segs} SMS{segs===1?'':'s'}
                 </span>
               </div>
 
-              <div style={{marginTop:10,padding:'10px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:8}}>
-                <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
+              <div style={{marginTop:10,padding:'7px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:6}}>
+                <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
                 <p style={{fontSize:13,color:'#334155',margin:0,lineHeight:1.5,whiteSpace:'pre-wrap'}}>{preview || '—'}</p>
               </div>
 
@@ -896,11 +896,11 @@ function SenderIdNudgeSettingsCard() {
   const segs = smsSegments(drafts.message || '').segments;
 
   return (
-    <div className="senda-card" style={{padding:24, marginBottom:20}}>
+    <div className="senda-card" style={{padding:12, marginBottom:16}}>
       <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>
         <div>
-          <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Register Sender ID Nudge</h3>
+          <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:0}}>Settings</p>
+          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:'3px 0 0'}}>Register Sender ID Nudge</h3>
         </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
@@ -918,7 +918,7 @@ function SenderIdNudgeSettingsCard() {
           {/* Enable toggle */}
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16,padding:'16px 0',borderTop:'1px solid #f1f5f9'}}>
             <div>
-              <p style={{fontSize:14,fontWeight:700,color:'#0f172a',margin:0}}>Enabled</p>
+              <p style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>Enabled</p>
               <p style={{fontSize:12,color:'#64748b',margin:'3px 0 0',lineHeight:1.5}}>Send the nudge SMS right after phone verification.</p>
             </div>
             <button
@@ -929,35 +929,35 @@ function SenderIdNudgeSettingsCard() {
                 cursor:savingToggle?'wait':'pointer', background: settings.enabled ? BRAND : '#cbd5e1',
                 transition:'background .2s ease', opacity:savingToggle?0.7:1,
               }}>
-              <span style={{position:'absolute',top:3,left: settings.enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease',boxShadow:'0 1px 3px rgba(0,0,0,.25)'}}/>
+              <span style={{position:'absolute',top:3,left: settings.enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease'}}/>
             </button>
           </div>
 
           <div style={{paddingTop:16, borderTop:'1px solid #f1f5f9', opacity: settings.enabled ? 1 : 0.55}}>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
             <textarea
               value={drafts.message} rows={3}
               onChange={e => setDrafts(prev => ({ ...prev, message: e.target.value }))}
               placeholder="Enter the Sender ID registration nudge message…"
-              style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'10px 12px',borderRadius:8,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
+              style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'7px 12px',borderRadius:6,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginTop:6,flexWrap:'wrap'}}>
               <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
                 <span style={{fontSize:12,color:'#64748b'}}>Placeholders:</span>
                 {SENDER_ID_NUDGE_PLACEHOLDERS.map(p => (
                   <button key={p} type="button"
                     onClick={() => setDrafts(prev => ({ ...prev, message: (prev.message || '') + p }))}
-                    style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#eff6ff',border:'1px solid #dbeafe',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
+                    style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#F3F7FD',border:'1px solid #EEF4FD',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
                     {p}
                   </button>
                 ))}
               </div>
-              <span style={{fontSize:12,color:(drafts.message||'').length>800?RED:'#94a3b8'}}>
+              <span style={{fontSize:12,color:(drafts.message||'').length>800?RED:'#64748b'}}>
                 {(drafts.message||'').length} chars · {segs} SMS{segs===1?'':'s'}
               </span>
             </div>
 
-            <div style={{marginTop:10,padding:'10px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:8}}>
-              <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
+            <div style={{marginTop:10,padding:'7px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:6}}>
+              <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
               <p style={{fontSize:13,color:'#334155',margin:0,lineHeight:1.5,whiteSpace:'pre-wrap'}}>{preview || '—'}</p>
             </div>
 
@@ -1019,27 +1019,27 @@ function PlatformMessagingCard() {
   const assignment = data?.system_sender_assignment;
   const dirty = (name || '').trim() !== (data?.system_sender_name || '');
   return (
-    <div className="senda-card" style={{padding:24, marginBottom:20}}>
-      <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
-      <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Platform messaging</h3>
+    <div className="senda-card" style={{padding:12, marginBottom:16}}>
+      <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:0}}>Settings</p>
+      <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:'3px 0 0'}}>Platform messaging</h3>
       {loading ? <p style={{fontSize:13,color:'#64748b',margin:'16px 0 0'}}>Loading…</p>
         : error ? <p style={{fontSize:13,color:RED,margin:'16px 0 0'}}>{error}</p> : (
         <div style={{marginTop:8}}>
           <div style={{padding:'14px 0',borderTop:'1px solid #f1f5f9'}}>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>System sender name</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>System sender name</label>
             <p style={{fontSize:12,color:'#64748b',margin:'0 0 8px',lineHeight:1.5}}>
               The platform's own sender for system messages (welcome nudge, low-credit notices, verification codes). Leave blank to use the default.
               The SMS provider is taken from this sender's assignment in Sender IDs, never guessed.
             </p>
             <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
               <input className="senda-input" value={name} maxLength={11} onChange={e => setName(e.target.value)} placeholder="e.g. SENDA" aria-label="System sender name"
-                style={{height:36,fontSize:13,width:180}}/>
+                style={{height:32,fontSize:13,width:180}}/>
               <button className="senda-btn senda-btn-primary senda-btn-sm" disabled={!dirty || busy}
                 onClick={() => patch({ system_sender_name: (name || '').trim() }, 'System sender saved.')} style={{opacity:(!dirty||busy)?0.5:1}}>
                 {busy ? 'Saving…' : 'Save'}
               </button>
             </div>
-            <p style={{fontSize:12,margin:'8px 0 0',color: assignment ? '#15803d' : '#b45309'}}>
+            <p style={{fontSize:12,margin:'8px 0 0',color: assignment ? '#14743B' : '#92500A'}}>
               In use: <b>{data?.system_sender_in_use}</b> · {assignment
                 ? 'assigned to ' + assignment.provider_name + ' (' + assignment.provider_type + ')'
                 : 'no approved sender of this name is assigned to a provider yet: system messages will use the platform default provider, which may reject it. Approve it under Sender IDs and assign its provider.'}
@@ -1048,7 +1048,7 @@ function PlatformMessagingCard() {
           <div style={{padding:'14px 0',borderTop:'1px solid #f1f5f9'}}>
             <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:16}}>
               <div>
-                <p style={{fontSize:14,fontWeight:700,color:'#0f172a',margin:0}}>Call center sign-up link</p>
+                <p style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>Call center sign-up link</p>
                 <p style={{fontSize:12,color:'#64748b',margin:'3px 0 0',lineHeight:1.5}}>
                   Give this link to people who want the call center service. They register with the normal sign-up and, while this is on, get call center access straight away
                   (and no SMS menu). They still need a number assigned to you before they can take calls. Off = they register normally and you switch their access on yourself.
@@ -1057,12 +1057,12 @@ function PlatformMessagingCard() {
               <button role="switch" aria-checked={!!data?.call_center_signup_grants_access} aria-label="Call center sign-up grants access" disabled={busy}
                 onClick={() => patch({ call_center_signup_grants_access: !data.call_center_signup_grants_access }, !data.call_center_signup_grants_access ? 'Call center sign-up now grants access.' : 'Call center sign-up no longer grants access.')}
                 style={{position:'relative',width:46,height:26,borderRadius:13,flexShrink:0,border:'none',cursor:busy?'wait':'pointer',background:data?.call_center_signup_grants_access?BRAND:'#cbd5e1',transition:'background .2s ease',opacity:busy?0.7:1}}>
-                <span style={{position:'absolute',top:3,left:data?.call_center_signup_grants_access?23:3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease',boxShadow:'0 1px 3px rgba(0,0,0,.25)'}}/>
+                <span style={{position:'absolute',top:3,left:data?.call_center_signup_grants_access?23:3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease'}}/>
               </button>
             </div>
             <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginTop:10}}>
               <input className="senda-input" readOnly value={window.location.origin + '/call-center/signup'} aria-label="Call center sign-up link" onFocus={e => e.target.select()}
-                style={{height:36,fontSize:13,flex:'1 1 280px',minWidth:240}}/>
+                style={{height:32,fontSize:13,flex:'1 1 280px',minWidth:240}}/>
               <button className="senda-btn senda-btn-primary senda-btn-sm"
                 onClick={() => navigator.clipboard?.writeText(window.location.origin + '/call-center/signup').then(() => showToast('Link copied.', 'success'), () => showToast('Could not copy: select the link and copy it.', 'error'))}>
                 Copy link
@@ -1071,7 +1071,7 @@ function PlatformMessagingCard() {
           </div>
           <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:16,padding:'14px 0 0',borderTop:'1px solid #f1f5f9'}}>
             <div>
-              <p style={{fontSize:14,fontWeight:700,color:'#0f172a',margin:0}}>Clean hidden characters from SMS text</p>
+              <p style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>Clean hidden characters from SMS text</p>
               <p style={{fontSize:12,color:'#64748b',margin:'3px 0 0',lineHeight:1.5}}>
                 Removes invisible characters (from Word, WhatsApp, websites) before a message is counted and sent, so it keeps the cheaper 160-character size. Letters, accents,
                 emoji and normal punctuation are never changed. Applies to new sends within about 30 seconds.
@@ -1080,7 +1080,7 @@ function PlatformMessagingCard() {
             <button role="switch" aria-checked={!!data?.sms_text_sanitize} aria-label="Clean hidden characters" disabled={busy}
               onClick={() => patch({ sms_text_sanitize: !data.sms_text_sanitize }, !data.sms_text_sanitize ? 'Hidden-character cleaning is on.' : 'Hidden-character cleaning is off.')}
               style={{position:'relative',width:46,height:26,borderRadius:13,flexShrink:0,border:'none',cursor:busy?'wait':'pointer',background:data?.sms_text_sanitize?BRAND:'#cbd5e1',transition:'background .2s ease',opacity:busy?0.7:1}}>
-              <span style={{position:'absolute',top:3,left:data?.sms_text_sanitize?23:3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease',boxShadow:'0 1px 3px rgba(0,0,0,.25)'}}/>
+              <span style={{position:'absolute',top:3,left:data?.sms_text_sanitize?23:3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease'}}/>
             </button>
           </div>
         </div>
@@ -1234,11 +1234,11 @@ function FreeCreditExpirySettings() {
   const expiredPreview = (drafts.expired_message || '').replace(/\{name\}/g, 'Asha');
 
   return (
-    <div className="senda-card" style={{padding:24, marginBottom:20}}>
+    <div className="senda-card" style={{padding:12, marginBottom:16}}>
       <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>
         <div>
-          <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:0}}>Settings</p>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:'3px 0 0'}}>Free Credit Expiry</h3>
+          <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:0}}>Settings</p>
+          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:'3px 0 0'}}>Free Credit Expiry</h3>
         </div>
       </div>
       <p style={{fontSize:13,color:'#64748b',lineHeight:1.55,margin:'10px 0 4px'}}>
@@ -1256,43 +1256,43 @@ function FreeCreditExpirySettings() {
       ) : (
         <div style={{marginTop:8}}>
           {/* Amount (fixed) + eligibility + period */}
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:14,padding:'16px 0',borderTop:'1px solid #f1f5f9'}}>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,padding:'16px 0',borderTop:'1px solid #f1f5f9'}}>
             <div>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Free credits granted</label>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Free credits granted</label>
               <input type="text" disabled value="200 (fixed)" className="senda-input"
-                style={{height:40,fontSize:13,color:'#64748b',cursor:'not-allowed'}}/>
+                style={{height:32,fontSize:13,color:'#64748b',cursor:'not-allowed'}}/>
             </div>
             <div>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Min. first purchase (credits)</label>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Min. first purchase (credits)</label>
               <input type="number" min="1" className="senda-input" value={drafts.min_purchase_credits_for_bonus}
                 onChange={e => setDrafts(prev => ({ ...prev, min_purchase_credits_for_bonus: e.target.value }))}
-                style={{height:40,fontSize:13}}/>
+                style={{height:32,fontSize:13}}/>
             </div>
             <div>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Expires after (days)</label>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Expires after (days)</label>
               <input type="number" min="1" className="senda-input" value={drafts.period_days}
                 onChange={e => setDrafts(prev => ({ ...prev, period_days: e.target.value }))}
-                style={{height:40,fontSize:13}}/>
+                style={{height:32,fontSize:13}}/>
             </div>
             <div>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Warn (days before expiry)</label>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Warn (days before expiry)</label>
               <input type="number" min="0" className="senda-input" value={drafts.warning_days_before}
                 onChange={e => setDrafts(prev => ({ ...prev, warning_days_before: e.target.value }))}
-                style={{height:40,fontSize:13}}/>
+                style={{height:32,fontSize:13}}/>
             </div>
           </div>
 
           {/* Campaign status — both checks run automatically every 30 minutes (Celery beat) */}
-          <div style={{padding:'12px 14px',background:'#f0fdf4',border:'1px solid #dcfce7',borderRadius:10,marginBottom:4}}>
+          <div style={{padding:'8px 12px',background:'#F1F9F4',border:'1px solid #E9F5EE',borderRadius:6,marginBottom:4}}>
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap'}}>
               <div>
-                <p style={{fontSize:13,fontWeight:700,color:'#0f172a',margin:0}}>Automatic campaign</p>
+                <p style={{fontSize:13,fontWeight:600,color:'#0f172a',margin:0}}>Automatic campaign</p>
                 <p style={{fontSize:12,color:'#64748b',margin:'4px 0 0'}}>
                   Runs every 30 minutes. Warning: {settings.campaign?.warning?.last_run_at
-                    ? `checked ${new Date(settings.campaign.warning.last_run_at).toLocaleString()} — ${settings.campaign.warning.last_checked} checked, ${settings.campaign.warning.last_sent} sent`
+                    ? `checked ${fmtDate(settings.campaign.warning.last_run_at)} — ${settings.campaign.warning.last_checked} checked, ${settings.campaign.warning.last_sent} sent`
                     : 'has not run yet'}.
                   {' '}Expired: {settings.campaign?.expired?.last_run_at
-                    ? `checked ${new Date(settings.campaign.expired.last_run_at).toLocaleString()} — ${settings.campaign.expired.last_checked} checked, ${settings.campaign.expired.last_sent} sent`
+                    ? `checked ${fmtDate(settings.campaign.expired.last_run_at)} — ${settings.campaign.expired.last_checked} checked, ${settings.campaign.expired.last_sent} sent`
                     : 'has not run yet'}.
                 </p>
                 <p style={{fontSize:12,color:'#64748b',margin:'4px 0 0'}}>Use the toggles below to pause/resume each notice type independently.</p>
@@ -1308,7 +1308,7 @@ function FreeCreditExpirySettings() {
           <div style={{paddingTop:16,borderTop:'1px solid #f1f5f9'}}>
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16}}>
               <div>
-                <p style={{fontSize:13,fontWeight:700,color:'#0f172a',margin:0}}>Expiry warning</p>
+                <p style={{fontSize:13,fontWeight:600,color:'#0f172a',margin:0}}>Expiry warning</p>
                 <p style={{fontSize:12,color:'#64748b',margin:'3px 0 0'}}>Sent once, before free credits expire.</p>
               </div>
               <button role="switch" aria-checked={!!settings.warning_enabled} aria-label="Expiry warning enabled"
@@ -1316,37 +1316,37 @@ function FreeCreditExpirySettings() {
                 style={{position:'relative',width:46,height:26,borderRadius:13,flexShrink:0,border:'none',
                   cursor:savingToggle==='warning_enabled'?'wait':'pointer', background: settings.warning_enabled ? BRAND : '#cbd5e1',
                   transition:'background .2s ease', opacity:savingToggle==='warning_enabled'?0.7:1}}>
-                <span style={{position:'absolute',top:3,left: settings.warning_enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease',boxShadow:'0 1px 3px rgba(0,0,0,.25)'}}/>
+                <span style={{position:'absolute',top:3,left: settings.warning_enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease'}}/>
               </button>
             </div>
 
             <div style={{marginTop:12,opacity:settings.warning_enabled?1:0.55}}>
-              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:14}}>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
                 <div>
-                  <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Sender ID</label>
+                  <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Sender ID</label>
                   <input className="senda-input" value={drafts.warning_sender_id} placeholder="SENDA (default)"
                     onChange={e => setDrafts(prev => ({ ...prev, warning_sender_id: e.target.value }))}
-                    style={{height:40,fontSize:13}}/>
+                    style={{height:32,fontSize:13}}/>
                 </div>
               </div>
               <div style={{marginTop:14}}>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
                 <textarea value={drafts.warning_message} rows={3}
                   onChange={e => setDrafts(prev => ({ ...prev, warning_message: e.target.value }))}
                   placeholder="Enter the expiry-warning message…"
-                  style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'10px 12px',borderRadius:8,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
+                  style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'7px 12px',borderRadius:6,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
                 <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginTop:6}}>
                   <span style={{fontSize:12,color:'#64748b'}}>Placeholders:</span>
                   {FREE_CREDIT_WARNING_PLACEHOLDERS.map(p => (
                     <button key={p} type="button"
                       onClick={() => setDrafts(prev => ({ ...prev, warning_message: (prev.warning_message || '') + p }))}
-                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#eff6ff',border:'1px solid #dbeafe',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
+                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#F3F7FD',border:'1px solid #EEF4FD',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
                       {p}
                     </button>
                   ))}
                 </div>
-                <div style={{marginTop:10,padding:'10px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:8}}>
-                  <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
+                <div style={{marginTop:10,padding:'7px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:6}}>
+                  <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
                   <p style={{fontSize:13,color:'#334155',margin:0,lineHeight:1.5,whiteSpace:'pre-wrap'}}>{warningPreview || '—'}</p>
                 </div>
               </div>
@@ -1357,7 +1357,7 @@ function FreeCreditExpirySettings() {
           <div style={{paddingTop:16,marginTop:16,borderTop:'1px solid #f1f5f9'}}>
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16}}>
               <div>
-                <p style={{fontSize:13,fontWeight:700,color:'#0f172a',margin:0}}>Expired notice</p>
+                <p style={{fontSize:13,fontWeight:600,color:'#0f172a',margin:0}}>Expired notice</p>
                 <p style={{fontSize:12,color:'#64748b',margin:'3px 0 0'}}>Sent once free credits become unavailable.</p>
               </div>
               <button role="switch" aria-checked={!!settings.expired_enabled} aria-label="Expired notice enabled"
@@ -1365,44 +1365,44 @@ function FreeCreditExpirySettings() {
                 style={{position:'relative',width:46,height:26,borderRadius:13,flexShrink:0,border:'none',
                   cursor:savingToggle==='expired_enabled'?'wait':'pointer', background: settings.expired_enabled ? BRAND : '#cbd5e1',
                   transition:'background .2s ease', opacity:savingToggle==='expired_enabled'?0.7:1}}>
-                <span style={{position:'absolute',top:3,left: settings.expired_enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease',boxShadow:'0 1px 3px rgba(0,0,0,.25)'}}/>
+                <span style={{position:'absolute',top:3,left: settings.expired_enabled ? 23 : 3,width:20,height:20,borderRadius:'50%',background:'#fff',transition:'left .2s ease'}}/>
               </button>
             </div>
 
             <div style={{marginTop:12,opacity:settings.expired_enabled?1:0.55}}>
-              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:14}}>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:12}}>
                 <div>
-                  <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Sender ID</label>
+                  <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Sender ID</label>
                   <input className="senda-input" value={drafts.expired_sender_id} placeholder="SENDA (default)"
                     onChange={e => setDrafts(prev => ({ ...prev, expired_sender_id: e.target.value }))}
-                    style={{height:40,fontSize:13}}/>
+                    style={{height:32,fontSize:13}}/>
                 </div>
               </div>
               <div style={{marginTop:14}}>
-                <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
+                <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:6}}>Message text</label>
                 <textarea value={drafts.expired_message} rows={3}
                   onChange={e => setDrafts(prev => ({ ...prev, expired_message: e.target.value }))}
                   placeholder="Enter the expired-credits message…"
-                  style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'10px 12px',borderRadius:8,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
+                  style={{width:'100%',boxSizing:'border-box',resize:'vertical',padding:'7px 12px',borderRadius:6,border:'1px solid #e2e8f0',fontSize:13,lineHeight:1.5,color:'#0f172a',fontFamily:'inherit',outline:'none'}}/>
                 <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginTop:6}}>
                   <span style={{fontSize:12,color:'#64748b'}}>Placeholders:</span>
                   {FREE_CREDIT_EXPIRED_PLACEHOLDERS.map(p => (
                     <button key={p} type="button"
                       onClick={() => setDrafts(prev => ({ ...prev, expired_message: (prev.expired_message || '') + p }))}
-                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#eff6ff',border:'1px solid #dbeafe',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
+                      style={{fontSize:12,fontFamily:'monospace',color:BRAND,background:'#F3F7FD',border:'1px solid #EEF4FD',borderRadius:6,padding:'2px 6px',cursor:'pointer'}}>
                       {p}
                     </button>
                   ))}
                 </div>
-                <div style={{marginTop:10,padding:'10px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:8}}>
-                  <p style={{fontSize:12,fontWeight:700,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
+                <div style={{marginTop:10,padding:'7px 12px',background:'#f8fafc',border:'1px solid #f1f5f9',borderRadius:6}}>
+                  <p style={{fontSize:12,fontWeight:600,color:'#64748b',margin:'0 0 4px'}}>Preview</p>
                   <p style={{fontSize:13,color:'#334155',margin:0,lineHeight:1.5,whiteSpace:'pre-wrap'}}>{expiredPreview || '—'}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div style={{display:'flex',alignItems:'center',gap:8,marginTop:18,paddingTop:16,borderTop:'1px solid #f1f5f9'}}>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginTop:16,paddingTop:16,borderTop:'1px solid #f1f5f9'}}>
             <button className="senda-btn senda-btn-primary senda-btn-sm"
               disabled={!dirty || savingForm}
               onClick={saveForm}
@@ -1424,7 +1424,7 @@ function FreeCreditExpirySettings() {
 
 export function SettingsTab() {
   return (
-    <div className="senda-fade-in">
+    <div>
       <SenderApprovalSmsSettings />
       <LowCreditWarningSettings />
       <FreeCreditExpirySettings />

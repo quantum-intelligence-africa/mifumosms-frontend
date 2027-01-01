@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppContext, BRAND, Badge, CYAN, ErrorState, GREEN, LoadingState, RED, SENDER_ACTION_META, adminFetch } from '../core';
+import { adminFetch, AppContext, Badge, BRAND, CYAN, ErrorState, fmtDate, fmtDay, GREEN, LoadingState, RED, SENDER_ACTION_META } from '../core';
 import { SenderKycDrawer } from '../shared/SenderKycDrawer';
 
 // ─── KYC Documents Tab ────────────────────────────────────────────────────────
@@ -22,18 +22,14 @@ export function KycPage() {
   const [tab, setTab] = useState('senders'); // 'senders' | 'documents'
   const TabBtn = ({ id, label }) => (
     <button type="button" onClick={()=>setTab(id)} className="senda-btn senda-btn-sm"
-      style={{ height:36, border:'none', borderRadius:8, fontWeight:700, fontSize:13,
-        background: tab===id ? BRAND : 'transparent', color: tab===id ? '#fff' : '#475569' }}>
+      style={{ height:32, border:'none', borderRadius:6, fontWeight:600, fontSize:13,
+        background: tab===id ?'#E3ECFB':'transparent', color: tab===id ?'#084BB3':'#55607A' }}>
       {label}
     </button>
   );
   return (
-    <div className="senda-fade-in">
-      <div style={{marginBottom:14}}>
-        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>KYC Documents</h2>
-        <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0 0'}}>Review sender-name KYC, or browse every uploaded document.</p>
-      </div>
-      <div style={{display:'inline-flex',gap:4,padding:4,background:'#f1f5f9',borderRadius:10,marginBottom:16}}>
+    <div>
+      <div style={{display:'inline-flex',gap:4,padding:4,background:'#f1f5f9',borderRadius:6,marginBottom:16}}>
         <TabBtn id="senders" label="Sender IDs" />
         <TabBtn id="documents" label="All documents" />
       </div>
@@ -89,9 +85,9 @@ function KycDocumentsList() {
       {/* Filters */}
       <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14,alignItems:'center'}}>
         <input className="senda-input" placeholder="Search sender, owner, company, file…"
-          value={search} onChange={e=>setSearch(e.target.value)} style={{height:34,fontSize:13,minWidth:240}}/>
+          value={search} onChange={e=>setSearch(e.target.value)} style={{height:32,fontSize:13,minWidth:240}}/>
         <select className="senda-input" value={statusF}
-          onChange={e=>{ setStatusF(e.target.value); setPage(1); }} style={{height:34,fontSize:13}}>
+          onChange={e=>{ setStatusF(e.target.value); setPage(1); }} style={{height:32,fontSize:13}}>
           <option value="all">All statuses</option>
           <option value="approved">Approved</option>
           <option value="pending">Pending</option>
@@ -101,17 +97,17 @@ function KycDocumentsList() {
           <option value="rejected">Rejected</option>
           <option value="active">Active</option>
         </select>
-        <span style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Uploaded</span>
+        <span style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Uploaded</span>
         <input type="date" className="senda-input" title="Uploaded from"
-          value={dateFrom} onChange={e=>{ setDateFrom(e.target.value); setPage(1); }} style={{height:34,fontSize:12}}/>
+          value={dateFrom} onChange={e=>{ setDateFrom(e.target.value); setPage(1); }} style={{width:150}}/>
         <span style={{fontSize:12,color:'#64748b'}}>–</span>
         <input type="date" className="senda-input" title="Uploaded to"
-          value={dateTo} onChange={e=>{ setDateTo(e.target.value); setPage(1); }} style={{height:34,fontSize:12}}/>
+          value={dateTo} onChange={e=>{ setDateTo(e.target.value); setPage(1); }} style={{width:150}}/>
         {(dateFrom || dateTo) && (
-          <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:34,fontSize:12}}
+          <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:32,fontSize:12}}
             onClick={()=>{ setDateFrom(''); setDateTo(''); setPage(1); }}>Clear dates</button>
         )}
-        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{height:34,fontSize:12,marginLeft:'auto'}}>↻ Refresh</button>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{height:32,fontSize:12,marginLeft:'auto'}}>Refresh</button>
       </div>
 
       {loading ? <LoadingState/> : error ? <ErrorState message={error} onRetry={fetchData}/> : (
@@ -130,13 +126,13 @@ function KycDocumentsList() {
               <tbody>
                 {items.map(d => (
                   <tr key={d.id}>
-                    <td style={{fontWeight:600,color:BRAND,fontSize:12}}>{d.sender_id || '—'}</td>
-                    <td style={{fontWeight:700,color:'#0f172a',fontSize:13}}>{d.sender_name || '—'}</td>
+                    <td style={{fontWeight:600,color:BRAND,fontSize:12,whiteSpace:'nowrap'}}>{d.sender_id || '—'}</td>
+                    <td style={{fontWeight:600,color:'#0f172a',fontSize:13}}>{d.sender_name || '—'}</td>
                     <td style={{fontSize:12,color:'#64748b',maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={d.owner_email||''}>{d.owner_email || '—'}</td>
                     <td style={{maxWidth:150,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:12}}>{d.company || '—'}</td>
                     <td><Badge status={d.status}/></td>
                     <td style={{fontFamily:'monospace',fontSize:12,color:'#475569',maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={d.file_name}>{d.file_name || '—'}</td>
-                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{d.uploaded_at ? new Date(d.uploaded_at).toLocaleString() : '—'}</td>
+                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDate(d.uploaded_at)}</td>
                     <td>
                       {d.file_url
                         ? <a href={d.file_url} target="_blank" rel="noreferrer" className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:28,fontSize:12,textDecoration:'none'}}>Download</a>
@@ -148,18 +144,18 @@ function KycDocumentsList() {
             </table>
           </div>
           {items.length === 0 && (
-            <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No KYC documents found.</div>
+            <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No KYC documents found.</div>
           )}
           {total > 0 && (
-            <div style={{padding:'12px 16px',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
+            <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
               <span style={{fontSize:12,color:'#64748b'}}>
                 {((curPage-1)*PER+1).toLocaleString()}–{Math.min(curPage*PER,total).toLocaleString()} of {total.toLocaleString()} · page {curPage} of {totalPages}
               </span>
               <div style={{display:'flex',gap:4,alignItems:'center'}}>
                 <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={curPage<=1}
-                  onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:curPage<=1?.4:1}}>‹ Prev</button>
+                  onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:curPage<=1?.4:1}}>Previous</button>
                 <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={curPage>=totalPages}
-                  onClick={()=>setPage(p=>Math.min(totalPages,p+1))} style={{opacity:curPage>=totalPages?.4:1}}>Next ›</button>
+                  onClick={()=>setPage(p=>Math.min(totalPages,p+1))} style={{opacity:curPage>=totalPages?.4:1}}>Next</button>
               </div>
             </div>
           )}
@@ -295,35 +291,29 @@ function KycReviewTab() {
   const filtered = items; // server already filtered by status + search
 
   return (
-    <div className="senda-fade-in">
+    <div>
       {/* Filter chips */}
       <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14}}>
         {KYC_FILTERS.map(f => {
           const count = summary ? (summary[f.countKey] ?? 0) : 0;
           const on = filter === f.id;
           return (
-            <button key={f.id} onClick={()=>selectFilter(f.id)} className="senda-btn senda-btn-sm"
-              style={{height:34,padding:'0 14px',fontWeight:700,fontSize:12.5,
-                background: on ? f.color : '#fff', color: on ? '#fff' : f.color,
-                border:`1.5px solid ${on ? f.color : '#e2e8f0'}`}}>
+            <button key={f.id} type="button" aria-pressed={on} onClick={()=>selectFilter(f.id)} className={`senda-btn senda-btn-sm${on ? " is-on" : ""}`}>
               {f.label}{summary ? ` (${count})` : ''}
             </button>
           );
         })}
         <div style={{marginLeft:'auto',display:'flex',gap:8,alignItems:'center'}}>
           {/* KYC presence toggle */}
-          <span style={{fontSize:12,fontWeight:700,color:'#64748b'}}>KYC</span>
+          <span style={{fontSize:12,fontWeight:600,color:'#64748b'}}>KYC</span>
           {[
             { id:'all', label:'All',      color:'#475569' },
-            { id:'yes', label:'Has KYC',  color:'#16a34a' },
-            { id:'no',  label:'No KYC',   color:'#dc2626' },
+            { id:'yes', label:'Has KYC',  color:'#1B7F45' },
+            { id:'no',  label:'No KYC',   color:'#B3261E' },
           ].map(k => {
             const on = kycFilter === k.id;
             return (
-              <button key={k.id} onClick={()=>selectKyc(k.id)} className="senda-btn senda-btn-sm"
-                style={{height:34,padding:'0 12px',fontWeight:700,fontSize:12,
-                  background: on ? k.color : '#fff', color: on ? '#fff' : k.color,
-                  border:`1.5px solid ${on ? k.color : '#e2e8f0'}`}}>
+              <button key={k.id} type="button" aria-pressed={on} onClick={()=>selectKyc(k.id)} className={`senda-btn senda-btn-sm${on ? " is-on" : ""}`}>
                 {k.label}
               </button>
             );
@@ -331,29 +321,28 @@ function KycReviewTab() {
         </div>
       </div>
 
-      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14,justifyContent:'flex-end'}}>
-        <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
+        <div className="sa-actions">
           <input className="senda-input" placeholder="Search name, owner, company…"
-            value={search} onChange={e=>setSearch(e.target.value)} style={{height:34,fontSize:13,minWidth:220}}/>
-          <span style={{fontSize:12,fontWeight:700,color:'#64748b'}}>Requested</span>
+            value={search} onChange={e=>setSearch(e.target.value)} style={{width:240}}/>
+          <span style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Requested</span>
           <input type="date" className="senda-input" title="Requested from"
             value={dateFrom} onChange={e=>{ setDateFrom(e.target.value); setPage(1); }}
-            style={{height:34,fontSize:12}}/>
+            style={{width:150}}/>
           <span style={{fontSize:12,color:'#64748b'}}>–</span>
           <input type="date" className="senda-input" title="Requested to"
             value={dateTo} onChange={e=>{ setDateTo(e.target.value); setPage(1); }}
-            style={{height:34,fontSize:12}}/>
+            style={{width:150}}/>
           {(dateFrom || dateTo) && (
-            <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:34,fontSize:12}}
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:32,fontSize:12}}
               onClick={()=>{ setDateFrom(''); setDateTo(''); setPage(1); }}>Clear dates</button>
           )}
-          <button className="senda-btn senda-btn-sm" onClick={syncBeem} disabled={syncing}
+          <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={syncBeem} disabled={syncing}
             title="Pull live statuses from Beem now — active sender names get auto-approved"
-            style={{height:34,fontSize:12,fontWeight:700,background:BRAND,color:'#fff',border:`1.5px solid ${BRAND}`,
-              opacity:syncing?.6:1,cursor:syncing?'default':'pointer',whiteSpace:'nowrap'}}>
+            >
             {syncing ? 'Syncing…' : 'Sync from Beem'}
           </button>
-          <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{height:34,fontSize:12}}>↻ Refresh</button>
+          <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{height:32,fontSize:12}}>Refresh</button>
         </div>
       </div>
 
@@ -370,18 +359,18 @@ function KycReviewTab() {
               <tbody>
                 {filtered.map(s => (
                   <tr key={s.id} onClick={()=>openDetail(s)} style={{cursor:'pointer'}}>
-                    <td style={{fontWeight:600,color:BRAND,fontSize:12}}>{s.id}</td>
-                    <td style={{fontWeight:700,color:'#0f172a',fontSize:13}}>{s.name}</td>
+                    <td style={{fontWeight:600,color:BRAND,fontSize:12,whiteSpace:'nowrap'}}>{s.id}</td>
+                    <td style={{fontWeight:600,color:'#0f172a',fontSize:13}}>{s.name}</td>
                     <td style={{maxWidth:140,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',fontSize:12}}>{s.company || '—'}</td>
                     <td style={{fontSize:12,color:'#64748b',maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.owner_email || '—'}</td>
                     <td><Badge status={s.status}/></td>
-                    <td style={{fontSize:12,color:'#b91c1c',maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={s.notes||''}>{s.notes || '—'}</td>
-                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{s.created_at ? new Date(s.created_at).toLocaleDateString() : '—'}</td>
+                    <td style={{fontSize:12,color:'#B3261E',maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={s.notes||''}>{s.notes || '—'}</td>
+                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDay(s.created_at)}</td>
                     <td onClick={(e)=>{ e.stopPropagation(); openDetail(s); }}>
                       <div style={{display:'flex',alignItems:'center',gap:8,whiteSpace:'nowrap'}}>
                         {s.kyc_count > 0
-                          ? <span style={{display:'inline-flex',alignItems:'center',gap:4,padding:'2px 9px',borderRadius:99,fontSize:12,fontWeight:700,background:'#dcfce7',color:'#16a34a'}}>✓ {s.kyc_count} doc{s.kyc_count>1?'s':''}</span>
-                          : <span style={{display:'inline-flex',alignItems:'center',gap:4,padding:'2px 9px',borderRadius:99,fontSize:12,fontWeight:700,background:'#fee2e2',color:'#dc2626'}}>✕ None</span>}
+                          ? <span style={{display:'inline-flex',alignItems:'center',gap:4,padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:'#E9F5EE',color:'#1B7F45'}}>✓ {s.kyc_count} doc{s.kyc_count>1?'s':''}</span>
+                          : <span style={{display:'inline-flex',alignItems:'center',gap:4,padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:'#FBECEB',color:'#B3261E'}}>✕ None</span>}
                         <button className="senda-btn senda-btn-sm senda-btn-ghost" style={{height:28,fontSize:12}}>View</button>
                       </div>
                     </td>
@@ -391,14 +380,14 @@ function KycReviewTab() {
             </table>
           </div>
           {filtered.length === 0 && (
-            <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>
+            <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>
               No sender names {filter === 'all' ? '' : `in "${KYC_FILTERS.find(f=>f.id===filter)?.label}"`} found.
             </div>
           )}
 
           {/* Pagination bar */}
           {total > 0 && (
-            <div style={{padding:'12px 16px',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
+            <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
               <span style={{fontSize:12,color:'#64748b'}}>
                 {((curPage-1)*PER+1).toLocaleString()}–{Math.min(curPage*PER,total).toLocaleString()} of {total.toLocaleString()} · page {curPage} of {totalPages}
               </span>
@@ -408,7 +397,7 @@ function KycReviewTab() {
                   style={{opacity:curPage<=1?.4:1,minWidth:32}}>«</button>
                 <button className="senda-btn senda-btn-sm senda-btn-ghost"
                   disabled={curPage<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}
-                  style={{opacity:curPage<=1?.4:1}}>‹ Prev</button>
+                  style={{opacity:curPage<=1?.4:1}}>Previous</button>
 
                 {Array.from({length: totalPages}, (_,i)=>i+1)
                   .filter(p => p===1 || p===totalPages || Math.abs(p-curPage)<=2)
@@ -421,7 +410,7 @@ function KycReviewTab() {
                     ? <span key={`gap-${i}`} style={{fontSize:12,color:'#64748b',padding:'0 4px'}}>…</span>
                     : <button key={p} className="senda-btn senda-btn-sm"
                         onClick={()=>setPage(p)}
-                        style={{minWidth:32,background:curPage===p?BRAND:'#f1f5f9',color:curPage===p?'#fff':'#64748b',border:'none',fontWeight:curPage===p?700:400}}>
+                        style={{minWidth:32,background:curPage===p?'#E3ECFB':'transparent',color:curPage===p?'#084BB3':'#55607A',border:'none',fontWeight:curPage===p?700:400}}>
                         {p}
                       </button>
                   )
@@ -429,7 +418,7 @@ function KycReviewTab() {
 
                 <button className="senda-btn senda-btn-sm senda-btn-ghost"
                   disabled={curPage>=totalPages} onClick={()=>setPage(p=>p+1)}
-                  style={{opacity:curPage>=totalPages?.4:1}}>Next ›</button>
+                  style={{opacity:curPage>=totalPages?.4:1}}>Next</button>
                 <button className="senda-btn senda-btn-sm senda-btn-ghost"
                   disabled={curPage>=totalPages} onClick={()=>setPage(totalPages)}
                   style={{opacity:curPage>=totalPages?.4:1,minWidth:32}}>»</button>

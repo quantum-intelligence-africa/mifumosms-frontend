@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppContext, Field, adminFetch } from '../core';
+import { fmtDate, adminFetch, AppContext, Field } from '../core';
 
 export function DeletionRequestsTab() {
   const { showToast, onLogout } = React.useContext(AppContext);
@@ -46,52 +46,49 @@ export function DeletionRequestsTab() {
   };
 
   const tone = (s) => ({
-    pending:   { bg:'#fef3c7', fg:'#b45309' }, approved: { bg:'#dbeafe', fg:'#084BB3' }, completed: { bg:'#dcfce7', fg:'#15803d' },
-    rejected:  { bg:'#f1f5f9', fg:'#475569' }, cancelled: { bg:'#f1f5f9', fg:'#64748b' }, failed: { bg:'#fee2e2', fg:'#dc2626' },
+    pending:   { bg:'#FCF3E3', fg:'#92500A' }, approved: { bg:'#EEF4FD', fg:'#084BB3' }, completed: { bg:'#E9F5EE', fg:'#14743B' },
+    rejected:  { bg:'#f1f5f9', fg:'#475569' }, cancelled: { bg:'#f1f5f9', fg:'#64748b' }, failed: { bg:'#FBECEB', fg:'#B3261E' },
   }[s] || { bg:'#f1f5f9', fg:'#475569' });
   const STATUSES = ['pending', 'approved', 'failed', 'completed', 'rejected', 'cancelled'];
 
   return (
     <div style={{display:'grid',gap:16}}>
-      <div>
-        <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>Inbox Data Deletion</h2>
-        <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0 0'}}>Requests to delete shared Team Inbox data. Accounts stay. Approval here is required and permanent.</p>
-      </div>
+      <p className="sa-note">Approval is permanent. The team's accounts stay; only the shared inbox data is deleted.</p>
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
         {STATUSES.map(s => (
-          <button key={s} className={`senda-btn senda-btn-sm${status===s?' senda-btn-primary':''}`} onClick={()=>{ setStatus(s); setOpenId(null); }}>
+          <button key={s} className={`senda-btn senda-btn-sm${status===s?' is-on':''}`} onClick={()=>{ setStatus(s); setOpenId(null); }}>
             {s[0].toUpperCase()+s.slice(1)}{summary[s] ? ` (${summary[s]})` : ''}
           </button>
         ))}
-        <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search organization or email" style={{marginLeft:'auto',padding:'7px 10px',border:'1px solid #e2e8f0',borderRadius:8,fontSize:13,minWidth:200}}/>
+        <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search organization or email" style={{marginLeft:'auto',padding:'7px 10px',border:'1px solid #e2e8f0',borderRadius:6,fontSize:13,minWidth:200}}/>
       </div>
-      {error && <p style={{fontSize:13,color:'#dc2626'}}>{error}</p>}
+      {error && <p style={{fontSize:13,color:'#B3261E'}}>{error}</p>}
       {!rows && !error && <p style={{fontSize:13,color:'#64748b'}}>Loading…</p>}
-      {rows && rows.length === 0 && <div className="senda-card" style={{padding:24,textAlign:'center',color:'#64748b',fontSize:14}}>No {status} requests.</div>}
+      {rows && rows.length === 0 && <div className="senda-card" style={{padding:12,textAlign:'center',color:'#64748b',fontSize:14}}>No {status} requests.</div>}
       {rows && rows.map(r => {
         const t = tone(r.status);
         const isOpen = openId === r.id;
         const d = isOpen ? detail : null;
         return (
-          <div key={r.id} className="senda-card" style={{padding:18,borderLeft:`4px solid ${t.fg}`}}>
+          <div key={r.id} className="senda-card" style={{padding:12,borderLeft:`4px solid ${t.fg}`}}>
             <div style={{display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap',alignItems:'flex-start'}}>
               <div style={{minWidth:0}}>
-                <span style={{background:t.bg,color:t.fg,fontSize:12,fontWeight:700,padding:'2px 8px',borderRadius:999}}>{r.status[0].toUpperCase()+r.status.slice(1)}</span>
-                <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',marginTop:8}}>{r.organization}</h3>
+                <span style={{background:t.bg,color:t.fg,fontSize:12,fontWeight:600,padding:'1px 7px',borderRadius:4}}>{r.status[0].toUpperCase()+r.status.slice(1)}</span>
+                <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',marginTop:8}}>{r.organization}</h3>
                 <p style={{fontSize:13,color:'#475569'}}>Requested by {r.requester_name || r.requester_email} ({r.requester_email})</p>
               </div>
               <button className="senda-btn senda-btn-sm" onClick={()=>open(r)}>{isOpen ? 'Close' : (r.status === 'pending' ? 'Review' : 'Details')}</button>
             </div>
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:14,margin:'14px 0 0'}}>
-              <Field label="Requested" value={new Date(r.requested_at).toLocaleString()}/>
-              {r.reviewed_at && <Field label="Reviewed" value={`${new Date(r.reviewed_at).toLocaleString()}${r.reviewed_by ? ` by ${r.reviewed_by}` : ''}`}/>}
-              {r.completed_at && <Field label="Erased" value={new Date(r.completed_at).toLocaleString()}/>}
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:12,margin:'14px 0 0'}}>
+              <Field label="Requested" value={fmtDate(r.requested_at)}/>
+              {r.reviewed_at && <Field label="Reviewed" value={`${fmtDate(r.reviewed_at)}${r.reviewed_by ? ` by ${r.reviewed_by}` : ''}`}/>}
+              {r.completed_at && <Field label="Erased" value={fmtDate(r.completed_at)}/>}
             </div>
             {r.reason && <p style={{fontSize:13,color:'#0f172a',marginTop:10}}><strong>Reason given:</strong> {r.reason}</p>}
             {r.admin_note && <p style={{fontSize:13,color:'#475569',marginTop:6}}><strong>Admin note:</strong> {r.admin_note}</p>}
             {r.status === 'failed' && (
               <div style={{marginTop:10}}>
-                <p style={{fontSize:12.5,color:'#dc2626',wordBreak:'break-word'}}>The erasure did not complete and nothing was removed: {r.error}</p>
+                <p style={{fontSize:12.5,color:'#B3261E',wordBreak:'break-word'}}>The erasure did not complete and nothing was removed: {r.error}</p>
                 <button className="senda-btn senda-btn-sm senda-btn-primary" style={{marginTop:8}} disabled={busy} onClick={()=>act(r,'retry',{},'Erasure queued again.')}>Retry erasure</button>
               </div>
             )}
@@ -105,8 +102,8 @@ export function DeletionRequestsTab() {
               <div style={{marginTop:14,paddingTop:14,borderTop:'1px solid #e2e8f0'}}>
                 {d.impact && (
                   <div style={{display:'grid',gap:10}}>
-                    <p style={{fontSize:13.5,fontWeight:700,color:'#0f172a'}}>Approving permanently erases the shared inbox data of {d.impact.organization.name}:</p>
-                    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:14}}>
+                    <p style={{fontSize:13,fontWeight:600,color:'#0f172a'}}>Approving permanently erases the shared inbox data of {d.impact.organization.name}:</p>
+                    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:12}}>
                       <Field label="Conversations" value={Number(d.impact.conversations).toLocaleString()}/>
                       <Field label="Messages" value={Number(d.impact.messages).toLocaleString()}/>
                       <Field label="WhatsApp calls" value={Number(d.impact.calls).toLocaleString()}/>
@@ -117,10 +114,10 @@ export function DeletionRequestsTab() {
                 )}
                 {r.status === 'pending' && (
                   <div style={{display:'grid',gap:10,marginTop:14}}>
-                    <input value={note} onChange={e=>setNote(e.target.value)} placeholder="Note (shown to the person if you reject)" style={{padding:'8px 10px',border:'1px solid #e2e8f0',borderRadius:8,fontSize:13}}/>
-                    <input value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder={`To approve, type: ${r.organization}`} style={{padding:'8px 10px',border:'1px solid #fca5a5',borderRadius:8,fontSize:13}}/>
+                    <input value={note} onChange={e=>setNote(e.target.value)} placeholder="Note (shown to the person if you reject)" style={{padding:'8px 10px',border:'1px solid #e2e8f0',borderRadius:6,fontSize:13}}/>
+                    <input value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder={`To approve, type: ${r.organization}`} style={{padding:'8px 10px',border:'1px solid #fca5a5',borderRadius:6,fontSize:13}}/>
                     <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-                      <button className="senda-btn senda-btn-sm" style={{background:'#dc2626',color:'#fff',borderColor:'#dc2626',opacity:(busy||confirm.trim().toLowerCase()!==r.organization.toLowerCase())?.5:1}}
+                      <button className="senda-btn senda-btn-sm" style={{background:'#B3261E',color:'#fff',borderColor:'#B3261E',opacity:(busy||confirm.trim().toLowerCase()!==r.organization.toLowerCase())?.5:1}}
                         disabled={busy || confirm.trim().toLowerCase() !== r.organization.toLowerCase()}
                         onClick={()=>{ if (window.confirm(`Permanently erase the shared inbox data of ${r.organization}? This cannot be undone.`)) act(r,'approve',{ confirm_name: confirm.trim(), note },'Approved. The inbox data is being erased.'); }}>
                         Approve and erase inbox data

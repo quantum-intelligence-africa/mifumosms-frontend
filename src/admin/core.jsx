@@ -12,19 +12,19 @@ export const BRAND   = '#0A5CDB';
 export const BRAND2  = '#084BB3';
 
    // charcoal — primary buttons + active navigation (MBT --blue)
-export const GREEN   = '#10b981';
+export const GREEN   = '#1E8E52';
 
-export const AMBER   = '#f59e0b';
+export const AMBER   = '#B7791F';
 
-export const RED     = '#ef4444';
+export const RED     = '#C5362C';
 
-export const VIOLET  = '#8b5cf6';
+export const VIOLET  = '#6D5BD0';
 
-export const CYAN    = '#06b6d4';
+export const CYAN    = '#0E8BA8';
 
-export const PINK    = '#ec4899';
+export const PINK    = '#B5467F';
 
-export const ORANGE  = '#f97316';
+export const ORANGE  = '#C2611A';
 
 export function compactNumber(n) {
   if (n == null || Number.isNaN(n)) return '—';
@@ -82,13 +82,13 @@ export function Spinner({ size=20, color='#fff' }) {
 export function ChartTooltip({ active, payload, label, prefix='', suffix='' }) {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{background:'#1e293b',border:'none',borderRadius:10,padding:'10px 14px',boxShadow:'0 8px 24px rgba(0,0,0,.25)'}}>
+    <div style={{background:'#1e293b',border:'none',borderRadius:6,padding:'7px 12px',boxShadow:'0 8px 24px rgba(0,0,0,.25)'}}>
       <p style={{color:'#64748b',fontSize:12,fontWeight:600,marginBottom:6}}>{label}</p>
       {payload.map((p,i)=>(
         <div key={i} style={{display:'flex',alignItems:'center',gap:8,marginTop:3}}>
           <div style={{width:8,height:8,borderRadius:'50%',background:p.color||p.fill,flexShrink:0}}/>
           <span style={{color:'#e2e8f0',fontSize:12,fontWeight:500}}>{p.name}</span>
-          <span style={{color:'#f1f5f9',fontSize:13,fontWeight:700,marginLeft:'auto'}}>
+          <span style={{color:'#f1f5f9',fontSize:13,fontWeight:600,marginLeft:'auto'}}>
             {prefix}{typeof p.value==='number' ? p.value.toLocaleString() : p.value}{suffix}
           </span>
         </div>
@@ -167,11 +167,11 @@ export function todayIso() { return new Date(Date.now() + 3 * 3600_000).toISOStr
 
 // ─── Sender IDs Tab ───────────────────────────────────────────────────────────
 export const STATUS_META = {
-  approved:        { label:'Approved',        color:GREEN,   bg:'#d1fae5', Icon:CheckCircle2, desc:'Active & live on network'         },
-  pending:         { label:'Pending Review',  color:AMBER,   bg:'#fef3c7', Icon:Hourglass,    desc:'Awaiting admin review'            },
-  processing:      { label:'Processing',      color:BRAND,   bg:'#dbeafe', Icon:RefreshCw,    desc:'An admin is working on it now'    },
+  approved:        { label:'Approved',        color:GREEN,   bg:'#E9F5EE', Icon:CheckCircle2, desc:'Active & live on network'         },
+  pending:         { label:'Pending Review',  color:AMBER,   bg:'#FCF3E3', Icon:Hourglass,    desc:'Awaiting admin review'            },
+  processing:      { label:'Processing',      color:BRAND,   bg:'#EEF4FD', Icon:RefreshCw,    desc:'An admin is working on it now'    },
   await_payment:   { label:'Await Payment',   color:ORANGE,  bg:'#ffedd5', Icon:CreditCard,   desc:'Invoice issued, payment pending'  },
-  rejected:        { label:'Rejected',        color:RED,     bg:'#fee2e2', Icon:XCircle,      desc:'Declined — policy violation'      },
+  rejected:        { label:'Rejected',        color:RED,     bg:'#FBECEB', Icon:XCircle,      desc:'Declined — policy violation'      },
   require_changes: { label:'Require Changes', color:CYAN,    bg:'#cffafe', Icon:Clock,        desc:'Admin requested document changes' },
 };
 
@@ -188,7 +188,7 @@ export const SENDER_ACTION_META = {
 export function Field({ label, value }) {
   return (
     <div>
-      <p style={{fontSize:12,color:'#64748b',fontWeight:700,marginBottom:3}}>{label}</p>
+      <p style={{fontSize:12,color:'#64748b',fontWeight:600,marginBottom:3}}>{label}</p>
       <p style={{fontSize:13,color:'#0f172a',fontWeight:600}}>{value}</p>
     </div>
   );
@@ -196,7 +196,7 @@ export function Field({ label, value }) {
 
  // ISO: Mon=0 … Sun=6
 
-export const FIELD_LABEL = {display:'block',fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6};
+export const FIELD_LABEL = {display:'block',fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6};
 
 // Low-balance customers, free-credit expiry customers, and notification
 // history/delivery-status — backed by /api/admin/v1/low-credit-warning/customers,

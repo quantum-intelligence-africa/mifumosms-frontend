@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, X, XCircle } from 'lucide-react';
-import { AppContext, BRAND, GREEN, RED, defaultNameFor, errorText, voiceAdminFetch } from '../core';
+import { AppContext, BRAND, defaultNameFor, errorText, GREEN, PageHead, RED, voiceAdminFetch } from '../core';
 
 // ─── Voice Providers (senda_voice_backend) ─────────────────────────────────────
 // Global, admin-managed telephony provider credentials — assignable to any
@@ -52,22 +52,22 @@ function VoiceProviderNumbers({ row }) {
   };
 
   return (
-    <div style={{display:'flex',flexDirection:'column',gap:8,border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',background:'#f8fafc'}}>
-      <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Phone numbers on this login ({numbers.length})</label>
+    <div style={{display:'flex',flexDirection:'column',gap:8,border:'1px solid #e2e8f0',borderRadius:6,padding:'8px 12px',background:'#f8fafc'}}>
+      <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Phone numbers on this login ({numbers.length})</label>
       {numbers.length === 0 && <span style={{fontSize:12,color:'#64748b'}}>None yet — customers can still type their own number and you connect it from Voice Numbers.</span>}
       {numbers.map(n => (
         <div key={n.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',fontSize:13,gap:8}}>
           <span style={{fontFamily:'monospace'}}>{n.phone_number}</span>
-          <span style={{fontSize:12,color:n.used_by ? '#059669' : '#94a3b8',flex:1,textAlign:'right'}}>{n.used_by ? `Used by ${n.used_by}` : 'Free'}</span>
+          <span style={{fontSize:12,color:n.used_by ? '#14743B' : '#64748b',flex:1,textAlign:'right'}}>{n.used_by ? `Used by ${n.used_by}` : 'Free'}</span>
           <button disabled={busy || !!n.used_by} onClick={() => remove(n)} title={n.used_by ? 'Release it from Voice Numbers first' : 'Remove from the list'}
-            style={{height:26,padding:'0 8px',borderRadius:6,border:'1px solid #fecaca',background:'#fff',color:'#b91c1c',fontSize:12,cursor:(busy || n.used_by) ? 'default' : 'pointer',opacity:n.used_by ? .4 : 1}}>Remove</button>
+            style={{height:26,padding:'0 8px',borderRadius:6,border:'1px solid #fecaca',background:'#fff',color:'#B3261E',fontSize:12,cursor:(busy || n.used_by) ? 'default' : 'pointer',opacity:n.used_by ? .4 : 1}}>Remove</button>
         </div>
       ))}
       <textarea rows={2} value={text} onChange={e=>setText(e.target.value)} placeholder={'Add more, one per line\n+255699920009'}
         className="senda-input" style={{fontSize:13,fontFamily:'monospace',resize:'vertical',padding:'8px 10px'}}/>
-      {error && <span style={{fontSize:12,color:'#b91c1c'}}>{error}</span>}
+      {error && <span style={{fontSize:12,color:'#B3261E'}}>{error}</span>}
       <button disabled={busy || !text.trim()} onClick={add}
-        style={{alignSelf:'flex-start',height:32,padding:'0 14px',borderRadius:8,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:12,cursor:(busy || !text.trim()) ? 'default' : 'pointer',opacity:(busy || !text.trim()) ? .5 : 1}}>
+        style={{alignSelf:'flex-start',height:32,padding:'0 14px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:12,cursor:(busy || !text.trim()) ? 'default' : 'pointer',opacity:(busy || !text.trim()) ? .5 : 1}}>
         Add numbers
       </button>
     </div>
@@ -137,24 +137,24 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
   return createPortal(
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
       <div onClick={e=>e.stopPropagation()} style={{width:'min(480px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
-          <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{isNew ? 'Add voice provider' : `Edit ${row.name}`}</h3>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px',borderBottom:'1px solid #e2e8f0'}}>
+          <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>{isNew ? 'Add voice provider' : `Edit ${row.name}`}</h3>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
         </div>
-        <div style={{flex:1,overflowY:'auto',padding:'18px 20px',display:'flex',flexDirection:'column',gap:14}}>
-          {error && <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px'}}>{error}</div>}
+        <div style={{flex:1,overflowY:'auto',padding:'12px',display:'flex',flexDirection:'column',gap:12}}>
+          {error && <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px'}}>{error}</div>}
 
           <div style={{display:'flex',flexDirection:'column',gap:4}}>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Name</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Name</label>
             <input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Africa's Talking — Production"
-              className="senda-input" style={{height:38,fontSize:13}}/>
+              className="senda-input" style={{height:32,fontSize:13}}/>
           </div>
 
           <div style={{display:'flex',flexDirection:'column',gap:4}}>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Provider type</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Provider type</label>
             <select value={providerType} disabled={!isNew}
               onChange={e=>{ setProviderType(e.target.value); setCreds({}); if (isNew && ['Hugging Face', 'ElevenLabs', 'OpenAI'].includes(name)) setName(defaultNameFor(e.target.value)); }}
-              className="senda-input" style={{height:38,fontSize:13,cursor:isNew?'pointer':'not-allowed'}}>
+              className="senda-input" style={{height:32,fontSize:13,cursor:isNew?'pointer':'not-allowed'}}>
               {PROVIDER_TYPES.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
           </div>
@@ -167,7 +167,7 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
           )}
 
           {isNew && providerType === 'africas_talking' && (
-            <label style={{display:'flex',alignItems:'flex-start',gap:8,fontSize:12,color:'#475569',cursor:'pointer',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'10px 12px'}}>
+            <label style={{display:'flex',alignItems:'flex-start',gap:8,fontSize:12,color:'#475569',cursor:'pointer',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:6,padding:'7px 12px'}}>
               <input type="checkbox" checked={useServerLogin} onChange={e=>setUseServerLogin(e.target.checked)} style={{marginTop:2}}/>
               <span>Use the login already set on the server (AT_USERNAME / AT_API_KEY) — no need to type the key here.</span>
             </label>
@@ -175,17 +175,17 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
 
           {!serverLoginOk && fields.map(f => (
             <div key={f.key} style={{display:'flex',flexDirection:'column',gap:4}}>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>
                 {f.label}{f.required && isNew ? <span style={{color:RED}}> *</span> : ''}
               </label>
               <input type={f.secret ? 'password' : 'text'} value={creds[f.key] || ''} onChange={e=>setCred(f.key, e.target.value)}
-                placeholder={isNew ? '' : '••••••••'} className="senda-input" style={{height:38,fontSize:13}}/>
+                placeholder={isNew ? '' : '••••••••'} className="senda-input" style={{height:32,fontSize:13}}/>
             </div>
           ))}
 
           {isNew ? (
             <div style={{display:'flex',flexDirection:'column',gap:4}}>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Phone numbers on this login (optional)</label>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Phone numbers on this login (optional)</label>
               <textarea rows={3} value={numbers} onChange={e=>setNumbers(e.target.value)}
                 placeholder={'One per line, with country code\n+255699920006\n+255699920007'}
                 className="senda-input" style={{fontSize:13,fontFamily:'monospace',resize:'vertical',padding:'8px 10px'}}/>
@@ -204,7 +204,7 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
 
           {providerType === 'generic_sip' && (
             <div style={{display:'flex',flexDirection:'column',gap:4}}>
-              <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>Credentials (raw JSON)</label>
+              <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>Credentials (raw JSON)</label>
               <textarea rows={5} value={creds.__raw || ''} onChange={e=>setCred('__raw', e.target.value)}
                 placeholder='{"sip_domain": "...", "sip_username": "...", "sip_password": "..."}'
                 className="senda-input" style={{fontSize:12,fontFamily:'monospace',resize:'vertical',padding:'8px 10px'}}/>
@@ -221,14 +221,14 @@ function VoiceProviderEditDrawer({ row, onClose, onSaved }) {
           </label>
         </div>
 
-        <div style={{borderTop:'1px solid #e2e8f0',padding:'14px 20px',display:'flex',gap:8}}>
+        <div style={{borderTop:'1px solid #e2e8f0',padding:'10px 12px',display:'flex',gap:8}}>
           <button disabled={!canSubmit} onClick={save}
-            style={{height:38,padding:'0 18px',borderRadius:9,border:'none',cursor:canSubmit?'pointer':'default',
-              fontSize:13,fontWeight:700,background:BRAND,color:'#fff',opacity:canSubmit?1:.5}}>
+            style={{height:32,padding:'0 12px',borderRadius:6,border:'none',cursor:canSubmit?'pointer':'default',
+              fontSize:13,fontWeight:600,background:BRAND,color:'#fff',opacity:canSubmit?1:.5}}>
             {saving ? 'Saving…' : 'Save'}
           </button>
           <button onClick={onClose} disabled={saving}
-            style={{height:38,padding:'0 16px',borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',
+            style={{height:32,padding:'0 12px',borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',
               fontWeight:600,fontSize:13,cursor:saving?'default':'pointer'}}>
             Cancel
           </button>
@@ -256,33 +256,27 @@ export function VoiceProvidersTab() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const th = {padding:'9px 14px',fontSize:12,fontWeight:600,color:'#64748b',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
-  const td = {padding:'10px 14px',verticalAlign:'middle',fontSize:12.5,color:'#334155'};
+  const th = {padding:'7px 12px',fontSize:12,fontWeight:600,color:'#64748b',whiteSpace:'nowrap',background:'#f8fafc',borderBottom:'1px solid #e5e9f0'};
+  const td = {padding:'7px 12px',verticalAlign:'middle',fontSize:12.5,color:'#334155'};
 
   return (
-    <div style={{padding:'22px 24px',maxWidth:1400,margin:'0 auto'}}>
-      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16,flexWrap:'wrap',gap:10}}>
-        <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0,letterSpacing:'-.01em'}}>Voice Providers</h2>
-          <p style={{fontSize:12.5,color:'#64748b',margin:'3px 0 0'}}>
-            Global telephony credentials (Africa's Talking, Twilio, …) — assignable to any organization's IVR flow.
-          </p>
-        </div>
-        <button onClick={()=>setEditing({})}
-          style={{height:36,padding:'0 16px',borderRadius:9,border:'none',background:BRAND,color:'#fff',fontWeight:700,fontSize:13,cursor:'pointer'}}>
+    <div>
+      <PageHead>
+          <button onClick={()=>setEditing({})}
+          style={{height:32,padding:'0 12px',borderRadius:6,border:'none',background:BRAND,color:'#fff',fontWeight:600,fontSize:13,cursor:'pointer'}}>
           + Add provider
         </button>
-      </div>
+      </PageHead>
 
       <AnalysisModelsCard/>
 
       {error && (
-        <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'10px 14px',marginBottom:14}}>
+        <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'7px 12px',marginBottom:14}}>
           {error}
         </div>
       )}
 
-      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,overflow:'hidden',overflowX:'auto'}}>
+      <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden',overflowX:'auto'}}>
         <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
           <thead>
             <tr style={{background:'#f8fafc',textAlign:'left'}}>
@@ -298,9 +292,9 @@ export function VoiceProvidersTab() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={8} style={{padding:24,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
+              <tr><td colSpan={8} style={{padding:12,textAlign:'center',color:'#64748b'}}>Loading…</td></tr>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={8} style={{padding:24,textAlign:'center',color:'#64748b'}}>No voice providers configured yet.</td></tr>
+              <tr><td colSpan={8} style={{padding:12,textAlign:'center',color:'#64748b'}}>No voice providers configured yet.</td></tr>
             ) : rows.map(row => (
               <tr key={row.id} style={{borderTop:'1px solid #f1f5f9'}}>
                 <td style={{...td,fontWeight:600,color:'#0f172a'}}>{row.name}</td>
@@ -310,7 +304,7 @@ export function VoiceProvidersTab() {
                     ? <span style={{color:'#64748b'}}>None listed</span>
                     : <>
                         {row.numbers.slice(0,3).map(n => (
-                          <span key={n.id} style={{display:'inline-block',fontFamily:'monospace',fontSize:12,background:n.used_by?'#ecfdf5':'#f1f5f9',color:n.used_by?'#059669':'#475569',borderRadius:6,padding:'2px 6px',margin:'0 4px 2px 0'}}>{n.phone_number}</span>
+                          <span key={n.id} style={{display:'inline-block',fontFamily:'monospace',fontSize:12,background:n.used_by?'#F1F9F4':'#f1f5f9',color:n.used_by?'#14743B':'#475569',borderRadius:6,padding:'2px 6px',margin:'0 4px 2px 0'}}>{n.phone_number}</span>
                         ))}
                         {row.numbers.length > 3 && <span style={{fontSize:12,color:'#64748b'}}>+{row.numbers.length - 3} more</span>}
                       </>}
@@ -326,10 +320,10 @@ export function VoiceProvidersTab() {
                       ))}
                 </td>
                 <td style={td}>{row.is_active ? <CheckCircle2 size={15} color={GREEN}/> : <XCircle size={15} color={'#cbd5e1'}/>}</td>
-                <td style={td}>{row.is_default ? <span style={{fontSize:12,fontWeight:700,color:BRAND}}>Default</span> : '—'}</td>
+                <td style={td}>{row.is_default ? <span style={{fontSize:12,fontWeight:600,color:BRAND}}>Default</span> : '—'}</td>
                 <td style={td}>
                   <button onClick={()=>setEditing(row)}
-                    style={{height:30,padding:'0 12px',borderRadius:7,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,cursor:'pointer'}}>
+                    style={{height:30,padding:'0 12px',borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,cursor:'pointer'}}>
                     Edit
                   </button>
                 </td>
@@ -389,9 +383,9 @@ function AnalysisModelsCard() {
 
   const pct = (v) => v == null ? '—' : `${Math.round(v * 100)}%`;
   const Result = ({ r }) => !r ? null : (
-    <div style={{margin:'8px 0 2px',padding:'10px 12px',borderRadius:10,fontSize:12,
-      background:r.passed ? '#ecfdf5' : '#fffbeb',border:`1px solid ${r.passed ? '#a7f3d0' : '#fde68a'}`,color:'#0f172a'}}>
-      <div style={{fontWeight:700,color:r.passed ? '#047857' : '#b45309'}}>
+    <div style={{margin:'8px 0 2px',padding:'7px 12px',borderRadius:6,fontSize:12,
+      background:r.passed ? '#F1F9F4' : '#FDF8EE',border:`1px solid ${r.passed ? '#a7f3d0' : '#fde68a'}`,color:'#0f172a'}}>
+      <div style={{fontWeight:600,color:r.passed ? '#047857' : '#92500A'}}>
         {r.passed ? 'Handled the built-in calls well' : 'Needs attention'}
       </div>
       {!r.passed && <ul style={{margin:'4px 0 0 16px',padding:0}}>{r.problems.map((x,i) => <li key={i}>{x}</li>)}</ul>}
@@ -403,22 +397,22 @@ function AnalysisModelsCard() {
     </div>
   );
 
-  const th = {padding:'8px 12px',fontSize:12,fontWeight:700,color:'#64748b',textAlign:'left'};
-  const td = {padding:'10px 12px',verticalAlign:'top',borderTop:'1px solid #f1f5f9'};
-  const btn = {height:30,padding:'0 12px',borderRadius:7,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,cursor:'pointer'};
+  const th = {padding:'8px 12px',fontSize:12,fontWeight:600,color:'#64748b',textAlign:'left'};
+  const td = {padding:'7px 12px',verticalAlign:'top',borderTop:'1px solid #f1f5f9'};
+  const btn = {height:30,padding:'0 12px',borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,cursor:'pointer'};
 
   return (
-    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:12,padding:'16px 18px',marginBottom:20}}>
-      <div style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>Analysis model</div>
+    <div style={{background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,padding:'12px',marginBottom:16}}>
+      <div style={{fontSize:14,fontWeight:600,color:'#0f172a'}}>Analysis model</div>
       <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0 10px'}}>
         Used for call analysis and for "Create with AI" in the IVR builder. The OpenAI-compatible entry below (for example Groq) is only used by the live AI receptionist.
       </p>
-      {error && <div style={{fontSize:13,color:'#b91c1c',marginBottom:8}}>{error}</div>}
+      {error && <div style={{fontSize:13,color:'#B3261E',marginBottom:8}}>{error}</div>}
       {!data && !error && <div style={{color:'#64748b',fontSize:13}}>Loading…</div>}
       {data && (
         <>
           <div style={{fontSize:13,marginBottom:10}}>
-            In use: {data.current ? <b style={{fontFamily:'monospace'}}>{data.current}</b> : <span style={{color:'#b45309'}}>none — add a Hugging Face token first</span>}
+            In use: {data.current ? <b style={{fontFamily:'monospace'}}>{data.current}</b> : <span style={{color:'#92500A'}}>none — add a Hugging Face token first</span>}
           </div>
           <div style={{overflowX:'auto'}}>
             <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
@@ -427,17 +421,17 @@ function AnalysisModelsCard() {
                 {data.models.map(m => (
                   <tr key={m.id}>
                     <td style={td}>
-                      <div style={{fontWeight:700,color:'#0f172a'}}>{m.label}
-                        {m.current && <span style={{marginLeft:6,fontSize:12,fontWeight:700,color:'#fff',background:GREEN,borderRadius:99,padding:'2px 7px'}}>IN USE</span>}
-                        {m.default && !m.current && <span style={{marginLeft:6,fontSize:12,fontWeight:700,color:BRAND}}>default</span>}
+                      <div style={{fontWeight:600,color:'#0f172a'}}>{m.label}
+                        {m.current && <span style={{marginLeft:6,fontSize:12,fontWeight:600,color:'#fff',background:GREEN,borderRadius:4,padding:'2px 7px'}}>IN USE</span>}
+                        {m.default && !m.current && <span style={{marginLeft:6,fontSize:12,fontWeight:600,color:BRAND}}>default</span>}
                       </div>
                       <div style={{fontFamily:'monospace',fontSize:12,color:'#64748b'}}>{m.id}</div>
                       <div style={{fontSize:12,color:'#64748b',marginTop:3}}>{m.notes}</div>
-                      {!m.usable && <div style={{fontSize:12,color:'#b91c1c',marginTop:3}}>Not allowed: {m.why}</div>}
+                      {!m.usable && <div style={{fontSize:12,color:'#B3261E',marginTop:3}}>Not allowed: {m.why}</div>}
                       <Result r={results[m.id]}/>
                     </td>
                     <td style={{...td,whiteSpace:'nowrap'}}>{m.size}</td>
-                    <td style={{...td,fontSize:12}}>{m.license}{m.gated ? <div style={{color:'#b45309'}}>needs access approval</div> : null}</td>
+                    <td style={{...td,fontSize:12}}>{m.license}{m.gated ? <div style={{color:'#92500A'}}>needs access approval</div> : null}</td>
                     <td style={{...td,fontSize:12,color:'#64748b'}}>{m.providers.slice(0,4).join(', ')}{m.providers.length > 4 ? ` +${m.providers.length - 4}` : ''}</td>
                     <td style={{...td,whiteSpace:'nowrap'}}>
                       {m.usable && (
@@ -456,10 +450,10 @@ function AnalysisModelsCard() {
           </div>
 
           <div style={{marginTop:14,paddingTop:12,borderTop:'1px solid #f1f5f9'}}>
-            <div style={{fontSize:12,fontWeight:700,color:'#475569',marginBottom:6}}>Another model</div>
+            <div style={{fontSize:12,fontWeight:600,color:'#475569',marginBottom:6}}>Another model</div>
             <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
               <input className="senda-input" value={custom} onChange={e=>setCustom(e.target.value)} placeholder="org/model-name"
-                style={{height:34,fontSize:13,fontFamily:'monospace',flex:1,minWidth:240}}/>
+                style={{height:32,fontSize:13,fontFamily:'monospace',flex:1,minWidth:240}}/>
               <button style={btn} disabled={!custom.trim() || !data.has_token || testing === 'custom'} onClick={() => test('custom', { model: custom.trim() })}>{testing === 'custom' ? 'Testing…' : 'Test'}</button>
               <button style={{...btn,background:BRAND,color:'#fff',border:'none'}} disabled={!custom.trim() || choosing} onClick={() => use(custom.trim())}>Use</button>
             </div>
@@ -468,7 +462,7 @@ function AnalysisModelsCard() {
 
           {data.credentials.length > 0 && (
             <div style={{marginTop:14,paddingTop:12,borderTop:'1px solid #f1f5f9'}}>
-              <div style={{fontSize:12,fontWeight:700,color:'#475569',marginBottom:6}}>Test an existing OpenAI-compatible entry</div>
+              <div style={{fontSize:12,fontWeight:600,color:'#475569',marginBottom:6}}>Test an existing OpenAI-compatible entry</div>
               {data.credentials.map(c => (
                 <div key={c.id} style={{marginBottom:6}}>
                   <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap',fontSize:13}}>

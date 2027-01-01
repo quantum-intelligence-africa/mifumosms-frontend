@@ -69,7 +69,7 @@ export function PartnerWhatsAppCredentials({ partner }) {
       .finally(() => setVerifying(false));
   };
 
-  const labelStyle = { fontSize:12, fontWeight: 700, color: '#475569', marginBottom: 5, display: 'block'};
+  const labelStyle = { fontSize:12, fontWeight:600, color: '#475569', marginBottom: 5, display: 'block'};
   const fieldWrap  = { marginBottom: 14 };
 
   if (loading) {
@@ -85,14 +85,14 @@ export function PartnerWhatsAppCredentials({ partner }) {
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px 32px' }}>
-      <div className="senda-card" style={{ maxWidth: 720, padding: 22 }}>
+      <div className="senda-card" style={{ maxWidth: 720, padding:12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <span style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>Partner WhatsApp Credentials</span>
-          <span style={{ padding: '2px 10px', borderRadius: 99, fontSize:12, fontWeight: 700, background: statusPill.bg, color: statusPill.fg }}>
+          <span style={{ fontSize:14, fontWeight:600, color: '#0f172a' }}>Partner WhatsApp Credentials</span>
+          <span style={{ padding:'1px 7px', borderRadius:4, fontSize:12, fontWeight:600, background: statusPill.bg, color: statusPill.fg }}>
             {statusPill.t}
           </span>
         </div>
-        <div style={{ fontSize: 12, color: '#64748b', marginBottom: 18, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12, color: '#64748b', marginBottom:16, lineHeight: 1.5 }}>
           Meta WhatsApp Cloud API credentials used to send <strong>this partner's</strong> messages —
           and the messages of every client/sub-tenant they create.
           {cred?.display_phone_number ? <> Connected number: <strong>{cred.display_phone_number}</strong>.</> : null}
@@ -104,7 +104,7 @@ export function PartnerWhatsAppCredentials({ partner }) {
             value={form.label} onChange={e => setF('label', e.target.value)} />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap:12 }}>
           <div style={fieldWrap}>
             <label style={labelStyle}>Phone Number ID *</label>
             <input className="senda-input" style={{ width: '100%' }} placeholder="e.g. 123456789012345"
@@ -124,7 +124,7 @@ export function PartnerWhatsAppCredentials({ partner }) {
             value={form.access_token} onChange={e => setF('access_token', e.target.value)} />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap:12 }}>
           <div style={fieldWrap}>
             <label style={labelStyle}>Verify Token</label>
             <input className="senda-input" style={{ width: '100%' }} placeholder="Webhook verify token"
@@ -143,18 +143,18 @@ export function PartnerWhatsAppCredentials({ partner }) {
         </label>
 
         {cred?.last_verify_error && !cred?.verified && (
-          <div style={{ fontSize: 12, color: RED, background: `${RED}0c`, border: `1px solid ${RED}33`, borderRadius: 8, padding: '8px 12px', marginBottom: 14 }}>
+          <div style={{ fontSize: 12, color: RED, background: `${RED}0c`, border: `1px solid ${RED}33`, borderRadius:6, padding: '8px 12px', marginBottom: 14 }}>
             {cred.last_verify_error}
           </div>
         )}
 
         <div style={{ display: 'flex', gap: 10 }}>
           <button onClick={save} disabled={saving}
-            style={{ height: 38, padding: '0 18px', border: 'none', borderRadius: 9, background: BRAND, color: '#fff', fontWeight: 700, fontSize: 13, cursor: saving ? 'default' : 'pointer', opacity: saving ? .6 : 1 }}>
+            style={{ height:32, padding:'0 12px', border: 'none', borderRadius:6, background: BRAND, color: '#fff', fontWeight:600, fontSize: 13, cursor: saving ? 'default' : 'pointer', opacity: saving ? .6 : 1 }}>
             {saving ? 'Saving…' : (cred?.configured ? 'Update credentials' : 'Save credentials')}
           </button>
           <button onClick={verify} disabled={verifying || !cred?.configured}
-            style={{ height: 38, padding: '0 18px', borderRadius: 9, border: '1px solid #e2e8f0', background: '#fff', color: '#475569', fontWeight: 700, fontSize: 13, cursor: (verifying || !cred?.configured) ? 'default' : 'pointer', opacity: (verifying || !cred?.configured) ? .6 : 1 }}>
+            style={{ height:32, padding:'0 12px', borderRadius:6, border: '1px solid #e2e8f0', background: '#fff', color: '#475569', fontWeight:600, fontSize: 13, cursor: (verifying || !cred?.configured) ? 'default' : 'pointer', opacity: (verifying || !cred?.configured) ? .6 : 1 }}>
             {verifying ? 'Verifying…' : 'Verify with Meta'}
           </button>
         </div>

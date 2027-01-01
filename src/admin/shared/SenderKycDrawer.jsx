@@ -52,22 +52,22 @@ export function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
   return createPortal(
     <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
       <div onClick={e=>e.stopPropagation()} style={{width:'min(640px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px',borderBottom:'1px solid #e2e8f0'}}>
           <div>
-            <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>{detail.row.name}</h3>
+            <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>{detail.row.name}</h3>
             <div style={{fontSize:12,color:'#64748b',fontFamily:'monospace',marginTop:2}}>{detail.row.id}</div>
           </div>
           <button className="senda-btn senda-btn-sm" onClick={onClose} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
         </div>
-        <div style={{flex:1,overflowY:'auto',padding:'18px 20px'}}>
+        <div style={{flex:1,overflowY:'auto',padding:'12px'}}>
           {detail.loading ? <div style={{color:'#64748b',fontSize:13}}>Loading…</div>
-           : detail.error ? <div style={{color:'#dc2626',fontSize:13}}>{detail.error}</div>
+           : detail.error ? <div style={{color:'#B3261E',fontSize:13}}>{detail.error}</div>
            : (() => {
               const d = detail.data || {};
               const docs = d.documents || [];
               return (
               <>
-                <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:'8px 16px',fontSize:13,marginBottom:18}}>
+                <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:'8px 16px',fontSize:13,marginBottom:16}}>
                   <span style={{color:'#64748b'}}>Status</span><span><Badge status={detail.row.status}/></span>
                   <span style={{color:'#64748b'}}>Type</span><span style={{color:'#0f172a'}}>{d.type || detail.row.type || '—'}</span>
                   <span style={{color:'#64748b'}}>Company</span><span style={{color:'#0f172a'}}>{d.company || detail.row.company || '—'}</span>
@@ -78,25 +78,25 @@ export function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
 
                 {/* Rejection / change reason — why KYC is needed */}
                 {(detail.row.status === 'rejected' || detail.row.status === 'require_changes') && (d.notes || detail.row.notes) && (
-                  <div style={{fontSize:13,color:'#b91c1c',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:10,padding:'12px 14px',marginBottom:18}}>
-                    <div style={{fontSize:12,fontWeight:700,marginBottom:4}}>Reason</div>
+                  <div style={{fontSize:13,color:'#B3261E',background:'#FDF5F4',border:'1px solid #fecaca',borderRadius:6,padding:'8px 12px',marginBottom:16}}>
+                    <div style={{fontSize:12,fontWeight:600,marginBottom:4}}>Reason</div>
                     {d.notes || detail.row.notes}
                   </div>
                 )}
 
                 {/* KYC documents */}
-                <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:8}}>KYC documents ({docs.length})</div>
+                <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:8}}>KYC documents ({docs.length})</div>
                 {docs.length === 0 ? (
-                  <div style={{fontSize:13,color:'#64748b',background:'#f8fafc',border:'1px dashed #e2e8f0',borderRadius:10,padding:'14px',marginBottom:18}}>
+                  <div style={{fontSize:13,color:'#64748b',background:'#f8fafc',border:'1px dashed #e2e8f0',borderRadius:6,padding:'14px',marginBottom:16}}>
                     No KYC documents uploaded for this sender name.
                   </div>
                 ) : (
-                  <div style={{display:'flex',flexDirection:'column',gap:10,marginBottom:18}}>
+                  <div style={{display:'flex',flexDirection:'column',gap:10,marginBottom:16}}>
                     {docs.map((doc, i) => {
                       const fname = (doc.name || '').split('/').pop() || `Document ${i+1}`;
                       return (
-                        <div key={i} style={{border:'1px solid #e2e8f0',borderRadius:10,overflow:'hidden'}}>
-                          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'10px 14px',background:'#f8fafc'}}>
+                        <div key={i} style={{border:'1px solid #e2e8f0',borderRadius:6,overflow:'hidden'}}>
+                          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'7px 12px',background:'#f8fafc'}}>
                             <span style={{fontSize:12,color:'#0f172a',fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={fname}>{fname}</span>
                             {doc.url
                               ? <a href={doc.url} target="_blank" rel="noopener noreferrer"
@@ -120,8 +120,8 @@ export function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
 
         {/* ── Action footer: accept / reject / change status ── */}
         {onProcess && (
-          <div style={{borderTop:'1px solid #e2e8f0',padding:'14px 20px',background:'#fff',flexShrink:0}}>
-            <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:10}}>Process this sender ID</div>
+          <div style={{borderTop:'1px solid #e2e8f0',padding:'10px 12px',background:'#fff',flexShrink:0}}>
+            <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:10}}>Process this sender ID</div>
             {allowed.length === 0 ? (
               <div style={{fontSize:12,color:'#64748b'}}>
                 No further actions available for “{STATUS_META[curr]?.label || curr || '—'}”.
@@ -133,8 +133,8 @@ export function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
                   if (!m) return null;
                   return (
                     <button key={a} onClick={()=>setAction(a)} disabled={processing}
-                      style={{display:'flex',alignItems:'center',gap:6,height:38,padding:'0 16px',borderRadius:9,border:'none',
-                        cursor:processing?'default':'pointer',fontSize:13,fontWeight:700,background:m.color,color:'#fff',opacity:processing?.6:1}}>
+                      style={{display:'flex',alignItems:'center',gap:6,height:32,padding:'0 12px',borderRadius:6,border:'none',
+                        cursor:processing?'default':'pointer',fontSize:13,fontWeight:600,background:m.color,color:'#fff',opacity:processing?.6:1}}>
                       {React.createElement(m.Icon,{size:15,strokeWidth:2.5})}{m.label}
                     </button>
                   );
@@ -162,13 +162,13 @@ export function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
                     className="senda-input" style={{fontSize:13,resize:'vertical',padding:'8px 10px'}}/>
                   {action === 'await_payment' && (
                     <input value={invoice} onChange={e=>setInvoice(e.target.value)}
-                      placeholder="Invoice number (optional)…" className="senda-input" style={{height:38,fontSize:13}}/>
+                      placeholder="Invoice number (optional)…" className="senda-input" style={{height:32,fontSize:13}}/>
                   )}
                   {needsProvider && (
                     <div style={{display:'flex',flexDirection:'column',gap:4}}>
-                      <label style={{fontSize:12,fontWeight:700,color:'#475569'}}>SMS provider to assign <span style={{color:RED}}>*</span></label>
+                      <label style={{fontSize:12,fontWeight:600,color:'#475569'}}>SMS provider to assign <span style={{color:RED}}>*</span></label>
                       <select value={providerId} onChange={e=>setProviderId(e.target.value)}
-                        className="senda-input" style={{height:38,fontSize:13,cursor:'pointer'}}>
+                        className="senda-input" style={{height:32,fontSize:13,cursor:'pointer'}}>
                         <option value="">Select a provider…</option>
                         {providers.filter(p=>p.id).map(p => <option key={p.id} value={p.id}>{p.name}{p.is_default ? ' · default' : ''}</option>)}
                       </select>
@@ -193,12 +193,12 @@ export function SenderKycDrawer({ detail, onClose, onProcess, processing }) {
                         const r = await onProcess(action, opts);
                         if (r?.ok) { setAction(null); setNotes(''); setInvoice(''); setNotify(true); }
                       }}
-                      style={{display:'flex',alignItems:'center',gap:6,height:38,padding:'0 18px',borderRadius:9,border:'none',
-                        cursor:canSubmit?'pointer':'default',fontSize:13,fontWeight:700,background:m.color,color:'#fff',opacity:canSubmit?1:.5}}>
+                      style={{display:'flex',alignItems:'center',gap:6,height:32,padding:'0 12px',borderRadius:6,border:'none',
+                        cursor:canSubmit?'pointer':'default',fontSize:13,fontWeight:600,background:m.color,color:'#fff',opacity:canSubmit?1:.5}}>
                       {processing ? 'Working…' : <>Confirm {m.label}</>}
                     </button>
                     <button onClick={()=>setAction(null)} disabled={processing}
-                      style={{height:38,padding:'0 16px',borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',
+                      style={{height:32,padding:'0 12px',borderRadius:6,border:'1.5px solid #e2e8f0',background:'#fff',color:'#475569',
                         fontWeight:600,fontSize:13,cursor:processing?'default':'pointer',opacity:processing?.6:1}}>
                       Cancel
                     </button>

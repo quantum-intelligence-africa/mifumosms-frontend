@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { AppContext, BRAND, Badge, ErrorState, GREEN, LoadingState, RED, adminFetch } from '../core';
+import { fmtDate, adminFetch, AppContext, Badge, BRAND, ErrorState, GREEN, LoadingState, RED } from '../core';
 
 export function SystemSmsLogTab() {
   const { onLogout } = React.useContext(AppContext);
@@ -89,94 +89,93 @@ export function SystemSmsLogTab() {
     setDateFrom(''); setDateTo(''); setPage(1);
   };
 
-  const groupLabel = {fontSize:12,fontWeight:700,color:'#64748b',margin:'14px 0 6px'};
-  const statGrid = {display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(120px,1fr))',gap:12,marginBottom:16};
+  const groupLabel = {fontSize:12,fontWeight:600,color:'#64748b',margin:'14px 0 6px'};
 
   const StatChip = ({ label, value, color }) => (
-    <div className="senda-card" style={{padding:'12px 16px', flex:'1 1 120px', minWidth:120}}>
-      <p style={{fontSize:12,color:'#64748b',margin:0,fontWeight:600}}>{label}</p>
-      <p style={{fontSize:20,fontWeight:700,color:color||'#0f172a',margin:'2px 0 0'}}>{(value||0).toLocaleString()}</p>
+    <div className="senda-stat">
+      <div className="senda-stat-label">{label}</div>
+      <div className="senda-stat-value" style={color ? { color } : undefined}>{(value||0).toLocaleString()}</div>
     </div>
   );
 
   return (
-    <div className="senda-fade-in">
+    <div>
       {/* Summary chips */}
       <div style={groupLabel}>SMS Log Summary</div>
-      <div style={statGrid}>
+      <div className="senda-stat-grid">
         <StatChip label="Total (filtered)" value={summary.total} />
         <StatChip label="Sent" value={summary.sent} color={GREEN} />
         <StatChip label="Failed" value={summary.failed} color={RED} />
       </div>
 
       {/* Filters */}
-      <div className="senda-card" style={{padding:16, marginBottom:16}}>
+      <div className="senda-card" style={{padding:12, marginBottom:16}}>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10}}>
           <div>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>Search</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>Search</label>
             <input className="senda-input" placeholder="Phone, sender, message, email…"
               value={search} onChange={e=>setSearch(e.target.value)}
-              style={{height:38,fontSize:13}}/>
+              style={{height:32,fontSize:13}}/>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>Category</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>Category</label>
             <select className="senda-input" value={category}
               onChange={e=>{ setCategory(e.target.value); setPage(1); }}
-              style={{height:38,fontSize:13}}>
+              style={{height:32,fontSize:13}}>
               <option value="all">All categories</option>
               {categories.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>Status</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>Status</label>
             <select className="senda-input" value={statusF}
               onChange={e=>{ setStatusF(e.target.value); setPage(1); }}
-              style={{height:38,fontSize:13}}>
+              style={{height:32,fontSize:13}}>
               <option value="all">All</option>
               <option value="sent">Sent</option>
               <option value="failed">Failed</option>
             </select>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>Tenant</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>Tenant</label>
             <input className="senda-input" placeholder="Business name or ID…"
               value={tenantF} onChange={e=>setTenantF(e.target.value)}
-              style={{height:38,fontSize:13}}/>
+              style={{height:32,fontSize:13}}/>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>User</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>User</label>
             <input className="senda-input" placeholder="Email, name or phone…"
               value={userF} onChange={e=>setUserF(e.target.value)}
-              style={{height:38,fontSize:13}}/>
+              style={{height:32,fontSize:13}}/>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>Sender ID</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>Sender ID</label>
             <input className="senda-input" placeholder="e.g. SENDA"
               value={senderF} onChange={e=>setSenderF(e.target.value)}
-              style={{height:38,fontSize:13}}/>
+              style={{height:32,fontSize:13}}/>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>Recipient phone</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>Recipient phone</label>
             <input className="senda-input" placeholder="e.g. 2557…"
               value={recipientF} onChange={e=>setRecipientF(e.target.value)}
-              style={{height:38,fontSize:13}}/>
+              style={{height:32,fontSize:13}}/>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>From</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>From</label>
             <input type="date" className="senda-input" value={dateFrom}
               onChange={e=>{ setDateFrom(e.target.value); setPage(1); }}
-              style={{height:38,fontSize:13}}/>
+              style={{height:32,fontSize:13}}/>
           </div>
           <div>
-            <label style={{fontSize:12,fontWeight:700,color:'#475569',display:'block',marginBottom:4}}>To</label>
+            <label style={{fontSize:12,fontWeight:600,color:'#475569',display:'block',marginBottom:4}}>To</label>
             <input type="date" className="senda-input" value={dateTo}
               onChange={e=>{ setDateTo(e.target.value); setPage(1); }}
-              style={{height:38,fontSize:13}}/>
+              style={{height:32,fontSize:13}}/>
           </div>
           <div style={{display:'flex',alignItems:'flex-end',gap:8}}>
-            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={resetFilters} style={{height:38}}>Reset</button>
+            <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={resetFilters} style={{height:32}}>Reset</button>
             <button className="senda-btn senda-btn-sm" onClick={fetchData}
-              style={{height:38,background:BRAND,color:'#fff',border:'none',display:'inline-flex',alignItems:'center',gap:6}}>
+              style={{height:32,background:BRAND,color:'#fff',border:'none',display:'inline-flex',alignItems:'center',gap:6}}>
               <RefreshCw size={14} strokeWidth={2.2}/> Refresh
             </button>
           </div>
@@ -197,7 +196,7 @@ export function SystemSmsLogTab() {
                 {items.map(log => (
                   <tr key={log.id}>
                     <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>
-                      {log.created_at ? new Date(log.created_at).toLocaleString() : '—'}
+                      {fmtDate(log.created_at)}
                     </td>
                     <td style={{fontSize:12,color:'#0f172a',fontWeight:600}}>{log.category_label || log.category}</td>
                     <td style={{fontFamily:'monospace',fontSize:12}}>{log.recipient_phone || '—'}</td>
@@ -215,13 +214,13 @@ export function SystemSmsLogTab() {
               </tbody>
             </table>
           </div>
-          {items.length === 0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No SMS logs found.</div>}
+          {items.length === 0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No SMS logs found.</div>}
 
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',borderTop:'1px solid #f1f5f9',flexWrap:'wrap',gap:8}}>
             <span style={{fontSize:12,color:'#64748b'}}>Page {meta.page || page} of {pages} · {total} total</span>
             <div style={{display:'flex',gap:4}}>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)<=1} onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:(meta.page||page)<=1?.4:1}}>← Prev</button>
-              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:(meta.page||page)>=pages?.4:1}}>Next →</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)<=1} onClick={()=>setPage(p=>Math.max(1,p-1))} style={{opacity:(meta.page||page)<=1?.4:1}}>Previous</button>
+              <button className="senda-btn senda-btn-sm senda-btn-ghost" disabled={(meta.page||page)>=pages} onClick={()=>setPage(p=>p+1)} style={{opacity:(meta.page||page)>=pages?.4:1}}>Next</button>
             </div>
           </div>
         </div>
@@ -231,29 +230,29 @@ export function SystemSmsLogTab() {
       {detail && createPortal(
         <div onClick={()=>setDetail(null)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,.45)',display:'flex',justifyContent:'flex-end',zIndex:1000}}>
           <div onClick={e=>e.stopPropagation()} style={{width:'min(640px,100%)',height:'100%',background:'#fff',display:'flex',flexDirection:'column'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:'1px solid #e2e8f0'}}>
-              <h3 style={{fontSize:15,fontWeight:700,color:'#0f172a',margin:0}}>SMS detail</h3>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px',borderBottom:'1px solid #e2e8f0'}}>
+              <h3 style={{fontSize:14,fontWeight:600,color:'#0f172a',margin:0}}>SMS detail</h3>
               <button className="senda-btn senda-btn-sm" onClick={()=>setDetail(null)} style={{height:32,border:'1.5px solid #e2e8f0',background:'#fff'}}><X size={16}/></button>
             </div>
-            <div style={{flex:1,overflowY:'auto',padding:'18px 20px'}}>
+            <div style={{flex:1,overflowY:'auto',padding:'12px'}}>
               <div style={{display:'grid',gridTemplateColumns:'auto 1fr',gap:'8px 16px',fontSize:13,marginBottom:16}}>
                 <span style={{color:'#64748b'}}>Category</span><span style={{color:'#0f172a',fontWeight:600}}>{detail.category_label || detail.category}</span>
                 <span style={{color:'#64748b'}}>Recipient</span><span style={{color:'#0f172a',fontFamily:'monospace'}}>{detail.recipient_phone || '—'}</span>
                 <span style={{color:'#64748b'}}>Sender ID</span><span style={{color:'#0f172a'}}>{detail.sender_id_used || '—'}</span>
-                <span style={{color:'#64748b'}}>Status</span><span style={{color: detail.success ? '#16a34a' : '#dc2626',fontWeight:600}}>{detail.success ? 'Sent' : 'Failed'}</span>
+                <span style={{color:'#64748b'}}>Status</span><span style={{color: detail.success ? '#1B7F45' : '#B3261E',fontWeight:600}}>{detail.success ? 'Sent' : 'Failed'}</span>
                 <span style={{color:'#64748b'}}>User</span><span style={{color:'#0f172a'}}>{detail.related_user_email || '—'}</span>
                 <span style={{color:'#64748b'}}>Tenant</span><span style={{color:'#0f172a'}}>{detail.tenant_name || '—'}</span>
-                <span style={{color:'#64748b'}}>Date</span><span style={{color:'#0f172a'}}>{detail.created_at ? new Date(detail.created_at).toLocaleString() : '—'}</span>
+                <span style={{color:'#64748b'}}>Date</span><span style={{color:'#0f172a'}}>{fmtDate(detail.created_at)}</span>
               </div>
-              <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6}}>Message</div>
-              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',marginBottom:18}}>{detail.message_body || '—'}</div>
+              <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Message</div>
+              <div style={{fontSize:13,color:'#0f172a',lineHeight:1.6,whiteSpace:'pre-wrap',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:6,padding:'8px 12px',marginBottom:16}}>{detail.message_body || '—'}</div>
               {detail.error_message && (
-                <div style={{fontSize:12,color:'#dc2626',marginBottom:18,whiteSpace:'pre-wrap'}}>Error: {detail.error_message}</div>
+                <div style={{fontSize:12,color:'#B3261E',marginBottom:16,whiteSpace:'pre-wrap'}}>Error: {detail.error_message}</div>
               )}
               {detail.metadata && Object.keys(detail.metadata).length > 0 && (
                 <>
-                  <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6}}>Metadata</div>
-                  <pre style={{fontSize:12,color:'#334155',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:10,padding:'12px 14px',overflowX:'auto',margin:0}}>
+                  <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginBottom:6}}>Metadata</div>
+                  <pre style={{fontSize:12,color:'#334155',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:6,padding:'8px 12px',overflowX:'auto',margin:0}}>
 {JSON.stringify(detail.metadata, null, 2)}
                   </pre>
                 </>

@@ -1,11 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Ban, CheckCircle2, DollarSign, Handshake, Hourglass, MessageSquare, Users, Wallet } from 'lucide-react';
 import { Area, Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import {
-  AMBER, AppContext, BASE_URL, BRAND, Badge, CYAN, ChartTooltip, ErrorState, GREEN, LoadingState, ORANGE, RED, SectionHeader,
-  VIOLET, adminFetch,
-  useBreakpoint,
-} from '../core';
+import { adminFetch, AMBER, AppContext, Badge, BASE_URL, BRAND, ChartTooltip, CYAN, ErrorState, fmtDate, fmtDay, GREEN, LoadingState, ORANGE, RED, SectionHeader, StatTiles, useBreakpoint, VIOLET } from '../core';
 import { PartnerWhatsAppCredentials } from '../shared/PartnerWhatsAppCredentials';
 
 // ─── Partners Tab ─────────────────────────────────────────────────────────────
@@ -87,9 +83,9 @@ function PartnerSenderCallback({ partner }) {
       .catch(e => showToast && showToast(e.message, 'error'));
   };
 
-  const labelStyle = { fontSize:12, fontWeight: 700, color: '#475569', marginBottom: 5, display: 'block'};
+  const labelStyle = { fontSize:12, fontWeight:600, color: '#475569', marginBottom: 5, display: 'block'};
   const btn = (primary, disabled) => ({
-    height: 38, padding: '0 18px', borderRadius: 9, fontWeight: 700, fontSize: 13, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? .6 : 1,
+    height: 38, padding:'0 12px', borderRadius:6, fontWeight:600, fontSize: 13, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? .6 : 1,
     ...(primary ? { border: 'none', background: BRAND, color: '#fff' } : { border: '1px solid #e2e8f0', background: '#fff', color: '#475569' }),
   });
 
@@ -99,14 +95,14 @@ function PartnerSenderCallback({ partner }) {
   const counts = info?.counts || {};
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px 32px' }}>
-      <div className="senda-card" style={{ maxWidth: 760, padding: 22 }}>
+      <div className="senda-card" style={{ maxWidth: 760, padding:12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <span style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>Sender ID Callback</span>
-          <span style={{ padding: '2px 10px', borderRadius: 99, fontSize:12, fontWeight: 700, background: on ? `${GREEN}18` : '#f1f5f9', color: on ? GREEN : '#94a3b8' }}>
+          <span style={{ fontSize:14, fontWeight:600, color: '#0f172a' }}>Sender ID Callback</span>
+          <span style={{ padding:'1px 7px', borderRadius:4, fontSize:12, fontWeight:600, background: on ? `${GREEN}18` : '#f1f5f9', color: on ? GREEN : '#64748b' }}>
             {on ? 'Pushing automatically' : 'Not set'}
           </span>
         </div>
-        <div style={{ fontSize: 12, color: '#64748b', marginBottom: 18, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12, color: '#64748b', marginBottom:16, lineHeight: 1.5 }}>
           Add the address of <strong>{partner.name || 'this partner'}</strong>'s server. Every change to a sender name of this partner and of its
           {partner.customers ? <> {partner.customers.length}</> : null} clients (approved, rejected, requires changes, cancelled, renamed) is then sent
           there on its own. If their server does not answer, we keep trying for about a day, so nothing is lost.
@@ -128,7 +124,7 @@ function PartnerSenderCallback({ partner }) {
         </div>
 
         {newKey && (
-          <div style={{ fontSize: 12, background: `${AMBER}14`, border: `1px solid ${AMBER}55`, borderRadius: 8, padding: '10px 12px', marginBottom: 14, wordBreak: 'break-all' }}>
+          <div style={{ fontSize: 12, background: `${AMBER}14`, border: `1px solid ${AMBER}55`, borderRadius:6, padding:'7px 12px', marginBottom: 14, wordBreak: 'break-all' }}>
             <strong>Copy this key now — it is shown only once.</strong> Give it to the partner if their server checks it:
             <div style={{ marginTop: 6, fontFamily: 'monospace', fontSize: 12.5, color: '#0f172a' }}>{newKey}</div>
           </div>
@@ -148,7 +144,7 @@ function PartnerSenderCallback({ partner }) {
         </div>
 
         {testResult && (
-          <div style={{ fontSize: 12, marginTop: 14, padding: '9px 12px', borderRadius: 8, background: testResult.ok ? `${GREEN}12` : `${RED}0c`, border: `1px solid ${testResult.ok ? GREEN : RED}44`, color: '#0f172a' }}>
+          <div style={{ fontSize: 12, marginTop: 14, padding: '9px 12px', borderRadius:6, background: testResult.ok ? `${GREEN}12` : `${RED}0c`, border: `1px solid ${testResult.ok ? GREEN : RED}44`, color: '#0f172a' }}>
             <strong style={{ color: testResult.ok ? GREEN : RED }}>
               {testResult.ok ? `Their server accepted it (HTTP ${testResult.http_status}).` : (testResult.http_status ? `Their server answered HTTP ${testResult.http_status}.` : 'Could not reach their server.')}
             </strong>
@@ -158,11 +154,11 @@ function PartnerSenderCallback({ partner }) {
         )}
       </div>
 
-      <div className="senda-card" style={{ maxWidth: 760, padding: 22, marginTop: 16 }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', marginBottom: 10 }}>What has been sent</div>
-        <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 12, color: '#475569', marginBottom: 12 }}>
+      <div className="senda-card" style={{ maxWidth: 760, padding:12, marginTop: 16 }}>
+        <div style={{ fontSize: 14, fontWeight:600, color: '#0f172a', marginBottom: 10 }}>What has been sent</div>
+        <div style={{ display: 'flex', gap:16, flexWrap: 'wrap', fontSize: 12, color: '#475569', marginBottom: 12 }}>
           {['delivered', 'pending', 'failed'].map(s => (
-            <span key={s}><strong style={{ color: CALLBACK_RESULT[s].c, fontSize: 15 }}>{counts[s] || 0}</strong> {CALLBACK_RESULT[s].t.toLowerCase()}</span>
+            <span key={s}><strong style={{ color: CALLBACK_RESULT[s].c, fontSize:14 }}>{counts[s] || 0}</strong> {CALLBACK_RESULT[s].t.toLowerCase()}</span>
           ))}
         </div>
         {(info?.recent || []).length === 0
@@ -181,11 +177,11 @@ function PartnerSenderCallback({ partner }) {
                     const res = CALLBACK_RESULT[r.status] || { t: r.status, c: '#475569' };
                     return (
                       <tr key={r.id} style={{ borderTop: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '7px 8px', color: '#64748b', whiteSpace: 'nowrap' }}>{new Date(r.created_at).toLocaleString()}</td>
+                        <td style={{ padding: '7px 8px', color: '#64748b', whiteSpace: 'nowrap' }}>{fmtDate(r.created_at)}</td>
                         <td style={{ padding: '7px 8px', fontWeight: 600, color: '#0f172a' }}>{r.sender_name || '—'}</td>
                         <td style={{ padding: '7px 8px' }}>{r.action}</td>
                         <td style={{ padding: '7px 8px' }}>
-                          <span style={{ color: res.c, fontWeight: 700 }}>{res.t}</span>
+                          <span style={{ color: res.c, fontWeight:600 }}>{res.t}</span>
                           {r.http_status ? <span style={{ color: '#64748b' }}> · HTTP {r.http_status}</span> : null}
                           {r.status === 'pending' && r.attempts ? <span style={{ color: '#64748b' }}> · try {r.attempts}</span> : null}
                           {r.error && r.status !== 'delivered' ? <div style={{ color: '#64748b', fontSize:12 }}>{r.error}</div> : null}
@@ -329,21 +325,21 @@ function PartnerSenderIdsModal({ partner, onClose }) {
     <div style={{position:'fixed',inset:0,zIndex:9000,background:'#f8fafc',display:'flex',flexDirection:'column',overflow:'hidden'}}>
 
       {/* ── Top bar ── */}
-      <div style={{height:64,background:'#fff',borderBottom:'1px solid #e2e8f0',display:'flex',alignItems:'center',padding:'0 24px',gap:16,flexShrink:0,boxShadow:'0 1px 4px rgba(0,0,0,.04)'}}>
-        <button onClick={onClose} style={{display:'flex',alignItems:'center',gap:6,border:'none',background:'#f1f5f9',borderRadius:8,height:34,padding:'0 12px',cursor:'pointer',fontSize:13,fontWeight:600,color:'#475569',flexShrink:0}}>
+      <div style={{height:64,background:'#fff',borderBottom:'1px solid #e2e8f0',display:'flex',alignItems:'center',padding:'0 24px',gap:16,flexShrink:0}}>
+        <button onClick={onClose} style={{display:'flex',alignItems:'center',gap:6,border:'none',background:'#f1f5f9',borderRadius:6,height:32,padding:'0 12px',cursor:'pointer',fontSize:13,fontWeight:600,color:'#475569',flexShrink:0}}>
           ← Back
         </button>
         <div style={{flex:1,minWidth:0}}>
           <div style={{display:'flex',alignItems:'center',gap:8}}>
-            <span style={{fontSize:16,fontWeight:700,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{partner.name}</span>
-            <span style={{padding:'2px 9px',borderRadius:99,fontSize:12,fontWeight:700,background:`${tierColor}18`,color:tierColor,flexShrink:0}}>{partner.tier}</span>
+            <span style={{fontSize:14,fontWeight:600,color:'#0f172a',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{partner.name}</span>
+            <span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:`${tierColor}18`,color:tierColor,flexShrink:0}}>{partner.tier}</span>
             <Badge status={partner.status}/>
           </div>
           <div style={{fontSize:12,color:'#64748b',marginTop:1}}>
             {partner.owner?.email || partner.contact || '—'}
           </div>
         </div>
-        <code style={{fontSize:12,color:'#cbd5e1',display:'none'}}>{source}</code>
+        <code style={{fontSize:12,color:'#64748b',display:'none'}}>{source}</code>
       </div>
 
       {/* ── Tab switcher ── */}
@@ -354,7 +350,7 @@ function PartnerSenderIdsModal({ partner, onClose }) {
           { id:'callback',  label:'Sender ID Callback' },
         ].map(t=>(
           <button key={t.id} onClick={()=>setActiveView(t.id)}
-            style={{height:42,padding:'0 18px',border:'none',background:'transparent',cursor:'pointer',
+            style={{height:32,padding:'0 12px',border:'none',background:'transparent',cursor:'pointer',
               fontSize:13,fontWeight:activeView===t.id?700:500,
               color:activeView===t.id?BRAND:'#64748b',
               borderBottom:activeView===t.id?`2px solid ${BRAND}`:'2px solid transparent',
@@ -362,9 +358,9 @@ function PartnerSenderIdsModal({ partner, onClose }) {
             }}>
             {t.label}
             {t.count != null && (
-              <span style={{padding:'1px 7px',borderRadius:99,fontSize:12,fontWeight:700,
+              <span style={{padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,
                 background:activeView===t.id?`${BRAND}18`:'#f1f5f9',
-                color:activeView===t.id?BRAND:'#94a3b8'}}>
+                color:activeView===t.id?BRAND:'#64748b'}}>
                 {t.count}
               </span>
             )}
@@ -384,10 +380,10 @@ function PartnerSenderIdsModal({ partner, onClose }) {
             { label:'Await Payment',    value: statusCounts['await_payment']   || 0, color: VIOLET },
           ].map(k => (
             <div key={k.label} style={{flexShrink:0}}>
-              <div style={{fontSize:22,fontWeight:700,color:k.color,lineHeight:1}}>
+              <div style={{fontSize:16,fontWeight:600,color:k.color,lineHeight:1}}>
                 {loading ? '…' : k.value}
               </div>
-              <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginTop:3}}>{k.label}</div>
+              <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginTop:3}}>{k.label}</div>
             </div>
           ))}
           {/* Background pagination progress */}
@@ -407,16 +403,16 @@ function PartnerSenderIdsModal({ partner, onClose }) {
             <div style={{display:'flex',gap:4,flexWrap:'wrap'}}>
               {STATUS_FILTERS.map(f => (
                 <button key={f.key} onClick={()=>setStatusFilter(f.key)}
-                  style={{height:30,padding:'0 11px',borderRadius:7,border:'none',cursor:'pointer',fontSize:12,fontWeight:600,
-                    background: statusFilter===f.key ? f.color : '#f1f5f9',
-                    color: statusFilter===f.key ? '#fff' : '#64748b',
+                  style={{height:30,padding:'0 11px',borderRadius:6,border:'none',cursor:'pointer',fontSize:12,fontWeight:600,
+                    background: statusFilter===f.key ?'#E3ECFB':'transparent',
+                    color: statusFilter===f.key ?'#084BB3':'#55607A',
                     transition:'all .15s',
                   }}>
                   {f.label}
-                  <span style={{marginLeft:5,fontSize:12,fontWeight:700,
+                  <span style={{marginLeft:5,fontSize:12,fontWeight:600,
                     background: statusFilter===f.key ? 'rgba(255,255,255,.25)' : '#e2e8f0',
-                    color: statusFilter===f.key ? '#fff' : '#94a3b8',
-                    padding:'1px 5px',borderRadius:99}}>
+                    color: statusFilter===f.key ?'#084BB3':'#55607A',
+                    padding:'1px 5px',borderRadius:4}}>
                     {statusCounts[f.key] || 0}
                   </span>
                 </button>
@@ -452,14 +448,14 @@ function PartnerSenderIdsModal({ partner, onClose }) {
                     <tbody>
                       {filtered.map((s, i) => (
                         <tr key={s.id || i}>
-                          <td style={{fontSize:12,color:'#cbd5e1',fontWeight:600,width:40}}>{i + 1}</td>
-                          <td style={{fontWeight:700,color:'#0f172a'}}>{s.name || s.sender_name || s.sender_id || '—'}</td>
+                          <td style={{fontSize:12,color:'#64748b',fontWeight:600,width:40}}>{i + 1}</td>
+                          <td style={{fontWeight:600,color:'#0f172a'}}>{s.name || s.sender_name || s.sender_id || '—'}</td>
                           <td style={{fontSize:12,color:'#64748b',maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
                             {s.user_email || s.user || s.owner || s.contact || '—'}
                           </td>
                           <td><Badge status={s.status}/></td>
                           <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>
-                            {s.created_at ? new Date(s.created_at).toLocaleDateString() : (s.date || '—')}
+                            {s.created_at ? fmtDay(s.created_at) : (s.date || '—')}
                           </td>
                         </tr>
                       ))}
@@ -505,14 +501,14 @@ function PartnerSenderIdsModal({ partner, onClose }) {
                 { label:'Total Used',        value: totalUsed.toLocaleString(),             color: AMBER  },
               ].map(k => (
                 <div key={k.label} style={{flexShrink:0}}>
-                  <div style={{fontSize:20,fontWeight:700,color:k.color,lineHeight:1}}>{k.value}</div>
-                  <div style={{fontSize:12,fontWeight:700,color:'#64748b',marginTop:3}}>{k.label}</div>
+                  <div style={{fontSize:16,fontWeight:600,color:k.color,lineHeight:1}}>{k.value}</div>
+                  <div style={{fontSize:12,fontWeight:600,color:'#64748b',marginTop:3}}>{k.label}</div>
                 </div>
               ))}
               {networkNames.length > 0 && (
                 <div style={{marginLeft:'auto',display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',flexShrink:0}}>
                   {networkNames.map(n => (
-                    <span key={n} style={{padding:'3px 10px',borderRadius:99,background:`${BRAND}12`,color:BRAND,fontSize:12,fontWeight:700,whiteSpace:'nowrap'}}>
+                    <span key={n} style={{padding:'1px 7px',borderRadius:4,background:`${BRAND}12`,color:BRAND,fontSize:12,fontWeight:600,whiteSpace:'nowrap'}}>
                       {n}
                     </span>
                   ))}
@@ -557,27 +553,27 @@ function PartnerSenderIdsModal({ partner, onClose }) {
                       <tbody>
                         {filteredCusts.map((c, i) => (
                           <tr key={c.tenant_id || i}>
-                            <td style={{fontSize:12,color:'#cbd5e1',fontWeight:600}}>{i + 1}</td>
+                            <td style={{fontSize:12,color:'#64748b',fontWeight:600}}>{i + 1}</td>
                             <td style={{fontWeight:600,color:'#0f172a',maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}
                                 title={c.name}>{c.name || '—'}</td>
                             <td>
-                              <span style={{display:'inline-block',padding:'2px 9px',borderRadius:99,fontSize:12,fontWeight:700,background:`${BRAND}12`,color:BRAND,whiteSpace:'nowrap'}}>
+                              <span style={{display:'inline-block',padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:`${BRAND}12`,color:BRAND,whiteSpace:'nowrap'}}>
                                 {c.partina_network_name || '—'}
                               </span>
                             </td>
                             <td style={{fontFamily:'monospace',fontSize:12,whiteSpace:'nowrap',color:'#475569'}}>{c.phone && c.phone !== '+' ? c.phone : '—'}</td>
-                            <td style={{textAlign:'right',fontWeight:700,color:c.credits>0?GREEN:'#94a3b8'}}>{(c.credits||0).toLocaleString()}</td>
+                            <td style={{textAlign:'right',fontWeight:600,color:c.credits>0?GREEN:'#64748b'}}>{(c.credits||0).toLocaleString()}</td>
                             <td style={{textAlign:'right',fontWeight:600,color:'#475569'}}>{(c.total_purchased||0).toLocaleString()}</td>
                             <td style={{textAlign:'right',fontWeight:600,color:'#64748b'}}>{(c.total_used||0).toLocaleString()}</td>
                             <td>
-                              <span style={{display:'inline-block',padding:'2px 8px',borderRadius:99,fontSize:12,fontWeight:700,
+                              <span style={{display:'inline-block',padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,
                                 background:c.is_active?`${GREEN}18`:`${RED}12`,
                                 color:c.is_active?GREEN:RED}}>
                                 {c.is_active?'Active':'Inactive'}
                               </span>
                             </td>
                             <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>
-                              {c.created_at ? new Date(c.created_at).toLocaleDateString() : '—'}
+                              {fmtDay(c.created_at)}
                             </td>
                           </tr>
                         ))}
@@ -587,7 +583,7 @@ function PartnerSenderIdsModal({ partner, onClose }) {
                   {filteredCusts.length === 0 && (
                     <div style={{padding:'28px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No customers match your search.</div>
                   )}
-                  <div style={{padding:'10px 16px',borderTop:'1px solid #f1f5f9',fontSize:12,color:'#64748b',display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:4}}>
+                  <div style={{padding:'8px 12px',borderTop:'1px solid #f1f5f9',fontSize:12,color:'#64748b',display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:4}}>
                     <span>{customers.length} customer{customers.length!==1?'s':''} · {networkNames.join(', ') || '—'}</span>
                     <span>Balance: {totalCredits.toLocaleString()} · Purchased: {totalPurchased.toLocaleString()} · Used: {totalUsed.toLocaleString()}</span>
                   </div>
@@ -661,35 +657,18 @@ export function PartnersTab() {
   });
 
   return (
-    <div className="senda-fade-in">
+    <div>
       {/* ── KPI cards ── */}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,marginBottom:20}}>
-        {[
-          {l:'Total Partners',  v:totalPartners,                               c:BRAND,  Icon:Handshake},
-          {l:'Active',          v:activeCount,                               c:GREEN,  Icon:CheckCircle2},
-          {l:'Pending',         v:pendingCount,                              c:AMBER,  Icon:Hourglass},
-          {l:'Suspended',       v:suspendedCount,                            c:RED,    Icon:Ban},
-          {l:'Total Clients',    v:totalClients.toLocaleString(),             c:VIOLET, Icon:Users},
-          {l:'Credits Balance',  v:totalCredBal.toLocaleString(),            c:GREEN,  Icon:Wallet},
-          {l:'Total Purchased',  v:totalPurchased.toLocaleString(),          c:ORANGE, Icon:DollarSign},
-          {l:'Total Used',       v:totalUsed.toLocaleString(),               c:CYAN,   Icon:MessageSquare},
-        ].map(x=>(
-          <div key={x.l} className="senda-card" style={{padding:'12px 14px'}}>
-            <div style={{display:'flex',gap:8,alignItems:'center'}}>
-              <div>
-                <div style={{fontSize:18,fontWeight:700,color:'#0f172a'}}>{x.v}</div>
-                <div style={{fontSize:12,color:'#64748b',fontWeight:700}}>{x.l}</div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <StatTiles items={[
+        ['Partners', totalPartners], ['Active', activeCount], ['Pending', pendingCount], ['Suspended', suspendedCount],
+        ['Clients', totalClients], ['Credits left', totalCredBal], ['Credits bought', totalPurchased], ['Credits used', totalUsed],
+      ].map(([label, v]) => ({ label, value: Number(v || 0).toLocaleString() }))}/>
 
       {/* ── Analytics charts ── */}
       {!loading && !error && (
-        <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'2fr 1fr',gap:16,marginBottom:20}}>
-          <div className="senda-card" style={{padding:20}}>
-            <SectionHeader title="Partner Revenue & Commission Trend" subtitle="6-month growth with commission overlay"/>
+        <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'2fr 1fr',gap:16,marginBottom:16}}>
+          <div className="senda-card" style={{padding:12}}>
+            <SectionHeader title="Partner Revenue & Commission Trend"/>
             <div style={{height:isMobile?160:200}}>
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={revTrend} margin={{top:4,right:8,left:0,bottom:0}}>
@@ -716,26 +695,19 @@ export function PartnersTab() {
       )}
 
       {/* ── Header ── */}
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12,flexWrap:'wrap',gap:8}}>
-        <div>
-          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:0}}>Partner Directory</h2>
-          <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0 0'}}>{filtered.length} partners shown</p>
-        </div>
-      </div>
-
       {/* ── Filters ── */}
       <div style={{display:'flex',gap:8,marginBottom:14,flexWrap:'wrap',alignItems:'center'}}>
         <input className="senda-input" placeholder="Search partner, email, region…" value={search}
-          onChange={e=>setSearch(e.target.value)} style={{width:isMobile?'100%':240,height:36,fontSize:13}}/>
+          onChange={e=>setSearch(e.target.value)} style={{width:isMobile?'100%':240,height:32,fontSize:13}}/>
         <div style={{display:'flex',gap:4}}>
           {[['all','All'],['active','Active'],['pending','Pending'],['suspended','Suspended']].map(([k,l])=>(
             <button key={k} className="senda-btn senda-btn-sm" onClick={()=>setFilter(k)}
-              style={{background:filter===k?BRAND:'#f1f5f9',color:filter===k?'#fff':'#64748b',border:'none'}}>
+              style={{background:filter===k?'#E3ECFB':'transparent',color:filter===k?'#084BB3':'#55607A',border:'none'}}>
               {l} ({k==='all'?totalPartners:k==='active'?activeCount:k==='pending'?pendingCount:suspendedCount})
             </button>
           ))}
         </div>
-        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>↻ Refresh</button>
+        <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={fetchData} style={{fontSize:12}}>Refresh</button>
       </div>
 
       {/* ── Table ── */}
@@ -767,11 +739,11 @@ export function PartnersTab() {
                       title="Click to view sender IDs"
                       onClick={()=>setSelectedPartner(p)}
                     >{p.id}</td>
-                    <td style={{fontWeight:700,color:'#0f172a'}}>{p.name}</td>
+                    <td style={{fontWeight:600,color:'#0f172a'}}>{p.name}</td>
                     <td style={{fontSize:12,color:'#64748b',maxWidth:150,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.contact}</td>
                     <td style={{fontSize:12}}>{p.region}</td>
                     <td>
-                      <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'2px 9px',borderRadius:99,fontSize:12,fontWeight:700,background:`${TIER_COLOR[p.tier]||BRAND}18`,color:TIER_COLOR[p.tier]||BRAND}}>
+                      <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:`${TIER_COLOR[p.tier]||BRAND}18`,color:TIER_COLOR[p.tier]||BRAND}}>
                         <span style={{width:6,height:6,borderRadius:'50%',background:TIER_COLOR[p.tier]||BRAND,flexShrink:0,display:'inline-block'}}/>
                         {p.tier || '—'}
                       </span>
@@ -782,18 +754,18 @@ export function PartnersTab() {
                       )}
                     </td>
                     <td style={{fontWeight:600}}>{clientCnt.toLocaleString()}</td>
-                    <td style={{textAlign:'right',fontWeight:700,color:credBal>0?GREEN:'#94a3b8'}}>{credBal.toLocaleString()}</td>
+                    <td style={{textAlign:'right',fontWeight:600,color:credBal>0?GREEN:'#64748b'}}>{credBal.toLocaleString()}</td>
                     <td style={{textAlign:'right',fontWeight:600,color:'#475569'}}>{purchased.toLocaleString()}</td>
                     <td style={{textAlign:'right',fontWeight:600,color:'#64748b'}}>{used.toLocaleString()}</td>
                     <td><Badge status={p.status}/></td>
-                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{p.join_date ? new Date(p.join_date).toLocaleDateString() : '—'}</td>
+                    <td style={{fontSize:12,color:'#64748b',whiteSpace:'nowrap'}}>{fmtDay(p.join_date)}</td>
                   </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-          {filtered.length===0 && <div style={{padding:'32px 20px',textAlign:'center',color:'#64748b',fontSize:13}}>No partners match the current filter.</div>}
+          {filtered.length===0 && <div style={{padding:'24px 12px',textAlign:'center',color:'#64748b',fontSize:13}}>No partners match the current filter.</div>}
         </div>
       )}
 

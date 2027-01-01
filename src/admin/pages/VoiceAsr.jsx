@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { VOICE_BASE_URL, getToken } from '../core';
+import { getToken, VOICE_BASE_URL } from '../core';
 
 export function VoiceAsrTab() {
   const [url, setUrl] = useState('');
@@ -99,13 +99,7 @@ export function VoiceAsrTab() {
 
   return (
     <div style={{ maxWidth: 820 }}>
-      <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 4px', color: 'var(--text)' }}>Swahili ASR test bench</h2>
-      <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 16px' }}>
-        Save the model URL and key once, then upload an audio clip (wav / flac / ogg / mp3) to see the transcription and
-        how long it took. The key is stored encrypted on the SENDA server and is never shown again.
-      </p>
-
-      <div className="senda-card" style={{ padding: 18, display: 'grid', gap: 14 }}>
+      <div className="senda-card" style={{ padding:12, display: 'grid', gap:12 }}>
         <label style={{ display: 'grid', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
           Model URL
           <input className="senda-input" value={url} onChange={e => setUrl(e.target.value)}
@@ -125,9 +119,9 @@ export function VoiceAsrTab() {
           <button type="button" className="senda-btn senda-btn-sm" disabled={!!busy || !changed || (!cleanUrl && !saved.url)} onClick={saveConnection}>
             {busy === 'save' ? 'Saving…' : !cleanUrl && saved.url ? 'Remove saved connection' : 'Save connection'}
           </button>
-          {note && !changed ? <span style={{ fontSize: 12.5, color: '#166534' }}>{note}</span> : null}
+          {note && !changed ? <span style={{ fontSize: 12.5, color: '#14743B' }}>{note}</span> : null}
           {health && (
-            <span className="senda-badge" style={{ background: health.ok ? '#dcfce7' : '#fee2e2', color: health.ok ? '#166534' : '#991b1b' }}>
+            <span className="senda-badge" style={{ background: health.ok ? '#E9F5EE' : '#FBECEB', color: health.ok ? '#14743B' : '#8F1D17' }}>
               {health.ok ? 'Server OK' : `Not OK (${health.status_code ?? '—'})`}
               {health.health && typeof health.health === 'object' && health.health.base ? ` · ${health.health.base}` : ''}
             </span>
@@ -151,10 +145,10 @@ export function VoiceAsrTab() {
           </p>
         </div>
 
-        {error && <div style={{ color: '#dc2626', fontSize: 13 }}>{error}</div>}
+        {error && <div style={{ color: '#B3261E', fontSize: 13 }}>{error}</div>}
 
         {result && (
-          <div className="senda-card" style={{ padding: 14, background: 'var(--tint)' }}>
+          <div className="senda-card" style={{ padding:12, background: 'var(--tint)' }}>
             <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 13 }}>Transcription</div>
             <div style={{ whiteSpace: 'pre-wrap', fontSize: 14, color: 'var(--text)' }}>{result.text || '(empty)'}</div>
             {(result.seconds_audio != null || result.seconds_compute != null) && (
