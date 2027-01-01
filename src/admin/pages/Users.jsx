@@ -9,6 +9,9 @@ import { adminFetch, AppContext, Badge, BASE_URL, BRAND, ErrorState, Field, FIEL
 // (+ restore from the "Deleted" filter) — mirrors what Django admin can do,
 // gated per the role matrix in ../permissions.py (super_admin: everything
 // including delete/role-change; admin: read/write profile+status+IVR only).
+const waitingPill = {display:'inline-block',padding:'1px 7px',borderRadius:4,fontSize:12,fontWeight:600,background:'#FCF3E3',color:'#92500A',whiteSpace:'nowrap'};
+const ACCOUNT_STATES = { PENDING_PHONE_VERIFICATION: 'Waiting for phone', PENDING_EMAIL_VERIFICATION: 'Waiting for email', ACTIVE: 'Active', SUSPENDED: 'Suspended', DISABLED: 'Disabled' };
+
 export function UsersTab() {
   const { showToast, onLogout, adminInfo } = React.useContext(AppContext);
   const bp = useBreakpoint();
@@ -274,7 +277,7 @@ export function UsersTab() {
     adminFetch(`/users/${u.id}/profile`, { method: 'PATCH', body: JSON.stringify({ is_verified: true }) }, onLogout)
       .then(res => {
         if (res.success) {
-          setItems(prev => prev.map(x => x.id === u.id ? { ...x, is_verified: true } : x));
+          setItems(prev => prev.map(x => x.id === u.id ? { ...x, email_verified: true, account_state: res.data?.account_state || x.account_state } : x));
           showToast?.(`${u.email} marked as verified.`, 'success');
         } else {
           showToast?.(res.error?.message || 'Could not verify the email.', 'error');
@@ -306,7 +309,7 @@ export function UsersTab() {
           <option value="all">All roles</option><option value="user">Users</option><option value="partner">Partners</option><option value="admin">Admins</option>
         </select>
         <select className="senda-input" aria-label="Status" value={filterStatus} onChange={e=>{setFilterStatus(e.target.value);setPage(1);}} style={{width:'auto'}}>
-          <option value="all">Any status</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="deleted">In trash</option>
+          <option value="all">Any status</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="pending_phone">Waiting for phone</option><option value="pending_email">Waiting for email</option><option value="deleted">In trash</option>
         </select>
         <select className="senda-input" aria-label="Two-factor sign-in" value={filter2fa} onChange={e=>{setFilter2fa(e.target.value);setPage(1);}} style={{width:'auto'}}>
           <option value="all">Any sign-in</option><option value="enabled">Two-factor on</option><option value="disabled">Two-factor off</option>
@@ -368,12 +371,12 @@ export function UsersTab() {
                     >{u.name}</td>
                     <td style={{fontSize:12,color:'#64748b'}}>
                       {u.email}
-                      {!trashed && (u.is_verified
+                      {!trashed && ((u.email_verified ?? u.is_verified)
                         ? <span title="Email verified" style={{marginLeft:6,fontSize:12,fontWeight:600,color:'#14743B',background:'#E9F5EE',borderRadius:4,padding:'1px 7px'}}>Verified</span>
                         : <button onClick={()=>verifyEmail(u)} disabled={busy} title="Click to mark this email as verified"
                             style={{marginLeft:6,fontSize:12,fontWeight:600,color:'#92500A',background:'#FCF3E3',border:'none',borderRadius:4,padding:'1px 7px',cursor:'pointer'}}>Unverified · Verify</button>)}
                     </td>
-                    <td style={{fontFamily:'monospace',fontSize:12}}>{u.phone}</td>
+                    <td style={{fontFamily:'monospace',fontSize:12}}>{u.phone}{!trashed && u.phone && u.phone_verified === false && <div style={{fontFamily:'inherit',color:'#92500A'}}>Not verified</div>}</td>
                     <td>
                       {isSuperAdmin && !trashed ? (
                         <select value={u.role} disabled={busy} onChange={e=>changeRole(u, e.target.value)}
@@ -388,7 +391,9 @@ export function UsersTab() {
                     <td style={{fontWeight:600}}>{(u.sms_sent||0).toLocaleString()}</td>
                     <td style={{fontWeight:600,color:GREEN}}>{(u.balance||0).toLocaleString()}</td>
                     <td>
-                      {trashed ? <Badge status="deleted"/> : (
+                      {trashed ? <Badge status="deleted"/> : u.account_state === 'PENDING_PHONE_VERIFICATION' ? (
+                        <span title="Opens when this person enters the code sent to their phone" style={waitingPill}>Waiting for phone</span>
+                      ) : (
                         <button onClick={()=>toggleStatus(u)} disabled={busy}
                           title={u.status==='active' ? 'Click to suspend' : 'Click to reactivate'}
                           style={{display:'inline-flex',alignItems:'center',gap:6,padding:'1px 7px',borderRadius:4,
@@ -399,6 +404,7 @@ export function UsersTab() {
                           {u.status==='active' ? 'Active' : 'Suspended'}
                         </button>
                       )}
+                      {!trashed && u.account_state === 'PENDING_EMAIL_VERIFICATION' && <div title="Cannot send messages until the email address is verified" style={{...waitingPill,marginTop:4}}>Waiting for email</div>}
                     </td>
                     <td>
                       <button
@@ -637,7 +643,8 @@ function UserFormModal({ user, onClose, onSaved }) {
   const [role, setRole]         = useState('user');
   const [password, setPassword] = useState('');
   const [saving, setSaving]     = useState(false);
-  const [emailVerified, setEmailVerified] = useState(!!user?.is_verified);
+  const [emailVerified, setEmailVerified] = useState(!!(user?.email_verified ?? user?.is_verified));
+  const emailWasVerified = !!(user?.email_verified ?? user?.is_verified);
   const [timezone, setTimezone] = useState(user?.timezone || 'UTC');
   const [mustChange, setMustChange] = useState(!!user?.must_change_password);
 
@@ -665,7 +672,7 @@ function UserFormModal({ user, onClose, onSaved }) {
       if (editing) {
         const res = await adminFetch(`/users/${user.id}/profile`, {
           method: 'PATCH',
-          body: JSON.stringify({ first_name, last_name, email: email.trim(), phone_number: phone.trim(), is_verified: emailVerified, timezone: timezone.trim() || 'UTC', must_change_password: mustChange }),
+          body: JSON.stringify({ first_name, last_name, email: email.trim(), phone_number: phone.trim(), ...(emailVerified !== emailWasVerified ? { is_verified: emailVerified } : {}), timezone: timezone.trim() || 'UTC', must_change_password: mustChange }),
         }, onLogout);
         if (res.success) {
           showToast(`${fullName.trim()} updated.`, 'success');
@@ -1201,11 +1208,11 @@ function UserDetailView({ user, onClose, onChanged, isSuperAdmin }) {
                     <Field label="Email" value={d.email}/>
                     <Field label="Phone" value={d.phone || '—'}/>
                     <Field label="Role" value={(d.role||'').replace('_',' ')}/>
-                    <Field label="Status" value={d.is_deleted ? 'Deleted' : d.status}/>
+                    <Field label="Status" value={d.is_deleted ? 'Deleted' : ACCOUNT_STATES[d.account_state] || d.status}/>
                     <Field label="Tenant" value={d.tenant_name || '—'}/>
                     <div>
-                      <Field label="Email verified" value={d.is_verified ? 'Yes' : 'No'}/>
-                      {!d.is_verified && (
+                      <Field label="Email verified" value={(d.email_verified ?? d.is_verified) ? 'Yes' : 'No'}/>
+                      {!(d.email_verified ?? d.is_verified) && (
                         <button className="senda-btn senda-btn-sm senda-btn-primary" style={{marginTop:6}} disabled={busy}
                           onClick={()=>{
                             if (!window.confirm(`Mark ${d.email} as verified for ${d.name}?`)) return;

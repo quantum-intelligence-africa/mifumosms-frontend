@@ -1,3 +1,4 @@
+import { messagePhone } from "@/utils/phone";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Clock, Megaphone, RefreshCw, Search, Send, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -1967,7 +1968,7 @@ function SmsBroadcastTab() {
                         {r.delivery_status === 'failed' && (() => {
                           const key = `${i}`;
                           const sending = resending[key] === 'sending';
-                          const hasValidPhone = /^255[67]\d{8}$/.test((r.recipient_phone || '').replace(/\D/g, ''));
+                          const hasValidPhone = !!messagePhone(r.recipient_phone);
                           return (
                             <div style={{ display:'flex', alignItems:'center', gap:6, marginTop:6, flexWrap:'wrap' }}>
                               <input

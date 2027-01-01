@@ -1,5 +1,6 @@
 // The agent's home: availability, how today is going (numbers, last week, latest calls with their AI summary), and the
 // phone. Nothing from SENDA's other products (see the call-center spec, section 9).
+import { contactPhone } from "@/utils/phone";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, Headphones, Loader2, Phone, Users, Wifi, WifiOff } from "lucide-react";
@@ -65,13 +66,11 @@ export default function Workspace() {
 
   const startCall = () => {
     setDialError(null);
-    const digits = dial.replace(/[^\d+]/g, "");
-    if (digits.replace(/\D/g, "").length < 9) {
+    const number = contactPhone(dial);
+    if (!number) {
       setDialError(t("cc.workspace.dial_invalid"));
       return;
     }
-    const country = "+255";
-    const number = digits.startsWith("+") ? digits : digits.startsWith("0") ? country + digits.slice(1) : digits.startsWith("255") ? `+${digits}` : country + digits;
     const err = cc.placeCall(number);
     if (err) setDialError(err === "already_in_call" ? t("cc.workspace.already_in_call") : err === "softphone_unavailable" ? t("cc.workspace.softphone_unavailable") : err);
     else setDial("");

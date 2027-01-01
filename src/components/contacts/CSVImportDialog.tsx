@@ -7,7 +7,10 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { parseCSVFile, generateSampleCSV, CSVContact, CSVParseResult } from '@/utils/csvParser';
+import { ImportReview, fileProblem } from '@/components/contacts/ImportReview';
+import type { ContactCheck } from '@/utils/contactRows';
+import { parseCSVFile, generateSampleCSV } from '@/utils/csvParser';
+import { useSiteLang } from '@/website/i18n';
 import { parseExcelFile } from '@/utils/excelParser';
 import { parseVCardFile } from '@/utils/vcardParser';
 import { CreateContactRequest } from '@/lib/api';
@@ -37,10 +40,16 @@ interface CSVImportDialogProps {
   isImporting?: boolean;
 }
 
+/** Rows put on the screen at once; a file can hold tens of thousands. */
+const LISTED = 200;
+
 export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = false }: CSVImportDialogProps) {
   const { t } = useLanguage();
-  const [parseResult, setParseResult] = useState<CSVParseResult | null>(null);
-  const [selectedContacts, setSelectedContacts] = useState<CSVContact[]>([]);
+  const { tr } = useSiteLang();
+  const [parseResult, setParseResult] = useState<ContactCheck | null>(null);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [fileError, setFileError] = useState('');
+  const [reading, setReading] = useState(false);
   const [importProgress, setImportProgress] = useState(0);
   const [importType, setImportType] = useState<'csv' | 'excel' | 'vcard'>('csv');
   const [skipDuplicates, setSkipDuplicates] = useState(true);
@@ -63,26 +72,14 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
     const file = event.target.files?.[0];
     if (!file) return;
 
-    try {
-      if (importType === 'excel') {
-        // For Excel files, parse locally like CSV
-        const result = await parseExcelFile(file);
-        setParseResult(result);
-        setSelectedContacts(result.contacts);
-      } else if (importType === 'vcard') {
-        // For vCard (.vcf) files exported from a phone's Contacts app
-        const result = await parseVCardFile(file);
-        setParseResult(result);
-        setSelectedContacts(result.contacts);
-      } else {
-        // For CSV files, parse locally
-        const result = await parseCSVFile(file);
-        setParseResult(result);
-        setSelectedContacts(result.contacts);
-      }
-    } catch (error) {
-      console.error('Error parsing file:', error);
-    }
+    setFileError('');
+    setReading(true);
+    const result = await (importType === 'excel' ? parseExcelFile : importType === 'vcard' ? parseVCardFile : parseCSVFile)(file);
+    setReading(false);
+    event.target.value = '';
+    if (result.problem) return setFileError(fileProblem(result.problem, tr));
+    setParseResult(result);
+    setSelected(new Set(result.contacts.map((_, i) => i)));
   };
 
   const handleDownloadSample = () => {
@@ -99,13 +96,13 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
   };
 
   const handleImport = async () => {
-    if (selectedContacts.length === 0) return;
+    if (!parseResult || selected.size === 0) return;
 
     try {
       setImportProgress(0);
 
       // Convert selected contacts to CreateContactRequest format
-      const contactsToImport: CreateContactRequest[] = selectedContacts.map(contact => ({
+      const contactsToImport: CreateContactRequest[] = parseResult.contacts.filter((_, i) => selected.has(i)).map(contact => ({
         name: contact.name,
         phone_e164: contact.phone,
         email: contact.email,
@@ -136,12 +133,12 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
       // Show completion
       setImportProgress(100);
 
-      // Only auto-close if successful with no errors
-      if (result.success && result.errors.length === 0) {
+      // Close by itself only when there is nothing left to look at
+      if (result.success && result.errors.length === 0 && parseResult.invalid.length === 0) {
         // Wait a bit to show completion, then close
         setTimeout(() => {
           setParseResult(null);
-          setSelectedContacts([]);
+          setSelected(new Set());
           setImportProgress(0);
           setImportResult(null);
           if (fileInputRef.current) {
@@ -160,34 +157,25 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
   };
 
   const toggleContactSelection = (index: number) => {
-    setSelectedContacts(prev => {
-      const isSelected = prev.some(contact => contact === parseResult?.contacts[index]);
-      if (isSelected) {
-        return prev.filter(contact => contact !== parseResult?.contacts[index]);
-      } else {
-        return [...prev, parseResult?.contacts[index]!];
-      }
+    setSelected(prev => {
+      const next = new Set(prev);
+      if (!next.delete(index)) next.add(index);
+      return next;
     });
   };
 
-  const selectAllContacts = () => {
-    if (parseResult?.contacts) {
-      setSelectedContacts(parseResult.contacts);
-    }
-  };
-
-  const deselectAllContacts = () => {
-    setSelectedContacts([]);
-  };
+  const selectAllContacts = () => setSelected(new Set(parseResult?.contacts.map((_, i) => i)));
+  const deselectAllContacts = () => setSelected(new Set());
 
   // Reset form state when dialog closes
   const handleDialogOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
       setParseResult(null);
-      setSelectedContacts([]);
+      setSelected(new Set());
       setImportProgress(0);
       setImportResult(null);
       setImportType('csv');
+      setFileError('');
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
     onOpenChange(isOpen);
@@ -212,7 +200,7 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                 <Button
                   variant={importType === 'csv' ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setImportType('csv')}
+                  onClick={() => { setImportType('csv'); setFileError(''); }}
                   className="h-9 sm:h-12 text-xs sm:text-sm"
                 >
                   <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
@@ -221,7 +209,7 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                 <Button
                   variant={importType === 'excel' ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setImportType('excel')}
+                  onClick={() => { setImportType('excel'); setFileError(''); }}
                   className="h-9 sm:h-12 text-xs sm:text-sm"
                 >
                   <FileSpreadsheet className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
@@ -230,7 +218,7 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                 <Button
                   variant={importType === 'vcard' ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setImportType('vcard')}
+                  onClick={() => { setImportType('vcard'); setFileError(''); }}
                   className="h-9 sm:h-12 text-xs sm:text-sm"
                 >
                   <Phone className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
@@ -258,7 +246,8 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                   onChange={handleFileSelect}
                   className="hidden"
                 />
-                <Button onClick={() => fileInputRef.current?.click()} size="sm" className="text-xs sm:text-sm h-8 sm:h-10">
+                {fileError && <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-400">{fileError}</p>}
+                <Button onClick={() => fileInputRef.current?.click()} disabled={reading} size="sm" className="text-xs sm:text-sm h-8 sm:h-10">
                   {t('contacts.csv_import.choose_file')}
                 </Button>
                 {importType === 'vcard' ? (
@@ -423,69 +412,11 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                   )}
                 </>
               ) : (
-                <div className="grid grid-cols-3 gap-2 sm:gap-4">
-                  <Card>
-                    <CardContent className="p-2 sm:p-4 text-center">
-                      <CheckCircle className="w-4 h-4 sm:w-6 sm:h-6 text-success mx-auto mb-1" />
-                      <div className="text-sm sm:text-2xl font-bold text-success">{parseResult.contacts.length}</div>
-                      <div className="text-xs text-text-subtle">{t('contacts.csv_import.valid')}</div>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardContent className="p-2 sm:p-4 text-center">
-                      <AlertCircle className="w-4 h-4 sm:w-6 sm:h-6 text-destructive mx-auto mb-1" />
-                      <div className="text-sm sm:text-2xl font-bold text-destructive">{parseResult.errors.length}</div>
-                      <div className="text-xs text-text-subtle">{t('contacts.csv_import.errors')}</div>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardContent className="p-2 sm:p-4 text-center">
-                      <FileText className="w-4 h-4 sm:w-6 sm:h-6 text-warning mx-auto mb-1" />
-                      <div className="text-sm sm:text-2xl font-bold text-warning">{parseResult.warnings.length}</div>
-                      <div className="text-xs text-text-subtle">{t('contacts.csv_import.warnings')}</div>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-
-              {/* Errors */}
-              {parseResult.errors.length > 0 && (
-                <Alert variant="destructive" className="p-2 sm:p-4">
-                  <AlertCircle className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-                  <AlertDescription className="ml-2 text-xs sm:text-sm">
-                    <div className="font-medium mb-1 sm:mb-2">{t('contacts.csv_import.parsing_errors_count', { count: parseResult.errors.length })}</div>
-                    <ul className="list-disc list-inside space-y-0.5 sm:space-y-1 text-xs max-h-32 sm:max-h-40 overflow-y-auto">
-                      {parseResult.errors.map((error, index) => {
-                        // Handle different error formats
-                        const errorStr = typeof error === 'string' ? error : (error as { error?: string }).error || String(error);
-                        return (
-                          <li key={index} className="break-words">
-                            {errorStr}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              {/* Warnings */}
-              {parseResult.warnings.length > 0 && (
-                <Alert className="p-2 sm:p-4">
-                  <AlertCircle className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-                  <AlertDescription className="ml-2 text-xs sm:text-sm">
-                    <div className="font-medium mb-1 sm:mb-2">{t('contacts.csv_import.warnings_label')}</div>
-                    <ul className="list-disc list-inside space-y-0.5 sm:space-y-1 text-xs">
-                      {parseResult.warnings.map((warning, index) => (
-                        <li key={index} className="break-words">{warning}</li>
-                      ))}
-                    </ul>
-                  </AlertDescription>
-                </Alert>
+                <ImportReview check={parseResult} />
               )}
 
               {/* Contact Selection - For both CSV and Excel files */}
-              {parseResult.contacts.length > 0 && (
+              {!importResult && parseResult.contacts.length > 0 && (
                 <Card>
                   <CardHeader className="pb-2 sm:pb-4 px-3 sm:px-6">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
@@ -502,8 +433,8 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                   </CardHeader>
                   <CardContent className="p-2 sm:p-6">
                     <div className="max-h-40 sm:max-h-64 overflow-y-auto space-y-1 sm:space-y-2">
-                      {parseResult.contacts.map((contact, index) => {
-                        const isSelected = selectedContacts.includes(contact);
+                      {parseResult.contacts.slice(0, LISTED).map((contact, index) => {
+                        const isSelected = selected.has(index);
                         return (
                           <div
                             key={index}
@@ -536,6 +467,11 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                         );
                       })}
                     </div>
+                    {parseResult.contacts.length > LISTED && (
+                      <p className="pt-2 text-xs text-text-subtle">
+                        {tr(`The first ${LISTED} are listed. All selected contacts are imported.`, `Za kwanza ${LISTED} zimeorodheshwa. Anwani zote zilizochaguliwa zitaingizwa.`)}
+                      </p>
+                    )}
                   </CardContent>
                 </Card>
               )}
@@ -561,8 +497,8 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
         <DialogFooter className="flex items-center justify-between pt-4 border-t flex-col sm:flex-row gap-2 sm:gap-4">
           {parseResult && !importResult && (
             <div className="text-xs sm:text-sm text-text-subtle">
-              {selectedContacts.length > 0
-                ? t('contacts.csv_import.contacts_selected_count', { count: selectedContacts.length })
+              {selected.size > 0
+                ? t('contacts.csv_import.contacts_selected_count', { count: selected.size })
                 : t('no_contacts_selected')
               }
             </div>
@@ -585,7 +521,7 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                 </Button>
                 <Button onClick={() => {
                   setParseResult(null);
-                  setSelectedContacts([]);
+                  setSelected(new Set());
                   setImportResult(null);
                   setImportProgress(0);
                   if (fileInputRef.current) {
@@ -607,12 +543,12 @@ export function CSVImportDialog({ open, onOpenChange, onImport, isImporting = fa
                 {parseResult && (
                   <Button
                     onClick={handleImport}
-                    disabled={selectedContacts.length === 0 || isImporting}
+                    disabled={selected.size === 0 || isImporting}
                     className="text-xs sm:text-sm px-2 sm:px-4 py-1 sm:py-2 h-8 sm:h-10 flex-1 sm:flex-none"
                   >
                     {isImporting
                       ? t('contacts.csv_import.importing')
-                      : t('contacts.csv_import.import_count', { count: selectedContacts.length })
+                      : t('contacts.csv_import.import_count', { count: selected.size })
                     }
                   </Button>
                 )}

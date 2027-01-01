@@ -1,3 +1,4 @@
+import { accountMobile } from "@/utils/phone";
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { logger } from "@/utils/logger";
@@ -620,8 +621,8 @@ const SenderNames = () => {
     }
 
     // Validate phone number format
-    const phoneRegex = /^\+?[0-9]{10,15}$/;
-    if (!phoneRegex.test(phoneNumber.replace(/\s/g, ''))) {
+    const payer = accountMobile(phoneNumber);
+    if (!payer) {
       toast({
         title: t("pg.Contacts.0265"),
         description: t("pg.SenderNames.0525"),
@@ -653,7 +654,7 @@ const SenderNames = () => {
     // Show payment confirmation dialog
     setPaymentData({
       requested_sender_id: requestedSenderId,
-      phone_number: phoneNumber,
+      phone_number: payer,
       sample_content: sampleContent,
       purpose: senderNamePurpose,
       kyc_documents: kycDocuments.length > 0 ? kycDocuments : undefined
@@ -786,7 +787,8 @@ const SenderNames = () => {
 
   // Handle repay for unpaid sender request
   const handleRepay = async () => {
-    if (!repayRequestId || !repayPhoneNumber.trim()) {
+    const repayPayer = accountMobile(repayPhoneNumber);
+    if (!repayRequestId || !repayPayer) {
       toast({
         title: t("pg.SenderNames.0536"),
         description: t("pg.SenderNames.0537"),
@@ -802,7 +804,7 @@ const SenderNames = () => {
     try {
       const repayResponse = await apiClient.repayForSenderRequest(
         repayRequestId,
-        repayPhoneNumber
+        repayPayer
       );
 
       if (!isMountedRef.current) return;
@@ -2186,7 +2188,7 @@ const SenderNames = () => {
                   </Button>
                   <Button
                     onClick={handleRepay}
-                    disabled={repayProcessing || !repayPhoneNumber.trim()}
+                    disabled={repayProcessing || !accountMobile(repayPhoneNumber)}
                     className="w-full sm:w-auto h-9 sm:h-8 text-xs sm:text-sm order-1 sm:order-2 bg-primary hover:bg-primary/90"
                   >
                     {repayProcessing ? (

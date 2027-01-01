@@ -1,3 +1,4 @@
+import { contactPhone } from "@/utils/phone";
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -702,9 +703,6 @@ const handleCSVImport = async (data: {
           skip_duplicates: data.skip_duplicates ?? true,
           update_existing: data.update_existing ?? false,
           chunkSize: 1000, // Process 1000 contacts per chunk
-          onProgress: (progress) => {
-            console.log(`Importing chunk ${progress.chunk}/${progress.total}: ${progress.imported} imported, ${progress.updated} updated`);
-          }
         })
       : await apiClient.bulkImportContacts({
           import_type: data.import_type,
@@ -1159,7 +1157,7 @@ return;
 // Validate contacts before import
 const validContacts = selectedContacts.filter(contact =>
 contact.name && contact.name.trim() &&
-contact.phone_e164 && contact.phone_e164.trim()
+contactPhone(contact.phone_e164)
 );
 
 if (validContacts.length === 0) {

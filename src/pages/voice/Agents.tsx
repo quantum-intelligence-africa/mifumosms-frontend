@@ -2,6 +2,7 @@
 // A transfer box in the builder picks one of these by name, and every call
 // that reaches an agent (or that an agent places from the app) is
 // attributed to them in Call History and Recordings.
+import { contactPhone } from "@/utils/phone";
 import { useCallback, useEffect, useState } from "react";
 import { Users, Plus, Pencil, Trash2, AlertCircle, RefreshCw, PhoneForwarded } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
@@ -91,7 +92,7 @@ export default function Agents() {
     setFormError(null);
     const body = {
       name: draft.name.trim(),
-      phone_number: draft.phone_number.trim(),
+      phone_number: contactPhone(draft.phone_number) ?? draft.phone_number.trim(),
       department: draft.department.trim(),
       user: draft.linkToMe && user ? Number(user.id) : null,
     };
@@ -274,7 +275,7 @@ export default function Agents() {
             <Button variant="outline" onClick={() => setOpen(false)}>
               {t("cancel")}
             </Button>
-            <Button onClick={save} disabled={saving || !draft.name.trim() || draft.phone_number.replace(/\D/g, "").length < 9}>
+            <Button onClick={save} disabled={saving || !draft.name.trim() || !contactPhone(draft.phone_number)}>
               {saving ? t("voice.forms.saving") : t("voice.forms.save")}
             </Button>
           </DialogFooter>

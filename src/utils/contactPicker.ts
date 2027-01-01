@@ -3,6 +3,8 @@
  * Supports Android Chrome/Edge with graceful fallbacks for other platforms
  */
 
+import { contactPhone } from "@/utils/phone";
+
 export type RawContact = {
 	name?: string[];
 	tel?: string[];
@@ -25,52 +27,6 @@ export const isContactPickerSupported = (): boolean => {
 	return "contacts" in navigator && typeof navigator.contacts?.select === "function";
 };
 
-// Normalize Tanzanian phone numbers to E.164 format
-export const normalizeTanzanianPhone = (raw?: string): string => {
-	if (!raw) return "";
-
-	// Remove all non-digit characters except +
-	const digits = raw.replace(/[^\d+]/g, "");
-
-	// If already in E.164 format, return as is
-	if (digits.startsWith("+")) {
-		return digits;
-	}
-
-	// Handle Tanzanian numbers starting with 255
-	if (digits.startsWith("255")) {
-		return `+${digits}`;
-	}
-
-	// Handle Tanzanian numbers starting with 0 (06XX, 07XX)
-	if (digits.startsWith("0") && digits.length === 10) {
-		return `+255${digits.slice(1)}`;
-	}
-
-	// Handle other international numbers
-	if (digits.length >= 10) {
-		return `+${digits}`;
-	}
-
-	// Return original if can't normalize
-	return raw;
-};
-
-// Validate E.164 phone number
-export const isValidE164 = (phone: string): boolean => {
-	if (!phone) return false;
-
-	// Must start with +
-	if (!phone.startsWith("+")) return false;
-
-	// Must have country code and number
-	const digitsOnly = phone.substring(1);
-	if (digitsOnly.length < 10 || digitsOnly.length > 15) return false;
-
-	// Must contain only digits after +
-	return /^\d+$/.test(digitsOnly);
-};
-
 /**
  * Process a large array of raw contacts asynchronously in chunks.
  * Yields to the browser between chunks so the UI doesn't freeze.
@@ -86,7 +42,9 @@ async function processContactsInChunks(
 
 		for (const contact of chunk) {
 			const name = (contact.name?.[0] ?? "").trim();
-			const phone = normalizeTanzanianPhone(contact.tel?.[0]);
+			// A number that is not right is kept as it was written, so the person sees it and can correct it.
+			const written = (contact.tel?.[0] ?? "").trim();
+			const phone = contactPhone(written) ?? written;
 			const email = (contact.email?.[0] ?? "").trim();
 
 			// Keep any contact that has at least a name or any phone number

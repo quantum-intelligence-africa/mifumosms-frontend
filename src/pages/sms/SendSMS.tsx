@@ -56,6 +56,10 @@ import { calculateSMSegments, validateMessageLength, getSegmentInfo, calculateSM
 import { cleanTextareaInput, finalizeSmsText } from "@/utils/smsInput";
 import { SmsTextHint } from "@/components/sms/SmsTextHint";
 import { parseExcelFile } from "@/utils/excelParser";
+import { parseCSVFile } from "@/utils/csvParser";
+import { messagePhone } from "@/utils/phone";
+import type { ContactCheck } from "@/utils/contactRows";
+import { ImportReview, fileProblem } from "@/components/contacts/ImportReview";
 import { SmsMessagePreview } from "@/components/sms/SmsMessagePreview";
 import { MessagesSubNav } from "@/components/layout/MessagesSubNav";
 
@@ -152,33 +156,8 @@ const SendSMS = () => {
   } | null>(null);
   const [isCalculatingCost, setIsCalculatingCost] = useState(false);
 
-  // Normalize phone numbers for API: 12 digits, starts with 255 (no plus)
-  const normalizeToApi = (input: string): string | null => {
-    const digitsOnly = input.replace(/\D/g, "");
-
-    // Tanzania country code is 255, standard format should be 12 digits total
-    // Return in E.164 format with + prefix for external gateway
-    if (digitsOnly.startsWith("255") && digitsOnly.length === 12) {
-      return `+${digitsOnly}`;
-    }
-
-    // Convert local TZ format 0XXXXXXXXX (10 digits) to +255XXXXXXXXX
-    if (digitsOnly.startsWith("0") && digitsOnly.length === 10) {
-      return `+255${digitsOnly.slice(1)}`;
-    }
-
-    // Handle numbers without 0 but clearly local (9 digits) e.g. 7444..., 6xxxx..., 7xxxx...
-    if (!digitsOnly.startsWith("0") && digitsOnly.length === 9) {
-      return `+255${digitsOnly}`;
-    }
-
-    // Handle E.164 format that already has + prefix
-    if (input.startsWith("+") && digitsOnly.startsWith("255") && digitsOnly.length === 12) {
-      return `+${digitsOnly}`;
-    }
-
-    return null;
-  };
+  // What was found in an uploaded list of recipients; stays on screen until the list is cleared.
+  const [fileCheck, setFileCheck] = useState<ContactCheck | null>(null);
 
   // Load sender names for current user from API (no hardcoding)
   const { senderNames, loading: senderNamesLoading, error: senderNamesError } = useSenderNames();
@@ -702,7 +681,7 @@ const SendSMS = () => {
 
   const addRecipient = () => {
     if (!newRecipient) return;
-    const apiNumber = normalizeToApi(newRecipient);
+    const apiNumber = messagePhone(newRecipient);
     if (apiNumber) {
       if (!recipients.includes(apiNumber)) {
         setRecipients([...recipients, apiNumber]);
@@ -798,21 +777,15 @@ const SendSMS = () => {
       } else if (selectedMode === "segment") {
         // Use actual contacts from the selected segment
         if (segmentContacts.length > 0) {
-          targetRecipients = segmentContacts.map(contact => {
-            // Convert E.164 format to API format (remove + and ensure 12 digits)
-            let phone = contact.phone_e164;
-            if (phone.startsWith('+')) {
-              phone = phone.substring(1);
-            }
-            if (phone.startsWith('255') && phone.length === 12) {
-              return phone;
-            }
-            // If it's in local format, convert it
-            if (phone.startsWith('0') && phone.length === 10) {
-              return `255${phone.substring(1)}`;
-            }
-            return phone;
-          });
+          const numbers = segmentContacts.map(contact => messagePhone(contact.phone_e164));
+          targetRecipients = [...new Set(numbers.filter((n): n is string => !!n))];
+          const unusable = numbers.filter(n => !n).length;
+          if (unusable > 0) {
+            toast({
+              title: language === "sw" ? `Anwani ${unusable} hazitapokea ujumbe` : `${unusable} contacts will not get this message`,
+              description: language === "sw" ? "Namba zao za simu si sahihi. Zirekebishe kwenye Anwani." : "Their phone numbers are not valid. Correct them in Contacts.",
+            });
+          }
         }
       }
 
@@ -879,7 +852,7 @@ const SendSMS = () => {
 
       // Ensure all recipients are normalized for the API
       const apiRecipients = targetRecipients
-        .map(r => normalizeToApi(r))
+        .map(r => messagePhone(r))
         .filter((r): r is string => Boolean(r));
 
       // Prepare the data for the SMS API - send sender_id name and record id for backend lookup
@@ -976,6 +949,7 @@ const SendSMS = () => {
               setRecipients([]);
               setMessage("");
               setSelectedMode(null);
+              setFileCheck(null);
               setSelectedSegment("");
               return 100;
             }
@@ -1056,111 +1030,15 @@ const SendSMS = () => {
     }
 
     try {
-      const phoneNumbers: string[] = [];
-      const invalidNumbers: string[] = [];
-
-      if (isExcel) {
-        // Use shared Excel parser used by Contacts import
-        const result = await parseExcelFile(file);
-
-        result.contacts.forEach((c) => {
-          // excelParser normalizes to 255XXXXXXXXX; convert to +255 format
-          const normalized = normalizeToApi(c.phone.startsWith("255") ? `+${c.phone}` : c.phone);
-          if (normalized) {
-            if (!phoneNumbers.includes(normalized)) {
-              phoneNumbers.push(normalized);
-            }
-          } else {
-            invalidNumbers.push(c.phone);
-          }
-        });
-
-        if (result.errors.length > 0) {
-          // Show first error as hint, but still use numbers we got
-          toast({
-            title: "Some rows were skipped",
-            description: result.errors[0],
-            variant: "destructive",
-          });
-        }
-      } else if (isCSV) {
-        const reader = new FileReader();
-        const csvText: string = await new Promise((resolve, reject) => {
-          reader.onload = (event) => resolve((event.target?.result as string) || "");
-          reader.onerror = () => reject(new Error("Failed to read file"));
-          reader.readAsText(file);
-        });
-
-        const lines = csvText.split("\n").map((l) => l.trim()).filter((l) => l);
-        if (lines.length === 0) {
-          toast({
-            title: "Empty file",
-            description: "The CSV file is empty",
-            variant: "destructive",
-          });
-          return;
-        }
-
-        // Try to detect header; if first line contains any letters, treat as header.
-        const firstLine = lines[0];
-        const hasLetters = /[A-Za-z]/.test(firstLine);
-
-        let startIndex = 0;
-        let phoneColumnIndex = 0;
-
-        if (hasLetters) {
-          const header = parseCSVLine(firstLine).map((col) => col.trim().toLowerCase());
-          const foundIndex = header.findIndex(
-            (col) => col.includes("phone") || col.includes("number") || col.includes("mobile")
-          );
-          if (foundIndex === -1) {
-            // Fallback: assume first column is phone
-            phoneColumnIndex = 0;
-          } else {
-            phoneColumnIndex = foundIndex;
-          }
-          startIndex = 1;
-        } else {
-          // No header; every line is data, first column is phone
-          phoneColumnIndex = 0;
-          startIndex = 0;
-        }
-
-        for (let i = startIndex; i < lines.length; i++) {
-          const line = lines[i];
-          if (!line) continue;
-
-          const columns = parseCSVLine(line);
-          const rawPhone = (columns[phoneColumnIndex] || "").trim().replace(/['"]/g, "");
-          if (!rawPhone) continue;
-
-          const normalizedPhone = normalizeToApi(rawPhone);
-          if (normalizedPhone) {
-            if (!phoneNumbers.includes(normalizedPhone)) {
-              phoneNumbers.push(normalizedPhone);
-            }
-          } else {
-            invalidNumbers.push(rawPhone);
-          }
-        }
+      const check = await (isExcel ? parseExcelFile : parseCSVFile)(file, { headingless: true, accept: messagePhone });
+      const tr = (en: string, sw: string) => (language === "sw" ? sw : en);
+      if (check.problem) {
+        setFileCheck(null);
+        toast({ title: tr("Nothing was added", "Hakuna kilichoongezwa"), description: fileProblem(check.problem, tr), variant: "destructive" });
+        return;
       }
-
-      if (phoneNumbers.length > 0) {
-        setRecipients(phoneNumbers);
-        toast({
-          title: "File processed successfully",
-          description: `Found ${phoneNumbers.length} valid phone numbers${
-            invalidNumbers.length > 0 ? ` (${invalidNumbers.length} invalid numbers skipped)` : ""
-          }`,
-        });
-      } else {
-        toast({
-          title: "No valid numbers found",
-          description:
-            "Please check your file and ensure it contains valid Tanzanian phone numbers (255XXXXXXXXX, 0XXXXXXXXX, or 9-digit local numbers).",
-          variant: "destructive",
-        });
-      }
+      setFileCheck(check);
+      setRecipients(check.contacts.map((c) => c.phone));
     } catch (error) {
       console.error("File parsing error:", error);
       toast({
@@ -1174,32 +1052,10 @@ const SendSMS = () => {
     }
   };
 
-  // Helper function to parse CSV line with proper quote handling
-  const parseCSVLine = (line: string): string[] => {
-    const result: string[] = [];
-    let current = '';
-    let inQuotes = false;
-
-    for (let i = 0; i < line.length; i++) {
-      const char = line[i];
-
-      if (char === '"') {
-        inQuotes = !inQuotes;
-      } else if (char === ',' && !inQuotes) {
-        result.push(current);
-        current = '';
-      } else {
-        current += char;
-      }
-    }
-
-    result.push(current);
-    return result;
-  };
-
   // Default to Quick on first open so the segmented control highlights immediately.
   useEffect(() => {
-    if (selectedMode === null) setSelectedMode("single");
+    // Only when the address did not choose one (?mode=bulk, or contacts picked on another page).
+    setSelectedMode((mode) => mode ?? "single");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1406,6 +1262,8 @@ const SendSMS = () => {
                       </label>
                     </div>
 
+                    {fileCheck && <div className="mt-3"><ImportReview check={fileCheck} /></div>}
+
                     {/* Optional: Import from phone contacts (where supported) */}
                     <div className="mt-3">
                       <Button
@@ -1432,7 +1290,7 @@ const SendSMS = () => {
 
                               (selected || []).forEach((c: any) => {
                                 (c.tel || []).forEach((raw: string) => {
-                                  const normalized = normalizeToApi(raw);
+                                  const normalized = messagePhone(raw);
                                   if (normalized && !numbers.includes(normalized)) {
                                     numbers.push(normalized);
                                   }
@@ -1480,7 +1338,7 @@ const SendSMS = () => {
                           </span>
                           <button
                             type="button"
-                            onClick={() => setRecipients([])}
+                            onClick={() => { setRecipients([]); setFileCheck(null); }}
                             className="text-[12px] font-semibold text-destructive active:opacity-60 transition-opacity"
                           >
                             {language === "sw" ? "Futa" : "Clear"}

@@ -176,7 +176,8 @@ export default function WebCall() {
   };
 
   const start = async () => {
-    if (phone.replace(/\D/g, "").length < 9) { setPhoneError(true); return; }
+    const { contactPhone } = await import("@/utils/phone"); // the numbering data is only loaded when someone calls
+    if (!contactPhone(phone)) { setPhoneError(true); return; }
     setPhoneError(false);
     setNote("");
     setMuted(false);

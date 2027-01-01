@@ -3,7 +3,7 @@
 // Firefox, iOS Safari, desktop browsers, ...). Every phone's Contacts app can export
 // selected contacts (or all contacts) as a .vcf file via its native "Share" sheet, and
 // uploading that file is a plain <input type="file">, which every browser supports.
-import { parseCSVText, CSVParseResult } from './csvParser';
+import { checkTable, failed, type ContactCheck } from './contactRows';
 
 interface VCardEntry {
 	name: string;
@@ -26,7 +26,16 @@ function unfoldVCardLines(text: string): string[] {
 }
 
 function decodeQuotedPrintable(value: string): string {
-	return value.replace(/=([0-9A-Fa-f]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+	// The codes are bytes of UTF-8 text, so names with special letters need decoding as a whole.
+	const bytes: number[] = [];
+	for (let i = 0; i < value.length; i++) {
+		const hex = value[i] === '=' ? value.slice(i + 1, i + 3) : '';
+		if (/^[0-9A-Fa-f]{2}$/.test(hex)) {
+			bytes.push(parseInt(hex, 16));
+			i += 2;
+		} else bytes.push(...new TextEncoder().encode(value[i]));
+	}
+	return new TextDecoder().decode(new Uint8Array(bytes));
 }
 
 function parseVCardText(text: string): VCardEntry[] {
@@ -67,7 +76,7 @@ function parseVCardText(text: string): VCardEntry[] {
 			const parts = value.split(';').map((p) => p.trim()).filter(Boolean);
 			current.name = parts.reverse().join(' ').trim();
 		} else if (prop === 'TEL') {
-			const tel = value.trim();
+			const tel = value.trim().replace(/^tel:/i, '');
 			if (tel) current.phones.push(tel);
 		} else if (prop === 'EMAIL' && !current.email) {
 			current.email = value.trim();
@@ -77,68 +86,13 @@ function parseVCardText(text: string): VCardEntry[] {
 	return entries;
 }
 
-function escapeCSVField(value: string): string {
-	return `"${(value || '').replace(/"/g, '""')}"`;
-}
-
-export function parseVCardFile(file: File): Promise<CSVParseResult> {
-	return new Promise((resolve) => {
-		const reader = new FileReader();
-
-		reader.onload = (e) => {
-			try {
-				const text = e.target?.result as string;
-				const entries = parseVCardText(text);
-
-				if (entries.length === 0) {
-					resolve({
-						contacts: [],
-						errors: ['No contacts found in this file. Make sure it was exported as a vCard (.vcf).'],
-						warnings: []
-					});
-					return;
-				}
-
-				// One row per contact using its first phone number — a contact with several
-				// numbers (home/work/mobile) is still one person in the recipient list.
-				const rows = entries
-					.filter((entry) => entry.phones.length > 0)
-					.map((entry) =>
-						[escapeCSVField(entry.name), escapeCSVField(entry.phones[0]), escapeCSVField(entry.email)].join(',')
-					);
-				const skippedNoPhone = entries.length - rows.length;
-
-				if (rows.length === 0) {
-					resolve({
-						contacts: [],
-						errors: ['None of the contacts in this file have a phone number.'],
-						warnings: []
-					});
-					return;
-				}
-
-				// Reuse the CSV parser so phone normalization/validation stays identical
-				// across every import path (vCard, CSV, Excel).
-				const result = parseCSVText(['name,phone,email', ...rows].join('\n'));
-				if (skippedNoPhone > 0) {
-					result.warnings.push(
-						`${skippedNoPhone} contact${skippedNoPhone === 1 ? '' : 's'} skipped — no phone number.`
-					);
-				}
-				resolve(result);
-			} catch (error) {
-				resolve({
-					contacts: [],
-					errors: [`Failed to parse vCard file: ${error instanceof Error ? error.message : 'Unknown error'}`],
-					warnings: []
-				});
-			}
-		};
-
-		reader.onerror = () => {
-			resolve({ contacts: [], errors: ['Failed to read file'], warnings: [] });
-		};
-
-		reader.readAsText(file);
-	});
+/** One row per contact with its first number; a person with several numbers is still one person. A contact without a number is shown as such. */
+export async function parseVCardFile(file: File): Promise<ContactCheck> {
+	try {
+		const entries = parseVCardText(await file.text());
+		if (entries.length === 0) return failed('empty');
+		return checkTable([['name', 'phone', 'email'], ...entries.map((e) => [e.name, e.phones[0] ?? '', e.email])]);
+	} catch {
+		return failed('unreadable');
+	}
 }

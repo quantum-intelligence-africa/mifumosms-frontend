@@ -76,17 +76,6 @@ import { useContacts } from "@/hooks/useContacts";
 import { useLanguage } from "@/hooks/useLanguage";
 
 import { appLocale } from "@/utils/appLocale";
-// ─── Phone number normalization ───────────────────────────────────────────────
-
-const normalizeToApi = (input: string): string | null => {
-  const digitsOnly = input.replace(/\D/g, "");
-  if (digitsOnly.startsWith("255") && digitsOnly.length === 12) return `+${digitsOnly}`;
-  if (digitsOnly.startsWith("0") && digitsOnly.length === 10) return `+255${digitsOnly.slice(1)}`;
-  if (!digitsOnly.startsWith("0") && digitsOnly.length === 9) return `+255${digitsOnly}`;
-  if (input.startsWith("+") && digitsOnly.startsWith("255") && digitsOnly.length === 12) return `+${digitsOnly}`;
-  return null;
-};
-
 // A template placeholder is "filled" only when its mapping yields a real value:
 // a contact field (name/phone/email — always resolvable), a non-blank fixed text
 // (static:…), or a non-blank attribute key (attr:…). A bare "static:"/"attr:" is an

@@ -42,6 +42,8 @@ async function post(path: string, body: Record<string, unknown>, signedIn = fals
   if (data.errors && typeof data.errors === "object") {
     for (const [field, text] of Object.entries(data.errors)) if (first(text)) errors[field] = first(text);
   }
+  // Some addresses put the problem of each field at the top of the answer.
+  if (!res.ok) for (const [field, text] of Object.entries(data)) if (Array.isArray(text) && typeof text[0] === "string") errors[field] ??= text[0];
   const tokens = data.tokens as AccountAnswer["tokens"] | null | undefined;
   return {
     ok: res.ok && data.success !== false,
@@ -64,7 +66,7 @@ export const accountApi = {
   resetBySms: (phone: string, code: string, password: string, confirm: string) =>
     post("/sms/reset-password/", { phone_number: phone, verification_code: code, new_password: password, new_password_confirm: confirm }),
   forgotByEmail: (email: string) => post("/forgot-password/", { email }),
-  resetByEmail: (token: string, password: string) => post("/password/reset/confirm/", { token, new_password: password }),
+  resetByEmail: (token: string, password: string) => post("/password/reset/confirm/", { token, new_password: password, new_password_confirm: password }),
   verifyEmail: (token: string) => post("/email/verify/", { token }),
   resendEmailLink: () => post("/email/resend/", {}, true),
   cancelEmailChange: () => post("/email/resend/", { cancel: true }, true),
