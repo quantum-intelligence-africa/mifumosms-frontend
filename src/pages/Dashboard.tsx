@@ -23,6 +23,7 @@ import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { RecentCampaigns } from "@/components/dashboard/RecentCampaigns";
 import { RecentConversations } from "@/components/dashboard/RecentConversations";
+import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
 // The chart pulls in the charting library (~410 kB). Load it after the metric cards are on screen.
 const PerformanceOverview = lazy(() =>
   import("@/components/dashboard/PerformanceOverview").then((m) => ({ default: m.PerformanceOverview })),
@@ -423,7 +424,13 @@ const Dashboard = () => {
                     )}
 
                     {/* The newest shared-inbox conversations, for accounts that have the inbox. */}
-                    {hasInbox && widgetOn("recent_conversations") && <RecentConversations />}
+                    {/* And the newest purchases, for accounts that buy SMS. Side by side when an account has both. */}
+                    {((hasInbox && widgetOn("recent_conversations")) || (showSms && widgetOn("recent_transactions"))) && (
+                      <div className="grid grid-cols-1 gap-1.5 sm:gap-2 md:gap-2.5 lg:grid-cols-2">
+                        {hasInbox && widgetOn("recent_conversations") && <RecentConversations />}
+                        {showSms && widgetOn("recent_transactions") && <RecentTransactions />}
+                      </div>
+                    )}
 
                     {/* Bottom Section: Activity + Campaigns — both SMS/WhatsApp
                         messaging concepts (message activity feed, campaigns). */}
