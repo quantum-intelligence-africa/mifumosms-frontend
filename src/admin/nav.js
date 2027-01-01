@@ -56,7 +56,7 @@ export const NAV_GROUPS = [
   ]},
   { title: 'Platform', Icon: Settings, entries: [
     { Icon: HeartPulse, label: 'System Health', pages: [['systemhealth', 'System Health']] },
-    { Icon: Gauge, label: 'System Monitoring', needs: 'monitoring', pages: [['monitoring', 'Overview'], ['monitoring/servers', 'Servers'], ['monitoring/services', 'Services'], ['monitoring/database', 'Database'],
+    { Icon: Gauge, label: 'System Monitoring', needs: 'monitoring', pages: [['monitoring', 'Overview'], ['monitoring/servers', 'Servers'], ['monitoring/applications', 'Applications'], ['monitoring/services', 'Services'], ['monitoring/database', 'Database'],
       ['monitoring/api', 'API Performance'], ['monitoring/logs', 'Live Logs'], ['monitoring/errors', 'Errors'], ['monitoring/alerts', 'Alerts'], ['monitoring/storage', 'Storage']] },
     { Icon: Key, label: 'API Management', pages: [['apiaccounts', 'API Management']] },
     { Icon: ScrollText, label: 'Audit Logs', pages: [['auditlog', 'Staff changes'], ['loginactivity', 'Sign-ins']] },

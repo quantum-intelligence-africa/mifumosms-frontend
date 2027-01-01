@@ -1,19 +1,42 @@
-// Database, API Performance, Live Logs, Errors and Alerts.
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Copy, Download, Pause, Play, Search } from 'lucide-react';
-import { adminFetch, AppContext, ErrorState, errorText, Facts, LoadingState, saveFile, SidePanel, ToneBadge, useSettled } from '../core';
-import { API, bytes, clock, Fresh, LineChart, ms, num, Panel, pct, RangePick, span, stamp, TONE, Unavailable, useLive, withUnit } from './parts';
-
-const Denied = ({ what }) => <div className="senda-card"><Unavailable>You do not have access to {what}. A super admin can give it under Access on the Overview tab.</Unavailable></div>;
-const Table = ({ head, children, empty, rows }) => (rows === 0 ? <Unavailable>{empty}</Unavailable> : (
-  <div className="senda-table-wrap"><table className="senda-table"><thead><tr>{head.map(([label, right]) => <th key={label} className={right ? 'sm-num' : undefined}>{label}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
-));
+// Database and API Performance.
+import React, { useState } from 'react';
+import { Search } from 'lucide-react';
+import { ErrorState, Facts, LoadingState, ToneBadge, useSettled } from '../core';
+import { bytes, clock, Denied, Fresh, LineChart, ms, num, or, Panel, pct, Pick, query, RangePick, span, stamp, State, Table, Unavailable, useLive } from './parts';
 
 // ── Database ────────────────────────────────────────────────────────────
+/** Every database that was reported or read, each with its server. Deep readings exist for the one this application itself uses. */
 export function Database({ access }) {
+  const may = access.permissions['monitoring.database.view'];
+  const list = useLive(may ? 'registry/databases' : '', 30);
+  const [chosen, setChosen] = useState(null);
+  if (!may) return <Denied what="database diagnostics"/>;
+  const rows = list.data?.databases || [];
+  const open = rows.find((r) => r.id === chosen) || rows.find((r) => r.local) || rows[0];
+  return (
+    <div className="sa-stack">
+      {rows.length > 0 && (
+        <Panel title="Databases" note="Choose one to see its readings" stale={list.stale}>
+          <Table rows={rows.length} empty="" head={[['Database'], ['Engine'], ['Server'], ['Used by'], ['State'], ['Size', 1], ['Connections', 1], ['Answers in', 1], ['Checked']]}>
+            {rows.map((r) => (
+              <tr key={r.id} className={open?.id === r.id ? 'sm-on' : undefined}>
+                <td><button type="button" className="sm-rowbtn" aria-pressed={open?.id === r.id} onClick={() => setChosen(r.id)}>{r.name}</button></td><td>{or(r.engine)}</td><td>{r.server.name}</td><td>{r.applications.map((a) => a.name).join(', ') || 'Not assigned'}</td>
+                <td><State status={r.status}/></td><td className="sm-num">{or(r.latest.size_bytes, bytes(r.latest.size_bytes))}</td><td className="sm-num">{or(r.latest.connections, num(r.latest.connections))}</td><td className="sm-num">{or(r.latest.ping_ms, ms(r.latest.ping_ms))}</td><td>{stamp(r.seen_at)}</td>
+              </tr>
+            ))}
+          </Table>
+        </Panel>
+      )}
+      {open && !open.local ? (
+        <Panel title={`${open.name} on ${open.server.name}`}><Unavailable>Only its name, its server and whether it answers are reported from there. Sessions, locks and slow queries are read for the database this application itself uses.</Unavailable></Panel>
+      ) : <DatabaseDetails access={access}/>}
+    </div>
+  );
+}
+
+function DatabaseDetails({ access }) {
   const [detail, setDetail] = useState(false);
-  const live = useLive(access.permissions['monitoring.database.view'] ? `database${detail ? '?detail=1' : ''}` : '', access.intervals.database);
-  if (!access.permissions['monitoring.database.view']) return <Denied what="database diagnostics"/>;
+  const live = useLive(`database${detail ? '?detail=1' : ''}`, access.intervals.database);
   const d = live.data;
   if (!d) return live.error ? <div className="senda-card"><ErrorState message={live.error} onRetry={live.reload}/></div> : <LoadingState label="Reading the database's own statistics…"/>;
   if (!d.available) return <div className="senda-card"><Unavailable>{d.reason}</Unavailable></div>;
@@ -92,8 +115,10 @@ export function ApiPerformance({ access }) {
   const [minutes, setMinutes] = useState(15);
   const [sort, setSort] = useState('count');
   const [text, setText] = useState('');
+  const [server, setServer] = useState('');
+  const [application, setApplication] = useState('');
   const search = useSettled(text.trim(), 350);
-  const live = useLive(`api-performance?minutes=${minutes}&sort=${sort}${search ? `&search=${encodeURIComponent(search)}` : ''}`, access.intervals.api);
+  const live = useLive(`api-performance?${query({ minutes, sort, search, server, application })}`, access.intervals.api);
   const voice = useLive(`/voice/admin/monitoring/?minutes=${minutes}`, 30, { voice: true });
   const d = live.data;
   const bar = (
@@ -109,13 +134,16 @@ export function ApiPerformance({ access }) {
   const series = d.series.map((p) => ({ ...p, per_minute: p.count / (d.step_seconds / 60) }));
   return (
     <div>
-      <Fresh live={live}/>
+      <Fresh live={live}>
+        <Pick label="Server" all="All servers" value={server} onChange={setServer} options={[...new Set(d.sources.map((x) => x.server))]}/>
+        <Pick label="Application" all="All applications" value={application} onChange={setApplication} options={[...new Set(d.sources.map((x) => x.application))]}/>
+      </Fresh>
       <div className="sa-stack">
-        <Panel title={`All addresses, last ${RANGE_LABEL(minutes)}`} stale={live.stale}>
+        <Panel title={`${application || server ? [application, server].filter(Boolean).join(' on ') : 'All servers and applications together'}, last ${RANGE_LABEL(minutes)}`} stale={live.stale}>
           <div className="sa-panel-body" style={{ paddingBottom: 0 }}><Facts items={[
             ['Requests', `${num(t.count)} (${num(t.per_minute, 1)} a minute)`],
             ['Response time', t.count ? `average ${ms(t.avg_ms)} · median ${ms(t.p50_ms)} · 95% under ${ms(t.p95_ms)} · 99% under ${ms(t.p99_ms)}` : 'No requests in this period'],
-            ['Server errors (5xx)', t.count ? `${num(t.errors)} (${pct(t.error_rate)})` : '—'], ['Slower than 1 s', t.count ? num(t.slow) : '—'], ['Slower than 30 s', t.count ? num(t.timeouts) : '—'],
+            ['Server errors (5xx)', t.count ? `${num(t.errors)} (${pct(t.error_rate)})` : '—'], ['Slower than 1 s', t.count ? num(t.slow) : '—'], ['Timeouts (over 30 s)', t.count ? num(t.timeouts) : '—'],
           ]}/></div>
           <div className="sm-charts">
             <LineChart points={series} field="per_minute" label="Requests a minute" format={(v) => num(v, 1)}/>
@@ -124,6 +152,14 @@ export function ApiPerformance({ access }) {
           </div>
           <p className="sa-note" style={{ padding: '0 12px 12px' }}>{d.measured}</p>
         </Panel>
+        {d.by_source.length > 1 && (
+          <Panel title="Each application on its own" stale={live.stale}>
+            <Table rows={d.by_source.length} empty="" head={[['Application'], ['Server'], ['Requests', 1], ['A minute', 1], ['Median', 1], ['95%', 1], ['99%', 1], ['Errors', 1], ['Error rate', 1], ['Timeouts', 1]]}>
+              {d.by_source.map((x) => <tr key={`${x.source.application}@${x.source.server}`}><td><button type="button" className="sm-rowbtn" onClick={() => { setApplication(x.source.application); setServer(x.source.server); }}>{x.source.application}</button></td><td>{x.source.server}</td>
+                <td className="sm-num">{num(x.count)}</td><td className="sm-num">{num(x.per_minute, 1)}</td><td className="sm-num">{x.count ? ms(x.p50_ms) : '—'}</td><td className="sm-num">{x.count ? ms(x.p95_ms) : '—'}</td><td className="sm-num">{x.count ? ms(x.p99_ms) : '—'}</td><td className="sm-num">{num(x.errors)}</td><td className="sm-num">{x.count ? pct(x.error_rate) : '—'}</td><td className="sm-num">{num(x.timeouts)}</td></tr>)}
+            </Table>
+          </Panel>
+        )}
         {d.findings.length > 0 && (
           <Panel title="Worth a look" note="From the measurements only; no cause is assumed" stale={live.stale}>
             <ul className="sa-list">{d.findings.map((f, i) => <li key={i}><span className={`sa-dot ${f.kind === 'errors' ? 'down' : 'warning'}`}/><div style={{ minWidth: 0 }}><span className="sm-mono">{f.route.replace(' ', ' /')}</span><div className="sa-note">{f.evidence}</div></div></li>)}</ul>
@@ -133,7 +169,7 @@ export function ApiPerformance({ access }) {
           {bar}
           <div className={live.stale ? 'sm-stale' : undefined}>
             <Table rows={d.routes.length} empty={search ? 'No address matches.' : 'No requests were answered in this period.'}
-              head={[['Address'], ['Requests', 1], ['A minute', 1], ['Average', 1], ['Median', 1], ['95%', 1], ['99%', 1], ['Errors', 1], ['Error rate', 1], ['Over 1 s', 1], ['Over 30 s', 1]]}>
+              head={[['Address'], ['Requests', 1], ['A minute', 1], ['Average', 1], ['Median', 1], ['95%', 1], ['99%', 1], ['Errors', 1], ['Error rate', 1], ['Over 1 s', 1], ['Timeouts', 1]]}>
               {d.routes.map((r) => (
                 <tr key={`${r.method} ${r.route}`}><td className="sm-mono sm-route"><b>{r.method}</b> /{r.route}</td><td className="sm-num">{num(r.count)}</td><td className="sm-num">{num(r.per_minute, 1)}</td><td className="sm-num">{ms(r.avg_ms)}</td>
                   <td className="sm-num">{ms(r.p50_ms)}</td><td className="sm-num">{ms(r.p95_ms)}</td><td className="sm-num">{ms(r.p99_ms)}</td><td className="sm-num">{num(r.errors)}</td><td className="sm-num">{pct(r.error_rate)}</td><td className="sm-num">{num(r.slow)}</td><td className="sm-num">{num(r.timeouts)}</td></tr>
@@ -163,263 +199,3 @@ export function ApiPerformance({ access }) {
   );
 }
 const RANGE_LABEL = (m) => (m < 60 ? `${m} minutes` : m < 1440 ? `${m / 60} hour${m === 60 ? '' : 's'}` : `${m / 1440} day${m === 1440 ? '' : 's'}`);
-
-// ── Live logs ───────────────────────────────────────────────────────────
-const KEEP = 1000;
-export function Logs({ access }) {
-  const { onLogout, showToast } = useContext(AppContext);
-  const may = access.permissions['monitoring.logs.view'];
-  const [filters, setFilters] = useState({ level: '', service: '', search: '', request_id: '' });
-  const settled = useSettled(filters, 350);
-  const [lines, setLines] = useState([]);
-  const [state, setState] = useState({ at: 0, error: '', loading: true, available: true, reason: '', more: true });
-  const [paused, setPaused] = useState(false);
-  const cursor = useRef('');
-  const busy = useRef(false);
-  const round = useRef(0);
-  const box = useRef(null);
-  const query = useMemo(() => Object.entries(settled).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&'), [settled]);
-
-  const pull = useCallback(async (fresh) => {
-    if (busy.current && !fresh) return;
-    busy.current = true;
-    const mine = fresh ? (round.current += 1) : round.current;
-    try {
-      const r = await adminFetch(`${API}/logs?${query}${!fresh && cursor.current ? `&cursor=${cursor.current}` : ''}`, {}, onLogout);
-      if (mine !== round.current) return;
-      if (!r?.success) { setState((s) => ({ ...s, loading: false, error: errorText(r?.error) || r?.detail || 'The server did not answer.' })); return; }
-      const d = r.data;
-      if (!d.available) { setState({ at: Date.now(), error: '', loading: false, available: false, reason: d.reason, more: false }); return; }
-      cursor.current = d.cursor || cursor.current;
-      const near = box.current ? box.current.scrollHeight - box.current.scrollTop - box.current.clientHeight < 60 : true;
-      setLines((old) => (fresh ? d.lines : [...old, ...d.lines].slice(-KEEP)));
-      setState((s) => ({ at: Date.now(), error: '', loading: false, available: true, reason: '', more: fresh ? d.lines.length >= 200 : s.more }));
-      if (near) requestAnimationFrame(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; });
-    } catch (e) {
-      if (mine === round.current && e?.name !== 'AbortError') setState((s) => ({ ...s, loading: false, error: e?.message || 'The server did not answer.' }));
-    } finally { if (mine === round.current) busy.current = false; }
-  }, [query, onLogout]);
-
-  useEffect(() => { if (!may) return; cursor.current = ''; setLines([]); setState((s) => ({ ...s, loading: true })); pull(true); }, [pull, may]);
-  useEffect(() => {
-    if (!may || paused) return undefined;
-    const id = window.setInterval(() => { if (!document.hidden) pull(false); }, access.intervals.logs * 1000);
-    const back = () => { if (!document.hidden) pull(false); };
-    document.addEventListener('visibilitychange', back);
-    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', back); };
-  }, [pull, paused, may, access.intervals.logs]);
-  useEffect(() => () => { round.current += 1; }, []);
-
-  const older = async () => {
-    if (!lines.length) return;
-    const r = await adminFetch(`${API}/logs?${query}&older_than=${lines[0].id}`, {}, onLogout);
-    if (r?.success && r.data.available) { setLines((old) => [...r.data.lines, ...old].slice(0, KEEP)); setState((s) => ({ ...s, more: r.data.lines.length >= 200 })); }
-  };
-  const copy = async () => {
-    const text = lines.map((l) => `${stamp(l.at)} ${l.level} ${l.service} ${l.request_id ? `[${l.request_id}] ` : ''}${l.message}`).join('\n');
-    try { await navigator.clipboard.writeText(text); showToast(`${lines.length} cleaned lines copied`); } catch { showToast('The browser did not allow copying', 'error'); }
-  };
-  const save = async () => { try { await saveFile(`${API}/logs/export?${query}`, 'senda-logs.csv'); } catch (e) { showToast(e.message || 'The export failed', 'error'); } };
-  const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
-
-  if (!may) return <Denied what="live logs"/>;
-  const age = state.at ? (Date.now() - state.at) / 1000 : null;
-  const stale = !!state.at && !paused && (!!state.error || age > access.intervals.logs * 3 + 2);
-  return (
-    <div>
-      <Fresh live={{ at: state.at, age, stale, error: state.error, paused, seconds: access.intervals.logs }}>
-        <span>Secrets, codes, phone numbers and message texts are removed before a line is stored and again before it is shown.</span>
-      </Fresh>
-      <section className="senda-card">
-        <div className="sa-bar">
-          <label className="sa-search"><Search size={14}/><input className="senda-input" style={{ paddingLeft: 28, width: '100%' }} placeholder="Find in messages" aria-label="Find in messages" value={filters.search} onChange={set('search')}/></label>
-          <select className="senda-input" aria-label="Severity" value={filters.level} onChange={set('level')}><option value="">All severities</option><option value="WARNING">Warnings and errors</option><option value="ERROR">Errors only</option><option value="INFO">Info and above</option></select>
-          <select className="senda-input" aria-label="Service" value={filters.service} onChange={set('service')}><option value="">All services</option><option value="api">API</option><option value="worker">Worker</option><option value="scheduler">Scheduler</option><option value="command">Commands</option></select>
-          <input className="senda-input" style={{ width: 150 }} placeholder="Request id" aria-label="Request id" value={filters.request_id} onChange={set('request_id')}/>
-          <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>{paused ? <><Play size={13}/>Resume</> : <><Pause size={13}/>Pause</>}</button>
-            <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" disabled={!lines.length} onClick={copy}><Copy size={13}/>Copy</button>
-            <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" onClick={save}><Download size={13}/>Export</button>
-          </span>
-        </div>
-        {!state.available ? <Unavailable>{state.reason}</Unavailable> : state.loading && !lines.length ? <LoadingState/> : state.error && !lines.length ? <ErrorState message={state.error} onRetry={() => pull(true)}/> : (
-          <div className={`sm-logs${stale ? ' sm-stale' : ''}`} ref={box} tabIndex={0} aria-label="Log lines">
-            <table>
-              <thead><tr><th>Time</th><th>Severity</th><th>Service</th><th className="sm-wide">Environment</th><th>Message</th><th className="sm-wide">Request id</th></tr></thead>
-              <tbody>
-                {state.more && lines.length > 0 && <tr><td colSpan={6} style={{ textAlign: 'center' }}><button type="button" className="sm-rowbtn" onClick={older}>Load older lines</button></td></tr>}
-                {lines.length === 0 && <tr><td colSpan={6} className="sa-empty">No line matches{query ? ' these filters' : ''} yet. New lines appear here as the application writes them.</td></tr>}
-                {lines.map((l) => (
-                  <tr key={l.id} className={`l-${l.level}`}>
-                    <td title={l.logger}><span className="sm-date">{stamp(l.at).slice(0, -8)}</span>{clock(l.at)}</td><td><span className={`sm-sev ${l.level}`}>{l.level}</span></td><td>{l.service}</td><td className="sm-wide">{l.environment}</td><td className="msg">{l.message}</td>
-                    <td className="sm-wide">{l.request_id ? <button type="button" className="sm-rowbtn sm-mono" title="Show only this request" onClick={() => setFilters((f) => ({ ...f, request_id: l.request_id }))}>{l.request_id}</button> : ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="sa-note" style={{ padding: '8px 12px' }}>Showing {num(lines.length)} lines (the page keeps the newest {num(KEEP)}). The server keeps the newest few thousand lines of the API, the worker and the scheduler; older history stays in the server's own journal. Opening and exporting logs is recorded.</p>
-      </section>
-    </div>
-  );
-}
-
-// ── Errors ──────────────────────────────────────────────────────────────
-const ERR = { new: ['blue', 'New'], investigating: ['amber', 'Investigating'], resolved: ['green', 'Resolved'], regressed: ['red', 'Came back'] };
-function ErrorPanel({ id, onClose, onChanged }) {
-  const { onLogout, showToast } = useContext(AppContext);
-  const [e, setE] = useState(null);
-  const [error, setError] = useState('');
-  const [note, setNote] = useState('');
-  const [saving, setSaving] = useState(false);
-  useEffect(() => { let on = true; adminFetch(`${API}/errors/${id}`, {}, onLogout).then((r) => { if (!on) return; if (r?.success) { setE(r.data.error); setNote(r.data.error.note || ''); } else setError(errorText(r?.error) || 'Could not be read.'); }); return () => { on = false; }; }, [id, onLogout]);
-  const mark = async (status) => {
-    setSaving(true);
-    const r = await adminFetch(`${API}/errors/${id}`, { method: 'POST', body: JSON.stringify({ status, note }) }, onLogout);
-    setSaving(false);
-    if (r?.success) { setE(r.data.error); showToast(`Marked ${ERR[status][1].toLowerCase()}`); onChanged(); } else showToast(errorText(r?.error) || 'Not saved', 'error');
-  };
-  return (
-    <SidePanel title="Error" onClose={onClose} footer={e && (
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {e.status !== 'investigating' && <button type="button" className="senda-btn senda-btn-ghost" disabled={saving} onClick={() => mark('investigating')}>Investigating</button>}
-        {e.status !== 'resolved' && <button type="button" className="senda-btn senda-btn-primary" disabled={saving} onClick={() => mark('resolved')}>Mark resolved</button>}
-        {e.status === 'resolved' && <button type="button" className="senda-btn senda-btn-ghost" disabled={saving} onClick={() => mark('new')}>Reopen</button>}
-      </div>
-    )}>
-      {error ? <ErrorState message={error}/> : !e ? <LoadingState/> : (
-        <div className="sa-stack">
-          <div><ToneBadge tone={ERR[e.status][0]}>{ERR[e.status][1]}</ToneBadge> <b style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{e.title}</b></div>
-          <Facts items={[['Kind', e.kind], ['Logged by', e.source], ['Service', e.service], ['Times seen', num(e.count)], ['First seen', stamp(e.first_seen)], ['Last seen', stamp(e.last_seen)],
-            ['Request id of the newest', e.sample.request_id], ['Status set by', e.status_by], ['Resolved', e.resolved_at ? stamp(e.resolved_at) : null]]}/>
-          <div><div className="sa-note" style={{ marginBottom: 4 }}>Newest occurrence (secrets and personal details removed)</div><pre className="sm-pre">{e.sample.message || '—'}</pre></div>
-          {e.sample.trace && <div><div className="sa-note" style={{ marginBottom: 4 }}>Where it happened</div><pre className="sm-pre">{e.sample.trace}</pre></div>}
-          <label><div className="sa-note" style={{ marginBottom: 4 }}>Note for colleagues (saved with the next status change)</div>
-            <textarea className="senda-input" rows={2} maxLength={300} style={{ width: '100%', height: 'auto' }} value={note} onChange={(ev) => setNote(ev.target.value)}/></label>
-          <p className="sa-note">An error is marked resolved only by a person. If it happens again after that, it is marked "came back".</p>
-        </div>
-      )}
-    </SidePanel>
-  );
-}
-
-export function Errors({ access }) {
-  const may = access.permissions['monitoring.errors.view'];
-  const [status, setStatus] = useState('open');
-  const [text, setText] = useState('');
-  const [page, setPage] = useState(1);
-  const [open, setOpen] = useState(null);
-  const search = useSettled(text.trim(), 350);
-  useEffect(() => { setPage(1); }, [status, search]);
-  const live = useLive(may ? `errors?status=${status}&page=${page}${search ? `&search=${encodeURIComponent(search)}` : ''}` : '', 30);
-  if (!may) return <Denied what="errors"/>;
-  const d = live.data;
-  return (
-    <div>
-      <Fresh live={live}>{d && <span>{d.how}</span>}</Fresh>
-      <section className="senda-card">
-        <div className="sa-bar">
-          <label className="sa-search"><Search size={14}/><input className="senda-input" style={{ paddingLeft: 28, width: '100%' }} placeholder="Find an error" aria-label="Find an error" value={text} onChange={(e) => setText(e.target.value)}/></label>
-          <select className="senda-input" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="open">Not resolved{d ? ` (${num(d.counts.new + d.counts.investigating + d.counts.regressed)})` : ''}</option>
-            {Object.entries(ERR).map(([id, [, label]]) => <option key={id} value={id}>{label}{d ? ` (${num(d.counts[id])})` : ''}</option>)}
-            <option value="all">All</option>
-          </select>
-        </div>
-        {!d ? (live.error ? <ErrorState message={live.error} onRetry={live.reload}/> : <LoadingState/>) : (
-          <div className={live.stale ? 'sm-stale' : undefined}>
-            <Table rows={d.errors.length} empty={search || status !== 'open' ? 'No error matches.' : 'No unresolved error has been logged.'} head={[['Error'], ['Status'], ['Service'], ['Times seen', 1], ['First seen'], ['Last seen']]}>
-              {d.errors.map((e) => (
-                <tr key={e.id}><td className="sm-route"><button type="button" className="sm-rowbtn" onClick={() => setOpen(e.id)}>{e.title}</button><div className="sa-note">{[e.kind, e.source].filter(Boolean).join(' · ')}</div></td>
-                  <td><ToneBadge tone={ERR[e.status][0]}>{ERR[e.status][1]}</ToneBadge></td><td>{e.service}</td><td className="sm-num">{num(e.count)}</td><td>{stamp(e.first_seen)}</td><td>{stamp(e.last_seen)}</td></tr>
-              ))}
-            </Table>
-            {d.total > d.page_size && (
-              <div className="sa-bar" style={{ borderBottom: 0, borderTop: '1px solid var(--line)' }}>
-                <span className="sa-note">{num((page - 1) * d.page_size + 1)} to {num(Math.min(page * d.page_size, d.total))} of {num(d.total)}</span>
-                <span style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-                  <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-                  <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page * d.page_size >= d.total} onClick={() => setPage(page + 1)}>Next</button>
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-      </section>
-      {open && <ErrorPanel id={open} onClose={() => setOpen(null)} onChanged={live.reload}/>}
-    </div>
-  );
-}
-
-// ── Alerts ──────────────────────────────────────────────────────────────
-function RuleRow({ rule, can, onSaved }) {
-  const { onLogout, showToast } = useContext(AppContext);
-  const [draft, setDraft] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const send = async (body) => {
-    setSaving(true);
-    const r = await adminFetch(`${API}/alerts/rules/${rule.id}`, { method: 'PATCH', body: JSON.stringify(body) }, onLogout);
-    setSaving(false);
-    if (r?.success) { setDraft(null); showToast('Rule saved'); onSaved(); } else showToast(errorText(r?.error) || 'Not saved', 'error');
-  };
-  const edit = draft || rule;
-  return (
-    <tr>
-      <td className="sm-first">{rule.name}<div className="sa-note">{rule.metric_label}</div></td>
-      <td className="sm-num">{draft ? <input className="senda-input sm-small" type="number" min="0" step="any" aria-label={`Threshold for ${rule.name}`} value={draft.threshold} onChange={(e) => setDraft({ ...draft, threshold: e.target.value })}/> : `${rule.comparison} ${withUnit(rule.threshold, rule.unit, 2)}`}</td>
-      <td className="sm-num">{draft ? <input className="senda-input sm-small" type="number" min="2" max="120" aria-label={`Minutes for ${rule.name}`} value={draft.sustained_minutes} onChange={(e) => setDraft({ ...draft, sustained_minutes: e.target.value })}/> : `${rule.sustained_minutes} min`}</td>
-      <td>{draft ? <select className="senda-input" aria-label={`Severity of ${rule.name}`} value={draft.severity} onChange={(e) => setDraft({ ...draft, severity: e.target.value })}><option value="warning">Warning</option><option value="critical">Critical</option></select> : <ToneBadge tone={rule.severity === 'critical' ? 'red' : 'amber'}>{rule.severity === 'critical' ? 'Critical' : 'Warning'}</ToneBadge>}</td>
-      <td><label style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={edit.enabled} disabled={!can || saving || !!draft} onChange={(e) => send({ enabled: e.target.checked })}/>{rule.enabled ? 'On' : 'Off'}</label></td>
-      <td><label style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={edit.notify} disabled={!can || saving || !!draft} onChange={(e) => send({ notify: e.target.checked })}/>Email</label></td>
-      {can && <td style={{ whiteSpace: 'nowrap' }}>{draft
-        ? <><button type="button" className="senda-btn senda-btn-primary senda-btn-sm" disabled={saving} onClick={() => send({ threshold: Number(draft.threshold), sustained_minutes: Number(draft.sustained_minutes), severity: draft.severity })}>Save</button>{' '}<button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" onClick={() => setDraft(null)}>Cancel</button></>
-        : <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" onClick={() => setDraft({ threshold: rule.threshold, sustained_minutes: rule.sustained_minutes, severity: rule.severity })}>Change</button>}</td>}
-    </tr>
-  );
-}
-
-export function Alerts({ access }) {
-  const { onLogout, showToast } = useContext(AppContext);
-  const [state, setState] = useState('open');
-  const live = useLive(`alerts?state=${state}`, access.intervals.services);
-  const d = live.data;
-  if (!d) return live.error ? <div className="senda-card"><ErrorState message={live.error} onRetry={live.reload}/></div> : <LoadingState/>;
-  const acknowledge = async (id) => {
-    const r = await adminFetch(`${API}/alerts/${id}/acknowledge`, { method: 'POST' }, onLogout);
-    if (r?.success) { showToast('Acknowledged'); live.reload(); } else showToast(errorText(r?.error) || 'Not saved', 'error');
-  };
-  return (
-    <div>
-      <Fresh live={live}><span>{d.notifications.note}</span></Fresh>
-      <div className="sa-stack">
-        {!d.collector.running && <div className="sa-warn">Rules are checked by the background collector once a minute. {d.collector.last_at ? `Its last reading was ${span(d.collector.age_seconds)} ago, so alerts are not being raised or cleared right now.` : 'It has not run yet, so no alert can be raised.'}</div>}
-        <section className="senda-card">
-          <div className="sa-bar">
-            <select className="senda-input" aria-label="Which alerts" value={state} onChange={(e) => setState(e.target.value)}>
-              <option value="open">Open ({num(d.counts.active + d.counts.acknowledged)})</option><option value="active">Active ({num(d.counts.active)})</option>
-              <option value="acknowledged">Acknowledged ({num(d.counts.acknowledged)})</option><option value="history">History ({num(d.counts.resolved)})</option>
-            </select>
-          </div>
-          <div className={live.stale ? 'sm-stale' : undefined}>
-            <Table rows={d.alerts.length} empty={state === 'history' ? 'No alert has been raised and cleared yet.' : 'No alert is open.'} head={[['Alert'], ['State'], ['Now', 1], ['Highest', 1], ['Started'], [state === 'history' ? 'Cleared' : 'Last seen'], ['Told'], ['']]}>
-              {d.alerts.map((a) => (
-                <tr key={a.id}><td className="sm-route">{a.rule}<div className="sa-note">{a.evidence}</div></td>
-                  <td><ToneBadge tone={a.state === 'active' ? TONE[a.severity] || 'amber' : a.state === 'acknowledged' ? 'blue' : 'grey'}>{a.state === 'active' ? (a.severity === 'critical' ? 'Critical' : 'Warning') : a.state === 'acknowledged' ? 'Acknowledged' : 'Cleared'}</ToneBadge>{a.acknowledged_by && <div className="sa-note">{a.acknowledged_by}</div>}</td>
-                  <td className="sm-num">{withUnit(a.value, a.unit, 2)}</td><td className="sm-num">{withUnit(a.peak, a.unit, 2)}</td><td>{stamp(a.started_at)}</td><td>{stamp(a.resolved_at || a.last_seen_at)}</td>
-                  <td>{a.notifications.length ? a.notifications.map((n) => (n.sent ? `${n.kind} by email` : `${n.kind}: not sent (${n.skipped || 'failed'})`)).join('; ') : '—'}</td>
-                  <td>{a.state === 'active' && d.can_manage && <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" onClick={() => acknowledge(a.id)}>Acknowledge</button>}</td></tr>
-              ))}
-            </Table>
-          </div>
-        </section>
-        <Panel title="Rules" note={d.can_manage ? 'A rule raises an alert only after its condition held for the whole period' : 'You can see the rules; changing them needs the alert permission'} stale={live.stale}>
-          <div className="senda-table-wrap"><table className="senda-table">
-            <thead><tr><th>Rule</th><th className="sm-num">Raises when</th><th className="sm-num">For at least</th><th>Severity</th><th>Watching</th><th>Tell by</th>{d.can_manage && <th/>}</tr></thead>
-            <tbody>{d.rules.map((r) => <RuleRow key={r.id} rule={r} can={d.can_manage} onSaved={live.reload}/>)}</tbody>
-          </table></div>
-        </Panel>
-      </div>
-    </div>
-  );
-}

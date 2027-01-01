@@ -1,0 +1,40 @@
+/* System Monitoring: pieces added for several servers, logs, errors and alerts. Base pieces (.sm-*) live in admin.css. */
+.sm-na { color: #7A859B; }
+.sm-level.t-amber { color: var(--amber); font-weight: 600; } .sm-level.t-red { color: var(--red); font-weight: 600; }
+.sm-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.sm-totals > button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 12px; border: 0; border-right: 1px solid var(--line-soft); background: none; font: inherit; text-align: left; color: var(--muted); cursor: pointer; }
+.sm-totals > button:hover { background: var(--tint); }
+.sm-totals b { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; } .sm-totals b.bad { color: var(--red); } .sm-totals small { font-size: 12px; }
+.sm-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 4px; }
+.sm-title h2 { font-size: 16px; font-weight: 600; } .sm-title > .senda-btn { margin-left: auto; } .sm-back { display: inline-flex; align-items: center; gap: 2px; width: 100%; }
+.sm-on td { background: var(--accent-soft); }
+.sm-views { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; } .sa-bar .sm-views { margin: 0; }
+.sm-end { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.sa-bar.sm-more { background: #FAFBFC; } .sm-more > .senda-input { flex: 0 1 170px; }
+.sm-columns { gap: 6px 14px; }
+.sm-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 400; line-height: 1.4; } .sm-check small { color: var(--muted); }
+.sm-chips { gap: 6px; } .sm-chips button { height: 24px; padding: 0 8px; border: 1px solid #C6D9F6; border-radius: 12px; background: var(--accent-soft); color: var(--accent-d); font: inherit; font-size: 12px; cursor: pointer; }
+.sm-chips button.clear { border-color: transparent; background: none; }
+.sm-cut { display: inline-block; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; } .sm-msg { max-width: 420px; }
+.sm-click { cursor: pointer; } .sm-click:hover td { background: var(--tint); }
+.sm-new { position: sticky; top: 30px; left: 0; z-index: 2; display: block; width: 100%; height: 28px; border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.sm-steps, .sm-hints, .sm-history { list-style: none; display: grid; gap: 6px; }
+.sm-steps li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; padding: 6px 8px; border-left: 2px solid var(--line); } .sm-steps li.on { border-left-color: var(--accent); background: var(--accent-soft); }
+.sm-hints li, .sm-history li { padding-left: 10px; border-left: 2px solid var(--line); overflow-wrap: anywhere; }
+.sm-occ { border-bottom: 1px solid var(--line-soft); } .sm-occ summary { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 7px 0; cursor: pointer; }
+.sm-tight > li { padding: 6px 0; }
+.sm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .sm-acts { margin-left: auto; gap: 4px 12px; }
+.sm-form { display: grid; gap: 12px; } .sm-form + .sm-form { margin-top: 16px; }
+.sm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sm-field { display: grid; gap: 4px; align-content: start; } .sm-field > span { font-size: 12.5px; font-weight: 500; } .sm-field small, .sm-set small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.sm-field em, .sm-set em { color: var(--red); font-size: 12.5px; font-weight: 400; font-style: normal; }
+.sm-set { display: grid; gap: 6px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; } .sm-set legend { padding: 0 4px; font-size: 12.5px; font-weight: 500; }
+.sm-add { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); } .sm-add .sm-field { flex: 1 1 130px; } .sm-add .senda-btn { margin-top: 22px; }
+.sa-list > li.sm-rec { flex-wrap: wrap; } .sm-rec .sm-field { flex: 1 1 130px; }
+.sm-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; padding: 8px; background: #FDF8EE; border: 1px solid #EBD9B4; border-radius: 6px; } .sm-ask span { flex: 1 1 180px; color: #7A4A08; }
+.sm-need { color: #7A4A08; }
+.sm-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 12px; align-items: start; } .sm-limits .senda-btn { margin-top: 22px; justify-self: start; }
+.sm-copy > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-weight: 500; }
+.sa-link:disabled { color: #7A859B; cursor: default; text-decoration: none; }
+@media (min-width: 1100px) { .sa-cols > .w12 { grid-column: span 12; } }
+@media (max-width: 640px) { .sm-end { margin-left: 0; } .sm-more > .senda-input { flex: 1 1 40%; } .sm-acts { margin-left: 0; width: 100%; } .sm-two { grid-template-columns: 1fr; } }

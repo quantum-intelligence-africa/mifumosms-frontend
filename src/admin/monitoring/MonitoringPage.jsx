@@ -1,14 +1,19 @@
-// Platform > System Monitoring. The nine tabs are addresses of their own (/admin/monitoring/<tab>), drawn by the portal's shell.
+// Platform > System Monitoring. The ten tabs are addresses of their own (/admin/monitoring/<tab>), drawn by the portal's shell.
 // What a person may open is asked from the server first; every request is checked there again.
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { adminFetch, AppContext, ErrorState, errorText, LoadingState, PageHead, SidePanel } from '../core';
 import { API, stamp } from './parts';
-import { Overview, Servers, Services, Storage } from './ServerTabs';
-import { Alerts, ApiPerformance, Database, Errors, Logs } from './DataTabs';
+import { Overview, Servers, Storage } from './ServerTabs';
+import { Applications, Services } from './AppTabs';
+import { ApiPerformance, Database } from './DataTabs';
+import { Logs } from './LogsTab';
+import { Errors } from './ErrorsTab';
+import { Alerts } from './AlertsTab';
+import './monitoring.css';
 
-const TABS = { '': Overview, servers: Servers, services: Services, database: Database, api: ApiPerformance, logs: Logs, errors: Errors, alerts: Alerts, storage: Storage };
+const TABS = { '': Overview, servers: Servers, applications: Applications, services: Services, database: Database, api: ApiPerformance, logs: Logs, errors: Errors, alerts: Alerts, storage: Storage };
 
 function AccessPanel({ onClose }) {
   const { onLogout, showToast } = useContext(AppContext);

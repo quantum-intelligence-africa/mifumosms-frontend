@@ -1,11 +1,16 @@
 // Shared pieces of System Monitoring: the live-reading hook, the "how fresh is this" line, meters, a small line chart and formats.
 // Nothing here makes up a value: a reading that is missing is shown as "—", and one that stopped updating is marked as such.
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { adminFetch, AppContext, errorText, voiceAdminFetch } from '../core';
+import { adminFetch, AppContext, errorText, ToneBadge, voiceAdminFetch } from '../core';
 
 export const API = '/api/admin/v1/monitoring';
-export const TONE = { ok: 'green', warning: 'amber', down: 'red', unknown: 'grey', critical: 'red' };
-export const WORD = { ok: 'Working', warning: 'Needs attention', down: 'Not working', unknown: 'Not known' };
+export const TONE = { ok: 'green', warning: 'amber', down: 'red', unknown: 'grey', critical: 'red', online: 'green', late: 'amber', offline: 'red', waiting: 'grey', disabled: 'grey' };
+export const WORD = { ok: 'Working', warning: 'Needs attention', down: 'Not working', unknown: 'Not known', online: 'Online', late: 'Late', offline: 'Offline', waiting: 'Waiting for its first report', disabled: 'Switched off' };
+export const NA = 'Not available';
+/** A missing value is said to be missing, never filled in. */
+export const or = (value, text) => (value == null || value === '' ? <span className="sm-na">{NA}</span> : text ?? value);
+export const State = ({ status }) => <ToneBadge tone={TONE[status] || 'grey'}>{WORD[status] || status}</ToneBadge>;
+export const query = (values) => { const q = new URLSearchParams(Object.entries(values).filter(([, v]) => v !== '' && v != null).map(([k, v]) => [k, String(v)])).toString(); return q; };
 
 const TZ = 'Africa/Dar_es_Salaam';
 const CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -168,4 +173,51 @@ export function RangePick({ value, onChange, label = 'Period' }) {
       {RANGES.map(([m, text]) => <option key={m} value={m}>{text}</option>)}
     </select>
   );
+}
+
+export const Denied = ({ what }) => <div className="senda-card"><Unavailable>You do not have access to {what}. A super admin can give it under Access on this page.</Unavailable></div>;
+export const Table = ({ head, children, empty, rows, label }) => (rows === 0 ? <Unavailable>{empty}</Unavailable> : (
+  <div className="senda-table-wrap"><table className="senda-table" aria-label={label}><thead><tr>{head.map(([text, right]) => <th key={text} className={right ? 'sm-num' : undefined}>{text}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
+));
+
+/** A filter: the first choice is "everything", the rest are strings or [value, text] pairs. */
+export function Pick({ label, all, value, onChange, options = [], disabled }) {
+  const list = options.map((o) => (Array.isArray(o) ? o : [o, o]));
+  if (value && !list.some(([v]) => String(v) === String(value))) list.push([value, value]);
+  return (
+    <select className="senda-input" aria-label={label} disabled={disabled} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
+      {all != null && <option value="">{all}</option>}
+      {list.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+    </select>
+  );
+}
+
+/** A labelled field of a form, with the server's own sentence under it when it refused the value. */
+export function FormField({ label, error, hint, children }) {
+  return <label className="sm-field"><span>{label}</span>{children}{error ? <em role="alert">{error}</em> : hint ? <small>{hint}</small> : null}</label>;
+}
+
+/** Sends a change and reports what the server said. Resolves to the data, or null when it was refused. */
+export function useSend() {
+  const { onLogout, showToast } = useContext(AppContext);
+  const [saving, setSaving] = useState(false);
+  const [wrong, setWrong] = useState({});
+  const send = useCallback(async (path, method, body, done) => {
+    setSaving(true); setWrong({});
+    try {
+      const r = await adminFetch(`${API}/${path}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) }, onLogout);
+      if (r?.success) { if (done) showToast(done); return r.data; }
+      const text = errorText(r?.error) || r?.detail || 'Not saved';
+      if (r?.error?.field) setWrong({ [r.error.field]: text }); else showToast(text, 'error');
+      return null;
+    } catch (e) { showToast(e?.message || 'The server did not answer.', 'error'); return null; } finally { setSaving(false); }
+  }, [onLogout, showToast]);
+  return { send, saving, wrong };
+}
+
+/** Text that can be copied, such as a command. */
+export function CopyBlock({ text, label }) {
+  const { showToast } = useContext(AppContext);
+  const copy = async () => { try { await navigator.clipboard.writeText(text); showToast('Copied'); } catch { showToast('The browser did not allow copying. Select the text instead.', 'error'); } };
+  return <div className="sm-copy"><div><span>{label}</span><button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" onClick={copy}>Copy</button></div><pre className="sm-pre">{text}</pre></div>;
 }
