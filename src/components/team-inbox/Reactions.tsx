@@ -11,7 +11,7 @@ export function ReactionChips({ reactions, mine }: { reactions: InboxMessage["re
   if (!reactions?.length) return null;
   return (
     <span className={`-mt-1 mb-0.5 flex ${mine ? "justify-end" : "justify-start"}`}>
-      <span className="inline-flex items-center gap-1 rounded-full border bg-white px-1.5 py-0.5 text-sm leading-none shadow-sm dark:bg-[#202c33]">
+      <span className="inline-flex items-center gap-1 rounded-full border bg-white px-1.5 py-0.5 text-sm leading-none shadow-sm dark:bg-[#1A202B]">
         {reactions.map((r) => <span key={r.side} title={r.side}>{r.emoji}</span>)}
       </span>
     </span>

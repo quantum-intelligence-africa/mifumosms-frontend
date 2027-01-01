@@ -10,7 +10,7 @@ export function linkify(text: string): ReactNode[] {
     if (i % 2 === 0) return part;
     const href = /^https?:\/\//i.test(part) ? part : `https://${part}`;
     return (
-      <a key={i} href={href} target="_blank" rel="noreferrer noopener" className="text-[#027eb5] underline underline-offset-2 dark:text-[#53bdeb]">
+      <a key={i} href={href} target="_blank" rel="noreferrer noopener" className="text-[#1D4ED8] underline underline-offset-2 dark:text-[#93C5FD]">
         {part}
       </a>
     );

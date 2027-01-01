@@ -116,7 +116,7 @@ export function TemplatePicker({ threadId, open, onClose, onSent }: Props) {
                 <li key={`${t.name}-${t.language}`}>
                   <button type="button" disabled={!t.supported} onClick={() => choose(t)}
                     className="w-full rounded-md border p-2.5 text-left text-sm transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60">
-                    <span className="flex items-center gap-2 font-medium"><FileText className="h-4 w-4 shrink-0 text-[#00a884]" /><span className="min-w-0 flex-1 truncate">{t.name}</span><span className="text-xs text-muted-foreground">{t.language} · {t.category}</span></span>
+                    <span className="flex items-center gap-2 font-medium"><FileText className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 flex-1 truncate">{t.name}</span><span className="text-xs text-muted-foreground">{t.language} · {t.category}</span></span>
                     <span className="mt-1 line-clamp-2 block whitespace-pre-wrap break-words text-xs text-muted-foreground">{t.body}</span>
                     {!t.supported && <span className="mt-1 block text-xs text-amber-700">{T.unsupported}: {t.reason}</span>}
                   </button>
@@ -128,7 +128,7 @@ export function TemplatePicker({ threadId, open, onClose, onSent }: Props) {
 
         {chosen && (
           <div className="space-y-3">
-            <button type="button" className="text-xs font-medium text-[#1f7a5a] underline" onClick={() => setChosen(null)}>{T.back}</button>
+            <button type="button" className="text-xs font-medium text-[#1D4ED8] underline" onClick={() => setChosen(null)}>{T.back}</button>
             <p className="text-sm font-semibold">{chosen.name} <span className="text-xs font-normal text-muted-foreground">{chosen.language} · {chosen.category}</span></p>
             {chosen.header_variables > 0 && (
               <Input value={headerValue} onChange={(e) => setHeaderValue(e.target.value)} placeholder={T.headerVariable} aria-label={T.headerVariable} maxLength={60} />
@@ -136,16 +136,16 @@ export function TemplatePicker({ threadId, open, onClose, onSent }: Props) {
             {values.map((v, i) => (
               <Input key={i} value={v} onChange={(e) => setValues((p) => p.map((x, j) => (j === i ? e.target.value : x)))} placeholder={T.variable(i + 1)} aria-label={T.variable(i + 1)} maxLength={1000} />
             ))}
-            <div className="rounded-lg bg-[#d9fdd3] p-3 text-sm text-[#111b21] shadow-sm" aria-label={T.preview}>
+            <div className="rounded-lg bg-[#DBEAFE] p-3 text-sm text-[#111827] shadow-sm" aria-label={T.preview}>
               {chosen.header && <p className="mb-1 font-semibold">{fill(chosen.header, [headerValue])}</p>}
               <p className="whitespace-pre-wrap break-words">{fill(chosen.body, values)}</p>
-              {chosen.footer && <p className="mt-1 text-xs text-[#667781]">{chosen.footer}</p>}
-              {chosen.buttons.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{chosen.buttons.map((b) => <span key={b} className="rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-medium text-[#027eb5]">{b}</span>)}</p>}
+              {chosen.footer && <p className="mt-1 text-xs text-[#6B7280]">{chosen.footer}</p>}
+              {chosen.buttons.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{chosen.buttons.map((b) => <span key={b} className="rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-medium text-[#1D4ED8]">{b}</span>)}</p>}
             </div>
             <p className="text-xs text-muted-foreground">{T.cost}</p>
             {sendError && <p className="text-sm text-destructive" role="alert">{sendError}</p>}
             {!complete && (values.length > 0 || chosen.header_variables > 0) && <p className="text-xs text-muted-foreground">{T.fill}</p>}
-            <Button onClick={() => void send()} disabled={!complete || sending} className="w-full bg-[#00a884] text-white hover:bg-[#008f72]">
+            <Button onClick={() => void send()} disabled={!complete || sending} className="w-full bg-primary text-white hover:bg-primary/90">
               {sending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{T.sending}</> : T.send}
             </Button>
           </div>

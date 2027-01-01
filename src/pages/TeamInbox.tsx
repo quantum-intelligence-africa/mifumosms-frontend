@@ -3,7 +3,7 @@
 import { SendPanel } from "@/components/team-inbox/SendPanel";
 import { tr } from "@/i18n/waCampaigns";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowLeft, Check, CheckCheck, FileText, Inbox, LayoutTemplate, Plus, Loader2, MessageSquare, Paperclip, Phone, RefreshCw, Reply, Search, Send, StickyNote, UserCheck, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, CheckCheck, FileText, Inbox, LayoutTemplate, MoreVertical, Plus, Loader2, MessageSquare, Paperclip, Phone, RefreshCw, Reply, Search, Send, StickyNote, UserCheck, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CallButton } from "@/components/whatsapp-calls/CallButton";
 import { CallsPanel } from "@/components/whatsapp-calls/CallsPanel";
@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { appLanguage } from "@/utils/appLocale";
 import { EmojiPicker } from "@/components/team-inbox/EmojiPicker";
@@ -45,6 +47,7 @@ const TEXT = {
     dropHere: "Dondosha faili hapa kuzituma", fileType: "WhatsApp inapokea picha (JPG, PNG), video (MP4), sauti (MP3, M4A, AAC, AMR, OGG) na hati (PDF, Word, Excel, PowerPoint, TXT).",
     fileSize: (mb: number) => `Faili hii ni kubwa mno. Kikomo ni ${mb} MB.`, fileEmpty: "Faili hii ni tupu.", tooManyFiles: `Unaweza kutuma hadi faili ${MAX_FILES} kwa mara moja.`,
     removeFile: "Ondoa faili", captionPlaceholder: "Ongeza maelezo (si lazima) kisha tuma", sendFiles: "Tuma faili", notSentFile: "Haikutumwa. Ambatisha tena.",
+    allShort: "Yote", mineShort: "Yangu", unassignedShort: "Hayajapewa", details: "Maelezo ya mazungumzo", assignedYou: "Umepewa wewe", customerNumber: "Namba",
     template: "Tuma kiolezo", replyShort: "Andika ujumbe", react: "Weka hisia", removeReaction: "Ondoa", templateTag: "Kiolezo", reactFailed: "Hisia haikutumwa.",
   },
   en: {
@@ -62,6 +65,7 @@ const TEXT = {
     dropHere: "Drop files here to send them", fileType: "WhatsApp accepts photos (JPG, PNG), video (MP4), audio (MP3, M4A, AAC, AMR, OGG) and documents (PDF, Word, Excel, PowerPoint, TXT).",
     fileSize: (mb: number) => `This file is too large. The limit is ${mb} MB.`, fileEmpty: "This file is empty.", tooManyFiles: `You can send up to ${MAX_FILES} files at once.`,
     removeFile: "Remove file", captionPlaceholder: "Add a caption (optional), then send", sendFiles: "Send files", notSentFile: "Not sent. Attach it again.",
+    allShort: "All", mineShort: "Mine", unassignedShort: "Unassigned", details: "Conversation details", assignedYou: "Assigned to you", customerNumber: "Number",
     template: "Send a template", replyShort: "Type a message", react: "React", removeReaction: "Remove", templateTag: "Template", reactFailed: "The reaction was not sent.",
   },
 } as const;
@@ -81,10 +85,10 @@ const label = (t: InboxThread) => t.customer_name || `+${t.customer_phone}`;
 const token = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : `${Date.now()}${Math.random().toString(16).slice(2)}`);
 
 function Ticks({ status }: { status: InboxMessage["status"] }) {
-  if (status === "read") return <CheckCheck className="h-3.5 w-3.5 text-[#53bdeb]" />;
-  if (status === "delivered") return <CheckCheck className="h-3.5 w-3.5 text-[#667781] dark:text-[#8696a0]" />;
-  if (status === "sent") return <Check className="h-3.5 w-3.5 text-[#667781] dark:text-[#8696a0]" />;
-  if (status === "pending") return <Loader2 className="h-3.5 w-3.5 animate-spin text-[#667781] dark:text-[#8696a0]" />;
+  if (status === "read") return <CheckCheck className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#93C5FD]" />;
+  if (status === "delivered") return <CheckCheck className="h-3.5 w-3.5 text-[#6B7280] dark:text-[#9CA3AF]" />;
+  if (status === "sent") return <Check className="h-3.5 w-3.5 text-[#6B7280] dark:text-[#9CA3AF]" />;
+  if (status === "pending") return <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6B7280] dark:text-[#9CA3AF]" />;
   return null;
 }
 
@@ -111,6 +115,8 @@ const TeamInbox = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const calling = useWhatsAppCalling();
+  const { user } = useAuth();
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const [section, setSection] = useState<"chats" | "calls" | "send">("chats");
@@ -161,18 +167,32 @@ const TeamInbox = () => {
   useEffect(() => { const h = window.setTimeout(() => setDebounced(search.trim()), 300); return () => window.clearTimeout(h); }, [search]);
 
   const filters = useMemo(() => {
-    const isView = view === "all" || view === "mine" || view === "unassigned";
+    const isView = view === "all" || view === "mine" || view === "unassigned" || view === "unread";
     return { view: isView ? (view as InboxView) : ("all" as InboxView), status: isView ? undefined : view };
   }, [view]);
 
-  const loadList = useCallback(async (nextPage = 1, append = false) => {
+  const asked = useRef(0); // only the newest answer is shown: an older, slower one never replaces it
+  /**
+   * Read a page of the list. "fresh" replaces what is shown (a new tab or search); "append" adds the next page; otherwise the first page is
+   * merged into what is shown, so a refresh while the person has scrolled down never throws the older rows away.
+   */
+  const loadList = useCallback(async (nextPage = 1, how: "merge" | "append" | "fresh" = "merge") => {
+    const mine = ++asked.current;
     const res = await teamInboxApi.threads({ ...filters, q: searchRef.current || undefined, page: nextPage });
+    if (mine !== asked.current && how !== "append") return false;
     if (res.status === 403) { setListState("denied"); return; }
     if (!res.success || !res.data) { setListState((s) => (s === "ok" ? s : "error")); return false; }
     const rows = res.data.results;
-    setThreads((prev) => (append ? [...prev, ...rows.filter((r) => !prev.some((p) => p.id === r.id))] : rows));
+    const full = rows.length >= (res.data.page_size || 30);
+    setThreads((prev) => {
+      if (how === "fresh") return rows;
+      const seen = new Set(rows.map((r) => r.id));
+      if (how === "append") return [...prev.filter((p) => !seen.has(p.id)), ...rows];
+      // Older pages already loaded are kept only while the first page is still full (otherwise there are no older pages).
+      return full ? [...rows, ...prev.slice(rows.length).filter((p) => !seen.has(p.id))] : rows;
+    });
     setTotal(res.data.count);
-    setPage(nextPage);
+    if (how !== "merge") setPage(nextPage);
     setListState("ok");
     return true;
   }, [filters]);
@@ -182,7 +202,7 @@ const TeamInbox = () => {
     if (res.success && res.data) setCounts(res.data);
   }, []);
 
-  useEffect(() => { setListState("loading"); void loadList(1); void loadCounts(); }, [loadList, loadCounts, debounced]);
+  useEffect(() => { setListState("loading"); void loadList(1, "fresh"); void loadCounts(); }, [loadList, loadCounts, debounced]);
   useEffect(() => { void teamInboxApi.members().then((r) => { if (r.success && r.data) setMembers(r.data.results); }); }, []);
 
   /** Merge fresh messages into what is on screen by id: a re-read never duplicates a message. */
@@ -490,16 +510,34 @@ const TeamInbox = () => {
   const active = detail?.thread;
   const perms = detail?.permissions;
   const canWrite = mode === "note" ? !!perms?.can_note : !!perms?.can_reply && !!active?.window_open;
-  const navItems: Array<{ key: InboxView | ThreadStatus; text: string; n?: number }> = [
-    { key: "all", text: T.all, n: counts?.all }, { key: "mine", text: T.mine, n: counts?.mine }, { key: "unassigned", text: T.unassigned, n: counts?.unassigned },
-    { key: "open", text: T.open, n: counts?.open }, { key: "pending", text: T.pending, n: counts?.pending }, { key: "resolved", text: T.resolved, n: counts?.resolved },
-    { key: "archived", text: T.archived, n: counts?.archived },
+  // The "Unread" tab needs a server that can filter by it; an older server does not send the number, and the tab is then left out.
+  const canUnread = typeof counts?.unread === "number";
+  const navItems: Array<{ key: InboxView | ThreadStatus; text: string; short: string; n?: number; status?: boolean }> = [
+    { key: "all", text: T.all, short: T.allShort, n: counts?.all }, { key: "mine", text: T.mine, short: T.mineShort, n: counts?.mine },
+    { key: "unassigned", text: T.unassigned, short: T.unassignedShort, n: counts?.unassigned },
+    ...(canUnread ? [{ key: "unread" as InboxView, text: T.unread, short: T.unread, n: counts?.unread }] : []),
+    { key: "open", text: T.open, short: T.open, n: counts?.open, status: true }, { key: "pending", text: T.pending, short: T.pending, n: counts?.pending, status: true },
+    { key: "resolved", text: T.resolved, short: T.resolved, n: counts?.resolved, status: true }, { key: "archived", text: T.archived, short: T.archived, n: counts?.archived, status: true },
   ];
 
-  const renderNav = (horizontal: boolean) => (
-    <nav className={horizontal ? "flex shrink-0 gap-1.5 overflow-x-auto border-b py-2 pl-2 pr-14 md:pr-2" : "flex w-52 shrink-0 flex-col gap-0.5 overflow-y-auto border-r p-2"} aria-label={T.title}>
+  // On a narrow screen: one row of short tabs that scrolls sideways (no label is cut off). On a wide screen: the list at the side, with every count.
+  const renderNav = (horizontal: boolean) => horizontal ? (
+    <nav data-no-swipe className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b bg-card py-2 pl-3 pr-14 [scrollbar-width:none] md:pr-3" aria-label={T.title}>
+      {navItems.map((i, n) => (
+        <Fragment key={i.key}>
+          {i.status && !navItems[n - 1]?.status && <span className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden />}
+          <button type="button" onClick={() => setView(i.key)} aria-pressed={view === i.key} aria-label={i.text}
+            className={`flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] ${view === i.key ? "bg-primary font-medium text-primary-foreground" : "bg-muted text-foreground hover:bg-muted/70"}`}>
+            {i.short}
+            {!i.status && i.key !== "all" && typeof i.n === "number" && i.n > 0 && <span className={`text-[11px] tabular-nums ${view === i.key ? "text-primary-foreground/90" : "text-muted-foreground"}`}>{i.n > 999 ? "999+" : i.n}</span>}
+          </button>
+        </Fragment>
+      ))}
+    </nav>
+  ) : (
+    <nav className="flex w-52 shrink-0 flex-col gap-0.5 overflow-y-auto border-r p-2" aria-label={T.title}>
       {navItems.map((i) => (
-        <button key={i.key} type="button" onClick={() => setView(i.key)}
+        <button key={i.key} type="button" onClick={() => setView(i.key)} aria-pressed={view === i.key}
           className={`flex shrink-0 items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm ${view === i.key ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted"}`}>
           <span className="whitespace-nowrap">{i.text}</span>
           {typeof i.n === "number" && i.n > 0 && <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums">{i.n}</span>}
@@ -508,44 +546,58 @@ const TeamInbox = () => {
     </nav>
   );
 
+  const liveText = `${reconnecting ? T.reconnecting : T.live}${lastOk ? ` · ${lastOk.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}`;
   const list = (
-    <section className={`flex min-h-0 flex-col border-r ${!split ? "w-full flex-1" : width < 900 ? "w-64 shrink-0" : "w-80 shrink-0"}`}>
-      <p className="flex items-center gap-1.5 border-b px-3 py-1 text-[11px] text-muted-foreground" aria-live="polite">
-        <span className={`h-2 w-2 rounded-full ${reconnecting ? "bg-amber-500" : "bg-emerald-500"}`} />
-        {reconnecting ? T.reconnecting : T.live}{lastOk ? ` · ${lastOk.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : ""}
-      </p>
-      <div className="relative border-b p-2">
+    <section className={`flex min-h-0 flex-col border-r bg-card ${!split ? "w-full flex-1" : width < 900 ? "w-64 shrink-0" : "w-80 shrink-0"}`}>
+      <div className="relative flex items-center gap-2 border-b p-2">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={T.search} className="h-9 pl-8" aria-label={T.search} />
+        <span role="status" aria-live="polite" title={liveText} className="flex h-9 w-4 shrink-0 items-center justify-center">
+          <span className={`h-2 w-2 rounded-full ${reconnecting ? "bg-amber-500" : "bg-emerald-500"}`} /><span className="sr-only">{liveText}</span>
+        </span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {listState === "loading" && <p className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{T.loading}</p>}
+        {listState === "loading" && (
+          <div aria-busy="true" aria-label={T.loading}>
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="flex animate-pulse items-center gap-3 px-3 py-2.5">
+                <span className="h-10 w-10 shrink-0 rounded-full bg-muted" />
+                <span className="flex-1 space-y-2"><span className="block h-3 w-2/5 rounded bg-muted" /><span className="block h-2.5 w-4/5 rounded bg-muted" /></span>
+              </div>
+            ))}
+          </div>
+        )}
         {listState === "denied" && <p className="p-4 text-sm text-muted-foreground">{T.noAccess}</p>}
         {listState === "error" && (
-          <div className="space-y-2 p-4 text-sm"><p className="text-destructive">{T.failed}</p><Button size="sm" variant="outline" onClick={() => { setListState("loading"); void loadList(1); }}><RefreshCw className="mr-1 h-3.5 w-3.5" />{T.retryLoad}</Button></div>
+          <div className="space-y-2 p-4 text-sm"><p className="text-destructive">{T.failed}</p><Button size="sm" variant="outline" onClick={() => { setListState("loading"); void loadList(1, "fresh"); }}><RefreshCw className="mr-1 h-3.5 w-3.5" />{T.retryLoad}</Button></div>
         )}
         {listState === "ok" && threads.length === 0 && <p className="p-4 text-sm text-muted-foreground">{debounced ? T.noResults : T.empty}</p>}
-        {threads.map((t) => (
-          <button key={t.id} type="button" onClick={() => void open(t.id)}
-            className={`flex w-full gap-3 border-b px-3 py-3 text-left hover:bg-muted/60 ${activeId === t.id ? "bg-muted" : ""}`}>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{initials(label(t))}</span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2">
-                <span className={`truncate text-sm ${t.unread ? "font-semibold" : "font-medium"}`}>{label(t)}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">{clock(t.last_message_at)}</span>
+        {listState !== "loading" && threads.map((t) => {
+          const mine = !!t.assigned_to && String(t.assigned_to.id) === String(user?.id ?? "");
+          const who = t.assigned_to ? (mine ? T.assignedYou : `${T.assignedTo} ${t.assigned_to.name}`) : "";
+          return (
+            <button key={t.id} type="button" onClick={() => void open(t.id)} aria-current={activeId === t.id ? "true" : undefined}
+              className={`flex w-full items-center gap-3 px-3 text-left hover:bg-muted/60 ${activeId === t.id ? "bg-muted" : ""}`}>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{initials(label(t))}</span>
+              <span className="min-w-0 flex-1 border-b py-2.5">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className={`truncate text-sm ${t.unread ? "font-semibold" : "font-medium"}`}>{label(t)}</span>
+                  <span className={`shrink-0 text-[11px] ${t.unread ? "font-semibold text-primary" : "text-muted-foreground"}`}>{clock(t.last_message_at)}</span>
+                </span>
+                <span className="mt-0.5 flex items-center gap-1.5">
+                  <span className={`min-w-0 flex-1 truncate text-xs ${t.unread ? "text-foreground" : "text-muted-foreground"}`}>{t.last_direction === "out" ? `${T.you}: ` : ""}{t.last_preview}</span>
+                  {/* Said only when it says something: "Open" and "Unassigned" are the normal state and are left out. */}
+                  {t.status !== "open" && view !== t.status && <span className={`shrink-0 rounded-full px-1.5 text-[10px] font-medium leading-4 ${STATUS_TONE[t.status]}`}>{T[t.status]}</span>}
+                  {t.assigned_to && view !== "mine" && (
+                    <span title={who} aria-label={who} className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold ${mine ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>{initials(t.assigned_to.name || t.assigned_to.email)}</span>
+                  )}
+                  {t.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground" aria-label={`${t.unread} ${T.unread}`}>{t.unread > 99 ? "99+" : t.unread}</span>}
+                </span>
               </span>
-              <span className="flex items-center justify-between gap-2">
-                <span className="truncate text-xs text-muted-foreground">{t.last_direction === "out" ? `${T.you}: ` : ""}{t.last_preview}</span>
-                {t.unread > 0 && <span className="shrink-0 rounded-full bg-[#00a884] px-1.5 text-xs font-medium text-white" aria-label={T.unread}>{t.unread}</span>}
-              </span>
-              <span className="mt-1 flex items-center gap-1.5">
-                <Badge variant="secondary" className={`px-1.5 py-0 text-[10px] ${STATUS_TONE[t.status]}`}>{T[t.status]}</Badge>
-                <span className="truncate text-[11px] text-muted-foreground">{t.assigned_to ? t.assigned_to.name : T.unassignedLabel}</span>
-              </span>
-            </span>
-          </button>
-        ))}
-        {listState === "ok" && threads.length < total && <div className="p-3"><Button size="sm" variant="outline" className="w-full" onClick={() => void loadList(page + 1, true)}>{T.loadMore}</Button></div>}
+            </button>
+          );
+        })}
+        {listState === "ok" && threads.length < total && <div className="p-3"><Button size="sm" variant="outline" className="w-full" onClick={() => void loadList(page + 1, "append")}>{T.loadMore}</Button></div>}
       </div>
     </section>
   );
@@ -555,8 +607,8 @@ const TeamInbox = () => {
     const el = document.getElementById(`msg-${id}`);
     if (!el) { if (activeId) void refreshActive(activeId); return; }
     el.scrollIntoView({ block: "center", behavior: "smooth" });
-    el.classList.add("bg-emerald-500/25");
-    window.setTimeout(() => el.classList.remove("bg-emerald-500/25"), 1400);
+    el.classList.add("bg-primary/20");
+    window.setTimeout(() => el.classList.remove("bg-primary/20"), 1400);
   };
 
   const mediaText = { loading: T.mediaLoading, failed: T.mediaFailed, retry: T.retry, tapToLoad: T.tapToLoad, photo: T.photo, video: T.video, audio: T.audio, document: T.document };
@@ -566,7 +618,7 @@ const TeamInbox = () => {
     if (m.kind === "call" || m.kind === "call_permission" || m.kind === "call_permission_request") {
       return (
         <div key={m.id} className="flex justify-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs text-[#54656f] shadow-sm dark:bg-[#202c33] dark:text-[#8696a0]"><Phone className="h-3 w-3" />{m.text} · {clock(m.created_at)}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs text-[#4B5563] shadow-sm dark:bg-[#1A202B] dark:text-[#9CA3AF]"><Phone className="h-3 w-3" />{m.text} · {clock(m.created_at)}</span>
         </div>
       );
     }
@@ -575,27 +627,27 @@ const TeamInbox = () => {
     const placeholder = /^\[[A-Za-z ]+\]$/.test(m.text);
     const showText = !!m.text && !(m.has_media && placeholder) && !(m.has_media && m.kind === "document");
     const big = !m.has_media && !m.reply_to && isEmojiOnly(m.text);
-    const meta = "text-[#667781] dark:text-[#8696a0]";
+    const meta = "text-[#6B7280] dark:text-[#9CA3AF]";
     const myReaction = m.reactions?.find((r) => r.side === "business")?.emoji;
     const canReact = canQuote && !!active?.window_open && !m.id.startsWith("call:");
     return (
       <div key={m.id} id={`msg-${m.id}`} className={`group flex items-center gap-1 rounded-lg transition-colors ${mine ? "flex-row-reverse" : ""}`}>
-        <div className={`max-w-[80%] rounded-lg px-2.5 py-1.5 text-sm shadow-sm ${mine ? "rounded-tr-none bg-[#d9fdd3] text-[#111b21] dark:bg-[#005c4b] dark:text-[#e9edef]" : "rounded-tl-none bg-white text-[#111b21] dark:bg-[#202c33] dark:text-[#e9edef]"} ${m.status === "failed" ? "ring-2 ring-red-500" : ""}`}>
-          {mine && <p className="mb-0.5 text-[11px] font-semibold text-[#1f7a5a] dark:text-[#7fd8b8]">{m.sent_by ? m.sent_by.name : m.source === "chatbot" ? T.chatbot : T.fromPhone}</p>}
+        <div className={`max-w-[80%] rounded-lg px-2.5 py-1.5 text-sm shadow-sm ${mine ? "rounded-tr-none bg-[#DBEAFE] text-[#111827] dark:bg-[#1E3A8A] dark:text-[#E5E7EB]" : "rounded-tl-none bg-white text-[#111827] dark:bg-[#1A202B] dark:text-[#E5E7EB]"} ${m.status === "failed" ? "ring-2 ring-red-500" : ""}`}>
+          {mine && <p className="mb-0.5 text-[11px] font-semibold text-[#1D4ED8] dark:text-[#93B4F7]">{m.sent_by ? m.sent_by.name : m.source === "chatbot" ? T.chatbot : T.fromPhone}</p>}
           {m.reply_to && (
             <button type="button" title={T.original} onClick={() => jumpTo(m.reply_to!.id)}
-              className={`mb-1.5 block w-full rounded-md border-l-4 bg-black/5 px-2 py-1 text-left text-xs dark:bg-white/10 ${mine ? "border-[#1f7a5a] dark:border-[#7fd8b8]" : "border-[#027eb5] dark:border-[#53bdeb]"}`}>
-              <span className={`block truncate font-semibold ${mine ? "text-[#1f7a5a] dark:text-[#7fd8b8]" : "text-[#027eb5] dark:text-[#53bdeb]"}`}>{who(m.reply_to)}</span>
+              className={`mb-1.5 block w-full rounded-md border-l-4 bg-black/5 px-2 py-1 text-left text-xs dark:bg-white/10 ${mine ? "border-[#1D4ED8] dark:border-[#93B4F7]" : "border-[#1D4ED8] dark:border-[#93C5FD]"}`}>
+              <span className={`block truncate font-semibold ${mine ? "text-[#1D4ED8] dark:text-[#93B4F7]" : "text-[#1D4ED8] dark:text-[#93C5FD]"}`}>{who(m.reply_to)}</span>
               <span className="line-clamp-2 break-words opacity-80">{m.reply_to.text}</span>
             </button>
           )}
           {m.has_media && activeId && <MessageMedia threadId={activeId} message={m} text={mediaText} />}
           {m.progress !== undefined && m.status === "pending" && (
             <div className="mb-1 h-1 w-full overflow-hidden rounded bg-black/10 dark:bg-white/20" role="progressbar" aria-valuenow={m.progress} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-1 rounded bg-[#00a884] transition-all" style={{ width: `${m.progress}%` }} />
+              <div className="h-1 rounded bg-primary transition-all" style={{ width: `${m.progress}%` }} />
             </div>
           )}
-          {m.kind === "template" && <p className="mb-0.5 text-[11px] font-medium text-[#667781] dark:text-[#8696a0]">{T.templateTag}{m.template ? ` · ${m.template}` : ""}</p>}
+          {m.kind === "template" && <p className="mb-0.5 text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">{T.templateTag}{m.template ? ` · ${m.template}` : ""}</p>}
           {showText && <p className={`whitespace-pre-wrap break-words ${big ? "text-4xl leading-tight" : ""}`}>{big ? m.text : linkify(m.text)}</p>}
           <p className={`mt-0.5 flex items-center justify-end gap-1 text-[11px] ${meta}`}>
             {clock(m.created_at)} {mine && <Ticks status={m.status} />}
@@ -603,7 +655,7 @@ const TeamInbox = () => {
           {!!m.buttons?.length && (
             <div className="-mx-2.5 -mb-1.5 mt-1.5 divide-y divide-black/10 border-t border-black/10 dark:divide-white/15 dark:border-white/15">
               {m.buttons.map((b, i) => {
-                const cls = "flex w-full items-center justify-center gap-1.5 px-3 py-2.5 text-center text-sm font-medium text-[#027eb5] dark:text-[#53bdeb]";
+                const cls = "flex w-full items-center justify-center gap-1.5 px-3 py-2.5 text-center text-sm font-medium text-[#1D4ED8] dark:text-[#93C5FD]";
                 return b.url ? (
                   <a key={i} href={b.url} target="_blank" rel="noopener noreferrer" className={`${cls} hover:bg-black/5 dark:hover:bg-white/10`}>{b.title}</a>
                 ) : (
@@ -631,6 +683,7 @@ const TeamInbox = () => {
     );
   };
 
+  const assignedLine = active ? [active.assigned_to ? `${T.assignedTo} ${active.assigned_to.name}` : T.unassignedLabel, active.status !== "open" ? T[active.status] : ""].filter(Boolean).join(" · ") : "";
   const conversation = (
     <section className="relative flex min-h-0 min-w-0 flex-1 flex-col"
       onDragOver={(e) => { if (mode === "reply" && canWrite && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragging(true); } }}
@@ -638,7 +691,7 @@ const TeamInbox = () => {
       onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setDragging(false); if (mode === "reply" && canWrite) addFiles(e.dataTransfer.files); } }}>
       {active && <TemplatePicker threadId={active.id} open={templatesOpen} onClose={() => setTemplatesOpen(false)} onSent={templateSent} />}
       {dragging && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center border-2 border-dashed border-[#00a884] bg-[#00a884]/10 text-sm font-medium text-[#1f7a5a]">
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center border-2 border-dashed border-primary bg-primary/10 text-sm font-medium text-[#1D4ED8]">
           <Paperclip className="mr-2 h-5 w-5" />{T.dropHere}
         </div>
       )}
@@ -648,11 +701,23 @@ const TeamInbox = () => {
         </div>
       ) : (
         <>
-          <header className={`flex flex-wrap items-center gap-2 border-b py-2 pl-3 ${isMobile ? "pr-14" : "pr-3"}`}>
-            {isMobile && <Button variant="ghost" size="icon" onClick={() => { setActiveId(null); setDetail(null); }} aria-label={T.back}><ArrowLeft className="h-4 w-4" /></Button>}
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#00a884]/15 text-xs font-semibold text-[#1f7a5a]">{initials(label(active))}</span>
-            <div className="min-w-[8rem] flex-1"><p className="truncate text-sm font-semibold">{label(active)}</p><p className="truncate text-xs text-muted-foreground">+{active.customer_phone}</p></div>
+          <header className={`flex items-center gap-2 border-b bg-card py-2 ${isMobile ? "px-1" : "flex-wrap px-3"}`}>
+            {isMobile && <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0" onClick={() => { setActiveId(null); setDetail(null); setDetailsOpen(false); }} aria-label={T.back}><ArrowLeft className="h-5 w-5" /></Button>}
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{initials(label(active))}</span>
+            <div className={isMobile ? "min-w-0 flex-1" : "min-w-[8rem] flex-1"}>
+              <p className="truncate text-sm font-semibold">{label(active)}</p>
+              <p className="truncate text-xs text-muted-foreground">{isMobile ? assignedLine : `+${active.customer_phone}`}</p>
+            </div>
             {calling.enabled && <CallButton threadId={active.id} name={label(active)} phone={active.customer_phone} windowOpen={active.window_open} />}
+            {isMobile ? (
+              <>
+                {perms?.can_claim && !active.assigned_to && (
+                  <Button size="sm" variant="outline" className="h-8 shrink-0 rounded-full px-3 text-xs" onClick={() => void change(teamInboxApi.claim(active.id), T.claimed)}><UserCheck className="mr-1 h-3.5 w-3.5" />{T.claim}</Button>
+                )}
+                <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0" onClick={() => setDetailsOpen(true)} aria-label={T.details} title={T.details}><MoreVertical className="h-5 w-5" /></Button>
+              </>
+            ) : (
+              <>
             {perms?.can_claim && !active.assigned_to && (
               <Button size="sm" variant="outline" onClick={() => void change(teamInboxApi.claim(active.id), T.claimed)}><UserCheck className="mr-1 h-3.5 w-3.5" />{T.claim}</Button>
             )}
@@ -667,15 +732,56 @@ const TeamInbox = () => {
               <SelectTrigger className="h-8 w-32 text-xs" aria-label={T.status}><SelectValue /></SelectTrigger>
               <SelectContent>{(["open", "pending", "resolved", "archived"] as ThreadStatus[]).map((s) => <SelectItem key={s} value={s}>{T[s]}</SelectItem>)}</SelectContent>
             </Select>
+              </>
+            )}
           </header>
+          {/* On a phone the team actions (assign, status) and the customer's details live in one sheet, so the chat keeps the screen. */}
+          <Sheet open={isMobile && detailsOpen} onOpenChange={setDetailsOpen}>
+            <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-xl pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <SheetHeader className="text-left"><SheetTitle className="text-base">{T.details}</SheetTitle></SheetHeader>
+              <div className="mt-3 space-y-4 text-sm">
+                <div className="space-y-0.5">
+                  <p className="font-medium">{label(active)}</p>
+                  <p className="text-muted-foreground">+{active.customer_phone}</p>
+                  {detail?.contact?.email && <p className="break-all text-muted-foreground">{detail.contact.email}</p>}
+                  {detail?.contact?.tags?.length ? <p className="flex flex-wrap gap-1 pt-1">{detail.contact.tags.map((g) => <Badge key={g} variant="outline">{g}</Badge>)}</p> : null}
+                  {!detail?.contact && <p className="text-xs text-muted-foreground">{T.noContact}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground">{T.assignedTo}</p>
+                  {perms?.can_assign ? (
+                    <Select value={active.assigned_to?.id ?? "none"} onValueChange={(v) => void change(teamInboxApi.assign(active.id, v === "none" ? null : v), T.assignedOk)}>
+                      <SelectTrigger className="h-10" aria-label={T.assign}><SelectValue placeholder={T.assign} /></SelectTrigger>
+                      <SelectContent><SelectItem value="none">{T.unassignedLabel}</SelectItem>{members.map((m) => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}</SelectContent>
+                    </Select>
+                  ) : <p>{active.assigned_to?.name ?? T.unassignedLabel}</p>}
+                  {perms?.can_claim && !active.assigned_to && (
+                    <Button size="sm" variant="outline" onClick={() => void change(teamInboxApi.claim(active.id), T.claimed)}><UserCheck className="mr-1 h-3.5 w-3.5" />{T.claim}</Button>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground">{T.status}</p>
+                  <Select value={active.status} disabled={!perms?.can_change_status} onValueChange={(v) => void change(teamInboxApi.setStatus(active.id, v as ThreadStatus), T.statusOk)}>
+                    <SelectTrigger className="h-10" aria-label={T.status}><SelectValue /></SelectTrigger>
+                    <SelectContent>{(["open", "pending", "resolved", "archived"] as ThreadStatus[]).map((st) => <SelectItem key={st} value={st}>{T[st]}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                {perms?.can_note && (
+                  <Button variant="outline" className="w-full justify-start" onClick={() => { setDetailsOpen(false); setMode("note"); window.setTimeout(() => composerRef.current?.focus(), 250); }}>
+                    <StickyNote className="mr-2 h-4 w-4" />{T.note}{notes.length ? ` (${notes.length})` : ""}
+                  </Button>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
 
-          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-[#efeae2] px-3 py-3 dark:bg-[#0b141a]">
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-[#F3F4F6] px-3 py-3 dark:bg-[#0E1320]">
             {hasMore && <div className="text-center"><Button size="sm" variant="ghost" onClick={() => void loadOlder()}>{T.older}</Button></div>}
             {messages.map((m, i) => (
               <Fragment key={m.id}>
                 {(i === 0 || !sameDay(messages[i - 1].created_at, m.created_at)) && (
                   <div className="flex justify-center py-1">
-                    <span className="rounded-lg bg-white/90 px-3 py-0.5 text-xs font-medium text-[#54656f] shadow-sm dark:bg-[#182229] dark:text-[#8696a0]">{dayLabel(m.created_at, T.today, T.yesterday)}</span>
+                    <span className="rounded-lg bg-white/90 px-3 py-0.5 text-xs font-medium text-[#4B5563] shadow-sm dark:bg-[#1A202B] dark:text-[#9CA3AF]">{dayLabel(m.created_at, T.today, T.yesterday)}</span>
                   </div>
                 )}
                 {bubble(m)}
@@ -695,24 +801,24 @@ const TeamInbox = () => {
             <div ref={bottomRef} />
           </div>
 
-          <footer className="space-y-1.5 border-t bg-[#f0f2f5] p-2 dark:bg-[#202c33]" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
+          <footer className="space-y-1.5 border-t bg-[#F8FAFC] p-2 dark:bg-[#1A202B]" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
             {detail?.typing && detail.typing.length > 0 && <p className="px-1 text-xs italic text-muted-foreground">{T.typing(detail.typing.join(", "))}</p>}
             {detail?.recent_reply && mode === "reply" && <p className="flex items-center gap-1 px-1 text-xs text-amber-700"><AlertTriangle className="h-3.5 w-3.5" />{T.recent(detail.recent_reply.name)}</p>}
             {mode === "reply" && !active.window_open && (
               <p className="flex flex-wrap items-center gap-2 rounded-md bg-amber-50 p-2 text-xs text-amber-900">
                 <span className="min-w-0 flex-1">{T.window}</span>
-                {perms?.can_reply && <Button size="sm" className="bg-[#00a884] text-white hover:bg-[#008f72]" onClick={() => setTemplatesOpen(true)}><LayoutTemplate className="mr-1 h-3.5 w-3.5" />{T.template}</Button>}
+                {perms?.can_reply && <Button size="sm" className="bg-primary text-white hover:bg-primary/90" onClick={() => setTemplatesOpen(true)}><LayoutTemplate className="mr-1 h-3.5 w-3.5" />{T.template}</Button>}
               </p>
             )}
             {mode === "reply" && perms && !perms.can_reply && <p className="rounded-md bg-muted p-2 text-xs">{T.noReply}</p>}
             <div className="flex gap-1">
-              <Button size="sm" variant={mode === "reply" ? "default" : "ghost"} className={`h-7 rounded-full px-3 text-xs ${mode === "reply" ? "bg-[#00a884] text-white hover:bg-[#008f72]" : ""}`} onClick={() => setMode("reply")}><MessageSquare className="mr-1 h-3.5 w-3.5" />{T.reply}</Button>
+              <Button size="sm" variant={mode === "reply" ? "default" : "ghost"} className={`h-7 rounded-full px-3 text-xs ${mode === "reply" ? "bg-primary text-white hover:bg-primary/90" : ""}`} onClick={() => setMode("reply")}><MessageSquare className="mr-1 h-3.5 w-3.5" />{T.reply}</Button>
               {perms?.can_note && <Button size="sm" variant={mode === "note" ? "secondary" : "ghost"} className="h-7 rounded-full px-3 text-xs" onClick={() => setMode("note")}><StickyNote className="mr-1 h-3.5 w-3.5" />{T.note}</Button>}
             </div>
             {replyingTo && mode === "reply" && (
-              <div className="flex items-start gap-2 rounded-md border-l-4 border-[#00a884] bg-muted px-2 py-1.5 text-xs">
+              <div className="flex items-start gap-2 rounded-md border-l-4 border-primary bg-muted px-2 py-1.5 text-xs">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-[#1f7a5a]">{T.replyingTo} {replyingTo.direction === "in" ? label(active) : replyingTo.sent_by?.name || T.fromPhone}</p>
+                  <p className="font-semibold text-[#1D4ED8]">{T.replyingTo} {replyingTo.direction === "in" ? label(active) : replyingTo.sent_by?.name || T.fromPhone}</p>
                   <p className="line-clamp-2 break-words text-muted-foreground">{replyingTo.text}</p>
                 </div>
                 <button type="button" aria-label={T.cancelReply} title={T.cancelReply} onClick={() => setReplyingTo(null)} className="rounded p-0.5 hover:bg-background"><X className="h-4 w-4" /></button>
@@ -736,10 +842,10 @@ const TeamInbox = () => {
               <input ref={fileInputRef} type="file" multiple accept={ACCEPT} className="hidden" onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
               {/* One rounded bar, as in WhatsApp: attach menu and emoji on the left, a text field that grows with what is typed, and on the right a
                   microphone that turns into the send button as soon as there is something to send. */}
-              <div className={`flex min-w-0 flex-1 items-end gap-0.5 rounded-3xl px-1.5 py-1 ${recording ? "hidden" : ""} ${mode === "note" ? "bg-amber-50 ring-1 ring-amber-300" : "bg-white shadow-sm dark:bg-[#2a3942]"}`}>
+              <div className={`flex min-w-0 flex-1 items-end gap-0.5 rounded-3xl px-1.5 py-1 ${recording ? "hidden" : ""} ${mode === "note" ? "bg-amber-50 ring-1 ring-amber-300" : "bg-white shadow-sm dark:bg-[#232B3A]"}`}>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full text-[#54656f] hover:bg-black/5 dark:text-[#8696a0]" disabled={mode !== "reply" || sending || (!canWrite && !perms?.can_reply)} aria-label={T.attach} title={T.attach}><Plus className="h-6 w-6" /></Button>
+                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full text-[#4B5563] hover:bg-black/5 dark:text-[#9CA3AF]" disabled={mode !== "reply" || sending || (!canWrite && !perms?.can_reply)} aria-label={T.attach} title={T.attach}><Plus className="h-6 w-6" /></Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent side="top" align="start">
                     <DropdownMenuItem disabled={!canWrite} onSelect={() => fileInputRef.current?.click()}><Paperclip className="mr-2 h-4 w-4" />{T.attach}</DropdownMenuItem>
@@ -749,14 +855,14 @@ const TeamInbox = () => {
                 <EmojiPicker onPick={insertEmoji} disabled={!canWrite} label={T.emoji} />
                 <Textarea ref={composerRef} value={draft} onChange={(e) => onDraft(e.target.value)} onKeyDown={onKey} onPaste={onPaste} rows={1} disabled={!canWrite}
                   placeholder={mode === "note" ? T.notePlaceholder : files.length ? T.captionPlaceholder : T.replyShort} maxLength={4096}
-                  className="max-h-36 min-h-[36px] min-w-0 flex-1 resize-none !border-0 bg-transparent px-2 py-2 !shadow-none placeholder:text-[#667781] focus-visible:!ring-0 focus-visible:!ring-offset-0"
+                  className="max-h-36 min-h-[36px] min-w-0 flex-1 resize-none !border-0 bg-transparent px-2 py-2 !shadow-none placeholder:text-[#6B7280] focus-visible:!ring-0 focus-visible:!ring-offset-0"
                   aria-label={mode === "note" ? T.note : T.reply} />
               </div>
               {mode === "reply" && canWrite && files.length === 0 && (!draft.trim() || recording) ? (
                 <VoiceRecorder disabled={sending} onBusyChange={setRecording} onRecorded={(f) => void sendVoice(f)} onNotice={(title) => toast({ title, variant: "destructive" })} />
               ) : (
                 <Button onClick={() => void send()} disabled={!canWrite || sending || recording || (!draft.trim() && !(mode === "reply" && files.length > 0))} aria-label={mode === "note" ? T.addNote : files.length ? T.sendFiles : T.send}
-                  className="h-11 w-11 shrink-0 rounded-full bg-[#00a884] p-0 text-white hover:bg-[#008f72] disabled:bg-[#00a884]/40">
+                  className="h-11 w-11 shrink-0 rounded-full bg-primary p-0 text-white hover:bg-primary/90 disabled:bg-primary/40">
                   {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : mode === "note" ? <StickyNote className="h-5 w-5" /> : <Send className="h-5 w-5" />}
                 </Button>
               )}
@@ -784,14 +890,16 @@ const TeamInbox = () => {
     </aside>
   );
 
+  // A conversation opened on a phone takes the whole screen (its own header has the way back).
+  const chatOnly = isMobile && section === "chats" && !!activeId;
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-[100dvh] bg-background">
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex flex-1 flex-col overflow-hidden">
-        <AppHeader onMenuClick={() => setSidebarOpen(true)} />
+        {!chatOnly && <AppHeader onMenuClick={() => setSidebarOpen(true)} />}
         {reconnecting && <p className="flex items-center justify-center gap-2 bg-amber-100 py-1 text-xs text-amber-900"><Loader2 className="h-3 w-3 animate-spin" />{T.reconnecting}</p>}
         <div ref={wrapRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex shrink-0 gap-1 border-b px-2" role="tablist" aria-label={T.title}>
+          <div className={`shrink-0 gap-1 border-b px-2 ${chatOnly ? "hidden" : "flex"}`} role="tablist" aria-label={T.title}>
             {((calling.enabled ? ["chats", "calls", "send"] : ["chats", "send"]) as Array<"chats" | "calls" | "send">).map((k) => (
               <button key={k} type="button" role="tab" aria-selected={section === k} onClick={() => setSection(k)}
                 className={`px-3 py-2 text-sm ${section === k ? "border-b-2 border-primary font-medium text-primary" : "text-muted-foreground"}`}>

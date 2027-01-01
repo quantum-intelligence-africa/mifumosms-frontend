@@ -43,16 +43,16 @@ function Filled({ text, values }: { text: string; values: string[] }) {
 function Bubble({ template, values, headerValue, to, text }: { template: InboxTemplate | null; values: string[]; headerValue: string; to: string; text?: string }) {
   if (!template) return <div className="flex h-40 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">{tr("Choose a template to see the message.")}</div>;
   return (
-    <div className="rounded-xl bg-[#e5ddd5] p-3 dark:bg-[#0b141a]">
-      <p className="mb-2 text-center text-[11px] text-[#54656f] dark:text-[#8696a0]">{to}</p>
-      <div className="ml-auto max-w-[92%] rounded-lg rounded-tr-none bg-[#d9fdd3] px-2.5 py-2 text-sm text-[#111b21] shadow-sm dark:bg-[#005c4b] dark:text-[#e9edef]">
+    <div className="rounded-xl bg-[#F3F4F6] p-3 dark:bg-[#0E1320]">
+      <p className="mb-2 text-center text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">{to}</p>
+      <div className="ml-auto max-w-[92%] rounded-lg rounded-tr-none bg-[#DBEAFE] px-2.5 py-2 text-sm text-[#111827] shadow-sm dark:bg-[#1E3A8A] dark:text-[#E5E7EB]">
         {template.header && <p className="mb-1 font-semibold"><Filled text={template.header} values={[headerValue]} /></p>}
         <p className="whitespace-pre-wrap break-words">{text !== undefined ? text : <Filled text={template.body} values={values} />}</p>
         {template.footer && <p className="mt-1 text-xs opacity-60">{template.footer}</p>}
-        <p className="mt-0.5 flex items-center justify-end gap-1 text-[11px] text-[#667781] dark:text-[#8696a0]">{new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}<CheckCheck className="h-3.5 w-3.5" /></p>
+        <p className="mt-0.5 flex items-center justify-end gap-1 text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">{new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}<CheckCheck className="h-3.5 w-3.5" /></p>
         {template.buttons.length > 0 && (
           <div className="-mx-2.5 -mb-2 mt-1.5 divide-y divide-black/10 border-t border-black/10 dark:divide-white/15 dark:border-white/15">
-            {template.buttons.map((b, i) => <span key={i} className="block px-3 py-2 text-center text-sm font-medium text-[#027eb5] dark:text-[#53bdeb]">{b}</span>)}
+            {template.buttons.map((b, i) => <span key={i} className="block px-3 py-2 text-center text-sm font-medium text-[#1D4ED8] dark:text-[#93C5FD]">{b}</span>)}
           </div>
         )}
       </div>

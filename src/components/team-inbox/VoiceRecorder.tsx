@@ -95,7 +95,7 @@ export function VoiceRecorder({ disabled, onRecorded, onNotice, onBusyChange }: 
 
   if (seconds === null) {
     return (
-      <Button type="button" size="icon" className="h-11 w-11 shrink-0 rounded-full bg-[#00a884] text-white hover:bg-[#008f72] disabled:bg-[#00a884]/40" disabled={disabled || !canRecord()}
+      <Button type="button" size="icon" className="h-11 w-11 shrink-0 rounded-full bg-primary text-white hover:bg-primary/90 disabled:bg-primary/40" disabled={disabled || !canRecord()}
         aria-label={T.record} title={T.record} onClick={() => void start()}><Mic className="h-5 w-5" /></Button>
     );
   }
@@ -106,7 +106,7 @@ export function VoiceRecorder({ disabled, onRecorded, onNotice, onBusyChange }: 
       <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" aria-hidden />
       <span className="text-sm tabular-nums">{T.recording} {clock}</span>
       <span className="flex-1" />
-      <Button type="button" size="icon" className="h-9 w-9 rounded-full bg-[#00a884] text-white hover:bg-[#008f72]" aria-label={T.send} title={T.send} onClick={() => stop(true)}><Send className="h-4 w-4" /></Button>
+      <Button type="button" size="icon" className="h-9 w-9 rounded-full bg-primary text-white hover:bg-primary/90" aria-label={T.send} title={T.send} onClick={() => stop(true)}><Send className="h-4 w-4" /></Button>
     </div>
   );
 }

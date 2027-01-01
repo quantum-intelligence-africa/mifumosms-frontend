@@ -6,7 +6,7 @@ import { API_CONFIG } from "@/config/api";
 const BASE = "/team-inbox";
 
 export type ThreadStatus = "open" | "pending" | "resolved" | "archived";
-export type InboxView = "all" | "mine" | "unassigned";
+export type InboxView = "all" | "mine" | "unassigned" | "unread";
 
 export interface Person { id: string; name: string; email: string }
 export interface InboxThread {
@@ -59,7 +59,8 @@ export interface ThreadDetail {
   typing: string[];
   recent_reply: { name: string; at: string } | null;
 }
-export interface Counts { all: number; mine: number; unassigned: number; open: number; pending: number; resolved: number; archived: number }
+/** `unread` (conversations with a customer message this person has not read) is sent by newer servers only. */
+export interface Counts { all: number; mine: number; unassigned: number; unread?: number; open: number; pending: number; resolved: number; archived: number }
 export interface InboxEventRow { id: number; type: string; thread_id: string | null; actor_id: string | null; status?: string }
 export interface InboxSettings {
   agents_see_all: boolean; agents_reply_any: boolean; agents_can_claim: boolean; agents_can_change_status: boolean;

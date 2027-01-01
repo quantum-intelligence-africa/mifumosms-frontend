@@ -21,7 +21,7 @@ export function EmojiPicker({ onPick, disabled, label }: { onPick: (emoji: strin
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" disabled={disabled} aria-label={label} title={label} className="h-9 w-9 shrink-0 rounded-full text-[#54656f] hover:bg-black/5 dark:text-[#8696a0]">
+        <Button type="button" variant="ghost" size="icon" disabled={disabled} aria-label={label} title={label} className="h-9 w-9 shrink-0 rounded-full text-[#4B5563] hover:bg-black/5 dark:text-[#9CA3AF]">
           <Smile className="h-5 w-5" />
         </Button>
       </PopoverTrigger>
