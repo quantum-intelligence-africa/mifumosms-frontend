@@ -3,6 +3,7 @@ import type { OutputChunk } from "rollup";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import fs from "fs";
+import ts from "typescript";
 import { componentTagger } from "lovable-tagger";
 
 // A public page's own code used to be requested only after the main script had downloaded and run
@@ -38,6 +39,54 @@ function appShellCopy(): Plugin {
       if (serverBuild) return;
       const index = path.resolve(__dirname, "dist/index.html");
       if (fs.existsSync(index)) fs.copyFileSync(index, path.resolve(__dirname, "dist/app.html"));
+    },
+  };
+}
+
+// "virtual:ui-texts": a hash of every text written in the interface's source. The click tracker names an
+// element only with words in this list, which is how customers' names, numbers and messages stay out
+// of the analytics (src/lib/behaviour/labels.ts). The sample names on the public site are left out.
+function uiTexts(): Plugin {
+  const id = "\0virtual:ui-texts";
+  const hash = (text: string) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    return h >>> 4; // 28 bits
+  };
+  const files = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((f) => {
+      const full = path.join(dir, f.name);
+      if (f.isDirectory()) return /^(website|preview|examples|admin)$/.test(f.name) ? [] : files(full);
+      return /\.tsx?$/.test(f.name) ? [full] : [];
+    });
+  return {
+    name: "senda-ui-texts",
+    resolveId: (source) => (source === "virtual:ui-texts" ? id : undefined),
+    load(source) {
+      if (source !== id) return;
+      const found = new Set<number>();
+      for (const file of files(path.resolve(__dirname, "src"))) {
+        const tree = ts.createSourceFile(file, fs.readFileSync(file, "utf8"), ts.ScriptTarget.Latest, false, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+        const visit = (node: ts.Node) => {
+          if (ts.isStringLiteralLike(node) || ts.isJsxText(node)) {
+            const text = node.text.replace(/\s+/g, " ").trim();
+            // Interface words start with a capital; class names, keys and addresses do not.
+            if (text.length >= 2 && text.length <= 40 && /^\p{Lu}/u.test(text)) found.add(hash(text));
+          }
+          ts.forEachChild(node, visit);
+        };
+        visit(tree);
+      }
+      // Sorted, as the steps between them in 16 bits: about 2 bytes a text. labels.ts reads it back.
+      const steps: number[] = [];
+      let last = 0;
+      for (const n of [...found].sort((a, b) => a - b)) {
+        let step = n - last;
+        last = n;
+        for (; step >= 0xffff; step -= 0xffff) steps.push(0xffff);
+        steps.push(step);
+      }
+      return `export default ${JSON.stringify(Buffer.from(Uint16Array.from(steps).buffer).toString("base64"))}`;
     },
   };
 }
@@ -123,7 +172,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  plugins: [react(), routePreload(), appShellCopy(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), uiTexts(), routePreload(), appShellCopy(), mode === "development" && componentTagger()].filter(Boolean),
   // Security: Strip console.log/debug and debugger statements in production builds (keep warn/error).
   ...(mode === "production" ? { esbuild: { pure: ["console.log", "console.debug"], drop: ["debugger"] } } : {}),
   resolve: {

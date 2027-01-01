@@ -9,3 +9,9 @@ interface ImportMetaEnv {
 interface ImportMeta {
 	readonly env: ImportMetaEnv;
 }
+
+/** Hashes of every text written in the interface, made by uiTexts() in vite.config.ts. */
+declare module "virtual:ui-texts" {
+  const hashes: string;
+  export default hashes;
+}

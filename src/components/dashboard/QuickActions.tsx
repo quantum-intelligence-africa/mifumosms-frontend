@@ -122,6 +122,7 @@ export function QuickActions() {
             <button
               key={action.name}
               type="button"
+              data-analytics-id={`quick-${action.to ? action.to.replace(/\W+/g, "-").slice(1) : "call"}`}
               onClick={() => (action.onClick ? action.onClick() : action.to && navigate(action.to))}
               className={[
                 "inline-flex h-9 items-center gap-2 rounded-md border px-3 text-[13px] font-medium transition-colors",

@@ -198,7 +198,7 @@ export function SimulatePanel({ flowId, open, onOpenChange, onPathChange }: Simu
 
         <div className="space-y-2 pt-2">
           {sim.awaitingInputType === "dtmf" && (
-            <div className="grid grid-cols-3 gap-1.5">
+            <div data-analytics-private data-analytics-id="keypad" className="grid grid-cols-3 gap-1.5">
               {DTMF_KEYS.map((key) => (
                 <Button
                   key={key}

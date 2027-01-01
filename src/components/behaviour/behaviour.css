@@ -1,0 +1,97 @@
+/* Click heatmap and User Behaviour screens. The colours come from the page they are on: the admin portal
+   sets them on .ubx-admin, the customer pages use the app's own (light and dark). */
+.ubx, .ubx-admin {
+  --ubx-text: hsl(var(--foreground)); --ubx-dim: hsl(var(--muted-foreground)); --ubx-line: hsl(var(--border));
+  --ubx-card: hsl(var(--card)); --ubx-tint: hsl(var(--muted)); --ubx-on: hsl(var(--primary)); --ubx-on-text: hsl(var(--primary-foreground));
+  color: var(--ubx-text); font-size: 14px; min-width: 0;
+}
+.ubx-admin, .ubx-admin .ubx {
+  --ubx-text: #1e293b; --ubx-dim: #64748b; --ubx-line: #e2e8f0; --ubx-card: #fff; --ubx-tint: #f1f5f9; --ubx-on: #0A5CDB; --ubx-on-text: #fff;
+}
+.ubx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ubx h3, .ubx-admin h3 { font-size: 13px; font-weight: 700; margin: 18px 0 8px; }
+.ubx-right > h3:first-child { margin-top: 0; }
+.ubx-dim { color: var(--ubx-dim); font-size: 13px; }
+.ubx [data-tone=rage], .ubx-admin [data-tone=rage] { color: #dc2626; }
+.ubx [data-tone=dead], .ubx-admin [data-tone=dead] { color: #c2410c; }
+
+.ubx-counts { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); border: 1px solid var(--ubx-line); border-radius: 8px; background: var(--ubx-card); margin: 0; overflow: hidden; }
+.ubx-counts > div { padding: 12px 16px; box-shadow: 1px 0 0 var(--ubx-line), 0 1px 0 var(--ubx-line); }
+.ubx-counts dt { font-size: 12px; color: var(--ubx-dim); }
+.ubx-counts dd { font-size: 22px; font-weight: 700; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+
+.ubx-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.ubx-left { min-width: 0; }
+.ubx-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.ubx-pages { flex: 1 1 260px; min-width: 0; }
+.ubx select, .ubx input[type=number], .ubx-admin .ubx-filters input, .ubx-admin .ubx-filters select {
+  height: 36px; padding: 0 10px; border: 1px solid var(--ubx-line); border-radius: 8px; background: var(--ubx-card); color: var(--ubx-text); font: inherit; font-size: 13px; max-width: 100%;
+}
+.ubx-choice { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--ubx-line); border-radius: 8px; overflow: hidden; background: var(--ubx-card); }
+.ubx-choice button { min-height: 34px; padding: 0 12px; border: 0; background: none; color: var(--ubx-dim); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex: 1 0 auto; }
+.ubx-choice button[aria-pressed=true] { background: var(--ubx-on); color: var(--ubx-on-text); }
+.ubx button:focus-visible, .ubx-admin button:focus-visible { outline: 2px solid var(--ubx-on); outline-offset: 1px; }
+
+.ubx-stage { display: flex; justify-content: center; background: var(--ubx-tint); border: 1px solid var(--ubx-line); border-radius: 8px; overflow: hidden; }
+.ubx-page { position: relative; background: #fff; overflow: hidden; flex: none; }
+.ubx-page iframe { border: 0; transform-origin: 0 0; display: block; max-width: none; }
+.ubx-page canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.ubx-legend { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; font-size: 12px; color: var(--ubx-dim); margin: 10px 0; }
+.ubx-legend label { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.ubx-scale { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2563eb, #06b6d4, #22c55e, #facc15, #dc2626); }
+.ubx-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #2563eb; margin-right: 4px; }
+.ubx-dot[data-tone=dead] { background: #f97316; }
+.ubx-dot[data-tone=rage] { background: #dc2626; }
+.ubx-note { background: var(--ubx-tint); border-radius: 8px; padding: 10px 14px; margin: 0 0 10px; font-size: 13px; }
+.ubx-link { border: 0; background: none; padding: 4px 6px; color: var(--ubx-on); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.ubx-coverage { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--ubx-dim); }
+.ubx-coverage li { padding: 4px 0; }
+.ubx-coverage b { color: var(--ubx-text); font-variant-numeric: tabular-nums; }
+
+.ubx-right .ubx-choice { display: flex; }
+.ubx-right .ubx-choice button { padding: 0 8px; }
+.ubx-size, .ubx-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 10px; }
+.ubx-pair label { display: grid; gap: 4px; font-size: 12px; color: var(--ubx-dim); }
+.ubx-elements { list-style: none; margin: 0; padding: 0; max-height: 440px; overflow: auto; border: 1px solid var(--ubx-line); border-radius: 8px; background: var(--ubx-card); }
+.ubx-elements:empty { display: none; }
+.ubx-elements li + li { border-top: 1px solid var(--ubx-line); }
+.ubx-elements button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; padding: 9px 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.ubx-elements button:hover, .ubx-elements button[aria-pressed=true] { background: var(--ubx-tint); }
+.ubx-elements span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ubx-elements b { font-variant-numeric: tabular-nums; }
+.ubx-elements small { grid-column: 1 / -1; font-size: 12px; color: var(--ubx-dim); }
+.ubx-elements em { font-style: normal; }
+.ubx-picked { margin: 0; padding: 0 12px 10px; font-size: 13px; background: var(--ubx-tint); }
+.ubx-check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 14px; cursor: pointer; }
+
+/* Admin sections */
+.ubx-sections { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--ubx-line); margin-bottom: 16px; }
+.ubx-sections a { padding: 9px 12px; font-size: 13px; font-weight: 600; color: var(--ubx-dim); white-space: nowrap; border-bottom: 2px solid transparent; text-decoration: none; }
+.ubx-sections a[aria-current=page] { color: var(--ubx-text); border-color: var(--ubx-on); }
+.ubx-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ubx-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 8px 32px; }
+.ubx-cols > section { min-width: 0; }
+.ubx-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 20px 0 10px; }
+.ubx-head h3 { margin: 0; }
+.ubx-admin .senda-table td { vertical-align: top; }
+.ubx-admin .senda-table td:is(.n), .ubx-admin .senda-table th:is(.n) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ubx-admin .senda-table small { display: block; color: var(--ubx-dim); font-size: 12px; overflow-wrap: anywhere; }
+.ubx-admin .senda-table-wrap { border: 1px solid var(--ubx-line); border-radius: 8px; background: var(--ubx-card); }
+.ubx-steps { list-style: none; margin: 0 0 18px; padding: 0; }
+.ubx-steps li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 5px 0; font-size: 13px; }
+.ubx-steps i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: linear-gradient(var(--ubx-on), var(--ubx-on)) no-repeat 0 / var(--part, 0%) 100%, var(--ubx-tint); }
+.ubx-findings { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ubx-line); border-radius: 8px; background: var(--ubx-card); }
+.ubx-findings li { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; padding: 12px 16px; }
+.ubx-findings li + li { border-top: 1px solid var(--ubx-line); }
+.ubx-findings p { margin: 2px 0 0; font-size: 13px; color: var(--ubx-dim); }
+
+.ubx-chart { border: 1px solid var(--ubx-line); border-radius: 8px; background: var(--ubx-card); height: 240px; padding: 8px 4px 4px; }
+@media (max-width: 1100px) { .ubx-main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .ubx-counts { grid-template-columns: 1fr 1fr; }
+  .ubx-counts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ubx select, .ubx input[type=number], .ubx-admin .ubx-filters input, .ubx-admin .ubx-filters select { font-size: 16px; height: 42px; }
+  .ubx-choice button { min-height: 42px; }
+  .ubx-legend label { margin-left: 0; }
+}

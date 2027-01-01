@@ -283,7 +283,7 @@ export default function WebCall() {
                 )}
                 {phase === "incall" && mode !== "ai_live" && (
                   <>
-                    <div className="grid grid-cols-3 gap-2" aria-label={T.keypad}>
+                    <div data-analytics-private data-analytics-id="keypad" className="grid grid-cols-3 gap-2" aria-label={T.keypad}>
                       {KEYS.map((k) => (
                         <Button key={k} type="button" variant="outline" className="h-12 text-lg" onClick={() => press(k)}>{k}</Button>
                       ))}

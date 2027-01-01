@@ -16,6 +16,10 @@
  * the batch. We never put user/tenant ids in the payload.
  */
 import { API_CONFIG, buildApiUrl } from "@/config/api";
+import { cleanRoute, controlOf, describe, isControl, isShown, layerOf } from "@/lib/behaviour/element";
+import { labelFrom, loadInterfaceTexts, nameParts } from "@/lib/behaviour/labels";
+import { observeRequests } from "@/lib/behaviour/requests";
+import { isPreviewMode } from "@/utils/previewMode";
 
 type Dict = Record<string, unknown>;
 
@@ -27,20 +31,30 @@ interface TrackedEvent {
   client_ts: number;
 }
 interface TrackedClick {
+  v: 2;
+  event_id: string;
   path: string;
   element_label: string;
   element_type: string;
   element_id: string;
+  selector: string;
+  signature: string;
+  interaction_type: string;
   rel_x: number;
   rel_y: number;
   viewport_w: number;
   viewport_h: number;
-  // Element-relative position + stable selector: lets the admin heatmap replay
-  // clicks onto the real UI at any screen size (see analytics heatmap-replay).
-  selector?: string;
-  el_x?: number;
-  el_y?: number;
+  click_x: number;
+  click_y: number;
+  scroll_x: number;
+  scroll_y: number;
+  element_w: number;
+  element_h: number;
+  el_x: number;
+  el_y: number;
+  ui_state: Record<string, string | boolean>;
   is_dead?: boolean;
+  dead_reason?: string;
   is_rage?: boolean;
   repeat_count?: number;
   client_ts: number;
@@ -51,6 +65,7 @@ interface TrackedPerf {
   endpoint?: string;
   duration_ms: number;
   status?: string;
+  http_status?: number;
   client_ts: number;
 }
 interface TrackedError {
@@ -70,31 +85,30 @@ const TOKEN_KEY = "access_token";
 
 const FLUSH_INTERVAL_MS = 10_000;
 const IDLE_MS = 30_000; // no interaction for this long => not "engaged"
-const DEAD_CLICK_MS = 700;
-const RAGE_WINDOW_MS = 1_000;
-const RAGE_RADIUS = 30;
-const RAGE_MIN = 3;
+const SESSION_IDLE_MS = 30 * 60_000; // back after this long => a new visit
 const MAX_QUEUE = 300;
+const UNSENT_KEY = "senda_unsent";
+const RESEND_MS = 50 * 60_000; // the server remembers a batch for an hour
+// Starting values; the server's answer carries the ones set in its configuration.
+const rules = { rage_clicks: 3, rage_ms: 900, rage_px: 40, dead_ms: 1000 };
 
 let started = false;
 let visitorId = "";
 let sessionId = "";
 let activeSeconds = 0; // accumulated since last flush
 let lastActivity = Date.now();
-let lastMutation = Date.now();
 let currentPath = "";
 let lastFeature = "";
+let viewed = false;
 
 const events: TrackedEvent[] = [];
 const clicks: TrackedClick[] = [];
 const perf: TrackedPerf[] = [];
 const errors: TrackedError[] = [];
-const recentClicks: { t: number; x: number; y: number }[] = [];
 
 let engageTimer: ReturnType<typeof setInterval> | null = null;
 let flushTimer: ReturnType<typeof setInterval> | null = null;
-let mutationObserver: MutationObserver | null = null;
-let perfObserver: PerformanceObserver | null = null;
+let stopObserving: (() => void) | null = null;
 
 // --------------------------------------------------------------------------
 // utils
@@ -146,13 +160,7 @@ function deviceCategory(): string {
 }
 
 function sanitizePath(p: string): string {
-  if (!p) return "";
-  const q = p.indexOf("?");
-  const h = p.indexOf("#");
-  let end = p.length;
-  if (q !== -1) end = Math.min(end, q);
-  if (h !== -1) end = Math.min(end, h);
-  return p.slice(0, end).slice(0, 255);
+  return p ? cleanRoute(p).slice(0, 255) : "";
 }
 
 // Keep this in step with the backend's PATH_FEATURE_PREFIXES (analytics/
@@ -292,6 +300,8 @@ export function trackPageView(path: string) {
   if (!started || optedOut()) return;
   try {
     const p = sanitizePath(path);
+    if (viewed && p === currentPath) return; // starting up and the first route both report the same page
+    viewed = true;
     currentPath = p;
     const feature = featureFromPath(p);
     trackEvent("page_view", { path: p, feature });
@@ -309,7 +319,22 @@ export function trackPageView(path: string) {
 // engagement + activity
 // --------------------------------------------------------------------------
 function markActivity() {
+  const now = Date.now();
+  if (started && now - lastActivity > SESSION_IDLE_MS) newVisit();
+  lastActivity = now;
+}
+
+/** A tab can stay open for days; coming back to it after a break is a new visit, not the same one. */
+function newVisit() {
   lastActivity = Date.now();
+  flush(true);
+  try {
+    sessionStorage.removeItem(SID_KEY);
+  } catch {
+    /* ignore */
+  }
+  ensureIds();
+  trackEvent("page_view", { path: currentPath, feature: featureFromPath(currentPath) });
 }
 
 function tickEngagement() {
@@ -323,149 +348,234 @@ function tickEngagement() {
 }
 
 // --------------------------------------------------------------------------
-// clicks + heatmap + dead/rage
+// clicks: where, on what, and whether anything happened
 // --------------------------------------------------------------------------
-const INTERACTIVE_TAGS = new Set(["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA", "SUMMARY", "LABEL", "OPTION"]);
-const INTERACTIVE_ROLES = new Set(["button", "link", "tab", "menuitem", "checkbox", "switch", "radio", "option", "combobox"]);
+interface Press {
+  click: TrackedClick;
+  el: Element;
+  names: string[];
+  at: number;
+  /** False when nothing should be expected to happen (typing in a field, a link out, the tab already open). */
+  expects: boolean;
+  interactive: boolean;
+}
 
-function isSensitiveInput(el: Element): boolean {
-  if (el.tagName !== "INPUT") return false;
+let press: Press | null = null; // pointer down, not yet a click
+const names = new WeakMap<TrackedClick, string[]>(); // turned into a label when sent
+let pending: Press[] = []; // clicked, waiting to see whether anything happens
+let burst: { at: number; x: number; y: number; n: number; first: Press }[] = [];
+let opener = { id: "", selector: "" }; // the last thing clicked outside a dialog or menu: what opened it
+let lastResponse = 0;
+let lastClickAt = 0;
+let watching: MutationObserver | null = null;
+
+const respond = (e?: unknown) => {
+  // A click moves the focus to what was clicked; that alone is not an answer.
+  if (e instanceof FocusEvent && pending.concat(press ?? []).some((p) => p.el.contains(e.target as Node))) return;
+  lastResponse = Date.now();
+};
+
+/** The page is only watched for changes while a click is waiting, not all the time. */
+function watch() {
+  if (watching) return;
+  watching = new MutationObserver(() => respond());
+  watching.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
+}
+
+function interactionOf(el: Element, interactive: boolean): string {
+  const role = (el.getAttribute("role") || "").toLowerCase();
+  const tag = el.tagName;
   const type = (el.getAttribute("type") || "").toLowerCase();
-  return type === "password" || type === "hidden" || /otp|pin|cvv|card/i.test(el.getAttribute("name") || "");
+  if (!interactive || !isControl(el)) return "content";
+  if (role === "tab") return "tab";
+  if (role.startsWith("menuitem")) return "menu";
+  if (role === "switch" || role === "checkbox" || role === "radio" || (tag === "INPUT" && /checkbox|radio/.test(type))) return "toggle";
+  if (role === "option" || role === "combobox" || tag === "SELECT" || tag === "OPTION") return "select";
+  if (tag === "INPUT" && (type === "search" || /search|tafuta/i.test(el.getAttribute("placeholder") || ""))) return "search";
+  if (/^(INPUT|TEXTAREA|LABEL)$/.test(tag) && !/button|submit/.test(type)) return "field";
+  if (type === "submit" && el.closest("form")) return "submit";
+  if (tag === "A" || role === "link") return el.closest("nav,aside") ? "navigation" : "link";
+  return "button";
 }
 
-function isInteractive(el: Element): boolean {
-  if (INTERACTIVE_TAGS.has(el.tagName)) return true;
-  const role = el.getAttribute("role");
-  if (role && INTERACTIVE_ROLES.has(role)) return true;
-  if (el.hasAttribute("onclick") || el.hasAttribute("data-analytics-id")) return true;
-  const tabindex = el.getAttribute("tabindex");
-  if (tabindex && tabindex !== "-1") return true;
-  return false;
-}
-
-function findTrackable(start: Element | null): Element | null {
-  let el: Element | null = start;
-  for (let i = 0; el && i < 4; i++) {
-    if (isInteractive(el)) return el;
-    el = el.parentElement;
+/** Should a click here visibly do something? Uncertain cases are left alone. */
+function expectsResponse(el: Element, target: Element, interactive: boolean, kind: string): boolean {
+  if (target.closest("canvas,video,audio,iframe,[contenteditable],.react-flow,.recharts-wrapper,[draggable=true],[data-analytics-private]")) return false;
+  if (!interactive) {
+    // Ordinary text and empty space are not dead clicks. Something that looks clickable is.
+    return getComputedStyle(target).cursor === "pointer";
   }
-  return start;
-}
-
-function elementLabel(el: Element): string {
-  const attrs = ["data-analytics-label", "aria-label", "title", "name", "placeholder"];
-  for (const a of attrs) {
-    const v = el.getAttribute(a);
-    if (v) return v.trim().slice(0, 120);
+  if (/^(field|search|select|toggle)$/.test(kind)) return false;
+  if (el.matches('[aria-selected=true],[aria-current]:not([aria-current=false]),[aria-disabled=true]')) return false;
+  if (el.tagName === "A") {
+    const href = el.getAttribute("href") || "";
+    if (el.getAttribute("target") === "_blank" || el.hasAttribute("download") || /^(tel|mailto|sms|https?):/i.test(href)) return false;
+    if (href === location.pathname) return false;
   }
-  const text = (el.textContent || "").replace(/\s+/g, " ").trim();
-  if (text) return text.slice(0, 120);
-  return "";
+  return true;
 }
 
-function elementId(el: Element): string {
-  const da = el.getAttribute("data-analytics-id");
-  if (da) return da.slice(0, 120);
-  if (el.id) return `#${el.id}`.slice(0, 120);
-  // stable-ish selector: tag + first class
-  const cls = (el.getAttribute("class") || "").split(/\s+/).filter(Boolean)[0];
-  return `${el.tagName.toLowerCase()}${cls ? "." + cls : ""}`.slice(0, 120);
+function newPress(target: Element, x: number, y: number): Press | null {
+  if (currentPath.startsWith("/admin")) return null; // staff screens show customers' data and are not the product
+  // Which keys of a keypad were pressed is a phone number or a PIN: only that it was used is kept.
+  const secret = target.closest("[data-analytics-private]");
+  const { el, interactive } = secret ? { el: secret, interactive: true } : controlOf(target);
+  if (/password|hidden/.test(el.getAttribute("type") || "") || /otp|pin|cvv|card/i.test(el.getAttribute("name") || "")) return null;
+  const rect = el.getBoundingClientRect();
+  if (secret) [x, y] = [rect.left + rect.width / 2, rect.top + rect.height / 2];
+  const layer = layerOf(el);
+  const vw = window.innerWidth || 1;
+  const vh = window.innerHeight || 1;
+  const part = (v: number, size: number) => (size > 0 ? Number(Math.max(0, Math.min(1, v / size)).toFixed(3)) : 0.5);
+  const about = describe(el);
+  const kind = interactionOf(el, interactive);
+  const state: TrackedClick["ui_state"] = { lang: document.documentElement.lang === "sw" || readLanguage() === "sw" ? "sw" : "en" };
+  const tab = new URLSearchParams(location.search).get("tab") || "";
+  if (/^[a-z_-]{1,40}$/i.test(tab)) state.tab = tab;
+  if (layer) {
+    state.layer = layer.getAttribute("role") || "dialog";
+    state.opener = opener.id;
+    state.opener_sel = opener.selector;
+  } else opener = { id: about.id, selector: about.selector };
+  return {
+    el,
+    names: secret ? [] : nameParts(el),
+    at: Date.now(),
+    interactive,
+    expects: expectsResponse(el, target, interactive, kind),
+    click: {
+      v: 2,
+      event_id: uid(),
+      path: currentPath,
+      element_label: "",
+      element_type: (el.getAttribute("role") || el.tagName).toLowerCase().slice(0, 40),
+      element_id: about.id,
+      selector: about.selector,
+      signature: about.signature,
+      interaction_type: kind,
+      rel_x: part(x, vw),
+      rel_y: part(y, vh),
+      viewport_w: vw,
+      viewport_h: vh,
+      click_x: Math.round(x),
+      click_y: Math.round(y),
+      scroll_x: Math.round(window.scrollX),
+      scroll_y: Math.round(scrollTopOf(el)),
+      element_w: Math.round(rect.width),
+      element_h: Math.round(rect.height),
+      el_x: part(x - rect.left, rect.width),
+      el_y: part(y - rect.top, rect.height),
+      ui_state: state,
+      client_ts: Date.now(),
+    },
+  };
 }
 
-// A re-findable CSS path: walk up at most 8 levels, stop at the first ancestor
-// with an id ("#id"), otherwise tag:nth-of-type(n), joined with ">". This is
-// what lets the admin heatmap line a recorded click up with its element on any
-// screen size, independent of viewport coordinates.
-function cssPath(el: Element): string {
-  const parts: string[] = [];
-  let node: Element | null = el;
-  for (let i = 0; node && i < 8; i++) {
-    if (node.id) {
-      parts.unshift(`#${CSS && CSS.escape ? CSS.escape(node.id) : node.id}`);
-      break;
-    }
-    const tag = node.tagName.toLowerCase();
-    let nth = 1;
-    let sib = node.previousElementSibling;
-    while (sib) {
-      if (sib.tagName === node.tagName) nth++;
-      sib = sib.previousElementSibling;
-    }
-    parts.unshift(`${tag}:nth-of-type(${nth})`);
-    node = node.parentElement;
+function readLanguage(): string {
+  try {
+    return localStorage.getItem("language-preference") || localStorage.getItem("language") || "";
+  } catch {
+    return "";
   }
-  return parts.join(">").slice(0, 300);
+}
+
+/** How far the page is scrolled; most SENDA pages scroll inside the layout rather than the window. */
+function scrollTopOf(el: Element): number {
+  for (let n: Element | null = el; n; n = n.parentElement) if (n.scrollTop > 0) return n.scrollTop;
+  return window.scrollY;
+}
+
+// The element is read when the pointer goes down: menus open at that moment and cover or remove it,
+// and the click itself is then reported on the page behind.
+function onPointerDown(e: PointerEvent) {
+  if (!started || optedOut() || e.button > 0) return;
+  try {
+    press = e.target ? newPress(e.target as Element, e.clientX, e.clientY) : null;
+    if (press) watch();
+  } catch {
+    press = null;
+  }
 }
 
 function onClick(e: MouseEvent) {
-  if (!started || optedOut()) return;
+  if (!started || optedOut() || !e.isTrusted) return;
   markActivity();
   try {
-    const target = e.target as Element | null;
-    if (!target || isSensitiveInput(target)) return;
-    const el = findTrackable(target);
-    if (!el) return;
-
-    const vw = window.innerWidth || 1;
-    const vh = window.innerHeight || 1;
-    const relX = Math.max(0, Math.min(1, e.clientX / vw));
-    const relY = Math.max(0, Math.min(1, e.clientY / vh));
-
-    // position inside the clicked element (fraction of its box) + stable path
-    let elX = 0.5;
-    let elY = 0.5;
-    let selector = "";
-    try {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0) elX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      if (rect.height > 0) elY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-      selector = cssPath(el);
-    } catch {
-      /* ignore */
-    }
-
-    // rage detection
     const now = Date.now();
-    recentClicks.push({ t: now, x: e.clientX, y: e.clientY });
-    while (recentClicks.length && now - recentClicks[0].t > RAGE_WINDOW_MS) recentClicks.shift();
-    const near = recentClicks.filter((c) => Math.abs(c.x - e.clientX) <= RAGE_RADIUS && Math.abs(c.y - e.clientY) <= RAGE_RADIUS);
-    const isRage = near.length >= RAGE_MIN;
+    let p = press;
+    press = null;
+    if (!p) {
+      // Clicking a label clicks its field too: one action. Otherwise this is the keyboard.
+      if (now - lastClickAt < 80 || !e.target) return;
+      const r = (e.target as Element).getBoundingClientRect();
+      p = newPress(e.target as Element, r.left + r.width / 2, r.top + r.height / 2);
+      if (!p) return;
+      watch();
+    } else if (Math.hypot(e.clientX - p.click.click_x, e.clientY - p.click.click_y) > 10) {
+      return; // dragged or selected, not clicked
+    }
+    lastClickAt = now;
+    if (pending.length + clicks.length >= MAX_QUEUE) return;
+    markRepeats(p);
+    pending.push(p);
+    window.setTimeout(() => settle(p!), rules.dead_ms);
+  } catch {
+    /* ignore */
+  }
+}
 
-    const click: TrackedClick = {
-      path: currentPath,
-      element_label: elementLabel(el),
-      element_type: (el.getAttribute("role") || el.tagName).toLowerCase().slice(0, 40),
-      element_id: elementId(el),
-      rel_x: relX,
-      rel_y: relY,
-      viewport_w: vw,
-      viewport_h: vh,
-      selector,
-      el_x: Number(elX.toFixed(3)),
-      el_y: Number(elY.toFixed(3)),
-      is_rage: isRage,
-      repeat_count: isRage ? near.length : 1,
-      client_ts: now,
-    };
-    if (clicks.length < MAX_QUEUE) clicks.push(click);
+/** Several clicks in one place in quick succession are one burst; the first click carries how many. */
+function markRepeats(p: Press) {
+  const { click_x: x, click_y: y, interaction_type: kind } = p.click;
+  burst = burst.filter((b) => p.at - b.at <= rules.rage_ms);
+  // Typing in a field and dialling a number are fast on purpose.
+  if (kind === "field" || kind === "search" || p.el.closest("[data-analytics-private]")) return;
+  const open = burst.find((b) => Math.hypot(b.x - x, b.y - y) <= rules.rage_px);
+  if (!open) {
+    burst.push({ at: p.at, x, y, n: 1, first: p });
+    return;
+  }
+  open.n += 1;
+  if (open.n >= rules.rage_clicks) {
+    open.first.click.is_rage = true;
+    open.first.click.repeat_count = open.n;
+  }
+  // The window runs from the click that started it, then from the latest one while it goes on.
+  if (open.n >= rules.rage_clicks) open.at = p.at;
+}
 
-    // dead-click: non-interactive target with no DOM mutation shortly after
-    if (!isInteractive(el)) {
-      const clickedAt = now;
-      const urlAt = location.href;
-      window.setTimeout(() => {
-        try {
-          if (lastMutation <= clickedAt && location.href === urlAt) {
-            click.is_dead = true;
-          }
-        } catch {
-          /* ignore */
-        }
-      }, DEAD_CLICK_MS);
+function settle(p: Press) {
+  if (!pending.includes(p)) return;
+  const c = p.click;
+  try {
+    const moved = sanitizePath(location.pathname) !== c.path || !p.el.isConnected || !isShown(p.el);
+    const selected = String(window.getSelection?.() || "").length > 0;
+    if (p.expects && lastResponse < p.at && !moved && !selected && document.visibilityState === "visible") {
+      c.is_dead = true;
+      c.dead_reason = p.interactive ? "no_response" : "not_a_control";
+    }
+    if (c.interaction_type === "toggle") {
+      const on = p.el.getAttribute("aria-checked") ?? String((p.el as HTMLInputElement).checked);
+      if (on === "true" || on === "false") c.ui_state.on = on === "true";
     }
   } catch {
     /* ignore */
+  }
+  // A burst can still be growing: keep its first click until it is over.
+  if (burst.some((b) => b.first === p && Date.now() - b.at <= rules.rage_ms)) {
+    window.setTimeout(() => settle(p), rules.rage_ms);
+    return;
+  }
+  finish(p);
+}
+
+function finish(p: Press) {
+  pending = pending.filter((x) => x !== p);
+  clicks.push(p.click);
+  names.set(p.click, p.names);
+  if (!pending.length && !press) {
+    watching?.disconnect();
+    watching = null;
   }
 }
 
@@ -489,36 +599,18 @@ function capturePageLoad() {
   }
 }
 
-function startPerfObserver() {
-  try {
-    if (typeof PerformanceObserver === "undefined") return;
-    const apiBase = API_CONFIG.BASE_URL;
-    perfObserver = new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        try {
-          const res = entry as PerformanceResourceTiming;
-          if (res.initiatorType !== "fetch" && res.initiatorType !== "xmlhttprequest") continue;
-          if (!res.name || !res.name.startsWith(apiBase)) continue;
-          if (res.name.includes("/analytics/collect")) continue; // don't track our own beacon
-          const endpoint = sanitizePath(res.name.slice(apiBase.length));
-          if (perf.length < MAX_QUEUE) {
-            perf.push({
-              metric_type: "api",
-              endpoint,
-              duration_ms: Math.round(res.duration),
-              status: "ok",
-              client_ts: Date.now(),
-            });
-          }
-        } catch {
-          /* ignore */
-        }
-      }
-    });
-    perfObserver.observe({ type: "resource", buffered: false });
-  } catch {
-    /* ignore */
-  }
+function onRequest(method: string, endpoint: string, ms: number, status: number, done: string) {
+  if (!started || optedOut()) return;
+  if (done) trackEvent(done);
+  if (perf.length >= MAX_QUEUE) return;
+  perf.push({
+    metric_type: "api",
+    endpoint: sanitizePath(endpoint),
+    duration_ms: Math.round(ms),
+    status: status >= 200 && status < 400 ? "ok" : "failed",
+    http_status: status,
+    client_ts: Date.now(),
+  });
 }
 
 function onError(e: ErrorEvent) {
@@ -562,6 +654,7 @@ function onRejection(e: PromiseRejectionEvent) {
 // --------------------------------------------------------------------------
 function buildPayload() {
   return {
+    batch_id: uid(),
     visitor_key: visitorId,
     session_key: sessionId,
     active_seconds_delta: activeSeconds,
@@ -573,7 +666,7 @@ function buildPayload() {
       screen_h: window.innerHeight,
     },
     events: events.splice(0, events.length),
-    clicks: clicks.splice(0, clicks.length),
+    clicks: clicks.splice(0, clicks.length).map((c) => ({ ...c, element_label: labelFrom(names.get(c) ?? []) })),
     performance: perf.splice(0, perf.length),
     errors: errors.splice(0, errors.length),
   };
@@ -581,6 +674,7 @@ function buildPayload() {
 
 function flush(useKeepalive = false) {
   if (!started || optedOut()) return;
+  if (useKeepalive) [...pending].forEach(finish); // the page is going away: send what is known
   if (!events.length && !clicks.length && !perf.length && !errors.length && activeSeconds === 0) return;
   let payload: ReturnType<typeof buildPayload>;
   try {
@@ -589,24 +683,72 @@ function flush(useKeepalive = false) {
   } catch {
     return;
   }
+  send(payload, useKeepalive, signedInAs());
+}
+
+/** Whose clicks these are: kept with what is stored, so they are never sent under another account. */
+function signedInAs(): string {
+  try {
+    return localStorage.getItem(TOKEN_KEY) ? String(JSON.parse(localStorage.getItem("user") || "{}").id ?? "user") : "";
+  } catch {
+    return "user";
+  }
+}
+
+type Unsent = { at: number; who: string; payload: ReturnType<typeof buildPayload> };
+const readUnsent = (): Unsent[] => {
+  try {
+    return JSON.parse(sessionStorage.getItem(UNSENT_KEY) || "[]");
+  } catch {
+    return [];
+  }
+};
+function keepUnsent(list: Unsent[]) {
+  try {
+    if (list.length) sessionStorage.setItem(UNSENT_KEY, JSON.stringify(list.slice(-5)));
+    else sessionStorage.removeItem(UNSENT_KEY);
+  } catch {
+    /* storage full or blocked: the request itself may still arrive */
+  }
+}
+
+/** Browsers may drop a request made while leaving a page. The next page sends it again; the server ignores a batch it has. */
+function resendUnsent() {
+  const who = signedInAs();
+  const list = readUnsent();
+  keepUnsent([]);
+  for (const u of list) {
+    if (Date.now() - u.at < RESEND_MS && (!u.who || u.who === who)) send(u.payload, true, u.who);
+  }
+}
+
+function send(payload: ReturnType<typeof buildPayload>, leaving: boolean, who: string) {
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    let token = "";
-    try {
-      token = localStorage.getItem(TOKEN_KEY) || "";
-    } catch {
-      /* ignore */
-    }
+    const token = who ? localStorage.getItem(TOKEN_KEY) : "";
     if (token) headers["Authorization"] = `Bearer ${token}`;
+    if (leaving) keepUnsent([...readUnsent(), { at: Date.now(), who, payload }]);
+    const body = JSON.stringify(payload);
     void fetch(buildApiUrl(API_CONFIG.ENDPOINTS.ANALYTICS.COLLECT), {
       method: "POST",
       headers,
-      body: JSON.stringify(payload),
-      keepalive: useKeepalive,
+      body,
+      keepalive: leaving && body.length < 60_000, // browsers refuse larger ones
       credentials: "omit",
-    }).catch(() => {
-      /* swallow — analytics must never surface errors */
-    });
+    })
+      .then((r) => {
+        const rest = readUnsent().filter((u) => u.payload.batch_id !== payload.batch_id);
+        // 401: the sign-in has just run out; by the next page the app has renewed it.
+        if (leaving || r.status === 401) keepUnsent(r.status === 401 ? [...rest, { at: Date.now(), who, payload }] : rest);
+        return r.ok ? r.json() : null;
+      })
+      .then((answer) => {
+        const set = answer?.data?.rules;
+        for (const k of Object.keys(rules) as (keyof typeof rules)[]) if (typeof set?.[k] === "number" && set[k] > 0) rules[k] = set[k];
+      })
+      .catch(() => {
+        /* swallow — analytics must never surface errors */
+      });
   } catch {
     /* ignore */
   }
@@ -618,13 +760,7 @@ function flush(useKeepalive = false) {
 export function startBehaviourTracker() {
   if (started || typeof window === "undefined") return;
   if (optedOut()) return;
-  // Admin heatmap replay loads the app in an iframe with ?preview=<path>; never
-  // record anything in that mode, or the preview would pollute its own data.
-  try {
-    if (new URLSearchParams(location.search).has("preview")) return;
-  } catch {
-    /* ignore */
-  }
+  if (isPreviewMode()) return; // the heatmap's preview of the app must never add to its own data
   try {
     ensureIds();
     started = true;
@@ -633,20 +769,15 @@ export function startBehaviourTracker() {
 
     const activityEvents = ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "pointerdown"];
     activityEvents.forEach((ev) => window.addEventListener(ev, markActivity, { passive: true, capture: true }));
-    document.addEventListener("click", onClick, { capture: true, passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { capture: true, passive: true });
+    window.addEventListener("click", onClick, { capture: true, passive: true });
+    for (const ev of ["scroll", "focusin", "input", "change"]) window.addEventListener(ev, respond, { capture: true, passive: true });
     window.addEventListener("error", onError);
     window.addEventListener("unhandledrejection", onRejection);
 
-    try {
-      mutationObserver = new MutationObserver(() => {
-        lastMutation = Date.now();
-      });
-      mutationObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
-    } catch {
-      /* ignore */
-    }
-
-    startPerfObserver();
+    stopObserving = observeRequests(onRequest, () => respond());
+    const whenIdle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
+    whenIdle(() => void loadInterfaceTexts());
     capturePageLoad();
 
     engageTimer = setInterval(tickEngagement, 1000);
@@ -656,6 +787,8 @@ export function startBehaviourTracker() {
       if (document.visibilityState === "hidden") flush(true);
     });
     window.addEventListener("pagehide", () => flush(true));
+
+    resendUnsent();
 
     // initial page view
     trackPageView(currentPath);
@@ -674,9 +807,12 @@ export function stopBehaviourTracker() {
   try {
     if (engageTimer) clearInterval(engageTimer);
     if (flushTimer) clearInterval(flushTimer);
-    if (mutationObserver) mutationObserver.disconnect();
-    if (perfObserver) perfObserver.disconnect();
-    document.removeEventListener("click", onClick, { capture: true } as EventListenerOptions);
+    watching?.disconnect();
+    watching = null;
+    stopObserving?.();
+    window.removeEventListener("pointerdown", onPointerDown, true);
+    window.removeEventListener("click", onClick, true);
+    for (const ev of ["scroll", "focusin", "input", "change"]) window.removeEventListener(ev, respond, true);
     window.removeEventListener("error", onError);
     window.removeEventListener("unhandledrejection", onRejection);
   } catch {

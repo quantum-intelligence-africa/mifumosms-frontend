@@ -2,6 +2,8 @@
 <html lang="en">
 
 <head>
+    <!-- Only inside the click heatmap's preview frame: cut the page off from the account and the API before anything else runs. -->
+    <script>if (window !== parent && /^senda-preview:/.test(name)) document.write('<script src="/preview/guard.js"><\/script>')</script>
     <script type="application/ld+json">
         {
             "@context": "https://schema.org",

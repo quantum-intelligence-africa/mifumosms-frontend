@@ -331,6 +331,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
     const button = (
       <button
         key={item.name}
+        data-analytics-id={`nav${item.href.replace(/\W+/g, "-")}`}
         onClick={() => handleNavigation(item.href)}
         onPointerEnter={() => prefetchRoute(item.href)}
         onFocus={() => prefetchRoute(item.href)}
@@ -368,7 +369,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
       return (
         <Tooltip key={key}>
           <TooltipTrigger asChild>
-            <button onClick={() => { toggleCollapsed(); setOpenGroups((p) => ({ ...p, [key]: true })); }} className={["w-full flex items-center justify-center h-9 rounded-md", anyActive ? "bg-primary/10 text-primary" : "text-foreground/70 hover:bg-accent/60"].join(" ")}>
+            <button data-analytics-id={`nav-group-${key}`} onClick={() => { toggleCollapsed(); setOpenGroups((p) => ({ ...p, [key]: true })); }} className={["w-full flex items-center justify-center h-9 rounded-md", anyActive ? "bg-primary/10 text-primary" : "text-foreground/70 hover:bg-accent/60"].join(" ")}>
               <Icon className="w-4 h-4" strokeWidth={1.8} />
             </button>
           </TooltipTrigger>
@@ -379,7 +380,7 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
     return (
       <Collapsible key={key} open={open} onOpenChange={(v) => setOpenGroups((prev) => ({ ...prev, [key]: v }))}>
         <CollapsibleTrigger asChild>
-          <button className={["w-full flex items-center gap-3 px-3 h-9 rounded-md text-left text-[13px] font-medium tracking-tight transition-colors", anyActive ? "text-foreground font-semibold" : "text-foreground/70 hover:text-foreground hover:bg-accent/60"].join(" ")}>
+          <button data-analytics-id={`nav-group-${key}`} className={["w-full flex items-center gap-3 px-3 h-9 rounded-md text-left text-[13px] font-medium tracking-tight transition-colors", anyActive ? "text-foreground font-semibold" : "text-foreground/70 hover:text-foreground hover:bg-accent/60"].join(" ")}>
             <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={1.8} />
             <span className="flex-1 truncate">{item.name}</span>
             {item.children!.some((c) => (c.badge ?? 0) > 0) && !open && <span className="h-1.5 w-1.5 rounded-full bg-red-500" />}

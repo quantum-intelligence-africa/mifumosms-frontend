@@ -1,9 +1,13 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { previewState, wantsPreview } from "./utils/previewMode";
 
 const rootEl = document.getElementById("root")!;
-createRoot(rootEl).render(<App />);
+const preview = previewState();
+if (preview) void import("./preview/samples").then((m) => preview.ready(m.answer));
+// A preview frame that could not be cut off from the real account must not start at all.
+if (preview || !wantsPreview()) createRoot(rootEl).render(<App />);
 
 // Public pages are also built as plain HTML (scripts/prerender.mjs), so a visitor sees the page as
 // soon as the HTML and CSS arrive. While that static copy is on screen the real app mounts next to

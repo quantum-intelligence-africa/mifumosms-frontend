@@ -1739,6 +1739,7 @@ const SendSMS = () => {
                 )}
               </div>
               <Button
+                data-analytics-id="sms-send"
                 onClick={handleSendSMS}
                 disabled={!canSend}
                 className="h-12 px-6 rounded-xl text-[14px] font-semibold shadow-md disabled:opacity-50"

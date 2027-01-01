@@ -72,6 +72,9 @@ import {
   Zap,
 } from 'lucide-react';
 
+// Click heatmap and behaviour analytics (src/admin/behaviour): its own file, loaded when opened.
+const UserBehaviour = React.lazy(() => import('./src/admin/behaviour/UserBehaviour'));
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 // MBT palette: restrained blue accent (used sparingly for focus, links, tabs, charts). Primary surfaces are dark charcoal.
 const BRAND   = '#0A5CDB';
@@ -31838,7 +31841,11 @@ function Dashboard({ onLogout, adminInfo, showToast }) {
     overview:     <OverviewTab/>,
     insights:     <InsightsTab/>,
     smsintelligence: <SmsIntelligenceTab/>,
-    userbehaviour: <UserBehaviourTab/>,
+    userbehaviour: (
+      <React.Suspense fallback={<LoadingState/>}>
+        <UserBehaviour adminFetch={adminFetch} onLogout={onLogout} Reports={UserBehaviourTab}/>
+      </React.Suspense>
+    ),
     engagement:   <EngagementTab/>,
     broadcast:    <BroadcastTab/>,
     smstemplates: <SmsTemplatesTab/>,

@@ -218,7 +218,7 @@ export function TalkingCallScreen({ onMinimize }: { onMinimize: () => void }) {
       {keypad && (
         <div className="mx-auto mt-2 w-full max-w-xs px-4">
           {sentDigits && <p className="mb-1 text-center font-mono text-xs text-muted-foreground">{t("cc.talking.keypad_sent", { digits: sentDigits })}</p>}
-          <div className="grid grid-cols-3 gap-1.5">
+          <div data-analytics-private data-analytics-id="keypad" className="grid grid-cols-3 gap-1.5">
             {KEYS.map((k) => (
               <button
                 key={k}

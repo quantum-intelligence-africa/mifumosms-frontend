@@ -31,7 +31,7 @@ import { Line, Bar, Doughnut } from "react-chartjs-2";
 
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
-import HeatmapReplay from "@/components/analytics/HeatmapReplay";
+import CustomerHeatmap from "@/components/behaviour/CustomerHeatmap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -313,7 +313,7 @@ export default function BehaviourAnalytics() {
                   <BehaviourTab data={data} />
                 </TabsContent>
                 <TabsContent value="heatmap">
-                  {tab === "heatmap" ? <HeatmapReplay range={range} /> : null}
+                  {tab === "heatmap" ? <CustomerHeatmap range={range} /> : null}
                 </TabsContent>
                 <TabsContent value="devices">
                   <DevicesTab data={data} />

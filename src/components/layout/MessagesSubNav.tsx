@@ -62,6 +62,7 @@ export function MessagesSubNav() {
             <button
               key={item.key}
               type="button"
+              data-analytics-id={`messages-${item.key}`}
               onClick={() => {
                 if (location.pathname === item.href) return;
                 window.scrollTo(0, 0);

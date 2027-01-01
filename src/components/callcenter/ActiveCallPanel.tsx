@@ -149,7 +149,7 @@ export function ActiveCallPanel({ onExpand }: { onExpand?: () => void } = {}) {
       {active.callId && <TransferDialog open={transferring} onOpenChange={setTransferring} callId={active.callId} />}
 
       {keypad && (
-        <div className="mt-3 grid grid-cols-3 gap-1.5">
+        <div data-analytics-private data-analytics-id="keypad" className="mt-3 grid grid-cols-3 gap-1.5">
           {KEYS.map((k) => (
             <button
               key={k}

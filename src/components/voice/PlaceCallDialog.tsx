@@ -519,7 +519,7 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
             {browserState === "in_call" && (
               <div className="space-y-1.5">
                 <p className="text-center text-[11px] text-muted-foreground">{t("voice.place_call.keypad_hint")}</p>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div data-analytics-private data-analytics-id="keypad" className="grid grid-cols-3 gap-1.5">
                   {KEYS.map(([key]) => (
                     <button
                       key={key}
@@ -583,7 +583,7 @@ export function PlaceCallDialog({ open, onOpenChange, defaultAgentNumber = "", i
                 {t("voice.place_call.will_dial_as")} <span className="font-mono text-foreground">{dialable}</span>
               </p>
             )}
-            <div className="grid grid-cols-3 gap-2">
+            <div data-analytics-private data-analytics-id="keypad" className="grid grid-cols-3 gap-2">
               {KEYS.map(([key, letters]) => (
                 <button
                   key={key}

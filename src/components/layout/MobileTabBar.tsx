@@ -74,6 +74,7 @@ export function MobileTabBar() {
             <li key={t.key} className="flex">
               <button
                 type="button"
+                data-analytics-id={`tab-${t.key}`}
                 onClick={() => navigate(t.href)}
                 onPointerDown={() => prefetchRoute(t.href)}
                 aria-current={active ? "page" : undefined}

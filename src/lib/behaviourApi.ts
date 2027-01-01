@@ -156,7 +156,7 @@ export interface BehaviourData {
   failed: string[];
 }
 
-async function get<T>(path: string): Promise<T> {
+export async function get<T>(path: string): Promise<T> {
   const res = await apiClient.call<T>(path);
   if (!res.success || res.data === undefined || res.data === null) {
     throw new Error(res.error || res.message || "Request failed");
@@ -231,45 +231,6 @@ export async function loadUsersTable(
 
 export async function loadFunnel(range: RangeKey, steps: string[]): Promise<{ steps: FunnelStep[]; entered: number }> {
   return get(`${A.FUNNEL}?range=${range}&steps=${encodeURIComponent(steps.join(","))}`);
-}
-
-// ---- Heatmap replay (iframe overlay of recorded clicks) --------------------
-export interface HeatPoint {
-  sel: string;
-  ex: number | null;
-  ey: number | null;
-  vx: number | null;
-  vy: number | null;
-  rage: number;
-  dead: number;
-}
-export interface HeatLabel {
-  label: string;
-  selector: string;
-  clicks: number;
-  rage: number;
-  dead: number;
-  visitors: number;
-}
-export interface HeatmapReplay {
-  path: string;
-  device: string;
-  totals: { clicks: number; visitors: number; rage: number; dead: number };
-  labels: HeatLabel[];
-  points: HeatPoint[];
-  by_path: { path: string; clicks: number }[];
-  by_device: { device: string; clicks: number }[];
-}
-
-export async function loadHeatmapReplay(
-  range: RangeKey,
-  opts: { path?: string; device?: string; limit?: number } = {}
-): Promise<HeatmapReplay> {
-  const p = new URLSearchParams({ range });
-  if (opts.path) p.set("path", opts.path);
-  if (opts.device) p.set("device", opts.device);
-  if (opts.limit) p.set("limit", String(opts.limit));
-  return get(`${A.HEATMAP_REPLAY}?${p.toString()}`);
 }
 
 /** The URL for the CSV export of the user-activity table (opened in a new tab / fetched with auth). */

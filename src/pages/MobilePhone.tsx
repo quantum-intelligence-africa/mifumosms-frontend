@@ -97,7 +97,7 @@ function InCallScreen() {
 
       {/* Keypad (only while sending tones) */}
       {pad ? (
-        <div className="grid w-full max-w-xs grid-cols-3 gap-3">
+        <div data-analytics-private data-analytics-id="keypad" className="grid w-full max-w-xs grid-cols-3 gap-3">
           {KEYS.map((k) => (
             <button key={k} onClick={() => cc.sendDtmf(k)}
               className="flex h-14 flex-col items-center justify-center rounded-full bg-white/10 active:bg-white/20">
@@ -178,7 +178,7 @@ function Dialer() {
         </div>
 
         {/* Keypad */}
-        <div className="mt-2 grid grid-cols-3 gap-3">
+        <div data-analytics-private data-analytics-id="keypad" className="mt-2 grid grid-cols-3 gap-3">
           {KEYS.map((k) => (
             <button key={k} onClick={() => press(k)}
               className="flex h-16 flex-col items-center justify-center rounded-full bg-gray-100 active:bg-gray-200">
