@@ -18,6 +18,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/contexts/AuthContext";
+import { useServices } from "@/hooks/useServices";
 import { useToast } from "@/hooks/use-toast";
 import { appLanguage } from "@/utils/appLocale";
 import { EmojiPicker } from "@/components/team-inbox/EmojiPicker";
@@ -116,6 +117,7 @@ const TeamInbox = () => {
 
   const calling = useWhatsAppCalling();
   const { user } = useAuth();
+  const services = useServices();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -892,8 +894,14 @@ const TeamInbox = () => {
 
   // A conversation opened on a phone takes the whole screen (its own header has the way back).
   const chatOnly = isMobile && section === "chats" && !!activeId;
+  useEffect(() => {
+    document.documentElement.classList.toggle("chat-open", chatOnly);
+    return () => document.documentElement.classList.remove("chat-open");
+  }, [chatOnly]);
+  // Below 768 px the bottom tab bar is on screen (except for inbox-only accounts, which have none): leave it room.
+  const barRoom = chatOnly || services.inboxOnly ? "" : "max-md:pb-[calc(var(--mobile-tabbar-h,64px)+env(safe-area-inset-bottom))]";
   return (
-    <div className="flex h-[100dvh] bg-background">
+    <div className={`flex h-[100dvh] bg-background ${barRoom}`}>
       <AppSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex flex-1 flex-col overflow-hidden">
         {!chatOnly && <AppHeader onMenuClick={() => setSidebarOpen(true)} />}

@@ -55,11 +55,13 @@ export function Change({ value, points = false, goodWhenUp = true }: { value: nu
   const Icon = flat ? Minus : value > 0 ? ArrowUpRight : ArrowDownRight;
   const tone = flat ? "text-muted-foreground" : good ? "text-green-600" : "text-red-600";
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[11px] font-medium ${tone}`}>
+    <span className={`inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-medium sm:gap-1 ${tone}`}>
       <Icon className="h-3 w-3" />
       {value > 0 ? "+" : ""}
       {value}
-      {points ? ` ${t("an.pts")}` : "%"} <span className="font-normal text-muted-foreground">{t("an.vs_previous")}</span>
+      {points ? ` ${t("an.pts")}` : "%"}
+      {/* On a phone three of these sit side by side: the words are kept for screen readers and the arrow and sign carry the meaning. */}
+      <span className="sr-only font-normal text-muted-foreground sm:not-sr-only">{t("an.vs_previous")}</span>
     </span>
   );
 }

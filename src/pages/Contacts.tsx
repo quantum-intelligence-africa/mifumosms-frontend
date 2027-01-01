@@ -1606,34 +1606,12 @@ return (
 </div>
 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:gap-3 w-full lg:w-auto">
 
-{/* Mobile Contact Import Button */}
-{isMobile && (
-<div className="w-full sm:w-auto space-y-1">
-  <Button
-    variant={isContactPickerSupported() ? "default" : "outline"}
-    size="sm"
-    onClick={handleMobileContactImport}
-    disabled={isImporting}
-    className={`text-xs h-9 px-3 rounded-lg shadow-sm w-full sm:w-auto font-medium ${
-                           isContactPickerSupported()
-                             ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                             : "glass-subtle border border-dashed border-border"
-                         }`}
-    title={getContactPickerSupportMessage()}
-  >
-    {isImporting ? (
-      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-    ) : (
-      <Smartphone className="w-3.5 h-3.5 mr-1.5" />
-    )}
-    <span>{t("pg.Contacts.0318")} </span>
+{/* Import from the phone's address book: offered only where the browser can do it (CSV import is beside it everywhere). */}
+{isMobile && isContactPickerSupported() && (
+  <Button variant="outline" size="sm" onClick={handleMobileContactImport} disabled={isImporting} className="text-xs h-8" title={getContactPickerSupportMessage()}>
+    {isImporting ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Smartphone className="w-3 h-3 mr-1" />}
+    <span>{t("pg.Contacts.0318")}</span>
   </Button>
-  <p className="text-[10px] text-text-subtle px-1">
-    {isContactPickerSupported()
-      ? t("pg.Contacts.0471")
-      : t("pg.Contacts.0472")}
-  </p>
-</div>
 )}
 
 <Button

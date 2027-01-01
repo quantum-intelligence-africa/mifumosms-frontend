@@ -235,9 +235,6 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
           ? [
               { name: t("nav.send_sms"), href: "/messaging/send", icon: Send },
               { name: "WhatsApp", href: "/whatsapp", icon: WhatsAppIcon, comingSoon: isComingSoon("whatsapp") },
-              { name: "WhatsApp Campaigns", href: "/whatsapp/campaigns", icon: Megaphone, comingSoon: isComingSoon("whatsapp") },
-              { name: t("nav.campaigns"), href: "/messaging/campaigns", icon: BarChart3 },
-              { name: t("nav.templates"), href: "/templates", icon: FileText },
               {
                 name: t("nav.messages_history"),
                 id: "history",
@@ -252,6 +249,19 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
             ]
           : []),
       ],
+    },
+    {
+      // Campaigns of both channels and the templates they send, apart from one-to-one communication.
+      id: "campaigns",
+      label: t("nav.group.campaigns"),
+      modes: ["messaging"] as ProductMode[],
+      items: services.sms
+        ? [
+            { name: t("nav.campaigns"), href: "/messaging/campaigns", icon: BarChart3 },
+            { name: "WhatsApp Campaigns", href: "/whatsapp/campaigns", icon: Megaphone, comingSoon: isComingSoon("whatsapp") },
+            { name: t("nav.templates"), href: "/templates", icon: FileText },
+          ]
+        : [],
     },
     { id: "calling", label: t("nav.group.calling"), modes: ["callcenter"] as ProductMode[], items: callingItems },
     // Contacts are shared by SMS and the call center alike.
@@ -281,16 +291,21 @@ export function AppSidebar({ isOpen = true, onClose }: AppSidebarProps) {
       ],
     },
     {
-      id: "account",
-      label: t("nav.group.account"),
+      id: "billing",
+      label: t("nav.group.billing"),
+      modes: ["messaging"] as ProductMode[],
+      items: services.sms && showAll
+        ? [
+            { name: t("nav.purchase_sms"), href: "/messaging/purchase", icon: CreditCard },
+            { name: t("nav.purchase_history"), href: "/messaging/history", icon: History },
+          ]
+        : [],
+    },
+    {
+      id: "settings",
+      label: t("nav.group.settings"),
       items: [
-        ...(services.sms && showAll
-          ? [
-              { name: t("nav.sender_names"), href: "/messaging/sender-names", icon: Tag, modes: ["messaging"] as ProductMode[] },
-              { name: t("nav.purchase_sms"), href: "/messaging/purchase", icon: CreditCard, modes: ["messaging"] as ProductMode[] },
-              { name: t("nav.purchase_history"), href: "/messaging/history", icon: History, modes: ["messaging"] as ProductMode[] },
-            ]
-          : []),
+        ...(services.sms && showAll ? [{ name: t("nav.sender_names"), href: "/messaging/sender-names", icon: Tag, modes: ["messaging"] as ProductMode[] }] : []),
         ...(showAll ? [{ name: t("nav.integration_guide"), href: "/integration-guide", icon: BookOpen }] : []),
         { name: t("nav.settings"), href: "/settings", icon: Settings },
       ],

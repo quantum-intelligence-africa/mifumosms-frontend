@@ -22,6 +22,7 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { ActivityFeed } from "@/components/dashboard/ActivityFeed";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { RecentCampaigns } from "@/components/dashboard/RecentCampaigns";
+import { RecentConversations } from "@/components/dashboard/RecentConversations";
 // The chart pulls in the charting library (~410 kB). Load it after the metric cards are on screen.
 const PerformanceOverview = lazy(() =>
   import("@/components/dashboard/PerformanceOverview").then((m) => ({ default: m.PerformanceOverview })),
@@ -184,7 +185,7 @@ const Dashboard = () => {
   const [showVideoModal, setShowVideoModal] = useState(false);
   const { t } = useLanguage();
 
-  const { sms: showSms } = useServices();
+  const { sms: showSms, inbox: hasInbox } = useServices();
   // White-label orgs may hide supported dashboard widgets; stock branding shows all.
   const brand = useBranding();
   const widgetOn = (key: string) => !(brand.branded && brand.widgets?.[key] === false);
@@ -351,8 +352,7 @@ const Dashboard = () => {
                   <>
                     {/* Welcome Section — hidden on mobile (already shown in the top bar) */}
                     <div className="hidden md:block pb-1">
-                      <h1 className="text-xl font-bold tracking-tight text-foreground">{t("pg.Dashboard.0998")} {user?.first_name || user?.full_name || t("pg.Dashboard.0999")}</h1>
-                      <p className="mt-0.5 text-sm text-foreground/60">{t("dashboard.welcome_sub")}</p>
+                      <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("nav.dashboard")}</h1>
                     </div>
 
                     {/* Account overview: credits (with a warning only when they run low), sender names, numbers. */}
@@ -421,6 +421,9 @@ const Dashboard = () => {
                       )}
                     </div>
                     )}
+
+                    {/* The newest shared-inbox conversations, for accounts that have the inbox. */}
+                    {hasInbox && widgetOn("recent_conversations") && <RecentConversations />}
 
                     {/* Bottom Section: Activity + Campaigns — both SMS/WhatsApp
                         messaging concepts (message activity feed, campaigns). */}

@@ -3,6 +3,7 @@ import { Menu } from "lucide-react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { MobileOverflowMenu } from "@/components/layout/MobileOverflowMenu";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useServices } from "@/hooks/useServices";
 
 /**
  * Floating hamburger (☰) menu trigger for non-home, non-settings pages.
@@ -11,12 +12,14 @@ import { useLanguage } from "@/hooks/useLanguage";
 export function MobileMoreButton() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const { tab, isHome, isPublicRoute } = usePageMeta();
+  const { tab, isHome, isPublicRoute, showTabBar } = usePageMeta();
+  const { inboxOnly } = useServices();
 
   // Home: the colored hero already has its own 3-dot trigger.
   // Settings: explicitly excluded per spec.
   // Public routes (login etc.): no app shell.
-  if (isHome || tab === "settings" || isPublicRoute) return null;
+  // Pages with the bottom tab bar: its "More" tab opens this same menu, so the floating button would be a second way to the same place.
+  if (isHome || tab === "settings" || isPublicRoute || (showTabBar && !inboxOnly)) return null;
 
   return (
     <>

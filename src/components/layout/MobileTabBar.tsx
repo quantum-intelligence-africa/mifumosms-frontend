@@ -1,54 +1,55 @@
-import { Home, Phone, Send as SendIcon, Tag, Users, Settings } from "lucide-react";
+import { useState } from "react";
+import { Home, Menu, MessageSquareText, Phone, Send as SendIcon, Tag, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { prefetchRoute } from "@/lib/routeChunks";
 import { useLocation, useNavigate } from "react-router-dom";
-import { usePageMeta, TabKey } from "@/hooks/usePageMeta";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useServices } from "@/hooks/useServices";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAuth } from "@/contexts/AuthContext";
+import { MobileOverflowMenu } from "@/components/layout/MobileOverflowMenu";
 import { getCallCenterRole, hasIvrAccess } from "@/utils/roleUtils";
 
 interface Tab {
-  key: TabKey | "calls";
+  key: "home" | "inbox" | "sender" | "send" | "calls" | "contacts" | "more";
   label: string;
   icon: LucideIcon;
-  href: string;
+  /** Absent for "More", which opens the full menu instead of a page. */
+  href?: string;
   /** Center compose tab — icon stays primary-coloured regardless of route. */
   accent?: boolean;
 }
 
-const getTabs = (t: (key: any, params?: any) => string): Tab[] => [
-  { key: "home", label: t("layout.mobile_tab_bar.home"), icon: Home, href: "/dashboard" },
-  { key: "sender", label: t("layout.mobile_tab_bar.sender"), icon: Tag, href: "/messaging/sender-names" },
-  { key: "send", label: t("layout.mobile_tab_bar.send"), icon: SendIcon, href: "/send", accent: true },
-  { key: "contacts", label: t("nav.contacts"), icon: Users, href: "/messaging/contacts" },
-  { key: "settings", label: t("nav.settings"), icon: Settings, href: "/settings" },
-];
-
 export function MobileTabBar() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
   const { tab, showTabBar, isPublicRoute } = usePageMeta();
   const { pathname } = useLocation();
   const { user } = useAuth();
-  const { inboxOnly, sms, callCenter } = useServices();
-  // Without SMS there is nothing to send: a call-center-only account gets Calls in place of Sender and Send.
-  // Agents have no Contacts entry, the same as their sidebar.
+  const { inboxOnly, inbox, sms, callCenter } = useServices();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const sw = language === "sw";
+
+  // The tabs follow what this account may use, most used first, and the last one ("More") opens the full menu:
+  // Home, Inbox (when the shared inbox is on), Send (with SMS), Calls (with calling), Contacts while there is room.
+  // A call-center-only account therefore never sees an SMS tab, and agents have no Contacts entry, the same as their sidebar.
+  const calls = callCenter || hasIvrAccess(user);
   const callsHref = hasIvrAccess(user) ? "/voice/calls" : "/call-center/history";
-  const TABS: Tab[] = sms
-    ? getTabs(t)
-    : getTabs(t).flatMap((x): Tab[] => {
-        if (x.key === "send") return [];
-        if (x.key === "sender") return callCenter || hasIvrAccess(user) ? [{ key: "calls", label: t("nav.calls"), icon: Phone, href: callsHref }] : [];
-        if (x.key === "contacts") return getCallCenterRole(user) === "agent" ? [] : [{ ...x, href: "/contacts" }];
-        return [x];
-      });
+  const TABS: Tab[] = [{ key: "home", label: t("layout.mobile_tab_bar.home"), icon: Home, href: "/dashboard" }];
+  if (inbox) TABS.push({ key: "inbox", label: sw ? "Sanduku" : "Inbox", icon: MessageSquareText, href: "/conversations" });
+  if (sms && !inbox && !calls) TABS.push({ key: "sender", label: t("layout.mobile_tab_bar.sender"), icon: Tag, href: "/messaging/sender-names" });
+  if (sms) TABS.push({ key: "send", label: t("layout.mobile_tab_bar.send"), icon: SendIcon, href: "/send", accent: true });
+  if (calls) TABS.push({ key: "calls", label: t("nav.calls"), icon: Phone, href: callsHref });
+  if (TABS.length < 4 && getCallCenterRole(user) !== "agent") TABS.push({ key: "contacts", label: t("nav.contacts"), icon: Users, href: sms ? "/messaging/contacts" : "/contacts" });
+  TABS.push({ key: "more", label: sw ? "Zaidi" : "More", icon: Menu });
 
   // Someone with only the inbox has none of these SMS tabs; the menu button reaches the inbox and settings.
   if (isPublicRoute || !showTabBar || inboxOnly) return null;
 
   return (
+    <>
     <nav
+      data-mobile-tabbar
       aria-label={t("layout.mobile_tab_bar.primary_nav")}
       className={[
         "md:hidden fixed left-0 right-0 bottom-0 z-[80]",
@@ -60,7 +61,8 @@ export function MobileTabBar() {
       <ul className="grid h-[64px]" style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}>
         {TABS.map((t) => {
           const Icon = t.icon;
-          const active = t.key === "calls" ? pathname.startsWith(t.href) : tab === t.key;
+          const active = t.key === "more" ? menuOpen || tab === "settings"
+            : t.key === "calls" || t.key === "inbox" ? pathname.startsWith(t.href!) : tab === t.key;
           // Send icon is always primary blue; other tabs colour-cycle on active.
           const iconClass = t.accent
             ? "text-primary"
@@ -75,9 +77,10 @@ export function MobileTabBar() {
               <button
                 type="button"
                 data-analytics-id={`tab-${t.key}`}
-                onClick={() => navigate(t.href)}
-                onPointerDown={() => prefetchRoute(t.href)}
-                aria-current={active ? "page" : undefined}
+                onClick={() => (t.href ? navigate(t.href) : setMenuOpen(true))}
+                onPointerDown={() => { if (t.href) prefetchRoute(t.href); }}
+                aria-current={active && t.href ? "page" : undefined}
+                aria-haspopup={t.href ? undefined : "dialog"}
                 aria-label={t.label}
                 className="flex-1 h-full flex flex-col items-center justify-center gap-1 relative transition-colors duration-150"
               >
@@ -102,5 +105,7 @@ export function MobileTabBar() {
         })}
       </ul>
     </nav>
+    <MobileOverflowMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+    </>
   );
 }

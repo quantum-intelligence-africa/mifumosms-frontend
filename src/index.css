@@ -635,3 +635,6 @@ All colors MUST be HSL for consistency and theming.
         scroll-behavior: auto !important;
     }
 }
+
+/* Team Inbox on a phone: an open conversation takes the whole screen, so the bottom tab bar steps aside. */
+html.chat-open [data-mobile-tabbar] { display: none; }
