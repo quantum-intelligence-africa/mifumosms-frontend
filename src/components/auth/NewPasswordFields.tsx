@@ -17,7 +17,7 @@ export function NewPasswordFields({ value, errors, onChange }: { value: NewPassw
     <div className="space-y-4">
       <AuthPasswordField
         id="newPassword" name="new-password" icon={Lock} label={tr("New password", "Nenosiri jipya")} autoComplete="new-password" autoFocus
-        value={value.password} error={errors.password} hint={tr("At least 8 characters.", "Angalau herufi 8.")}
+        value={value.password} error={errors.password} hint={errors.password ? undefined : tr("At least 8 characters.", "Angalau herufi 8.")}
         onChange={(e) => onChange({ ...value, password: e.target.value })}
       />
       <AuthPasswordField

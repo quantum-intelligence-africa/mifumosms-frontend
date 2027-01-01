@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { PhoneCodeForm } from "@/components/auth/PhoneCodeForm";
 import { useAuth } from "@/contexts/AuthContext";
 import { accountApi, answerText, type AccountAnswer } from "@/lib/accountApi";
-import { accountMobile } from "@/utils/phone";
 import { AuthField, AuthShell, authLinkClass, authPrimaryBtnClass } from "@/website/AuthShell";
 import { useSiteLang } from "@/website/i18n";
 
@@ -14,7 +13,8 @@ const Smsactivation = () => {
   const { tr } = useSiteLang();
   const { startSession } = useAuth();
   const navigate = useNavigate();
-  const known = accountMobile(useLocation().state?.phoneNumber) ?? "";
+  const given = useLocation().state?.phoneNumber;
+  const known = typeof given === "string" ? given : ""; // checked like a typed number when the code is asked for
   const [phone, setPhone] = useState(known);
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [wait, setWait] = useState(60);
@@ -29,6 +29,7 @@ const Smsactivation = () => {
   const send = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    const { accountMobile } = await import("@/utils/phone");
     const number = accountMobile(phone);
     if (!number) return setError(tr("Enter a valid phone number.", "Weka namba sahihi ya simu."));
     setBusy(true);

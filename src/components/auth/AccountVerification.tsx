@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
 import { apiClient } from "@/lib/api";
 import { answerText } from "@/lib/accountApi";
-import { accountMobile } from "@/utils/phone";
 import { useSiteLang } from "@/website/i18n";
 
 export interface AccountVerificationState {
@@ -45,6 +44,7 @@ export function AccountVerification({ state, onVerified, onBack }: Props) {
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
     if (busy || cooldown > 0) return;
+    const { accountMobile } = await import("@/utils/phone"); // the numbering data is not needed to sign in
     const number = accountMobile(phone);
     if ((!havePhone || phone.trim()) && !number) {
       setError(tr("Enter a valid phone number.", "Weka namba sahihi ya simu."));

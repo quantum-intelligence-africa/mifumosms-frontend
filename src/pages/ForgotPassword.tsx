@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { PhoneCodeForm } from "@/components/auth/PhoneCodeForm";
 import { NewPasswordFields, newPasswordErrors, type NewPassword } from "@/components/auth/NewPasswordFields";
 import { accountApi, answerText } from "@/lib/accountApi";
-import { accountMobile } from "@/utils/phone";
 import { AuthField, AuthShell, authLinkClass, authPrimaryBtnClass } from "@/website/AuthShell";
 import { useSiteLang } from "@/website/i18n";
 
@@ -29,6 +28,7 @@ const ForgotPassword = () => {
   const sendCode = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    const { accountMobile } = await import("@/utils/phone");
     const number = accountMobile(phone);
     if (!number) return setError(tr("Enter a valid phone number.", "Weka namba sahihi ya simu."));
     setBusy(true);

@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle, Copy, Download, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { problemRowsCSV, type ContactCheck, type FileProblem, type ProblemRow, type RowProblem } from "@/utils/contactRows";
+import type { ContactCheck, FileProblem, ProblemRow, RowProblem } from "@/utils/contactRows";
+import { problemRowsCSV } from "@/utils/problemRows";
 import { useSiteLang } from "@/website/i18n";
 
 type Tr = (en: string, sw: string) => string;

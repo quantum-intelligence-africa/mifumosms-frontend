@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, CheckCircle, Loader2, Smartphone } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiClient } from "@/lib/api";
-import { detectMobileMoneyProvider, validateMobileMoneyNumber } from "@/utils/phoneUtils";
 import { logger } from "@/utils/logger";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -20,6 +19,10 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 
 import { appLocale } from "@/utils/appLocale";
+
+/* This reminder is on every page; the numbering data (50 kB) is only loaded when a number is there to check. */
+type PhoneRules = typeof import("@/utils/phoneUtils");
+const phoneRules = () => import("@/utils/phoneUtils");
 // Fallbacks used only if the admin-configured settings can't be fetched —
 // the real values (and message text) are controlled from Senda Admin
 // (Messaging → Pending Payment Reminder), stored in PendingPaymentReminderSettings.
@@ -94,7 +97,14 @@ export function PendingPaymentReminder() {
   const [submitting, setSubmitting] = useState(false);
   const [attemptStatus, setAttemptStatus] = useState<"idle" | "pending" | "failed" | "completed">("idle");
 
-  const detectedProvider = useMemo(() => detectMobileMoneyProvider(phone), [phone]);
+  const [rules, setRules] = useState<PhoneRules | null>(null);
+  const typed = Boolean(phone);
+  useEffect(() => {
+    let here = true;
+    if (typed) void phoneRules().then((r) => { if (here) setRules(r); });
+    return () => { here = false; };
+  }, [typed]);
+  const detectedProvider = useMemo(() => rules?.detectMobileMoneyProvider(phone) ?? "", [rules, phone]);
 
   useEffect(() => {
     const justLoggedIn = isAuthenticated && !wasAuthenticatedRef.current;
@@ -160,7 +170,7 @@ export function PendingPaymentReminder() {
   const handlePayNow = async () => {
     if (!pendingPurchase || !user) return;
 
-    if (!phone.trim() || !validateMobileMoneyNumber(phone)) {
+    if (!phone.trim() || !(await phoneRules()).validateMobileMoneyNumber(phone)) {
       toast({
         title: t("pending_payment.phone_required_title"),
         description: t("pending_payment.phone_required_desc"),

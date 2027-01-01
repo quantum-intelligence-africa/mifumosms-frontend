@@ -233,7 +233,7 @@ const Signup = () => {
           />
           <AuthPasswordField
             {...field("password")} icon={Lock} label={t("auth.common.password_label")} placeholder={tr("Create a password", "Tengeneza nenosiri")} autoComplete="new-password"
-            hint={tr("At least 8 characters.", "Angalau herufi 8.")}
+            hint={errors.password ? undefined : tr("At least 8 characters.", "Angalau herufi 8.")}
           />
           <AuthPasswordField {...field("confirmPassword")} icon={Lock} label={t("auth.signup.confirm_password_label")} placeholder={tr("Repeat the password", "Rudia nenosiri")} autoComplete="new-password" />
           <div className="space-y-1.5">

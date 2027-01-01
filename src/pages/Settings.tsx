@@ -43,7 +43,6 @@ import { DeleteInboxDataCard } from "@/components/settings/DeleteInboxDataCard";
 import { PasskeysCard } from "@/components/settings/PasskeysCard";
 import { PhoneVerificationCard } from "@/components/settings/PhoneVerificationCard";
 import { SessionsCard } from "@/components/settings/SessionsCard";
-import { accountMobile } from "@/utils/phone";
 import { EmailVerificationCard } from "@/components/settings/EmailVerificationCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1015,7 +1014,7 @@ const Settings = () => {
     }
 
     const phoneChanged = profileData.phone.trim() !== (user?.phone_number || "");
-    const number = phoneChanged ? accountMobile(profileData.phone) : null;
+    const number = phoneChanged ? (await import("@/utils/phone")).accountMobile(profileData.phone) : null;
     setPhoneError("");
     if (phoneChanged && !number) {
       setPhoneError(language === "sw" ? "Weka namba sahihi ya simu." : "Enter a valid phone number.");

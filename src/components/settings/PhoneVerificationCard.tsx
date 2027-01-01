@@ -6,7 +6,6 @@ import { PhoneCodeForm } from "@/components/auth/PhoneCodeForm";
 import { useAuth } from "@/contexts/AuthContext";
 import { accountApi, answerText } from "@/lib/accountApi";
 import { apiClient } from "@/lib/api";
-import { formatPhoneNumber } from "@/utils/phoneUtils";
 import { useSiteLang } from "@/website/i18n";
 
 /** Shown while the signed-in person's number is not verified: send a code to it and enter the code. */
@@ -42,7 +41,7 @@ export function PhoneVerificationCard() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 p-3 pt-0">
-        <p className="text-sm text-foreground">{formatPhoneNumber(user.phone_number)}</p>
+        <p className="text-sm text-foreground">{user.phone_number}</p>
         {wait === null ? (
           <>
             <p className="text-xs text-text-subtle">{tr("We'll send a verification code to this number.", "Tutatuma namba ya uthibitisho kwa simu hii.")}</p>

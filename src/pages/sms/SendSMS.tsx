@@ -55,9 +55,6 @@ import { usePurchaseHistory, PurchaseRecord } from "@/hooks/usePurchaseHistory";
 import { calculateSMSegments, validateMessageLength, getSegmentInfo, calculateSMSCost, getCharacterCountDisplay, sanitizeSmsText } from "@/utils/smsUtils";
 import { cleanTextareaInput, finalizeSmsText } from "@/utils/smsInput";
 import { SmsTextHint } from "@/components/sms/SmsTextHint";
-import { parseExcelFile } from "@/utils/excelParser";
-import { parseCSVFile } from "@/utils/csvParser";
-import { messagePhone } from "@/utils/phone";
 import type { ContactCheck } from "@/utils/contactRows";
 import { ImportReview, fileProblem } from "@/components/contacts/ImportReview";
 import { SmsMessagePreview } from "@/components/sms/SmsMessagePreview";
@@ -104,6 +101,8 @@ function clearSmsDraft() {
     // ignore
   }
 }
+
+const phoneRules = () => import("@/utils/phone");
 
 const SendSMS = () => {
   const isMobile = useIsMobile();
@@ -158,6 +157,11 @@ const SendSMS = () => {
 
   // What was found in an uploaded list of recipients; stays on screen until the list is cleared.
   const [fileCheck, setFileCheck] = useState<ContactCheck | null>(null);
+  // The phone numbering data (50 kB) is not needed to show the page: it is fetched shortly after, and awaited wherever a number is checked.
+  useEffect(() => {
+    const timer = setTimeout(() => void phoneRules().catch(() => undefined), 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Load sender names for current user from API (no hardcoding)
   const { senderNames, loading: senderNamesLoading, error: senderNamesError } = useSenderNames();
@@ -679,8 +683,25 @@ const SendSMS = () => {
     return found || null;
   };
 
-  const addRecipient = () => {
+  // Without a connection the numbering data cannot be fetched: say so instead of doing nothing.
+  const loadPhoneRules = async () => {
+    try {
+      return await phoneRules();
+    } catch {
+      toast({
+        title: language === "sw" ? "Imeshindikana kuifikia SENDA" : "Could not reach SENDA",
+        description: language === "sw" ? "Angalia mtandao wako ujaribu tena." : "Check your connection and try again.",
+        variant: "destructive",
+      });
+      return null;
+    }
+  };
+
+  const addRecipient = async () => {
     if (!newRecipient) return;
+    const rules = await loadPhoneRules();
+    if (!rules) return;
+    const { messagePhone } = rules;
     const apiNumber = messagePhone(newRecipient);
     if (apiNumber) {
       if (!recipients.includes(apiNumber)) {
@@ -689,8 +710,8 @@ const SendSMS = () => {
       setNewRecipient("");
     } else {
       toast({
-        title: "Invalid phone number",
-        description: "Enter a valid Tanzanian number — you can use 0712…, 712…, 06XX…, 6XX…, +255… or 255… (e.g., 0712345678)",
+        title: language === "sw" ? "Weka namba sahihi ya simu." : "Enter a valid phone number.",
+        description: language === "sw" ? "Mfano: 0712 345 678 au +255 712 345 678. Namba za nchi nyingine zianze na + na msimbo wa nchi." : "For example 0712 345 678 or +255 712 345 678. Numbers from other countries start with + and the country code.",
         variant: "destructive"
       });
     }
@@ -701,6 +722,9 @@ const SendSMS = () => {
   };
 
   const handleSendSMS = async () => {
+    const rules = await loadPhoneRules();
+    if (!rules) return;
+    const { messagePhone } = rules;
     // The exact outgoing text. If the final tidy changes the number of SMS, show the new estimate and ask again, so a
     // message is never sent at a different cost than the one on screen.
     const finalText = finalizeSmsText(message);
@@ -1030,7 +1054,11 @@ const SendSMS = () => {
     }
 
     try {
-      const check = await (isExcel ? parseExcelFile : parseCSVFile)(file, { headingless: true, accept: messagePhone });
+      const [{ messagePhone }, parse] = await Promise.all([
+        phoneRules(),
+        isExcel ? import("@/utils/excelParser").then((m) => m.parseExcelFile) : import("@/utils/csvParser").then((m) => m.parseCSVFile),
+      ]);
+      const check = await parse(file, { headingless: true, accept: messagePhone });
       const tr = (en: string, sw: string) => (language === "sw" ? sw : en);
       if (check.problem) {
         setFileCheck(null);
@@ -1286,6 +1314,7 @@ const SendSMS = () => {
 
                             try {
                               const selected = await navAny.contacts.select(['name', 'tel'], { multiple: true });
+                              const { messagePhone } = await phoneRules();
                               const numbers: string[] = [];
 
                               (selected || []).forEach((c: any) => {

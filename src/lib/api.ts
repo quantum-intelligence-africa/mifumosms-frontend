@@ -2,7 +2,7 @@
 import { API_CONFIG } from '@/config/api';
 import { logger } from '@/utils/logger';
 import { emitAuthenticationError, isAuthenticationError } from '@/utils/authErrorHandler';
-import { chunkCSVData } from '@/utils/csvParser';
+import { chunkCSVData } from '@/utils/csvChunks'; // kept apart: the parser brings the phone number data with it
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 

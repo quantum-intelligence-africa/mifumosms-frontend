@@ -1,5 +1,4 @@
-import { contactPhone } from "@/utils/phone";
-import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo, lazy, Suspense } from "react";
 import { useLocation } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -78,10 +77,11 @@ AlertDialogTitle,
 import { useContacts } from "@/hooks/useContacts";
 import { useToast } from "@/hooks/use-toast";
 import { Contact, CreateContactRequest, ImportContactsRequest, apiClient } from "@/lib/api";
-import { CSVImportDialog } from "@/components/contacts/CSVImportDialog";
+// The import window and the phone numbering data (50 kB) load when they are first needed, not with the page.
+const CSVImportDialog = lazy(() => import("@/components/contacts/CSVImportDialog").then((m) => ({ default: m.CSVImportDialog })));
 import { CreateCampaignDialog } from "@/components/campaigns/CreateCampaignDialog";
-import { normalizePhoneNumber, formatPhoneNumber, validatePhoneNumber, getPhonePlaceholder } from "@/utils/phoneUtils";
-import { handlePickFromPhone, isContactPickerSupported, getContactPickerSupportMessage, type NormalizedContact } from "@/utils/contactPicker";
+import { isContactPickerSupported, getContactPickerSupportMessage } from "@/utils/contactPickerSupport";
+import type { NormalizedContact } from "@/utils/contactPicker";
 import { useClickOutside } from "@/hooks/useClickOutside";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useServices } from "@/hooks/useServices";
@@ -607,7 +607,14 @@ const handleCreateContact = async () => {
 if (!createFormData.name || !createFormData.phone_e164) return;
 
 // Convert and validate phone number
-const phoneInfo = normalizePhoneNumber(createFormData.phone_e164.trim());
+let phoneInfo;
+try {
+  phoneInfo = (await import("@/utils/phoneUtils")).normalizePhoneNumber(createFormData.phone_e164.trim());
+} catch {
+  // The numbering data could not be fetched (no connection): say so instead of doing nothing.
+  toast({ title: "Could not reach SENDA", description: "Check your connection and try again.", variant: "destructive" });
+  return;
+}
 
 if (!phoneInfo.isValid) {
 toast({
@@ -996,7 +1003,7 @@ try {
 setIsImporting(true);
 
 // Use the Contact Picker API
-const result = await handlePickFromPhone();
+const result = await (await import("@/utils/contactPicker")).handlePickFromPhone();
 
 if (result.canceled) {
 // User canceled, no need to show error
@@ -1155,6 +1162,7 @@ return;
 }
 
 // Validate contacts before import
+const { contactPhone } = await import("@/utils/phone");
 const validContacts = selectedContacts.filter(contact =>
 contact.name && contact.name.trim() &&
 contactPhone(contact.phone_e164)
@@ -1718,7 +1726,7 @@ className="text-xs sm:text-sm h-8"
 id="phone"
 type="tel"
 inputMode="tel"
-placeholder={getPhonePlaceholder(createFormData.phone_e164)}
+placeholder="+255 700 000 001"
 value={createFormData.phone_e164}
   onChange={(e) => {
     setCreateFormData(prev => ({ ...prev, phone_e164: e.target.value }));
@@ -2818,7 +2826,7 @@ className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
 </Dialog>
 
 {/* CSV Import Dialog */}
-<CSVImportDialog
+{isCSVImportDialogOpen && <Suspense fallback={null}><CSVImportDialog
   open={isCSVImportDialogOpen}
   onOpenChange={(open) => {
     setIsCSVImportDialogOpen(open);
@@ -2828,7 +2836,7 @@ className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
   }}
   onImport={handleCSVImport}
   isImporting={isCreating}
-/>
+/></Suspense>}
 
 {/* Mobile Import Help Dialog */}
 <Dialog open={isMobileImportHelpOpen} onOpenChange={setIsMobileImportHelpOpen}>
