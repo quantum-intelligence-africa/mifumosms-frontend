@@ -170,43 +170,7 @@ const Login = () => {
         const errorMessage = result.error || t("auth.login.toast_credentials_error");
 
         if (result.requiresActivation) {
-          const resultData = result as Record<string, unknown>;
-          const resultPhone = resultData.phoneNumber as string | undefined;
-          const storedPhone = localStorage.getItem('pending_phone_activation');
-          const storedMethod = localStorage.getItem('pending_verification_method') as 'sms' | 'email' | null;
-
-          let verificationMethod: 'sms' | 'email' = 'sms';
-          const phoneNumber = resultPhone || storedPhone || undefined;
-
-          if (storedMethod) {
-            verificationMethod = storedMethod;
-          } else if (phoneNumber) {
-            verificationMethod = 'sms';
-            localStorage.setItem('pending_phone_activation', phoneNumber);
-            localStorage.setItem('pending_verification_method', 'sms');
-          } else {
-            verificationMethod = 'sms';
-            localStorage.setItem('pending_verification_method', 'sms');
-          }
-
-          const toastMessage = phoneNumber
-            ? t("auth.login.toast_code_sent_with_phone", { phone: phoneNumber })
-            : t("auth.login.toast_code_sent_no_phone");
-
-          toast({
-            title: t("auth.login.toast_not_activated_title"),
-            description: toastMessage,
-            variant: "default",
-            duration: 10000
-          });
-
-          navigate('/smsactivation', {
-            state: {
-              email: formData.email,
-              phoneNumber: phoneNumber,
-              verificationMethod: verificationMethod
-            }
-          });
+          navigate('/smsactivation', { state: { phoneNumber: result.phoneNumber } });
         } else {
           toast({
             title: t("auth.login.toast_login_failed_title"),

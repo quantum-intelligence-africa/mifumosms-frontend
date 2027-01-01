@@ -77,6 +77,10 @@ export interface User {
   is_superuser?: boolean;
   is_staff?: boolean;
   phone_verified?: boolean;
+  email_verified?: boolean;
+  /** The address the account moves to once the link sent there is opened. */
+  pending_email?: string;
+  account_state?: 'PENDING_PHONE_VERIFICATION' | 'PENDING_EMAIL_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'DISABLED';
   created_at?: string;
   // Partina field - if true, user can access Partina features
   is_partina?: boolean;
@@ -1622,53 +1626,6 @@ class ApiClient {
     return { ...res, code: body.code, email_hint: body.email_hint };
   }
 
-  async register(userData: RegisterRequest): Promise<ApiResponse<RegisterResponse>> {
-    return this.request<RegisterResponse>('/auth/register/', {
-      method: 'POST',
-      body: JSON.stringify(userData),
-    });
-  }
-
-  async verifyEmail(token: string): Promise<ApiResponse<{ message: string; user: User; tokens: AuthTokens }>> {
-    return this.request<{ message: string; user: User; tokens: AuthTokens }>('/auth/verify-email/', {
-      method: 'POST',
-      body: JSON.stringify({ token }),
-    });
-  }
-
-  async resendActivation(email: string): Promise<ApiResponse<{ message: string }>> {
-    return this.request<{ message: string }>('/auth/resend-activation/', {
-      method: 'POST',
-      body: JSON.stringify({ email }),
-    });
-  }
-
-  // Phone Verification
-  async sendPhoneVerification(phone?: string): Promise<ApiResponse<{ message: string; phone_number?: string }>> {
-    const body: { phone_number?: string } = {};
-    if (phone && phone.trim()) {
-      body.phone_number = phone.trim();
-    }
-    return this.request<{ message: string; phone_number?: string }>(API_CONFIG.ENDPOINTS.AUTH.SMS.SEND_CODE, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-  }
-
-  async verifyPhoneCode(phone: string | undefined, code: string): Promise<ApiResponse<{ message: string; access?: string; refresh?: string; user?: User }>> {
-    const body: { phone_number?: string; code: string; verification_code: string } = {
-      code,
-      verification_code: code,
-    };
-    if (phone && phone.trim()) {
-      body.phone_number = phone.trim();
-    }
-    return this.request<{ message: string; access?: string; refresh?: string; user?: User }>(API_CONFIG.ENDPOINTS.AUTH.SMS.VERIFY_CODE, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-  }
-
   // With ROTATE_REFRESH_TOKENS the backend answers with a NEW refresh token too;
   // callers must persist it or the next refresh re-sends a blacklisted/stale one.
   async refreshToken(refreshToken: string): Promise<ApiResponse<{ access: string; refresh?: string }>> {
@@ -1930,20 +1887,6 @@ class ApiClient {
     });
   }
 
-  // Two-Factor Authentication
-  async enableTwoFactor(phone: string): Promise<ApiResponse<{ message: string }>> {
-    return this.request(API_CONFIG.ENDPOINTS.AUTH.SECURITY.TWO_FACTOR_ENABLE, {
-      method: 'POST',
-      body: JSON.stringify({ phone }),
-    });
-  }
-
-  async disableTwoFactor(): Promise<ApiResponse<{ message: string }>> {
-    return this.request(API_CONFIG.ENDPOINTS.AUTH.SECURITY.TWO_FACTOR_DISABLE, {
-      method: 'POST',
-    });
-  }
-
   async createWebhook(data: {
     url: string;
     events: string[];
@@ -1981,12 +1924,24 @@ class ApiClient {
     });
   }
 
+  /** Where this account is signed in. */
+  async openSessions(): Promise<{ sessions: { id: string; ip_address: string; device_name: string; location: string; last_activity: string; is_current: boolean }[]; total: number } | null> {
+    const res = await this.request<{ sessions?: never[]; total_count?: number }>('/auth/security/sessions/');
+    return res.success && res.data?.sessions ? { sessions: res.data.sessions, total: res.data.total_count ?? 0 } : null;
+  }
+
+  /** Ends every session, this one included; the answer holds new tokens for this device. */
+  async endOtherSessions(): Promise<AuthTokens | null> {
+    const res = await this.request<{ tokens?: AuthTokens }>('/auth/security/sessions/terminate-all-others/', { method: 'POST' });
+    return (res.success && res.data?.tokens) || null;
+  }
+
   /** Change password with the full server-side validators; field errors come back in `errors`. */
   async changePasswordConfirmed(data: {
     old_password: string;
     new_password: string;
     new_password_confirm: string;
-  }): Promise<ApiResponse<{ message: string }>> {
+  }): Promise<ApiResponse<{ message: string; tokens?: AuthTokens }>> {
     return this.request('/auth/password/change/', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1999,138 +1954,6 @@ class ApiClient {
       body: JSON.stringify(data),
     });
   }
-
-  async requestPasswordReset(email: string): Promise<ApiResponse> {
-    return this.request('/api/accounts/forgot-password/', {
-      method: 'POST',
-      body: JSON.stringify({ email }),
-    });
-  }
-
-  async resetPassword(token: string, newPassword: string): Promise<ApiResponse> {
-    // baseURL already ends in /api and accounts/urls.py is mounted under api/auth/:
-    // the old '/api/accounts/password/reset/confirm/' string produced a 404
-    // (/api/api/accounts/...). Real route: /api/auth/password/reset/confirm/.
-    return this.request(API_CONFIG.ENDPOINTS.AUTH.PASSWORD_RESET_CONFIRM, {
-      method: 'POST',
-      body: JSON.stringify({
-        token: token,
-        new_password: newPassword
-      }),
-    });
-  }
-
-
-  async activateAccount(code: string): Promise<ApiResponse> {
-    // Note: This endpoint returns HTML, not JSON
-    // We need to handle the response differently
-    const url = `${this.baseURL}${API_CONFIG.ENDPOINTS.AUTH.ACTIVATE_ACCOUNT(code)}`;
-
-    const config: RequestInit = {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    };
-
-    // Add token if available (though activation might not require it)
-    if (this.token) {
-      config.headers = {
-        ...config.headers,
-        Authorization: `Bearer ${this.token}`,
-      };
-    }
-
-    try {
-      const response = await fetch(url, config);
-
-      // For activation endpoint, we check status code
-      // 200 = success, 400 = invalid/expired code
-      if (response.ok) {
-        // Try to parse as text (HTML response)
-        const text = await response.text();
-        return {
-          status: response.status,
-          success: true,
-          data: { message: 'Account activated successfully' },
-        };
-      } else {
-        // Error response - try to parse as JSON first, then text
-        let errorMessage = 'Invalid or expired verification code';
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.error || errorData.message || errorMessage;
-        } catch {
-          // If JSON parsing fails, read as text
-          const errorText = await response.text();
-          // Try to extract error message from HTML if possible
-          errorMessage = errorText || errorMessage;
-        }
-
-        return {
-          status: response.status,
-          success: false,
-          error: errorMessage,
-        };
-      }
-    } catch (error) {
-      return {
-        status: 500,
-        success: false,
-        error: error instanceof Error ? error.message : 'Activation request failed',
-      };
-    }
-  }
-
-  async resendActivationEmail(email?: string, phoneNumber?: string): Promise<ApiResponse<{ message: string; phone_number?: string }>> {
-    const body: { email?: string; phone_number?: string } = {};
-    if (email) body.email = email;
-    if (phoneNumber) body.phone_number = phoneNumber;
-
-    return this.request<{ message: string; phone_number?: string }>(API_CONFIG.ENDPOINTS.AUTH.RESEND_ACTIVATION, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-  }
-
-  async verifySMSCode(phoneNumber: string | undefined, code: string): Promise<ApiResponse<{
-    success: boolean;
-    message: string;
-    phone_verified?: boolean;
-    account_activated?: boolean;
-    is_verified?: boolean;
-    is_active?: boolean;
-    access?: string;
-    refresh?: string;
-    tokens?: AuthTokens;
-    user?: User;
-  }>> {
-    const body: { phone_number?: string; code: string; verification_code: string } = {
-      code,
-      verification_code: code,
-    };
-
-    if (phoneNumber && phoneNumber.trim()) {
-      body.phone_number = phoneNumber.trim();
-    }
-
-    return this.request<{
-      success: boolean;
-      message: string;
-      phone_verified?: boolean;
-      account_activated?: boolean;
-      is_verified?: boolean;
-      is_active?: boolean;
-      access?: string;
-      refresh?: string;
-      tokens?: AuthTokens;
-      user?: User;
-    }>(API_CONFIG.ENDPOINTS.AUTH.SMS.VERIFY_CODE, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-  }
-
 
   async logout(): Promise<ApiResponse> {
     const refreshToken = localStorage.getItem('refresh_token');

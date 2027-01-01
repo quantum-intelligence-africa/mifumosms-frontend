@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, CheckCircle, Loader2, Smartphone } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiClient } from "@/lib/api";
-import { detectMobileMoneyProvider, validatePhoneNumber } from "@/utils/phoneUtils";
+import { detectMobileMoneyProvider, validateMobileMoneyNumber } from "@/utils/phoneUtils";
 import { logger } from "@/utils/logger";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -160,7 +160,7 @@ export function PendingPaymentReminder() {
   const handlePayNow = async () => {
     if (!pendingPurchase || !user) return;
 
-    if (!phone.trim() || !validatePhoneNumber(phone)) {
+    if (!phone.trim() || !validateMobileMoneyNumber(phone)) {
       toast({
         title: t("pending_payment.phone_required_title"),
         description: t("pending_payment.phone_required_desc"),

@@ -1,433 +1,152 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { MessageSquare, Mail, CheckCircle, Phone, Eye, EyeOff, Lock, Shield, Check } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { CheckCircle2, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
-import { useSMSVerification } from "@/hooks/useSMSVerification";
-import { SMSVerificationCode } from "@/components/auth/SMSVerificationCode";
-import { normalizePhoneNumber, getPhonePlaceholder, toBackendPhoneFormat } from "@/utils/phoneUtils";
-import { useLanguage } from "@/hooks/useLanguage";
-import { AuthShell, authInputClass, authLabelClass, authLinkClass, authPrimaryBtnClass } from "@/website/AuthShell";
-import { focusRing } from "@/website/Layout";
+import { PhoneCodeForm } from "@/components/auth/PhoneCodeForm";
+import { NewPasswordFields, newPasswordErrors, type NewPassword } from "@/components/auth/NewPasswordFields";
+import { accountApi, answerText } from "@/lib/accountApi";
+import { accountMobile } from "@/utils/phone";
+import { AuthField, AuthShell, authLinkClass, authPrimaryBtnClass } from "@/website/AuthShell";
+import { useSiteLang } from "@/website/i18n";
 
+type Step = "phone" | "code" | "password" | "email" | "emailSent" | "done";
+
+/** A new password, with a code sent to the phone or a link sent to the email. The answers never say whether an account exists. */
 const ForgotPassword = () => {
-  const { t } = useLanguage();
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [backendPhoneNumber, setBackendPhoneNumber] = useState(""); // Store the phone number format returned by backend
-  const [isLoading, setIsLoading] = useState(false);
-  const [step, setStep] = useState<'phone' | 'verification' | 'reset'>('phone');
-  const [verificationError, setVerificationError] = useState<string>('');
-  const [attemptsRemaining, setAttemptsRemaining] = useState<number | undefined>();
-  const [lockedUntil, setLockedUntil] = useState<string | undefined>();
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [verificationCode, setVerificationCode] = useState("");
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const { toast } = useToast();
-  const { requestPasswordReset, resetPassword, sendVerificationCode, verifyCode, isSendingCode, isVerifying } = useSMSVerification();
-  const navigate = useNavigate();
+  const { tr } = useSiteLang();
+  const [step, setStep] = useState<Step>("phone");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [next, setNext] = useState<NewPassword>({ password: "", confirm: "" });
+  const [errors, setErrors] = useState<Partial<NewPassword>>({});
+  const [error, setError] = useState("");
+  const [wait, setWait] = useState(60);
+  const [busy, setBusy] = useState(false);
 
-  const handlePhoneSubmit = async (e: React.FormEvent) => {
+  const go = (to: Step) => { setError(""); setErrors({}); setStep(to); };
+
+  const sendCode = async (e: FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-
-    try {
-      // Validate and normalize phone number
-      const phoneInfo = normalizePhoneNumber(phoneNumber);
-      if (!phoneInfo.isValid) {
-        setVerificationError(phoneInfo.error || t("auth.forgot_password.invalid_phone_default"));
-        toast({
-          title: t("auth.forgot_password.toast_invalid_phone_title"),
-          description: phoneInfo.error || t("auth.forgot_password.invalid_phone_default"),
-          variant: "destructive"
-        });
-        return;
-      }
-
-      // Use E.164 format (e.g., +255700000001) for SMS endpoints
-      const backendFormat = phoneInfo.normalized;
-      console.log('Requesting password reset for phone:', backendFormat);
-
-      const result = await requestPasswordReset({ phone_number: backendFormat });
-
-      if (result.success) {
-        // Store the phone number format returned by the backend for verification
-        // This ensures we use the EXACT phone number that received the SMS
-        setBackendPhoneNumber(result.phone_number || backendFormat);
-        console.log('Backend returned phone:', result.phone_number || backendFormat);
-        setStep('verification');
-        toast({
-          title: t("auth.forgot_password.toast_reset_code_sent_title"),
-          description: t("auth.forgot_password.toast_reset_code_sent_desc", { phone: phoneInfo.formatted }),
-        });
-      } else {
-        // Check for insufficient balance error
-        if (result.error_code === 102) {
-          toast({
-            title: t("auth.forgot_password.toast_service_unavailable_title"),
-            description: t("auth.forgot_password.toast_service_unavailable_desc"),
-            variant: "destructive",
-            duration: 10000,
-          });
-        } else {
-          setVerificationError(result.error || t("auth.forgot_password.failed_send_reset_code_default"));
-          setAttemptsRemaining(result.attempts_remaining);
-          setLockedUntil(result.locked_until);
-        }
-      }
-    } catch (error) {
-      console.error('Password reset request error:', error);
-      setVerificationError(t("auth.forgot_password.reset_code_error_generic"));
-    } finally {
-      setIsLoading(false);
-    }
+    if (busy) return;
+    const number = accountMobile(phone);
+    if (!number) return setError(tr("Enter a valid phone number.", "Weka namba sahihi ya simu."));
+    setBusy(true);
+    const answer = await accountApi.forgotBySms(number);
+    setBusy(false);
+    if (!answer.ok) return setError(answerText(answer, tr));
+    setPhone(number);
+    setWait(answer.wait || 60);
+    go("code");
   };
 
-  const handleVerifyCode = async (code: string) => {
-    setVerificationError('');
-    setIsLoading(true);
-
-    try {
-      // Use the phone number format returned by the backend (the one that received the SMS)
-      const phoneToUse = backendPhoneNumber || phoneNumber;
-
-      // First verify the code to ensure it's valid
-      const verifyResult = await verifyCode({
-        phone_number: phoneToUse,
-        code
-      });
-
-      if (verifyResult.success) {
-        // Store the verified code for password reset
-        setVerificationCode(code);
-        setStep('reset');
-        toast({
-          title: t("auth.forgot_password.toast_code_verified_title"),
-          description: t("auth.forgot_password.toast_code_verified_desc")
-        });
-      } else {
-        setVerificationError(verifyResult.error || t("auth.forgot_password.invalid_verification_code_default"));
-        setAttemptsRemaining(verifyResult.attempts_remaining);
-        setLockedUntil(verifyResult.locked_until);
-      }
-    } catch (error) {
-      setVerificationError(t("auth.forgot_password.verification_failed_generic"));
-      toast({
-        title: t("auth.common.verification_failed_title"),
-        description: t("auth.common.generic_error"),
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleResendCode = async () => {
-    setVerificationError('');
-    try {
-      // Use the phone number format returned by the backend
-      const phoneToUse = backendPhoneNumber || phoneNumber;
-
-      const result = await sendVerificationCode({
-        phone_number: phoneToUse,
-        message_type: 'password_reset'
-      });
-
-      if (!result.success) {
-        setVerificationError(result.error || t("auth.forgot_password.resend_failed_default"));
-        setAttemptsRemaining(result.attempts_remaining);
-        setLockedUntil(result.locked_until);
-      }
-    } catch (error) {
-      setVerificationError(t("auth.forgot_password.resend_failed_generic"));
-    }
-  };
-
-  const handleResetPassword = async (e: React.FormEvent) => {
+  const sendLink = async (e: FormEvent) => {
     e.preventDefault();
-
-    if (newPassword !== confirmPassword) {
-      toast({
-        title: t("auth.common.passwords_mismatch_title"),
-        description: t("auth.common.passwords_mismatch_desc"),
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (newPassword.length < 8) {
-      toast({
-        title: t("auth.common.password_too_short_title"),
-        description: t("auth.common.password_too_short_desc"),
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      // Use the phone number format returned by the backend (must be the same one used for verification)
-      const phoneToUse = backendPhoneNumber || phoneNumber;
-
-      console.log('Resetting password for phone:', phoneToUse);
-      console.log('Using verification code:', verificationCode);
-
-      const result = await resetPassword({
-        phone_number: phoneToUse,
-        verification_code: verificationCode,
-        new_password: newPassword,
-        new_password_confirm: confirmPassword
-      });
-
-      if (result.success) {
-        toast({
-          title: t("auth.forgot_password.toast_reset_success_title"),
-          description: t("auth.forgot_password.toast_reset_success_desc")
-        });
-        navigate("/login");
-      } else {
-        toast({
-          title: t("auth.forgot_password.toast_reset_failed_title"),
-          description: result.error || t("auth.forgot_password.reset_failed_default"),
-          variant: "destructive"
-        });
-      }
-    } catch (error) {
-      console.error('Password reset error:', error);
-      toast({
-        title: t("auth.forgot_password.toast_reset_failed_title"),
-        description: t("auth.common.unexpected_error"),
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    if (busy) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email.trim())) return setError(tr("Enter a valid email address.", "Weka barua pepe sahihi."));
+    setBusy(true);
+    const answer = await accountApi.forgotByEmail(email.trim());
+    setBusy(false);
+    if (!answer.ok) return setError(answerText(answer, tr));
+    go("emailSent");
   };
 
-  const handleBackToLogin = () => {
-    navigate("/login");
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    const found = newPasswordErrors(next, tr);
+    setErrors(found);
+    if (found.password || found.confirm) return;
+    setBusy(true);
+    setError("");
+    const answer = await accountApi.resetBySms(phone, code, next.password, next.confirm);
+    setBusy(false);
+    if (answer.ok) return go("done");
+    if (answer.errors.new_password) setErrors({ password: answer.errors.new_password });
+    else setError(answerText(answer, tr));
   };
 
-  const handleBackToPhone = () => {
-    setStep('phone');
-    setVerificationError('');
-    setAttemptsRemaining(undefined);
-    setLockedUntil(undefined);
-  };
-
-  const renderStep = () => {
-    switch (step) {
-      case 'phone':
-        return (
-          <form onSubmit={handlePhoneSubmit} className="space-y-5">
-            <div className="space-y-1.5">
-              <Label htmlFor="phone" className={authLabelClass}>{t("phone_number")}</Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder={t("auth.forgot_password.phone_placeholder")}
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                required
-                className={authInputClass}
-              />
-              <div className="space-y-1 text-xs text-[#475569]">
-                <p>{t("auth.forgot_password.phone_hint")}</p>
-                <p className="font-medium text-[#7000FF]">{t("auth.forgot_password.phone_formats_hint")}</p>
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              className={authPrimaryBtnClass}
-              disabled={isLoading}
-            >
-              {isLoading ? t("auth.common.sending") : t("auth.forgot_password.send_reset_code_button")}
-            </Button>
-
-            {verificationError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
-                {verificationError}
-              </div>
-            )}
-          </form>
-        );
-
-      case 'verification':
-        return (
-          <div>
-            <SMSVerificationCode
-              phoneNumber={backendPhoneNumber || phoneNumber}
-              onVerify={handleVerifyCode}
-              onResend={handleResendCode}
-              isLoading={isVerifying}
-              isResending={isSendingCode}
-              error={verificationError}
-              attemptsRemaining={attemptsRemaining}
-              lockedUntil={lockedUntil}
-              messageType="password_reset"
-              onBack={handleBackToPhone}
-            />
-          </div>
-        );
-
-      case 'reset':
-        return (
-          <form onSubmit={handleResetPassword} className="space-y-5">
-            <div className="space-y-1.5">
-              <Label htmlFor="newPassword" className={authLabelClass}>{t("auth.forgot_password.new_password_label")}</Label>
-              <div className="relative">
-                <Input
-                  id="newPassword"
-                  type={showNewPassword ? "text" : "password"}
-                  placeholder={t("auth.forgot_password.new_password_placeholder")}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  required
-                  className={`${authInputClass} pr-12`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowNewPassword(!showNewPassword)}
-                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#475569] ${focusRing}`}
-                >
-                  {showNewPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
-              <p className="text-xs text-[#475569]">{t("auth.forgot_password.password_min_length_hint")}</p>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="confirmPassword" className={authLabelClass}>{t("auth.forgot_password.confirm_password_label")}</Label>
-              <div className="relative">
-                <Input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  placeholder={t("auth.forgot_password.confirm_password_placeholder")}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  className={`${authInputClass} pr-12`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8A94A6] transition-colors hover:text-[#475569] ${focusRing}`}
-                >
-                  {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              className={authPrimaryBtnClass}
-              disabled={isLoading}
-            >
-              {isLoading ? t("auth.common.resetting") : t("auth.forgot_password.reset_password_button")}
-            </Button>
-          </form>
-        );
-
-      default:
-        return null;
-    }
-  };
-
-  const getStepTitle = () => {
-    switch (step) {
-      case 'phone':
-        return t("auth.forgot_password.step_title_phone");
-      case 'verification':
-        return t("auth.forgot_password.step_title_verification");
-      case 'reset':
-        return t("auth.forgot_password.step_title_reset");
-      default:
-        return t("auth.forgot_password.step_title_phone");
-    }
-  };
-
-  const getStepDescription = () => {
-    switch (step) {
-      case 'phone':
-        return t("auth.forgot_password.step_desc_phone");
-      case 'verification':
-        return t("auth.sms_verification.message_default");
-      case 'reset':
-        return t("auth.forgot_password.step_desc_reset");
-      default:
-        return t("auth.forgot_password.step_desc_phone");
-    }
-  };
-
-  const getStepIcon = () => {
-    switch (step) {
-      case 'phone':
-        return <Phone className="w-8 h-8 text-[#7000FF]" />;
-      case 'verification':
-        return <MessageSquare className="w-8 h-8 text-[#7000FF]" />;
-      case 'reset':
-        return <CheckCircle className="w-8 h-8 text-green-600" />;
-      default:
-        return <Phone className="w-8 h-8 text-[#7000FF]" />;
-    }
-  };
-
-  const asideBullets: Record<typeof step, string[]> = {
-    phone: [
-      t("auth.forgot_password.bullet_phone_1"),
-      t("auth.forgot_password.bullet_phone_2"),
-      t("auth.forgot_password.bullet_phone_3"),
-      t("auth.forgot_password.bullet_phone_4"),
-    ],
-    verification: [
-      t("auth.forgot_password.bullet_verification_1"),
-      t("auth.forgot_password.bullet_verification_2"),
-      t("auth.forgot_password.bullet_verification_3"),
-      t("auth.forgot_password.bullet_verification_4"),
-    ],
-    reset: [
-      t("auth.forgot_password.bullet_reset_1"),
-      t("auth.forgot_password.bullet_reset_2"),
-      t("auth.forgot_password.bullet_reset_3"),
-      t("auth.forgot_password.bullet_reset_4"),
-    ],
-  };
-
-  const aside = (
-    <div>
-      <h2 className="max-w-md text-3xl font-extrabold leading-tight tracking-tight text-[#08134B] xl:text-4xl">
-        {step === 'phone' && t("auth.forgot_password.side_panel_phone_title")}
-        {step === 'verification' && t("auth.forgot_password.side_panel_verification_title")}
-        {step === 'reset' && t("auth.forgot_password.side_panel_reset_title")}
-      </h2>
-      <ul className="mt-8 space-y-4">
-        {asideBullets[step].map((item) => (
-          <li key={item} className="flex items-start gap-3 text-[15px] leading-relaxed text-[#475569]">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#7000FF] text-white">
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+  const title = step === "code" ? tr("Enter the code", "Weka namba")
+    : step === "password" ? tr("Choose a new password", "Chagua nenosiri jipya")
+      : step === "emailSent" ? tr("Check your email", "Angalia barua pepe yako")
+        : step === "done" ? tr("Password changed", "Nenosiri limebadilishwa")
+          : tr("Forgot your password?", "Umesahau nenosiri?");
+  const subtitle = step === "phone" ? tr("Enter the phone number of your account.", "Weka namba ya simu ya akaunti yako.")
+    : step === "email" ? tr("Enter the email address of your account.", "Weka barua pepe ya akaunti yako.")
+      : step === "code" ? tr(`If ${phone} has an account, we sent it a 6-digit code.`, `Kama ${phone} ina akaunti, tumeitumia namba ya tarakimu 6.`)
+        : undefined;
 
   return (
-    <AuthShell title={getStepTitle()} subtitle={getStepDescription()} aside={aside}>
-      {renderStep()}
+    <AuthShell title={title} subtitle={subtitle}>
+      {step === "phone" && (
+        <form onSubmit={sendCode} className="space-y-5" noValidate>
+          <AuthField
+            id="phone" name="phone" type="tel" inputMode="tel" icon={Phone} label={tr("Phone number", "Namba ya simu")} placeholder="0712 345 678" autoComplete="tel"
+            value={phone} error={error || undefined} onChange={(e) => { setPhone(e.target.value); setError(""); }}
+            hint={tr("We'll send a verification code to this number.", "Tutatuma namba ya uthibitisho kwa simu hii.")}
+          />
+          <Button type="submit" className={authPrimaryBtnClass} disabled={busy} aria-busy={busy}>
+            {busy ? tr("Sending…", "Inatuma…") : tr("Send code", "Tuma namba")}
+          </Button>
+          <button type="button" onClick={() => go("email")} className={`min-h-[32px] text-sm ${authLinkClass}`}>{tr("Use my email instead", "Tumia barua pepe yangu")}</button>
+        </form>
+      )}
 
-      <p className="mt-6 border-t border-[#E2E8F0] pt-5 text-center text-sm text-[#475569]">
-        {t("auth.common.remember_your_password")}{" "}
-        <Link to="/login" className={authLinkClass}>
-          {t("auth.common.sign_in")}
-        </Link>
-      </p>
+      {step === "email" && (
+        <form onSubmit={sendLink} className="space-y-5" noValidate>
+          <AuthField
+            id="email" name="email" type="email" inputMode="email" icon={Mail} label={tr("Email address", "Barua pepe")} autoComplete="email"
+            value={email} error={error || undefined} onChange={(e) => { setEmail(e.target.value); setError(""); }}
+          />
+          <Button type="submit" className={authPrimaryBtnClass} disabled={busy} aria-busy={busy}>
+            {busy ? tr("Sending…", "Inatuma…") : tr("Send link", "Tuma kiungo")}
+          </Button>
+          <button type="button" onClick={() => go("phone")} className={`min-h-[32px] text-sm ${authLinkClass}`}>{tr("Use my phone instead", "Tumia simu yangu")}</button>
+        </form>
+      )}
+
+      {step === "code" && (
+        <PhoneCodeForm
+          phone={phone} wait={wait} send={() => accountApi.forgotBySms(phone)}
+          onVerified={(_, value) => { setCode(value); go("password"); }} onBack={() => go("phone")} backLabel={tr("Change number", "Badilisha namba")}
+        />
+      )}
+
+      {step === "password" && (
+        <form onSubmit={save} className="space-y-5" noValidate>
+          <NewPasswordFields value={next} errors={errors} onChange={(v) => { setNext(v); setErrors({}); }} />
+          {error && (
+            <p role="alert" className="text-sm text-[#B42318]">
+              {error} <button type="button" onClick={() => go("phone")} className={authLinkClass}>{tr("Start again", "Anza upya")}</button>
+            </p>
+          )}
+          <Button type="submit" className={authPrimaryBtnClass} disabled={busy} aria-busy={busy}>
+            {busy ? tr("Saving…", "Inahifadhi…") : tr("Save password", "Hifadhi nenosiri")}
+          </Button>
+        </form>
+      )}
+
+      {step === "emailSent" && (
+        <p role="status" className="text-[15px] leading-relaxed text-[#08134B]">
+          {tr(`If ${email.trim()} has an account, we sent it a link for choosing a new password.`, `Kama ${email.trim()} ina akaunti, tumeitumia kiungo cha kuchagua nenosiri jipya.`)}
+        </p>
+      )}
+
+      {step === "done" && (
+        <div className="space-y-5">
+          <p role="status" className="flex items-start gap-2.5 text-[15px] text-[#08134B]">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#027A48]" aria-hidden="true" />
+            {tr("Sign in with your new password. Other devices were signed out.", "Ingia kwa nenosiri jipya. Vifaa vingine vimetolewa.")}
+          </p>
+          <Button asChild className={authPrimaryBtnClass}><Link to="/login">{tr("Sign in", "Ingia")}</Link></Button>
+        </div>
+      )}
+
+      {step !== "done" && (
+        <p className="mt-6 border-t border-[#E2E8F0] pt-5 text-center text-sm text-[#475569]">
+          {tr("Remember your password?", "Unakumbuka nenosiri?")} <Link to="/login" className={authLinkClass}>{tr("Sign in", "Ingia")}</Link>
+        </p>
+      )}
     </AuthShell>
   );
 };

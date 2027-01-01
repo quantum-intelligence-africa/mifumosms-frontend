@@ -61,6 +61,7 @@ const Signup = lazy(() => import("./pages/Signup"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Smsactivation = lazy(() => import("./pages/Smsactivation"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 // A returning visitor who opens the dashboard: start fetching its code now, in parallel with the profile
 // refresh and the rest of the boot, instead of only after the route renders.
@@ -336,6 +337,7 @@ const AppContent = () => {
         <Route path="/pay/cc-topup/:token" element={<PayCallCenterTopUp />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
               <Route path="/smsactivation" element={<PublicOnly><Smsactivation /></PublicOnly>} />
               <Route path="/terms" element={<PublicOnly><Terms /></PublicOnly>} />
               <Route path="/privacy" element={<PublicOnly><Privacy /></PublicOnly>} />

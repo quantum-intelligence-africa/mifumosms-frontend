@@ -36,8 +36,8 @@ export const authGoogleBtnClass = "h-12 rounded-xl !border-[#E2E8F0] !py-0 !text
 /** A labelled text field with an icon on the left. Extra props go to the input. */
 export const AuthField = forwardRef<
   HTMLInputElement,
-  InputHTMLAttributes<HTMLInputElement> & { id: string; label: ReactNode; icon: LucideIcon; error?: string }
->(function AuthField({ id, label, icon: Icon, error, className, ...props }, ref) {
+  InputHTMLAttributes<HTMLInputElement> & { id: string; label: ReactNode; icon: LucideIcon; error?: string; hint?: ReactNode }
+>(function AuthField({ id, label, icon: Icon, error, hint, className, ...props }, ref) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className={cn("block", authLabelClass)}>{label}</label>
@@ -47,12 +47,13 @@ export const AuthField = forwardRef<
           id={id}
           ref={ref}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={cn(error && `${id}-error`, hint && `${id}-hint`) || undefined}
           className={cn(authInputClass, "pl-11", error && "border-[#D92D20]", className)}
           {...props}
         />
       </div>
-      {error && <p id={`${id}-error`} className="text-sm text-[#B42318]">{error}</p>}
+      {error && <p id={`${id}-error`} role="alert" className="text-sm text-[#B42318]">{error}</p>}
+      {hint && <p id={`${id}-hint`} className="text-[13px] leading-snug text-[#475569]">{hint}</p>}
     </div>
   );
 });
@@ -60,8 +61,8 @@ export const AuthField = forwardRef<
 /** Password field with a show / hide button. */
 export const AuthPasswordField = forwardRef<
   HTMLInputElement,
-  Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { id: string; label: ReactNode; icon: LucideIcon; error?: string }
->(function AuthPasswordField({ id, label, icon: Icon, error, className, ...props }, ref) {
+  Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { id: string; label: ReactNode; icon: LucideIcon; error?: string; hint?: ReactNode }
+>(function AuthPasswordField({ id, label, icon: Icon, error, hint, className, ...props }, ref) {
   const { tr } = useSiteLang();
   const [show, setShow] = useState(false);
   return (
@@ -74,7 +75,7 @@ export const AuthPasswordField = forwardRef<
           ref={ref}
           type={show ? "text" : "password"}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={cn(error && `${id}-error`, hint && `${id}-hint`) || undefined}
           className={cn(authInputClass, "pl-11 pr-12", error && "border-[#D92D20]", className)}
           {...props}
         />
@@ -88,7 +89,8 @@ export const AuthPasswordField = forwardRef<
           {show ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
         </button>
       </div>
-      {error && <p id={`${id}-error`} className="text-sm text-[#B42318]">{error}</p>}
+      {error && <p id={`${id}-error`} role="alert" className="text-sm text-[#B42318]">{error}</p>}
+      {hint && <p id={`${id}-hint`} className="text-[13px] leading-snug text-[#475569]">{hint}</p>}
     </div>
   );
 });

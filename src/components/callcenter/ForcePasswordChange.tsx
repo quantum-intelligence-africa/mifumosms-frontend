@@ -15,7 +15,7 @@ import { describeError } from "@/services/callCenterApi";
  * only other option is signing out.
  */
 export function ForcePasswordChange() {
-  const { logout } = useAuth();
+  const { logout, startSession } = useAuth();
   const { t } = useLanguage();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -37,6 +37,7 @@ export function ForcePasswordChange() {
       setError(describeError(res));
       return;
     }
+    if (res.data?.tokens) startSession(res.data.tokens);
     // Reload so the app re-reads the profile, where the "must change" flag is now cleared.
     window.location.reload();
   };

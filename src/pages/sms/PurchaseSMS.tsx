@@ -34,7 +34,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiClient, SMSPackage, SMSBalance, WhatsAppCreditBalance, PaymentInitiationRequest, PaymentProgress, CustomSMSCalculation } from "@/lib/api";
 import { useLanguage } from "@/hooks/useLanguage";
-import { detectMobileMoneyProvider, validatePhoneNumber } from "@/utils/phoneUtils";
+import { detectMobileMoneyProvider, validateMobileMoneyNumber } from "@/utils/phoneUtils";
 
 import { appLocale } from "@/utils/appLocale";
 const MOBILE_MONEY_PROVIDER_NAMES: Record<string, string> = {
@@ -534,7 +534,7 @@ const PurchaseSMS = () => {
       return;
     }
 
-    if (!userPaymentNumber.trim() || !validatePhoneNumber(userPaymentNumber)) {
+    if (!userPaymentNumber.trim() || !validateMobileMoneyNumber(userPaymentNumber)) {
       toast({
         title: t("pg.PurchaseSMS.0859"),
         description: t("pg.PurchaseSMS.0860"),

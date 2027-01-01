@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/useLanguage";
 import { apiClient } from "@/lib/api";
+import { answerText } from "@/lib/accountApi";
+import { accountMobile } from "@/utils/phone";
+import { useSiteLang } from "@/website/i18n";
 
 export interface AccountVerificationState {
   pendingToken: string;
@@ -22,6 +25,7 @@ interface Props {
 /** First-time verification: add (or confirm) a phone number, then enter the code sent by SMS and email. */
 export function AccountVerification({ state, onVerified, onBack }: Props) {
   const { t } = useLanguage();
+  const { tr } = useSiteLang();
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
   const [maskedPhone, setMaskedPhone] = useState(state.maskedPhone);
@@ -41,10 +45,15 @@ export function AccountVerification({ state, onVerified, onBack }: Props) {
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
     if (busy || cooldown > 0) return;
+    const number = accountMobile(phone);
+    if ((!havePhone || phone.trim()) && !number) {
+      setError(tr("Enter a valid phone number.", "Weka namba sahihi ya simu."));
+      return;
+    }
     setBusy("send");
     setError("");
     const body: Record<string, unknown> = { pending_token: state.pendingToken };
-    if (!havePhone || phone.trim()) body.phone_number = phone.trim();
+    if (!havePhone || phone.trim()) body.phone_number = number;
     const { status, data } = await apiClient.verificationRequest("start", body);
     setBusy("");
     if (status === 200) {
@@ -76,7 +85,7 @@ export function AccountVerification({ state, onVerified, onBack }: Props) {
       return;
     }
     setCode("");
-    setError(data.reason === "expired" ? t("tf.av_session_expired") : status === 400 ? t("tf.invalid") : t("tf.generic_error"));
+    setError(data.reason === "expired" ? t("tf.av_session_expired") : status === 400 && data.error ? answerText({ status, message: data.error }, tr) : status === 400 ? t("tf.invalid") : t("tf.generic_error"));
   };
 
   return (
@@ -101,7 +110,8 @@ export function AccountVerification({ state, onVerified, onBack }: Props) {
             {!havePhone || phone ? (
               <div className="space-y-1.5">
                 <label htmlFor="av-phone" className="text-sm font-medium text-gray-700">{t("tf.av_phone_label")}</label>
-                <Input id="av-phone" type="tel" inputMode="tel" autoComplete="tel" autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+255 7XX XXX XXX" />
+                <Input id="av-phone" type="tel" inputMode="tel" autoComplete="tel" autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0712 345 678" aria-describedby="av-phone-note" />
+                <p id="av-phone-note" className="text-xs text-gray-600">{tr("We'll send a verification code to this number.", "Tutatuma namba ya uthibitisho kwa simu hii.")}</p>
               </div>
             ) : (
               <button type="button" className="text-sm text-[#7000FF] underline-offset-2 hover:underline" onClick={() => setHavePhone(false)}>{t("tf.av_change_phone")}</button>

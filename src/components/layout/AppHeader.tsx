@@ -1,3 +1,4 @@
+import { AccountNotice } from "@/components/auth/AccountNotice";
 import { useEffect } from "react";
 import { User, LogOut, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -82,7 +83,8 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
     return (
       <>
         {!online && <p role="status" className="shrink-0 bg-destructive px-4 py-2 pr-14 text-xs font-medium text-destructive-foreground">{t("status.offline")}</p>}
-        <SectionTabs />
+        <AccountNotice />
+    <SectionTabs />
         <MobileMoreButton />
         <MobileTabBar />
       </>
@@ -179,6 +181,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
         </DropdownMenu>
       </div>
     </header>
+    <AccountNotice />
     <SectionTabs />
     </>
   );

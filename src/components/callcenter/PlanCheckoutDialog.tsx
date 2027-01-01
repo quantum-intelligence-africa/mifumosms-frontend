@@ -4,6 +4,7 @@
 // we send the prompt -> this dialog polls until the payment is confirmed. The plan is
 // switched on by the server the moment the payment is confirmed (webhook, sync or this
 // poll — whichever sees it first), so closing the dialog never loses a payment.
+import { validateMobileMoneyNumber } from "@/utils/phoneUtils";
 import { appLocale } from "@/utils/appLocale";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Smartphone, XCircle } from "lucide-react";
@@ -140,7 +141,7 @@ export function PlanCheckoutDialog({ plan, onOpenChange, onPaid, onRequestInstea
     onOpenChange(open);
   };
 
-  const canPay = !!quote && !quote.blocked && /^(\+?255|0)[67]\d{8}$/.test(form.phone.replace(/[\s-]/g, "")) && /\S+@\S+\.\S+/.test(form.email);
+  const canPay = !!quote && !quote.blocked && validateMobileMoneyNumber(form.phone) && /\S+@\S+\.\S+/.test(form.email);
 
   return (
     <Dialog open={!!plan} onOpenChange={close}>

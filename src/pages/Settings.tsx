@@ -41,6 +41,9 @@ import { EmailTwoFactorCard } from "@/components/settings/EmailTwoFactorCard";
 import { useServices } from "@/hooks/useServices";
 import { DeleteInboxDataCard } from "@/components/settings/DeleteInboxDataCard";
 import { PasskeysCard } from "@/components/settings/PasskeysCard";
+import { PhoneVerificationCard } from "@/components/settings/PhoneVerificationCard";
+import { SessionsCard } from "@/components/settings/SessionsCard";
+import { accountMobile } from "@/utils/phone";
 import { EmailVerificationCard } from "@/components/settings/EmailVerificationCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,11 +84,8 @@ import { getToastVariant, getToastTitle } from "@/utils/toastUtils";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiClient, User as UserType } from "@/lib/api";
 import { getAnalyticsOptOut, setAnalyticsOptOut } from "@/lib/behaviourTracker";
-import { useSecurity } from "@/hooks/useSecurity";
-import { generate2FAQRCode, generateRandomSecretKey, QRCodeData } from "@/utils/qrCodeUtils";
 import { SettingsAPI } from "./SettingsAPI";
 import WhatsAppCredentialsAdmin from "@/components/settings/WhatsAppCredentialsAdmin";
-import { useSMSVerification } from "@/hooks/useSMSVerification";
 import { useTenants } from "@/hooks/useTenants";
 import { useTeam, TeamMember, TeamRole } from "@/hooks/useTeam";
 import { usePartinaRequest } from "@/hooks/usePartinaRequest";
@@ -211,20 +211,6 @@ const Settings = () => {
     new: false,
     confirm: false,
   });
-  const [twoFactorData, setTwoFactorData] = useState({
-    totpCode: "",
-    password: "",
-    backupCode: "",
-  });
-  const [show2FAPassword, setShow2FAPassword] = useState(false);
-  const [show2FASetup, setShow2FASetup] = useState(false);
-  const [show2FADisable, setShow2FADisable] = useState(false);
-  const [showBackupCodes, setShowBackupCodes] = useState(false);
-  const [backupCodes, setBackupCodes] = useState<string[]>([]);
-  const [showSessions, setShowSessions] = useState(false);
-  const [showSecurityEvents, setShowSecurityEvents] = useState(false);
-  const [fallbackQRCode, setFallbackQRCode] = useState<QRCodeData | null>(null);
-  const [isGeneratingQR, setIsGeneratingQR] = useState(false);
 
   // useEffects come after all state declarations
   useEffect(() => {
@@ -274,9 +260,10 @@ const Settings = () => {
     }
   }, [currentCategory]);
   const { toast } = useToast();
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, startSession } = useAuth();
   // Every authenticated tenant user can update their own phone number.
   const canEditPhone = Boolean(user);
+  const [phoneError, setPhoneError] = useState("");
   const { avatar: selectedAvatar } = useUserAvatar();
   const { language, setLanguage, t } = useLanguage();
   const { theme: currentTheme, setTheme } = useTheme();
@@ -317,25 +304,6 @@ const Settings = () => {
     push_notifications: true,
     marketing_emails: false,
   });
-
-  const {
-    securitySummary,
-    twoFactorStatus,
-    activeSessions,
-    securityEvents,
-    isLoading: securityLoading,
-    changePassword: changePasswordSecurity,
-    enable2FA,
-    disable2FA,
-    terminateSession,
-    terminateAllOtherSessions,
-    fetch2FAStatus,
-  } = useSecurity();
-
-  // SMS Verification state
-  const { sendAccountVerification, verifyAccount, isSendingCode, isVerifying } = useSMSVerification();
-  const [smsVerificationCode, setSmsVerificationCode] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
 
   // Team state
   const { currentTenant } = useTenants();
@@ -1046,6 +1014,15 @@ const Settings = () => {
       return;
     }
 
+    const phoneChanged = profileData.phone.trim() !== (user?.phone_number || "");
+    const number = phoneChanged ? accountMobile(profileData.phone) : null;
+    setPhoneError("");
+    if (phoneChanged && !number) {
+      setPhoneError(language === "sw" ? "Weka namba sahihi ya simu." : "Enter a valid phone number.");
+      document.getElementById("phone")?.focus();
+      return;
+    }
+
     setIsLoading(true);
     setIsUpdatingProfile(true);
 
@@ -1053,16 +1030,10 @@ const Settings = () => {
       const updateData: ProfileUpdateData = {
         first_name: profileData.firstName,
         last_name: profileData.lastName,
-        phone_number: profileData.phone,
+        ...(number ? { phone_number: number } : {}),
       };
 
-      if (profileData.email && profileData.email !== user?.email) {
-        updateData.email = profileData.email;
-      }
-
-      console.log('Updating profile with data:', updateData);
       const result = await updateProfile(updateData);
-      console.log('Profile update result:', result);
 
       if (result.success) {
         toast({
@@ -1072,9 +1043,6 @@ const Settings = () => {
 
         // Clear any form state if needed
         // The user data will be automatically updated via the AuthContext
-
-        // Ensure we stay on the current page
-        console.log('Profile update successful, staying on settings page');
 
         // Force the component to stay on the current category
         if (currentCategory !== 'profile') {
@@ -1128,6 +1096,9 @@ const Settings = () => {
       });
 
       if (response.success) {
+        // Every session ended with the old password; these tokens keep this device signed in.
+        const tokens = (response.data as { tokens?: { access: string; refresh: string } } | undefined)?.tokens;
+        if (tokens) startSession(tokens);
         toast({
           title: t("pg.Settings.0050"),
           description: t("pg.Settings.0051"),
@@ -1200,103 +1171,6 @@ const Settings = () => {
     }
   };
 
-  // 2FA handlers
-  const handleEnable2FA = async () => {
-    if (!twoFactorData.totpCode) {
-      toast({
-        title: t("pg.Settings.0055"),
-        description: t("pg.Settings.0056"),
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const result = await enable2FA(twoFactorData.totpCode);
-      if (result.success && result.backupCodes) {
-        setBackupCodes(result.backupCodes);
-        setShowBackupCodes(true);
-        setTwoFactorData({ ...twoFactorData, totpCode: "" });
-      }
-    } catch (error) {
-      console.error('2FA enable error:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleDisable2FA = async () => {
-    if (!twoFactorData.password || !twoFactorData.totpCode) {
-      toast({
-        title: t("pg.Settings.0057"),
-        description: t("pg.Settings.0058"),
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const result = await disable2FA(twoFactorData.password, twoFactorData.totpCode);
-      if (result.success) {
-        setShow2FADisable(false);
-        setTwoFactorData({ ...twoFactorData, password: "", totpCode: "" });
-      }
-    } catch (error) {
-      console.error('2FA disable error:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Generate fallback QR code
-  const generateFallbackQRCode = async () => {
-    if (fallbackQRCode) return fallbackQRCode;
-
-    setIsGeneratingQR(true);
-    try {
-      const secretKey = generateRandomSecretKey();
-      const accountName = user?.email || 'user@example.com';
-      const qrData = await generate2FAQRCode(accountName, secretKey);
-      setFallbackQRCode(qrData);
-      return qrData;
-    } catch (error) {
-      console.error('Error generating fallback QR code:', error);
-      toast({
-        title: t("pg.Settings.0059"),
-        description: t("pg.Settings.0060"),
-        variant: "destructive",
-      });
-      return null;
-    } finally {
-      setIsGeneratingQR(false);
-    }
-  };
-
-  // Session handlers
-  const handleTerminateSession = async (sessionId: string) => {
-    setIsLoading(true);
-    try {
-      await terminateSession(sessionId);
-    } catch (error) {
-      console.error('Session termination error:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleTerminateAllOtherSessions = async () => {
-    setIsLoading(true);
-    try {
-      await terminateAllOtherSessions();
-    } catch (error) {
-      console.error('Session termination error:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const getInitials = (name: string) => {
     return name
       .split(' ')
@@ -1304,93 +1178,6 @@ const Settings = () => {
       .join('')
       .toUpperCase()
       .slice(0, 2);
-  };
-
-  // SMS Verification Handlers
-  const handleSendVerificationCode = async () => {
-    const targetPhone = (profileData.phone || user?.phone_number || "").trim();
-    if (!targetPhone) {
-      toast({
-        title: t("pg.Settings.0061"),
-        description: t("pg.Settings.0062"),
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const result = await sendAccountVerification({ phone_number: targetPhone });
-      if (result.success) {
-        toast({
-          title: t("pg.Settings.0063"),
-          description: t("pg.Settings.0424", { targetPhone })
-        });
-        setCodeSent(true);
-      } else {
-        const errorMessage = result.error || "Please try again.";
-        const variant = getToastVariant(errorMessage);
-        const title = getToastTitle("Failed to send code", errorMessage, variant);
-        toast({
-          title,
-          description: errorMessage,
-          variant
-        });
-      }
-    } catch (error) {
-      const errorMessage = "An error occurred. Please try again.";
-      const variant = getToastVariant(errorMessage);
-      const title = getToastTitle("Failed to send code", errorMessage, variant);
-      toast({
-        title,
-        description: errorMessage,
-        variant
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleVerifyAccount = async () => {
-    if (!smsVerificationCode || smsVerificationCode.length !== 6) {
-      toast({
-        title: t("pg.Settings.0064"),
-        description: t("pg.Settings.0065"),
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const result = await verifyAccount({ code: smsVerificationCode });
-      if (result.success) {
-        toast({
-          title: t("pg.Settings.0066"),
-          description: t("pg.Settings.0067")
-        });
-        setSmsVerificationCode("");
-        setCodeSent(false);
-        // Refresh user data
-        if (updateProfile) {
-          updateProfile({ phone_verified: true, is_verified: true });
-        }
-      } else {
-        toast({
-          title: t("pg.Settings.0068"),
-          description: result.error || "Invalid verification code. Please try again.",
-          variant: "destructive"
-        });
-      }
-    } catch (error) {
-      toast({
-        title: t("pg.Settings.0068"),
-        description: t("pg.Settings.0069"),
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   const renderCategoryContent = () => {
@@ -1482,12 +1269,12 @@ const Settings = () => {
                         id="email"
                         type="email"
                         value={profileData.email}
-                        onChange={(e) => setProfileData(prev => ({ ...prev, email: e.target.value }))}
-                        className="text-sm"
+                        readOnly
+                        className="text-sm bg-muted/50"
                       />
-                      <p className="text-xs text-text-subtle">
-                        {t("pg.Settings.0076")}
-                      </p>
+                      <button type="button" onClick={() => setCurrentCategory("security")} className="min-h-[32px] text-xs font-semibold text-primary hover:underline">
+                        {language === "sw" ? "Badilisha au thibitisha barua pepe" : "Change or verify your email"}
+                      </button>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone" className="text-sm">{t("pg.Settings.0077")}</Label>
@@ -1495,12 +1282,15 @@ const Settings = () => {
                         id="phone"
                         type="tel"
                         value={profileData.phone}
-                        onChange={(e) => setProfileData(prev => ({ ...prev, phone: e.target.value }))}
+                        onChange={(e) => { setProfileData(prev => ({ ...prev, phone: e.target.value })); setPhoneError(""); }}
+                        aria-invalid={phoneError ? true : undefined}
+                        aria-describedby={phoneError ? "phone-error" : undefined}
                         className="text-sm"
                         placeholder={t("pg.Settings.0078")}
                         disabled={!canEditPhone}
                         readOnly={!canEditPhone}
                       />
+                      {phoneError && <p id="phone-error" role="alert" className="text-sm text-red-700">{phoneError}</p>}
                       <p className="text-xs text-text-subtle">
                         {canEditPhone
                           ? t("pg.Settings.0427")
@@ -1516,6 +1306,7 @@ const Settings = () => {
                 </form>
               </CardContent>
             </Card>
+            <PhoneVerificationCard />
           </div>
         );
 
@@ -1740,42 +1531,8 @@ const Settings = () => {
       case "security":
         return (
           <div className="space-y-4">
-            {/* Security Summary - Coming Soon */}
-            {/*
-            {securitySummary && (
-              <Card >
-                <CardHeader className="p-3">
-                  <CardTitle className="flex items-center gap-2 text-sm">
-                    <Shield className="w-4 h-4" />
-                    Security Overview
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-3 pt-0">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-foreground">{securitySummary.security_score}</div>
-                      <div className="text-xs text-text-subtle">Security Score</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-foreground">{securitySummary.active_sessions}</div>
-                      <div className="text-xs text-text-subtle">Active Sessions</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-foreground">{securitySummary.recent_events_count}</div>
-                      <div className="text-xs text-text-subtle">Recent Events</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-foreground">
-                        {twoFactorStatus?.is_enabled ? "✓" : "✗"}
-                      </div>
-                      <div className="text-xs text-text-subtle">2FA Status</div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-            */}
 
+            <PhoneVerificationCard />
             <EmailVerificationCard />
             <EmailTwoFactorCard />
             <PasskeysCard />
@@ -1867,464 +1624,10 @@ const Settings = () => {
               </CardContent>
             </Card>
 
-            {/* Two-Factor Authentication - Coming Soon */}
-            {/*
-            <Card >
-              <CardHeader className="p-3">
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <Shield className="w-4 h-4" />
-                  Two-Factor Authentication
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4 p-3 pt-0">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium text-foreground text-sm">2FA Status</h4>
-                    <p className="text-xs text-text-subtle">
-                      {twoFactorStatus?.is_enabled ? "Enabled" : "Disabled"}
-                    </p>
-                  </div>
-                  <Badge variant={twoFactorStatus?.is_enabled ? "default" : "secondary"} className="text-xs">
-                    {twoFactorStatus?.is_enabled ? "Enabled" : "Disabled"}
-                  </Badge>
-                </div>
 
-                {!twoFactorStatus?.is_enabled ? (
-                  <div className="space-y-4">
-                    <div className="p-4 rounded-lg bg-blue-50 border border-blue-200">
-                      <h5 className="font-medium text-blue-900 text-sm mb-2">Setup Two-Factor Authentication</h5>
-                      <p className="text-xs text-blue-800 mb-3">
-                        Add an extra layer of security to your account using any authenticator app.
-                      </p>
-                    </div>
+            <SessionsCard />
 
-                    <div className="space-y-3">
-                      <h6 className="font-medium text-foreground text-sm">Step 1: Download an Authenticator App</h6>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="p-3 rounded-lg bg-gradient-surface border border-border-subtle">
-                          <div className="flex items-center gap-2 mb-2">
-                            <div className="w-6 h-6 bg-blue-500 rounded flex items-center justify-center">
-                              <span className="text-white text-xs font-bold">G</span>
-                            </div>
-                            <span className="font-medium text-sm">Google Authenticator</span>
-                          </div>
-                          <p className="text-xs text-text-subtle mb-2">Most popular choice</p>
-                          <div className="flex gap-1">
-                            <a
-                              href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-blue-600 hover:text-blue-700"
-                            >
-                              Android
-                            </a>
-                            <span className="text-xs text-text-subtle">•</span>
-                            <a
-                              href="https://apps.apple.com/app/google-authenticator/id388497605"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-blue-600 hover:text-blue-700"
-                            >
-                              iOS
-                            </a>
-                          </div>
-                        </div>
 
-                        <div className="p-3 rounded-lg bg-gradient-surface border border-border-subtle">
-                          <div className="flex items-center gap-2 mb-2">
-                            <div className="w-6 h-6 bg-green-500 rounded flex items-center justify-center">
-                              <span className="text-white text-xs font-bold">A</span>
-                            </div>
-                            <span className="font-medium text-sm">Authy</span>
-                          </div>
-                          <p className="text-xs text-text-subtle mb-2">Cloud backup</p>
-                          <div className="flex gap-1">
-                            <a
-                              href="https://play.google.com/store/apps/details?id=com.authy.authy"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-blue-600 hover:text-blue-700"
-                            >
-                              Android
-                            </a>
-                            <span className="text-xs text-text-subtle">•</span>
-                            <a
-                              href="https://apps.apple.com/app/authy/id494168017"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-blue-600 hover:text-blue-700"
-                            >
-                              iOS
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="p-3 rounded-lg bg-gradient-surface border border-border-subtle">
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className="w-6 h-6 bg-blue-500 rounded flex items-center justify-center">
-                            <span className="text-white text-xs font-bold">M</span>
-                          </div>
-                          <span className="font-medium text-sm">Microsoft Authenticator</span>
-                        </div>
-                        <p className="text-xs text-text-subtle mb-2">Microsoft ecosystem</p>
-                        <div className="flex gap-1">
-                          <a
-                            href="https://play.google.com/store/apps/details?id=com.azure.authenticator"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-blue-600 hover:text-blue-700"
-                          >
-                            Android
-                          </a>
-                          <span className="text-xs text-text-subtle">•</span>
-                          <a
-                            href="https://apps.apple.com/app/microsoft-authenticator/id983156458"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-blue-600 hover:text-blue-700"
-                          >
-                            iOS
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-
-                    <Button
-                      onClick={handleEnable2FA}
-                      disabled={isLoading || !twoFactorData.totpCode || twoFactorData.totpCode.length !== 6}
-                      className="w-full text-sm"
-                    >
-                      <Shield className="w-4 h-4 mr-2" />
-                      {isLoading ? "Enabling..." : "Enable 2FA"}
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="p-4 rounded-lg bg-green-50 border border-green-200">
-                      <h5 className="font-medium text-green-900 text-sm mb-1">2FA is Enabled</h5>
-                      <p className="text-xs text-green-800">
-                        Your account is protected with two-factor authentication.
-                      </p>
-                    </div>
-
-                    <Button
-                      variant="outline"
-                      onClick={() => setShow2FADisable(true)}
-                      className="w-full text-sm"
-                    >
-                      <Shield className="w-4 h-4 mr-2" />
-                      Disable 2FA
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-            */}
-
-            {/* SMS Verification */}
-            {!user?.phone_verified && (
-              <Card >
-                <CardHeader className="p-3">
-                  <CardTitle className="flex items-center gap-2 text-sm">
-                    <Phone className="w-4 h-4" />
-                    {t("pg.Settings.0112")}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4 p-3 pt-0">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-medium text-foreground text-sm">{t("pg.Settings.0113")}</h4>
-                      <p className="text-xs text-text-subtle">
-                        {user?.phone_verified ? t("pg.Settings.0433") : t("pg.Settings.0434")}
-                      </p>
-                    </div>
-                    <Badge variant={user?.phone_verified ? "default" : "secondary"} className="text-xs">
-                      {user?.phone_verified ? t("pg.Settings.0433") : t("pg.Settings.0435")}
-                    </Badge>
-                  </div>
-
-                  <div className="p-4 rounded-lg bg-blue-50 border border-blue-200">
-                    <h5 className="font-medium text-blue-900 text-sm mb-1">{t("pg.Settings.0114")}</h5>
-                    <p className="text-xs text-blue-800">
-                      {t("pg.Settings.0115")}
-                    </p>
-                  </div>
-
-                  {!codeSent ? (
-                    <div className="space-y-3">
-                      <div className="space-y-2">
-                        <Label className="text-sm">{t("pg.Settings.0077")}</Label>
-                        <Input
-                          value={profileData.phone || user?.phone_number || ""}
-                          disabled
-                          className="text-sm bg-muted/50"
-                        />
-                        <p className="text-xs text-text-subtle">
-                          {t("pg.Settings.0116")}
-                        </p>
-                      </div>
-                      <Button
-                        onClick={handleSendVerificationCode}
-                        disabled={isLoading || isSendingCode}
-                        className="w-full text-sm"
-                      >
-                        <Phone className="w-4 h-4 mr-2" />
-                        {isSendingCode ? t("pg.Settings.0436") : t("pg.Settings.0437")}
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <div className="space-y-2">
-                        <Label htmlFor="verificationCode" className="text-sm">{t("pg.Settings.0117")}</Label>
-                        <Input
-                          id="verificationCode"
-                          placeholder={t("pg.Settings.0118")}
-                          value={smsVerificationCode}
-                          onChange={(e) => setSmsVerificationCode(e.target.value)}
-                          className="text-center text-lg tracking-widest"
-                          maxLength={6}
-                          inputMode="numeric"
-                          pattern="[0-9]*"
-                        />
-                        <p className="text-xs text-text-subtle">
-                          {t("pg.Settings.0119")}
-                        </p>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          onClick={handleVerifyAccount}
-                          disabled={isLoading || isVerifying || smsVerificationCode.length !== 6}
-                          className="flex-1 text-sm"
-                        >
-                          <CheckCircle className="w-4 h-4 mr-2" />
-                          {isVerifying ? t("pg.Settings.0438") : t("pg.Settings.0439")}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            setCodeSent(false);
-                            setSmsVerificationCode("");
-                          }}
-                          disabled={isLoading}
-                          className="text-sm"
-                        >
-                          {t("pg.Settings.0120")}
-                        </Button>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleSendVerificationCode}
-                        disabled={isLoading || isSendingCode}
-                        className="w-full text-xs"
-                      >
-                        {t("pg.Settings.0121")}
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Active Sessions - Coming Soon */}
-            {/*
-            <Card >
-              <CardHeader className="p-3">
-                <CardTitle className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-4 h-4" />
-                    Active Sessions
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowSessions(!showSessions)}
-                    className="text-xs"
-                  >
-                    {showSessions ? "Hide" : "View"} Sessions
-                  </Button>
-                </CardTitle>
-              </CardHeader>
-              {showSessions && (
-                <CardContent className="p-3 pt-0">
-                  <div className="space-y-3">
-                    {activeSessions.length === 0 ? (
-                      <p className="text-sm text-text-subtle text-center py-4">No active sessions</p>
-                    ) : (
-                      <>
-                        {activeSessions.map((session) => (
-                          <div key={session.id} className="p-3 rounded-lg bg-gradient-surface border border-border-subtle">
-                            <div className="flex items-center justify-between mb-2">
-                              <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                                <span className="font-medium text-sm">{session.device_name}</span>
-                                {session.is_current && (
-                                  <Badge variant="default" className="text-xs">Current</Badge>
-                                )}
-                              </div>
-                              {!session.is_current && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => handleTerminateSession(session.id)}
-                                  className="text-xs text-red-600 hover:text-red-700"
-                                >
-                                  Terminate
-                                </Button>
-                              )}
-                            </div>
-                            <div className="text-xs text-text-subtle space-y-1">
-                              <div>IP: {session.ip_address}</div>
-                              <div>Location: {session.location}</div>
-                              <div>Last Activity: {session.time_ago}</div>
-                            </div>
-                          </div>
-                        ))}
-
-                        {activeSessions.filter(s => !s.is_current).length > 0 && (
-                          <Button
-                            variant="outline"
-                            onClick={handleTerminateAllOtherSessions}
-                            className="w-full text-sm"
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Terminate All Other Sessions
-                          </Button>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </CardContent>
-              )}
-            </Card>
-
-            <Card >
-              <CardHeader className="p-3">
-                <CardTitle className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <Bell className="w-4 h-4" />
-                    Security Events
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowSecurityEvents(!showSecurityEvents)}
-                    className="text-xs"
-                  >
-                    {showSecurityEvents ? "Hide" : "View"} Events
-                  </Button>
-                </CardTitle>
-              </CardHeader>
-              {showSecurityEvents && (
-                <CardContent className="p-3 pt-0">
-                  <div className="space-y-3">
-                    {securityEvents.length === 0 ? (
-                      <p className="text-sm text-text-subtle text-center py-4">No security events</p>
-                    ) : (
-                      securityEvents.map((event) => (
-                        <div key={event.id} className="p-3 rounded-lg bg-gradient-surface border border-border-subtle">
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="font-medium text-sm">{event.event_type_display}</span>
-                            <span className="text-xs text-text-subtle">{event.time_ago}</span>
-                          </div>
-                          <p className="text-xs text-text-subtle mb-1">{event.description}</p>
-                          <div className="text-xs text-text-subtle">
-                            IP: {event.ip_address}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </CardContent>
-              )}
-            </Card>
-            */}
-
-            {/* 2FA Disable Dialog - Coming Soon */}
-            {/*
-            <Dialog open={show2FADisable} onOpenChange={setShow2FADisable}>
-              <DialogContent className="glass">
-                <DialogHeader>
-                  <DialogTitle className="text-sm">Disable Two-Factor Authentication</DialogTitle>
-                  <DialogDescription className="text-xs">
-                    This will remove the extra security layer from your account.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-3">
-                  <div className="space-y-2">
-                    <Label htmlFor="disablePassword" className="text-sm">Password</Label>
-                    <div className="relative">
-                      <Input
-                        id="disablePassword"
-                        type={show2FAPassword ? "text" : "password"}
-                        placeholder="Enter your password"
-                        value={twoFactorData.password}
-                        onChange={(e) => setTwoFactorData(prev => ({ ...prev, password: e.target.value }))}
-                        className="text-sm pr-10"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShow2FAPassword(!show2FAPassword)}
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-text-subtle hover:text-foreground transition-colors"
-                      >
-                        {show2FAPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="disableTotpCode" className="text-sm">6-Digit Code</Label>
-                    <Input
-                      id="disableTotpCode"
-                      placeholder="Enter 6-digit code from your app"
-                      value={twoFactorData.totpCode}
-                      onChange={(e) => setTwoFactorData(prev => ({ ...prev, totpCode: e.target.value }))}
-                      className="text-sm"
-                      maxLength={6}
-                    />
-                  </div>
-                  <Button
-                    onClick={handleDisable2FA}
-                    disabled={isLoading || !twoFactorData.password || !twoFactorData.totpCode}
-                    className="w-full text-sm"
-                  >
-                    {isLoading ? "Disabling..." : "Disable 2FA"}
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-
-            <Dialog open={showBackupCodes} onOpenChange={setShowBackupCodes}>
-              <DialogContent className="glass">
-                <DialogHeader>
-                  <DialogTitle className="text-sm">Backup Codes</DialogTitle>
-                  <DialogDescription className="text-xs">
-                    Save these backup codes in a secure location. They can be used to access your account if you lose your authenticator device.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-3">
-                  <div className="p-4 rounded-lg bg-yellow-50 border border-yellow-200">
-                    <p className="text-xs text-yellow-800 font-medium">
-                      These codes will not be shown again. Save them now!
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {backupCodes.map((code, index) => (
-                      <div key={index} className="p-2 bg-gray-100 rounded text-center font-mono text-sm">
-                        {code}
-                      </div>
-                    ))}
-                  </div>
-                  <Button
-                    onClick={() => setShowBackupCodes(false)}
-                    className="w-full text-sm"
-                  >
-                    I've Saved These Codes
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-            */}
           </div>
         );
 
