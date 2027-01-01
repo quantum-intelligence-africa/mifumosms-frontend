@@ -1,19 +1,20 @@
 // "SENDA Admin | User Behaviour": how people really use the product, from recorded visits and clicks.
 // Every number is read from the analytics API for the chosen period; nothing is estimated here.
-import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import HeatWorkspace, { Choice, Counts, type Device, type HeatmapAnswer, type PageRow } from "@/components/behaviour/HeatWorkspace";
 import { eat, elementName, kindName, num, pct, type ElementRow } from "@/components/behaviour/format";
 import { visibleInterval } from "@/hooks/useVisibilityInterval";
+import { Loaded, Pager, seconds, Table, title, useLoad, type Column, type Get, type Paged } from "./parts";
+import TenantUsage, { TenantPicker, TrendChart } from "./TenantUsage";
 
 type Answer = { success: boolean; data: never; error?: { message?: string } | string; message?: string };
 type AdminFetch = (path: string, options: RequestInit, onLogout: () => void) => Promise<Answer>;
-type Get = <T>(what: string, params?: Record<string, string | number>) => Promise<T>;
 
 const SECTIONS = [
   ["overview", "Overview"],
+  ["tenants", "Tenants"],
   ["heatmap", "Click Heatmap"],
   ["pages", "Page Analytics"],
   ["journeys", "User Journeys"],
@@ -27,83 +28,7 @@ const RANGES = [["today", "Today"], ["yesterday", "Yesterday"], ["7d", "Last 7 d
 const DEVICES: [Device, string][] = [["", "All"], ["mobile", "Mobile"], ["tablet", "Tablet"], ["desktop", "Desktop"]];
 const WHY: Record<string, string> = { no_response: "Nothing changed after the click", not_a_control: "Looks clickable but is not", unknown: "No response seen" };
 
-const seconds = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`);
-const title = (s: string) => s.replace(/[_-]/g, " ").replace(/^./, (c) => c.toUpperCase());
 const today = () => new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
-
-/** Load when the request changes; the last answer stays on screen while the next one is fetched. */
-function useLoad<T>(load: () => Promise<T>) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(true);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let live = true;
-    setBusy(true);
-    load()
-      .then((d) => live && (setData(d), setError("")))
-      .catch((e: Error) => live && setError(e.message))
-      .finally(() => live && setBusy(false));
-    return () => {
-      live = false;
-    };
-  }, [load, attempt]);
-  return { data, error, busy, retry: () => setAttempt((n) => n + 1) };
-}
-
-function Loaded<T>({ of, children }: { of: ReturnType<typeof useLoad<T>>; children: (data: T) => ReactNode }) {
-  if (of.error) {
-    return (
-      <p className="ubx-note" role="alert">
-        {of.error} <button type="button" className="ubx-link" onClick={of.retry}>Try again</button>
-      </p>
-    );
-  }
-  if (!of.data) return <p className="ubx-dim" role="status">Loading…</p>;
-  return <div aria-busy={of.busy} style={of.busy ? { opacity: 0.6 } : undefined}>{children(of.data)}</div>;
-}
-
-/** Heading, cell, then "n" for a number or a second line under the cell. */
-type Column<T> = [string, (row: T) => ReactNode, ("n" | ((row: T) => string))?];
-function Table<T>({ rows, columns, empty = "Nothing recorded in this period.", onRow }: { rows: T[]; columns: Column<T>[]; empty?: string; onRow?: (row: T) => void }) {
-  return (
-    <div className="senda-table-wrap">
-      <table className="senda-table" style={columns.length > 5 ? { minWidth: columns.length * 110 } : undefined}>
-        <thead>
-          <tr>{columns.map(([name, , kind]) => <th key={name} className={kind === "n" ? "n" : undefined}>{name}</th>)}</tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i}>
-              {columns.map(([name, cell, kind], c) => (
-                <td key={name} className={kind === "n" ? "n" : undefined}>
-                  {c === 0 && onRow ? <button type="button" className="ubx-link" style={{ padding: 0, textAlign: "left" }} onClick={() => onRow(row)}>{cell(row)}</button> : cell(row)}
-                  {typeof kind === "function" && <small>{kind(row)}</small>}
-                </td>
-              ))}
-            </tr>
-          ))}
-          {!rows.length && <tr><td colSpan={columns.length} className="ubx-dim">{empty}</td></tr>}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Pager({ page, size, count, onPage }: { page: number; size: number; count: number; onPage: (p: number) => void }) {
-  const last = Math.max(1, Math.ceil(count / size));
-  return (
-    <div className="ubx-head">
-      <span className="ubx-dim">{num(count)} in total{last > 1 ? `, page ${page} of ${num(last)}` : ""}</span>
-      {last > 1 && (
-        <span className="ubx-filters">
-          <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
-          <button type="button" className="senda-btn senda-btn-ghost senda-btn-sm" disabled={page >= last} onClick={() => onPage(page + 1)}>Next</button>
-        </span>
-      )}
-    </div>
-  );
-}
 
 interface Shared {
   get: Get;
@@ -169,19 +94,7 @@ function Overview({ get, show }: Shared) {
               </p>
             )}
             <h3>Page views and clicks</h3>
-            <div className="ubx-chart">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={d.trend.points} margin={{ left: -16, right: 8, top: 8 }}>
-                  <CartesianGrid vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="at" tick={{ fontSize: 12 }} tickLine={false} minTickGap={24} tickFormatter={(v: string) => (v.length === 10 ? `${v.slice(8)}/${v.slice(5, 7)}` : v)} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-                  <Tooltip />
-                  <Legend iconSize={10} wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="page_views" name="Page views" fill="#93b4ea" isAnimationActive={false} maxBarSize={28} />
-                  <Line dataKey="clicks" name="Clicks" stroke="#0A5CDB" strokeWidth={2} dot={d.trend.points.length < 3} isAnimationActive={false} />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
+            <TrendChart points={d.trend.points} />
             <div className="ubx-cols">
               <section>
                 <h3>Most clicked elements</h3>
@@ -259,7 +172,6 @@ interface Interaction {
   id: string; at: string; route: string; label: string; type: string; interaction: string; device: string;
   viewport: [number | null, number | null]; x: number | null; y: number | null; layer: string; rage: number; dead: string; session: string;
 }
-interface Paged<T> { results: T[]; count: number; page: number; page_size: number }
 
 function Interactions({ get, route = "", elementKey = "", flags, kinds }: { get: Get; route?: string; elementKey?: string; flags?: boolean; kinds?: boolean }) {
   const [page, setPage] = useState(1);
@@ -474,7 +386,7 @@ function Insights({ get, show }: Shared) {
 
 const SCREENS: Partial<Record<Section, ComponentType<Shared>>> = { overview: Overview, pages: Pages, journeys: Journeys, events: Events, devices: Devices, insights: Insights };
 
-export default function UserBehaviour({ adminFetch, onLogout, Reports }: { adminFetch: AdminFetch; onLogout: () => void; Reports: ComponentType }) {
+export default function UserBehaviour({ adminFetch, onLogout, Reports }: { adminFetch: AdminFetch; onLogout: () => void; Reports: ComponentType<{ tenant: string; onTenant: (id: string) => void }> }) {
   const go = useNavigate();
   const place = useLocation();
   const section = (SECTIONS.find(([id]) => place.pathname.split("/")[3] === id)?.[0] ?? "overview") as Section;
@@ -486,37 +398,48 @@ export default function UserBehaviour({ adminFetch, onLogout, Reports }: { admin
   const device = (DEVICES.some(([id]) => id === query.get("device")) ? query.get("device") : "") as Device;
   const route = query.get("page") || "";
   const selected = query.get("element") || "";
+  const tenant = query.get("tenant") || "";
 
+  // A filter replaces the address; another section or tenant is a new place, so the browser's Back returns from it.
   const move = useCallback(
     (change: Record<string, string>, to = section as string) => {
       const next = new URLSearchParams(window.location.search);
       for (const [k, v] of Object.entries(change)) if (v) next.set(k, v); else next.delete(k);
-      go({ pathname: `/admin/userbehaviour/${to}`, search: next.toString() }, { replace: to === section });
+      go({ pathname: `/admin/userbehaviour/${to}`, search: next.toString() }, { replace: to === section && !("tenant" in change) });
     },
     [go, section],
   );
 
-  const period = range === "custom" ? `${range}:${from}:${to}` : range;
-  const fetchFor = useCallback(
-    async <T,>(what: string, params: Record<string, string | number> = {}, dev = device): Promise<T> => {
+  const period = `${range === "custom" ? `${range}:${from}:${to}` : range}:${tenant}`;
+  const pathOf = useCallback(
+    (what: string, params: Record<string, string | number> = {}, dev: string = device) => {
       const q = new URLSearchParams({ range });
       if (range === "custom") {
         q.set("from", from);
         q.set("to", to);
       }
       if (dev) q.set("device", dev);
+      if (tenant) q.set("tenant", tenant);
       for (const [k, v] of Object.entries(params)) if (v !== "") q.set(k, String(v));
-      const answer = await adminFetch(`/api/analytics/admin/behaviour/${what}/?${q}`, {}, onLogout);
+      return `/api/analytics/admin/behaviour/${what}/?${q}`;
+    },
+    [range, from, to, device, tenant],
+  );
+  const fetchFor = useCallback(
+    async <T,>(what: string, params: Record<string, string | number> = {}, dev: string = device): Promise<T> => {
+      const answer = await adminFetch(pathOf(what, params, dev), {}, onLogout);
       if (!answer.success) throw new Error((typeof answer.error === "string" ? answer.error : answer.error?.message) || answer.message || "This could not be loaded.");
       return answer.data as T;
     },
-    [adminFetch, onLogout, range, from, to, device],
+    [adminFetch, onLogout, pathOf, device],
   );
   const get = fetchFor as Get;
   const loadPages = useCallback((d: Device) => fetchFor<{ pages: PageRow[] }>("pages", {}, d).then((r) => r.pages), [fetchFor]);
   const loadHeatmap = useCallback((r: string, d: Device) => fetchFor<HeatmapAnswer>("heatmap", { route: r }, d), [fetchFor]);
   const show = useCallback((r: string, key = "") => move({ page: r, element: key }, "heatmap"), [move]);
   const setRoute = useCallback((r: string) => move({ page: r, element: "" }), [move]);
+  // Another tenant has other busy pages, so the heatmap picks its page again.
+  const setTenant = useCallback((id: string, to?: string) => move({ tenant: id, page: "", element: "" }, to), [move]);
 
   useEffect(() => {
     document.title = "SENDA Admin | User Behaviour";
@@ -526,30 +449,31 @@ export default function UserBehaviour({ adminFetch, onLogout, Reports }: { admin
   return (
     <div className="ubx-admin">
       <div className="ubx-head" style={{ marginTop: 0 }}>
-        {section !== "reports" && (
-          <div className="ubx-filters">
+        <div className="ubx-filters">
+          {section !== "reports" && (
             <select aria-label="Period" value={range} onChange={(e) => move({ range: e.target.value, ...(e.target.value === "custom" ? { from, to } : { from: "", to: "" }) })}>
               {RANGES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
             </select>
-            {range === "custom" && (
-              <>
-                <input type="date" aria-label="From" value={from} max={to} onChange={(e) => e.target.value && move({ from: e.target.value })} />
-                <input type="date" aria-label="To" value={to} min={from} max={today()} onChange={(e) => e.target.value && move({ to: e.target.value })} />
-              </>
-            )}
-            {section !== "heatmap" && (
-              <select aria-label="Device" value={device} onChange={(e) => move({ device: e.target.value })}>
-                {DEVICES.map(([id, name]) => <option key={id} value={id}>{id ? name : "All devices"}</option>)}
-              </select>
-            )}
-          </div>
-        )}
+          )}
+          {section !== "reports" && range === "custom" && (
+            <>
+              <input type="date" aria-label="From" value={from} max={to} onChange={(e) => e.target.value && move({ from: e.target.value })} />
+              <input type="date" aria-label="To" value={to} min={from} max={today()} onChange={(e) => e.target.value && move({ to: e.target.value })} />
+            </>
+          )}
+          {section !== "reports" && section !== "heatmap" && (
+            <select aria-label="Device" value={device} onChange={(e) => move({ device: e.target.value })}>
+              {DEVICES.map(([id, name]) => <option key={id} value={id}>{id ? name : "All devices"}</option>)}
+            </select>
+          )}
+          <TenantPicker get={get} tenant={tenant} onPick={setTenant} />
+        </div>
       </div>
       <nav className="ubx-sections" aria-label="User Behaviour">
         {SECTIONS.map(([id, name]) => (
           <a
             key={id}
-            href={`/admin/userbehaviour/${id}`}
+            href={`/admin/userbehaviour/${id}${tenant ? `?tenant=${tenant}` : ""}`}
             aria-current={id === section ? "page" : undefined}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -576,7 +500,8 @@ export default function UserBehaviour({ adminFetch, onLogout, Reports }: { admin
           {route && <Interactions get={get} route={route} elementKey={selected} flags />}
         </HeatWorkspace>
       )}
-      {section === "reports" && <Reports />}
+      {section === "tenants" && <TenantUsage get={get} tenant={tenant} onTenant={setTenant} show={show} go={(to) => move({}, to)} exportPath={pathOf} />}
+      {section === "reports" && <Reports tenant={tenant} onTenant={setTenant} />}
       {Screen && <Screen get={get} show={show} />}
     </div>
   );

@@ -223,7 +223,7 @@ function UbBreakdownPie({ title, rows }){
   );
 }
 
-export function UserBehaviourTab(){
+export function UserBehaviourTab({ tenant: tenantId = '', onTenant = () => {} }){
   const { onLogout } = React.useContext(AppContext);
   const bp = useBreakpoint();
   const isMobile = bp === 'mobile';
@@ -231,8 +231,6 @@ export function UserBehaviourTab(){
 
   const [view, setView] = useState('insights');
   const [range, setRange] = useState('30d');
-  const [tenantId, setTenantId] = useState('');
-  const [tenantName, setTenantName] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -384,9 +382,7 @@ export function UserBehaviourTab(){
 
   const trend = series.map(d => ({ ...d, label: d.date ? d.date.slice(5) : '' }));
 
-  const drillInto = (t) => { setTenantId(t.tenant_id); setTenantName(t.tenant_name || t.tenant_id); setView('overview'); };
-  const clearTenant = () => { setTenantId(''); setTenantName(''); };
-  const scopeLabel = tenantId ? (tenantName || 'One tenant') : 'All tenants + anonymous';
+  const drillInto = (t) => { onTenant(t.tenant_id); setView('overview'); };
   const refreshBtn = (
     <button onClick={load} className="senda-btn senda-btn-ghost senda-btn-sm" style={{display:'flex',alignItems:'center',gap:6}}>
       <RefreshCw size={13} strokeWidth={2.2}/> Refresh
@@ -399,21 +395,6 @@ export function UserBehaviourTab(){
 
       {/* Controls */}
       <div className="senda-card" style={{padding:'10px 12px',marginBottom:16,display:'flex',gap:12,flexWrap:'wrap',alignItems:'center'}}>
-        <div style={{display:'flex',flexDirection:'column',gap:6}}>
-          <div style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Scope</div>
-          <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
-            <button onClick={clearTenant} style={{
-              height:30, padding:'0 12px', borderRadius:6, border:'1px solid '+(!tenantId?BRAND:'#e2e8f0'),
-              background: !tenantId?'#E3ECFB':'transparent', color: !tenantId?'#084BB3':'#55607A', fontWeight:600, fontSize:12, cursor:'pointer',
-            }}>All tenants</button>
-            {tenantId && (
-              <span style={{display:'inline-flex',alignItems:'center',gap:8,height:30,padding:'0 6px 0 12px',borderRadius:6,background:'#F3F7FD',border:'1px solid #bfdbfe',fontSize:12,fontWeight:600,color:BRAND}}>
-                {tenantName || 'Selected tenant'}
-                <button onClick={clearTenant} title="Back to all tenants" style={{border:'none',background:'none',cursor:'pointer',color:BRAND,fontSize:14,lineHeight:1,padding:'0 4px'}}>×</button>
-              </span>
-            )}
-          </div>
-        </div>
         <div style={{display:'flex',flexDirection:'column',gap:6}}>
           <div style={{fontSize:12,fontWeight:600,color:'#64748b'}}>Period</div>
           <UbPills value={range} onChange={setRange}

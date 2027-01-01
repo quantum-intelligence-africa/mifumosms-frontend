@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { adminFetch, AppContext, Badge, fmtDate } from '../core';
 
 // ─── Feature Access (mifumosms_backend) ────────────────────────────────────────
@@ -212,7 +213,10 @@ function OrganizationDetail({ orgId, onBack }) {
   return (
     <div>
       <button className="senda-btn senda-btn-sm senda-btn-ghost" onClick={onBack}>← All organizations</button>
-      <h2 style={{fontSize:16,fontWeight:600,color:'#0f172a',margin:'10px 0 12px'}}>{overview.name}</h2>
+      <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',margin:'10px 0 12px'}}>
+        <h2 style={{fontSize:16,fontWeight:600,color:'#0f172a',margin:0}}>{overview.name}</h2>
+        <Link to={`/admin/userbehaviour/tenants?tenant=${orgId}&range=30d`} style={{fontSize:13,fontWeight:600,color:'#0A5CDB'}}>How they use SENDA</Link>
+      </div>
       <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:16}}>
         {ORG_SECTIONS.map(s => (
           <button key={s} onClick={()=>setSection(s)} className="senda-btn senda-btn-sm"

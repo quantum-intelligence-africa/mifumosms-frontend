@@ -95,3 +95,20 @@
   .ubx-choice button { min-height: 42px; }
   .ubx-legend label { margin-left: 0; }
 }
+
+/* One tenant: the picker beside the period, and the page about it */
+.ubx-picker { position: relative; }
+.ubx-picker input { width: 220px; }
+.ubx-picker ul { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: max(100%, 300px); max-width: 86vw; max-height: 340px; overflow: auto; margin: 0; padding: 4px; list-style: none; background: var(--ubx-card); border: 1px solid var(--ubx-line); border-radius: 8px; box-shadow: 0 8px 24px rgb(15 23 42 / .14); }
+.ubx-picker li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+.ubx-picker li[role=option] { cursor: pointer; }
+.ubx-picker li[aria-selected=true], .ubx-picker li[role=option]:hover { background: var(--ubx-tint); }
+.ubx-picker li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ubx-picker li small { color: var(--ubx-dim); font-size: 12px; white-space: nowrap; }
+.ubx-tenant { display: inline-flex; align-items: center; min-height: 36px; max-width: 100%; padding-left: 12px; border: 1px solid var(--ubx-on); border-radius: 8px; background: var(--ubx-card); font-size: 13px; }
+.ubx-tenant > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ubx-tenant button { border: 0; background: none; color: var(--ubx-dim); font-size: 18px; line-height: 1; min-width: 36px; min-height: 36px; cursor: pointer; }
+.ubx-name { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 18px; font-weight: 700; margin: 4px 0; overflow-wrap: anywhere; }
+.ubx-flags { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px 24px; font-size: 13px; }
+.ubx-reach { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 32px; }
+@media (max-width: 640px) { .ubx-picker, .ubx-picker input { width: 100%; } .ubx-tenant button { min-width: 42px; min-height: 42px; } }

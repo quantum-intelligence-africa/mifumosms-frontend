@@ -69,3 +69,12 @@ The heatmap draws at most the latest 30,000 clicks of a page and says so when th
 - Two elements that look and read the same, and have swapped places, cannot be told apart without a `data-analytics-id`.
 - Words can only be compared in the language they were recorded in; the heatmap offers to switch.
 - A page that looks different for an account (empty lists, other permissions) can leave some clicks unmatched in the preview.
+
+## One tenant at a time
+
+- `?tenant=<id>` in the address narrows every section, the heatmap included. The picker beside the period sets it (`TenantPicker`).
+- `/admin/userbehaviour/tenants` lists every tenant; with a tenant chosen it shows that tenant (`src/admin/behaviour/TenantUsage.tsx`).
+- Server: `analytics/services/tenant_usage.py`, addresses `admin/behaviour/tenants/` (search, status, feature, sort, `export=csv`) and `admin/behaviour/tenant/?tenant=`. Platform staff only.
+- These two count the website and the phone apps together. The other sections are the website only.
+- "Access" follows the rules of the customer app (`useServices.ts`, `ProtectedRoute.tsx`). When a rule changes there, change `feature_use()` too.
+- SMS, WhatsApp and payments are counted from their own records, so sending through the API is included. Calls come from the voice server.

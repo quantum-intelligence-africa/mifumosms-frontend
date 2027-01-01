@@ -13,6 +13,7 @@ export const NAV_GROUPS = [
   { title: 'Analytics', Icon: BarChart3, entries: [
     { Icon: BarChart3, label: 'Platform Analytics', pages: [['insights', 'Platform Analytics']] },
     { Icon: Eye, label: 'User Behaviour', pages: [['userbehaviour', 'User Behaviour']] },
+    { Icon: Building2, label: 'Tenant Usage', pages: [['userbehaviour/tenants', 'Tenant Usage']] },
     { Icon: MousePointerClick, label: 'Click Heatmap', pages: [['userbehaviour/heatmap', 'Click Heatmap']] },
     { Icon: Activity, label: 'Service Analytics', pages: [['smsintelligence', 'SMS analytics'], ['engagement', 'Customer engagement']] },
   ]},
