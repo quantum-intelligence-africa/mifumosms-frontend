@@ -552,7 +552,7 @@ const Settings = () => {
     });
   };
 
-  const { inboxOnly, inbox: inboxOn } = useServices();
+  const { inboxOnly, inbox: inboxOn, sms: smsOn } = useServices();
   const allCategories: SettingsCategory[] = [
     {
       id: "profile",
@@ -643,6 +643,8 @@ const Settings = () => {
   const inboxSettings = ["profile", "preferences", "notifications", "security", "team", "whatsapp", "delete_inbox_data"];
   const settingsCategories = allCategories
     .filter((c) => c.id !== "delete_inbox_data" || inboxOn)
+    // Connecting WhatsApp is for accounts that send messages; a call-center-only account never sees it.
+    .filter((c) => c.id !== "whatsapp" || smsOn || inboxOn)
     .filter((c) => !inboxOnly || inboxSettings.includes(c.id));
 
   // Initialize profile data from user context

@@ -83,6 +83,10 @@ import { normalizePhoneNumber, formatPhoneNumber, validatePhoneNumber, getPhoneP
 import { handlePickFromPhone, isContactPickerSupported, getContactPickerSupportMessage, type NormalizedContact } from "@/utils/contactPicker";
 import { useClickOutside } from "@/hooks/useClickOutside";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useServices } from "@/hooks/useServices";
+import { useAuth } from "@/contexts/AuthContext";
+import { useDialer } from "@/contexts/DialerContext";
+import { hasIvrAccess } from "@/utils/roleUtils";
 
 import { appLocale } from "@/utils/appLocale";
 const Contacts = () => {
@@ -93,6 +97,13 @@ const Contacts = () => {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const { t } = useLanguage();
+  // Only the channels this account has are offered: a call-center-only account sees Call, never SMS or WhatsApp.
+  const services = useServices();
+  const { user } = useAuth();
+  const { openDialer } = useDialer();
+  const canSms = services.sms;
+  const canWhatsApp = services.sms || services.inbox;
+  const canCall = services.callCenter || hasIvrAccess(user);
 const [sidebarOpen, setSidebarOpen] = useState(false);
 const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
 const [searchQuery, setSearchQuery] = useState("");
@@ -485,7 +496,7 @@ const handleSelectAllContacts = async () => {
     toast({
       title: t("pg.Contacts.0262"),
       description: `Selected all ${totalCount.toLocaleString(appLocale())} contact(s) matching the current filter. `
-        + `Send SMS/WhatsApp, Add Tag and Delete apply to all of them; Export needs a smaller selection.`,
+        + `${[canSms && "Send SMS", canWhatsApp && "Send WhatsApp", "Add Tag"].filter(Boolean).join(", ")} and Delete apply to all of them; Export needs a smaller selection.`,
     });
     return;
   }
@@ -1939,7 +1950,7 @@ className="text-xs sm:text-sm h-8 sm:h-9"
 <Tag className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
 {t("pg.Contacts.0341")}
 </Button>
-<Button
+{canSms && <Button
 variant="outline"
 size="sm"
 onClick={handleBulkSendMessage}
@@ -1947,8 +1958,8 @@ className="text-xs sm:text-sm h-8 sm:h-9"
 >
 <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
 {t("pg.Contacts.0342")}
-</Button>
-<Button
+</Button>}
+{canWhatsApp && <Button
 variant="outline"
 size="sm"
 onClick={handleBulkSendWhatsApp}
@@ -1956,7 +1967,7 @@ className="text-xs sm:text-sm h-8 sm:h-9 border-[#25D366]/40 text-[#1ebe5d] hove
 >
 <WhatsAppIcon className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
 {t("pg.Contacts.0343")}
-</Button>
+</Button>}
 <Button
 variant="outline"
 size="sm"
@@ -2085,14 +2096,18 @@ disabled={isBulkActionLoading}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="glass">
-                    <DropdownMenuItem onClick={() => handleSendMessage(contact)}>
+                    {canCall && (<DropdownMenuItem onClick={() => openDialer(contact.phone_e164)}>
+                      <Phone className="w-4 h-4 mr-2" />
+                      {t("cc.workspace.call")}
+                    </DropdownMenuItem>)}
+                    {canSms && (<DropdownMenuItem onClick={() => handleSendMessage(contact)}>
                       <MessageSquare className="w-4 h-4 mr-2" />
                       {t("pg.Contacts.0342")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleSendWhatsApp(contact)}>
+                    </DropdownMenuItem>)}
+                    {canWhatsApp && (<DropdownMenuItem onClick={() => handleSendWhatsApp(contact)}>
                       <WhatsAppIcon className="w-4 h-4 mr-2 text-[#25D366]" />
                       {t("pg.Contacts.0343")}
-                    </DropdownMenuItem>
+                    </DropdownMenuItem>)}
                     <DropdownMenuItem onClick={() => handleEditContact(contact)}>
                       <Edit className="w-4 h-4 mr-2" />
                       {t("pg.Contacts.0348")}
@@ -2235,14 +2250,18 @@ className="h-4 w-4"
 </Button>
 </DropdownMenuTrigger>
 <DropdownMenuContent align="end" className="glass">
-<DropdownMenuItem onClick={() => handleSendMessage(contact)}>
+{canCall && (<DropdownMenuItem onClick={() => openDialer(contact.phone_e164)}>
+  <Phone className="w-4 h-4 mr-2" />
+  {t("cc.workspace.call")}
+</DropdownMenuItem>)}
+{canSms && (<DropdownMenuItem onClick={() => handleSendMessage(contact)}>
 <MessageSquare className="w-4 h-4 mr-2" />
 {t("pg.Contacts.0342")}
-</DropdownMenuItem>
-<DropdownMenuItem onClick={() => handleSendWhatsApp(contact)}>
+</DropdownMenuItem>)}
+{canWhatsApp && (<DropdownMenuItem onClick={() => handleSendWhatsApp(contact)}>
 <WhatsAppIcon className="w-4 h-4 mr-2 text-[#25D366]" />
 {t("pg.Contacts.0343")}
-</DropdownMenuItem>
+</DropdownMenuItem>)}
 <DropdownMenuItem onClick={() => handleEditContact(contact)}>
 <Edit className="w-4 h-4 mr-2" />
 {t("pg.Contacts.0348")}
@@ -2535,22 +2554,30 @@ selectedContact.tags.map((tag) => (
 </div>
 
 <div className="flex gap-2 mt-4 sm:mt-6">
-<Button
+{canCall && <Button
+size="sm"
+className="flex-1 text-xs sm:text-sm h-8 sm:h-9 bg-success hover:bg-success/90 text-white"
+onClick={() => { const number = selectedContact.phone_e164; setSelectedContact(null); openDialer(number); }}
+>
+<Phone className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+{t("cc.workspace.call")}
+</Button>}
+{canSms && <Button
 size="sm"
 className="flex-1 text-xs sm:text-sm h-8 sm:h-9"
 onClick={() => handleSendMessage(selectedContact)}
 >
 <MessageSquare className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
 SMS
-</Button>
-<Button
+</Button>}
+{canWhatsApp && <Button
 size="sm"
 className="flex-1 text-xs sm:text-sm h-8 sm:h-9 bg-[#25D366] hover:bg-[#1ebe5d] text-white"
 onClick={() => handleSendWhatsApp(selectedContact)}
 >
 <WhatsAppIcon className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
 WhatsApp
-</Button>
+</Button>}
 <Button
 variant="outline"
 size="sm"

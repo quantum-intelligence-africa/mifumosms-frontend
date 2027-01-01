@@ -6,7 +6,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDialer } from "@/contexts/DialerContext";
-import { hasSmsAccess, hasIvrAccess, canUseCallCenter } from "@/utils/roleUtils";
+import { hasIvrAccess, canUseCallCenter } from "@/utils/roleUtils";
 import { useServices } from "@/hooks/useServices";
 import {
   Dialog,
@@ -33,7 +33,7 @@ export function QuickActions() {
   const services = useServices();
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [more, setMore] = useState(false);
-  const showSms = hasSmsAccess(user);
+  const showSms = services.sms;
   const showIvr = hasIvrAccess(user);
   const showTutorial = showSms || !showIvr; // the video is the SMS tutorial; voice-only users never see it
 

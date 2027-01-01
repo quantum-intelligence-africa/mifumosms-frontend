@@ -36,7 +36,8 @@ import { useDashboard } from "@/hooks/useDashboard";
 import { useVoiceDashboardStats } from "@/hooks/useVoiceDashboardStats";
 import { usePlanMinutes } from "@/hooks/usePlanMinutes";
 import { useAccess } from "@/hooks/useCallAnalytics";
-import { hasSmsAccess, hasIvrAccess, isCallCenterAdmin } from "@/utils/roleUtils";
+import { hasIvrAccess, isCallCenterAdmin } from "@/utils/roleUtils";
+import { useServices } from "@/hooks/useServices";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -183,7 +184,7 @@ const Dashboard = () => {
   const [showVideoModal, setShowVideoModal] = useState(false);
   const { t } = useLanguage();
 
-  const showSms = hasSmsAccess(user);
+  const { sms: showSms } = useServices();
   // White-label orgs may hide supported dashboard widgets; stock branding shows all.
   const brand = useBranding();
   const widgetOn = (key: string) => !(brand.branded && brand.widgets?.[key] === false);
