@@ -146,13 +146,13 @@ async function others() {
   const a = await customer(desktop);
   await a.page.goto(`${site}/contacts`);
   await a.page.waitForTimeout(2000);
-  await press(a.page, a.page.locator('[data-analytics-id="nav-templates"]'), 0.5, 0.5);
+  await press(a.page, a.page.locator('[data-analytics-id="nav-analytics"]'), 0.5, 0.5);
   await a.page.waitForTimeout(800);
   await press(a.page, a.page.locator('[data-analytics-id="nav-dashboard"]'), 0.5, 0.5);
   await a.page.evaluate(() => fetch("https://mifumosms.mifumolabs.com/api/messaging/contacts/", { method: "POST", body: "{}" }));
   await a.send();
-  check("moving inside the app: each click belongs to its page", a.sent.clicks.map((c) => c.path).join() === "/contacts,/templates", a.sent.clicks.map((c) => c.path).join());
-  check("moving inside the app: three page views", a.sent.events.filter((e) => e.event_name === "page_view").map((e) => e.path).join() === "/contacts,/templates,/dashboard");
+  check("moving inside the app: each click belongs to its page", a.sent.clicks.map((c) => c.path).join() === "/contacts,/analytics", a.sent.clicks.map((c) => c.path).join());
+  check("moving inside the app: three page views", a.sent.events.filter((e) => e.event_name === "page_view").map((e) => e.path).join() === "/contacts,/analytics,/dashboard");
   check("a workflow is complete when the server accepted it", a.sent.events.filter((e) => e.event_name === "contact_created").length === 1);
   await a.context.close();
 

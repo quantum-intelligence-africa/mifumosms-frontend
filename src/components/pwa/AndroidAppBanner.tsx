@@ -29,6 +29,11 @@ const TEXT = {
 };
 
 export function AndroidAppBanner({ area }: { area: BannerArea }) {
+  // The public pages are also drawn once at build time, where there is no browser, no phone and no call to look at.
+  return typeof window === "undefined" ? null : <Banner area={area} />;
+}
+
+function Banner({ area }: { area: BannerArea }) {
   const { pathname } = useLocation();
   const { branded } = useHostBranding(); // a customer's own domain shows none of SENDA
   const onCall = useOnCall();
