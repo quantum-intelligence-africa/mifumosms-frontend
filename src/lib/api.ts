@@ -1158,6 +1158,12 @@ class ApiClient {
     return 'An error occurred';
   }
 
+  /** The billing addresses answer `{ success, data: {...} }`: hand out what is inside, which is what their callers read. */
+  private inner<T>(r: ApiResponse<T>): ApiResponse<T> {
+    const body = r.data as { data?: T } | null | undefined;
+    return r.success && body && typeof body === "object" && !Array.isArray(body) && body.data ? { ...r, data: body.data } : r;
+  }
+
   async handleResponse<T = unknown>(response: Response): Promise<ApiResponse<T>> {
     // Handle empty responses (common for DELETE operations)
     if (response.status === 204 || response.headers.get('content-length') === '0') {
@@ -3602,13 +3608,13 @@ class ApiClient {
         body: JSON.stringify(data)
       });
 
-      return await this.handleResponse<{
+      return this.inner(await this.handleResponse<{
         transaction_id: string;
         order_id: string;
         payment_instructions: string;
         amount: number;
         credits: number;
-      }>(response);
+      }>(response));
     } catch (error) {
       return {
         success: false,
@@ -3627,7 +3633,7 @@ class ApiClient {
         body: JSON.stringify(data)
       });
 
-      return await this.handleResponse<CustomSMSCalculation>(response);
+      return this.inner(await this.handleResponse<CustomSMSCalculation>(response));
     } catch (error) {
       return {
         success: false,
@@ -3663,13 +3669,13 @@ class ApiClient {
         body: JSON.stringify(data)
       });
 
-      const raw = await this.handleResponse<{
+      const raw = this.inner(await this.handleResponse<{
         transaction_id: string;
         order_id: string;
         payment_instructions: string;
         amount: number;
         credits: number;
-      }>(response);
+      }>(response));
 
       if (!raw.success) {
         return {
@@ -3714,7 +3720,7 @@ class ApiClient {
         headers: this.getHeaders()
       });
 
-      return await this.handleResponse<PaymentStatusResponse>(response);
+      return this.inner(await this.handleResponse<PaymentStatusResponse>(response));
     } catch (error) {
       return {
         success: false,

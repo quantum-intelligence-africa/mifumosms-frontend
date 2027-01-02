@@ -367,7 +367,7 @@ const en = {
   "integration.sandbox.check_balance": "Check balance",
   "integration.sandbox.message_id_placeholder": "message_id from a previous send",
   "integration.sandbox.look_up": "Look up",
-  "integration.sandbox.send_warning": "This sends a real SMS and deducts real credits from your account (18 TZS/segment).",
+  "integration.sandbox.send_warning": "This sends a real SMS and deducts real credits from your account.",
   "integration.sandbox.recipient_label": "Recipient (international format)",
   "integration.sandbox.sender_id_optional_label": "Sender ID (optional)",
   "integration.sandbox.sender_id_placeholder": "Uses your default if left blank",

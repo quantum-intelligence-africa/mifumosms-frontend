@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useCallback } from "react";
+import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { logger } from "@/utils/logger";
 import {
   CreditCard,
@@ -37,6 +37,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { detectMobileMoneyProvider, validateMobileMoneyNumber } from "@/utils/phoneUtils";
 
 import { appLocale } from "@/utils/appLocale";
+import { loadPriceSteps, money, priceText, rangeText, stepFor, whatsAppCard, type PriceStep } from "@/utils/smsPrices";
 const MOBILE_MONEY_PROVIDER_NAMES: Record<string, string> = {
   vodacom: "Vodacom M-Pesa",
   tigo: "Tigo Pesa",
@@ -58,13 +59,6 @@ interface CustomSMSState {
   totalPrice: number;
   activeTier: string;
   savingsPercentage: number;
-  pricingTiers: Array<{
-    name: string;
-    min_credits: number;
-    max_credits: number;
-    unit_price: number;
-    description: string;
-  }>;
 }
 
 const PurchaseSMS = () => {
@@ -89,10 +83,17 @@ const PurchaseSMS = () => {
   const [packagesLoading, setPackagesLoading] = useState(true);
   const [balanceLoading, setBalanceLoading] = useState(true);
   const [packages, setPackages] = useState<SMSPackage[]>([]);
-  const [waPackages, setWaPackages] = useState<SMSPackage[]>([]);
+  const [steps, setSteps] = useState<Record<"sms" | "whatsapp", PriceStep[]>>({ sms: [], whatsapp: [] });
+  const [pricesFailed, setPricesFailed] = useState({ sms: false, whatsapp: false });
   const [balance, setBalance] = useState<SMSBalance | WhatsAppCreditBalance | null>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>({ isActive: false });
-  const [paymentPolling, setPaymentPolling] = useState<NodeJS.Timeout | null>(null);
+  // In a ref, not in state: the check that runs every 5 seconds must be able to stop itself.
+  const polling = useRef<{ timer?: ReturnType<typeof setInterval>; limit?: ReturnType<typeof setTimeout> }>({});
+  const stopPolling = useCallback(() => {
+    clearInterval(polling.current.timer);
+    clearTimeout(polling.current.limit);
+    polling.current = {};
+  }, []);
   const [customSMSState, setCustomSMSState] = useState<CustomSMSState | null>(null);
   const [isCalculatingCustom, setIsCalculatingCustom] = useState(false);
   const [customCreditsError, setCustomCreditsError] = useState<string>("");
@@ -117,198 +118,21 @@ const PurchaseSMS = () => {
     }
   }, []);
 
-  // Default packages matching the pricing table
-  const defaultPackages: SMSPackage[] = useMemo(() => [
-    {
-      id: "lite",
-      name: "Lite",
-      package_type: "lite",
-      credits: 5000, // Example amount within range: 1 to 49,999
-      price: "90000.00", // 5000 * 18
-      unit_price: "18.00",
-      subtitle: "1 to 49,999 SMS",
-      description: "Perfect for small businesses and startups",
-      is_popular: false,
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      features: [
-        "Never expires",
-        "Instant top-up",
-        "Basic delivery reports",
-        "Email receipt"
-      ],
-      savings_percentage: 0
-    },
-    {
-      id: "standard",
-      name: "Standard",
-      package_type: "standard",
-      credits: 50000, // Minimum of range: 50,000 to 149,999
-      subtitle: "50,000 to 149,999 SMS",
-      description: "Ideal for growing businesses",
-      price: "700000.00", // 50000 * 14
-      unit_price: "14.00",
-      is_popular: true,
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      features: [
-        "Priority top-up & support",
-        "Advanced delivery analytics",
-        "Campaign scheduling"
-      ],
-      savings_percentage: 22.2
-    },
-    {
-      id: "pro",
-      name: "Pro",
-      package_type: "pro",
-      credits: 250000, // Minimum of range: 250,000+
-      subtitle: "250,000 SMS and above",
-      description: "For established businesses with high volume",
-      price: "3000000.00", // 250000 * 12
-      unit_price: "12.00",
-      is_popular: false,
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      features: [
-        "Bulk campaign tools",
-        "Advanced analytics",
-        "API access"
-      ],
-      savings_percentage: 33.3
-    },
-    {
-      id: "enterprise",
-      name: "Enterprise",
-      package_type: "enterprise",
-      credits: 1000000,
-      subtitle: "Enterprise (1M+ SMS)",
-      description: "Custom pricing for large enterprises",
-      price: "12000000.00", // 1000000 * 12
-      unit_price: "12.00",
-      is_popular: false,
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      features: [
-        "Dedicated account manager",
-        "Custom invoicing & contracts",
-        "Enterprise API & SSO"
-      ],
-      savings_percentage: 60.0
-    }
-  ], []);
-
-  // WhatsApp packages based on billing tiers
-  const defaultWhatsAppPackages: SMSPackage[] = useMemo(() => [
-    {
-      id: "wa-standard",
-      name: "Standard",
-      package_type: "standard",
-      credits: 5000,
-      price: "80000.00",
-      unit_price: "16.00",
-      subtitle: "1 to 50,000 messages",
-      description: "For small campaigns and starter broadcasts",
-      is_popular: false,
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      features: [
-        "Message delivery status",
-        "Template message support",
-        "Basic sender name",
-        "Webhook support",
-      ],
-      savings_percentage: 0,
-    },
-    {
-      id: "wa-growth",
-      name: "Growth",
-      package_type: "growth",
-      credits: 75000,
-      price: "1050000.00",
-      unit_price: "14.00",
-      subtitle: "50,001 to 100,000 messages",
-      description: "Ideal for growing businesses with regular broadcasts",
-      is_popular: true,
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      features: [
-        "Advanced delivery analytics",
-        "Media message support",
-        "Template management",
-        "API access",
-      ],
-      savings_percentage: 12.5,
-    },
-    {
-      id: "wa-enterprise",
-      name: "Enterprise",
-      package_type: "enterprise",
-      credits: 150000,
-      price: "1800000.00",
-      unit_price: "12.00",
-      subtitle: "100,001+ messages",
-      description: "Custom pricing for high-volume WhatsApp messaging",
-      is_popular: false,
-      is_active: true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      features: [
-        "Dedicated account manager",
-        "Advanced webhooks & callbacks",
-        "Priority support & SLA",
-        "Custom integration assistance",
-      ],
-      savings_percentage: 25.0,
-    },
-  ], []);
-
-  // Fetch packages, balance, and mobile money providers on component mount (non-blocking)
-  useEffect(() => {
-    // Helper: pull a packages list out of either the legacy array or new {results} shape.
-    const extractList = (resp: unknown): SMSPackage[] => {
-      const r = resp as { data?: SMSPackage[] | { results?: SMSPackage[] } } | undefined;
-      const data = r?.data;
-      if (!data) return [];
-      if (Array.isArray(data)) return data;
-      return Array.isArray(data.results) ? data.results : [];
-    };
-
-    // Fetch SMS + WhatsApp packages in parallel — same backend admin uses, just `?type=whatsapp`.
-    const fetchPackages = async () => {
-      try {
-        setPackagesLoading(true);
-        const [smsResp, waResp] = await Promise.all([
-          apiClient.getSMSPackages(),
-          apiClient.getWhatsAppPackages(),
-        ]);
-
-        const smsList = smsResp?.success ? extractList(smsResp) : [];
-        const waList  = waResp?.success  ? extractList(waResp)  : [];
-
-        setPackages(smsList.length > 0 ? smsList : defaultPackages);
-        // WhatsApp falls back to local defaults only if backend returns nothing — admin shape wins when present.
-        setWaPackages(waList.length > 0 ? waList : defaultWhatsAppPackages);
-
-        if (smsList.length === 0) logger.warn('No SMS packages from API, using defaults');
-        if (waList.length === 0)  logger.warn('No WhatsApp packages from API, using defaults');
-      } catch (error) {
-        logger.warn('Error fetching packages');
-        setPackages(defaultPackages);
-        setWaPackages(defaultWhatsAppPackages);
-      } finally {
-        setPackagesLoading(false);
-      }
-    };
-
-    fetchPackages();
-  }, [defaultPackages, defaultWhatsAppPackages]);
+  // The packages on sale and the price steps, both as staff set them in the admin portal.
+  const fetchPrices = useCallback(async () => {
+    setPackagesLoading(true);
+    const [smsResp, smsSteps, waSteps] = await Promise.all([
+      apiClient.getSMSPackages().catch(() => null),
+      loadPriceSteps("sms").catch(() => null),
+      loadPriceSteps("whatsapp").catch(() => null),
+    ]);
+    const data = smsResp?.success ? (smsResp.data as SMSPackage[] | { results?: SMSPackage[] } | undefined) : undefined;
+    setPackages(Array.isArray(data) ? data : data?.results ?? []);
+    setSteps({ sms: smsSteps ?? [], whatsapp: waSteps ?? [] });
+    setPricesFailed({ sms: !smsResp?.success, whatsapp: !waSteps });
+    setPackagesLoading(false);
+  }, []);
+  useEffect(() => { void fetchPrices(); }, [fetchPrices]);
 
   // Fetch balance on mount and whenever the service type changes
   useEffect(() => {
@@ -316,13 +140,7 @@ const PurchaseSMS = () => {
   }, [fetchBalance, serviceType]);
 
   // Cleanup payment polling on unmount
-  useEffect(() => {
-    return () => {
-      if (paymentPolling) {
-        clearInterval(paymentPolling);
-      }
-    };
-  }, [paymentPolling]);
+  useEffect(() => stopPolling, [stopPolling]);
 
   // Mobile money provider is detected from the number itself — the user never picks a network
   const detectedProvider = useMemo(() => detectMobileMoneyProvider(userPaymentNumber), [userPaymentNumber]);
@@ -351,100 +169,50 @@ const PurchaseSMS = () => {
     }
   };
 
-  // Tiered pricing helpers
-  type Tier = { id: string; name: string; min: number; max?: number; rate?: number; note?: string; rangeLabel: string };
-  const smsTiers: Tier[] = useMemo(() => [
-    { id: "lite", name: "Lite", min: 1, max: 49999, rate: 18, rangeLabel: "1 to 49,999 SMS" },
-    { id: "standard", name: "Standard", min: 50000, max: 149999, rate: 14, rangeLabel: "50,000 to 149,999 SMS" },
-    { id: "pro", name: "Pro", min: 250000, rate: 12, rangeLabel: "250,000 SMS and above" },
-  ], []);
+  const shownPackages = useMemo(
+    () => (serviceType === "whatsapp" ? steps.whatsapp.map(whatsAppCard) : packages),
+    [serviceType, steps.whatsapp, packages],
+  );
+  const selectedPkg = shownPackages.find((p) => p.id === selectedPackage);
 
-  const whatsappTiers: Tier[] = useMemo(() => [
-    { id: "standard", name: "Standard", min: 1, max: 50000, rate: 16, rangeLabel: "1 to 50,000 messages" },
-    { id: "growth", name: "Growth", min: 50001, max: 100000, rate: 14, rangeLabel: "50,001 to 100,000 messages" },
-    { id: "enterprise", name: "Enterprise", min: 100001, rate: 12, rangeLabel: "100,001+ messages" },
-  ], []);
+  const typedCredits = Math.max(parseInt(customCredits || "0", 10) || 0, 0);
+  const parsedCredits = selectedPackage ? selectedPkg?.credits || 0 : typedCredits;
+  const activeTier = stepFor(steps[serviceType], parsedCredits);
+  // The server's own total. Nothing is shown, and nothing can be paid, until it has answered for exactly this amount.
+  const total = selectedPackage
+    ? (selectedPkg ? Number(selectedPkg.price) : null)
+    : customSMSState && customSMSState.credits === typedCredits ? customSMSState.totalPrice : null;
 
-  const tiers = serviceType === "whatsapp" ? whatsappTiers : smsTiers;
-
-  const selectedPkg = serviceType === "whatsapp"
-    ? (waPackages.find(p => p.id === selectedPackage) || defaultWhatsAppPackages.find(p => p.id === selectedPackage))
-    : (packages.find(p => p.id === selectedPackage) || defaultPackages.find(p => p.id === selectedPackage));
-
-  const parsedCredits = useMemo(() => {
-    if (selectedPackage) {
-      return selectedPkg?.credits || 0;
+  // The server prices the amount as it is typed (the same address serves SMS and WhatsApp through purchase_type).
+  useEffect(() => {
+    setCustomSMSState(null);
+    setIsCalculatingCustom(false);
+    if (!typedCredits || selectedPackage) { setCustomCreditsError(""); return; }
+    if (typedCredits < (serviceType === "whatsapp" ? 10000 : 1000)) {
+      setCustomCreditsError(serviceType === "whatsapp" ? t("pg.PurchaseSMS.0886") : t("min_purchase_required"));
+      return;
     }
-    return Math.max(parseInt(customCredits || "0", 10) || 0, 0);
-  }, [selectedPackage, selectedPkg, customCredits]);
-
-  const activeTier = useMemo(() => {
-    if (parsedCredits === 0) return null;
-    if (serviceType === "whatsapp") {
-      if (parsedCredits <= 50000) return whatsappTiers[0];
-      if (parsedCredits <= 100000) return whatsappTiers[1];
-      return whatsappTiers[2];
-    }
-    if (parsedCredits < 50000) return smsTiers[0];
-    if (parsedCredits < 250000) return smsTiers[1];
-    return smsTiers[2];
-  }, [parsedCredits, serviceType, smsTiers, whatsappTiers]);
-
-  const customPrice = useMemo(() => {
-    if (!parsedCredits || !activeTier) return 0;
-    // Prefer API-calculated price (covers both SMS and WhatsApp via purchase_type)
-    if (customSMSState?.totalPrice) return customSMSState.totalPrice;
-    // Fall back to local tier calculation while API call is in-flight
-    return parsedCredits * (activeTier.rate as number);
-  }, [parsedCredits, activeTier, customSMSState]);
-
-  // Calculate custom pricing using API (shared for SMS and WhatsApp via purchase_type)
-  const calculateCustomPrice = async (credits: number, type: "sms" | "whatsapp") => {
-    try {
-      setIsCalculatingCustom(true);
-      const response = await apiClient.calculateCustomSMSPrice({ credits, purchase_type: type });
-
-      if (response.success && response.data) {
+    setCustomCreditsError("");
+    setIsCalculatingCustom(true);
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const response = await apiClient.calculateCustomSMSPrice({ credits: typedCredits, purchase_type: serviceType }).catch(() => null);
+      if (cancelled) return;
+      setIsCalculatingCustom(false);
+      if (response?.success && Number(response.data?.total_price) > 0) {
         setCustomSMSState({
           credits: response.data.credits,
           unitPrice: response.data.unit_price,
           totalPrice: response.data.total_price,
           activeTier: response.data.active_tier,
           savingsPercentage: response.data.savings_percentage,
-          pricingTiers: response.data.pricing_tiers || []
         });
-      }
-    } catch (error) {
-      logger.warn('Error calculating custom price');
-    } finally {
-      setIsCalculatingCustom(false);
-    }
-  };
-
-  // Calculate custom pricing when credits or service type changes
-  useEffect(() => {
-    const minCredits = serviceType === "whatsapp" ? 10000 : 1000;
-    if (customCredits && !selectedPackage) {
-      const credits = parseInt(customCredits);
-      if (credits >= minCredits) {
-        setCustomCreditsError("");
-        calculateCustomPrice(credits, serviceType);
-      } else if (credits > 0) {
-        setCustomCreditsError(
-          serviceType === "whatsapp"
-            ? "Minimum 10,000 messages required"
-            : t('min_purchase_required')
-        );
-        setCustomSMSState(null);
       } else {
-        setCustomCreditsError("");
-        setCustomSMSState(null);
+        setCustomCreditsError(priceText().failed);
       }
-    } else {
-      setCustomCreditsError("");
-      setCustomSMSState(null);
-    }
-  }, [customCredits, selectedPackage, serviceType, t]);
+    }, 400);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [typedCredits, selectedPackage, serviceType, t]);
 
   // Reset selection when switching service type
   useEffect(() => {
@@ -469,10 +237,7 @@ const PurchaseSMS = () => {
 
         if (response.data.status === 'completed') {
           // Payment completed successfully
-          if (paymentPolling) {
-            clearInterval(paymentPolling);
-            setPaymentPolling(null);
-          }
+          stopPolling();
           setPaymentState(prev => ({ ...prev, isActive: false }));
           setShowInvoice(false);
           setProcessing(false);
@@ -492,12 +257,9 @@ const PurchaseSMS = () => {
           setUserPaymentNumber("");
           setUserEmail("");
           setUserName("");
-        } else if (response.data.status === 'failed' || response.data.status === 'expired') {
+        } else if (response.data.status === 'failed' || response.data.status === 'expired' || response.data.status === 'cancelled') {
           // Payment failed or expired
-          if (paymentPolling) {
-            clearInterval(paymentPolling);
-            setPaymentPolling(null);
-          }
+          stopPolling();
           setPaymentState(prev => ({ ...prev, isActive: false }));
           setShowInvoice(false);
           setProcessing(false);
@@ -561,6 +323,11 @@ const PurchaseSMS = () => {
       return;
     }
 
+    if (total === null) {
+      toast({ title: priceText().failed, variant: "destructive" });
+      return;
+    }
+
     // Reset any lingering payment state from a previous purchase so the dialog
     // always opens on the "Confirm purchase" view, never on a stale progress screen.
     setPaymentState({ isActive: false });
@@ -580,15 +347,9 @@ const PurchaseSMS = () => {
       if (selectedPackage) {
         // Package purchase
         const packageId = selectedPackageId || selectedPackage;
-        // Local WhatsApp default packages have IDs like "wa-standard" / "wa-growth"
-        // that don't exist on the backend — route them through the custom-credits
-        // endpoint instead so the backend can price them by credits + purchase_type.
-        const isLocalWhatsAppPackage = serviceType === "whatsapp" && packageId.startsWith("wa-");
-
-        if (isLocalWhatsAppPackage) {
-          const pkg = defaultWhatsAppPackages.find((p) => p.id === packageId);
-          const credits = pkg?.credits ?? 0;
-          logger.debug('Processing local WhatsApp package via custom endpoint', { packageId, credits });
+        // WhatsApp has price steps, not packages: it is bought by number of messages.
+        if (serviceType === "whatsapp") {
+          const credits = selectedPkg?.credits ?? 0;
           response = await apiClient.initiateCustomSMSPayment({
             credits,
             purchase_type: "whatsapp",
@@ -643,11 +404,16 @@ const PurchaseSMS = () => {
 
         // Start polling for payment status only if transaction_id exists
         if (transaction_id) {
-          const pollingInterval = setInterval(() => {
-            pollPaymentStatus(transaction_id);
-          }, 5000); // Poll every 5 seconds
-
-          setPaymentPolling(pollingInterval);
+          stopPolling();
+          polling.current.timer = setInterval(() => { void pollPaymentStatus(transaction_id); }, 5000);
+          // Stop asking after 30 minutes without an answer from the phone.
+          polling.current.limit = setTimeout(() => {
+            stopPolling();
+            setPaymentState((prev) => ({ ...prev, isActive: false }));
+            setProcessing(false);
+            setShowInvoice(false);
+            toast({ title: t("pg.PurchaseSMS.0869"), description: t("pg.PurchaseSMS.0870"), variant: "destructive" });
+          }, 30 * 60 * 1000);
         } else {
           // If no transaction_id, just mark as processing without polling
           toast({
@@ -660,25 +426,6 @@ const PurchaseSMS = () => {
           title: t("pg.PurchaseSMS.0868"),
           description: t("pg.PurchaseSMS.0867"),
         });
-
-        // Auto-timeout after 30 minutes
-        setTimeout(() => {
-          if (paymentPolling) {
-            clearInterval(paymentPolling);
-            setPaymentPolling(null);
-          }
-          if (paymentState.isActive) {
-            setPaymentState(prev => ({ ...prev, isActive: false }));
-            setProcessing(false);
-            setShowInvoice(false);
-            toast({
-              title: t("pg.PurchaseSMS.0869"),
-              description: t("pg.PurchaseSMS.0870"),
-              variant: "destructive"
-            });
-          }
-        }, 30 * 60 * 1000);
-
       } else {
         setProcessing(false);
         logger.error('Payment initiation failed', { status: response.status });
@@ -831,7 +578,7 @@ const PurchaseSMS = () => {
                         {t('calculating')}
                       </div>
                     ) : (
-                      `TZS ${customPrice.toLocaleString(appLocale())}`
+                      total === null ? "—" : `TZS ${money(total)}`
                     )}
                   </div>
                 </div>
@@ -844,18 +591,13 @@ const PurchaseSMS = () => {
                     <div className="flex justify-between items-center">
                       <span className="text-sm font-medium">{t("pg.PurchaseSMS.0878")}</span>
                       <Badge variant="secondary">
-                        {serviceType === "whatsapp"
-                          ? activeTier?.name
-                          : (customSMSState?.activeTier || activeTier?.name)}
+                        {activeTier?.name ?? "—"}
                       </Badge>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-text-subtle">{t("pg.PurchaseSMS.0879")}</span>
                       <span className="text-sm font-medium">
-                        TZS {serviceType === "whatsapp"
-                          ? activeTier?.rate
-                          : (customSMSState?.unitPrice || activeTier?.rate)
-                        }/{serviceType === "whatsapp" ? t("pg.PurchaseSMS.0880") : "SMS"}
+                        TZS {activeTier ? money(activeTier.rate) : "—"}/{serviceType === "whatsapp" ? t("pg.PurchaseSMS.0880") : "SMS"}
                       </span>
                     </div>
                     {serviceType === "sms" && customSMSState?.savingsPercentage > 0 && (
@@ -877,7 +619,7 @@ const PurchaseSMS = () => {
                       <>{t("pg.PurchaseSMS.0883")}</>
                     ) : (
                       <>{t("pg.PurchaseSMS.0884")} {activeTier ? (
-                        <><b>{activeTier.name}</b> — {activeTier.rangeLabel} {t("pg.PurchaseSMS.0885")} {activeTier.rate}/SMS</>
+                        <><b>{activeTier.name}</b>, {rangeText(activeTier, "sms")}, TZS {money(activeTier.rate)}/SMS</>
                       ) : "—"}</>
                     )}
                   </span>
@@ -968,7 +710,7 @@ const PurchaseSMS = () => {
                   size="lg"
                   onClick={handlePurchase}
                   className="w-full sm:w-auto"
-                  disabled={customCreditsError !== ""}
+                  disabled={customCreditsError !== "" || total === null}
                 >
                   {t('proceed_to_payment')}
                 </Button>
@@ -979,8 +721,14 @@ const PurchaseSMS = () => {
             <div>
               <h2 className="font-heading text-base sm:text-lg font-semibold mb-2">{t('choose_package')}</h2>
               <div>
+                {!packagesLoading && shownPackages.length === 0 && (
+                  <Card className="p-4 glass flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-foreground">{pricesFailed[serviceType] ? priceText().failed : priceText().none}</p>
+                    <Button variant="outline" size="sm" onClick={() => void fetchPrices()}>{t("common.try_again")}</Button>
+                  </Card>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
-                {serviceType === "sms" && packagesLoading ? (
+                {packagesLoading ? (
                   Array.from({ length: 3 }).map((_, index) => (
                     <Card key={index} className="p-3 sm:p-4 glass h-full">
                       <Skeleton className="h-5 w-16 mb-2" />
@@ -994,14 +742,9 @@ const PurchaseSMS = () => {
                     </Card>
                   ))
                 ) : (
-                  (serviceType === "whatsapp"
-                    // Always use local WhatsApp defaults — the backend's `?type=whatsapp`
-                    // doesn't always return WhatsApp-specific tiers, so we guarantee the
-                    // user sees real WhatsApp pricing here.
-                    ? defaultWhatsAppPackages
-                    : (packages.length > 0 ? packages : defaultPackages).slice(0, 3)
-                  ).map((pkg) => {
+                  shownPackages.map((pkg) => {
                     const isWhatsApp = serviceType === "whatsapp";
+                    const step = stepFor(steps[serviceType], pkg.credits);
                     return (
                     <Card
                       key={pkg.id}
@@ -1038,14 +781,12 @@ const PurchaseSMS = () => {
                       <h3 className="font-heading text-base sm:text-lg font-bold mb-2 text-foreground">{pkg.name}</h3>
                       <div className="mb-3">
                         <p className={`text-xl sm:text-2xl font-bold mb-1 ${isWhatsApp ? "text-emerald-700 dark:text-emerald-400" : "text-foreground"}`}>
-                          TZS {pkg.unit_price}/{isWhatsApp ? t("pg.PurchaseSMS.0880") : "SMS"}
+                          TZS {money(pkg.unit_price)}/{isWhatsApp ? t("pg.PurchaseSMS.0880") : "SMS"}
                         </p>
                         <p className="text-xs text-text-subtle">
-                          {pkg.subtitle || (pkg.id === 'lite' ? t("pg.PurchaseSMS.0891") :
-                           pkg.id === 'standard' ? t("pg.PurchaseSMS.0892") :
-                           pkg.id === 'pro' ? t("pg.PurchaseSMS.0893") :
-                           t("pg.SenderNames.0592"))}
+                          {step ? rangeText(step, serviceType) : null}
                         </p>
+                        <p className="mt-1 text-sm font-semibold text-foreground">{pkg.credits.toLocaleString(appLocale())} {priceText()[serviceType]} · TZS {money(pkg.price)}</p>
                       </div>
                       <div className="space-y-2 mb-3 flex-1">
                         {pkg.features?.map((feature, i) => (
@@ -1157,7 +898,7 @@ const PurchaseSMS = () => {
                     <div className="flex justify-between py-1 text-sm sm:text-base font-semibold">
                       <span>{t('total_amount')}</span>
                       <span className="text-primary">
-                        TZS {(selectedPkg ? parseFloat(selectedPkg.price) : customPrice).toLocaleString(appLocale())}
+                        {total === null ? "—" : `TZS ${money(total)}`}
                       </span>
                     </div>
                   </div>

@@ -2075,7 +2075,7 @@ const sw: Record<string, string> = {
   "integration.sandbox.check_balance": "Angalia salio",
   "integration.sandbox.message_id_placeholder": "message_id kutoka ujumbe uliotumwa awali",
   "integration.sandbox.look_up": "Tafuta",
-  "integration.sandbox.send_warning": "Hii inatuma SMS halisi na kukata salio halisi kwenye akaunti yako (TZS 18/sehemu).",
+  "integration.sandbox.send_warning": "Hii inatuma SMS halisi na kukata salio halisi kwenye akaunti yako.",
   "integration.sandbox.recipient_label": "Mpokeaji (muundo wa kimataifa)",
   "integration.sandbox.sender_id_optional_label": "Kitambulisho cha Mtumaji (hiari)",
   "integration.sandbox.sender_id_placeholder": "Itatumia chaguo-msingi lako ukiacha wazi",

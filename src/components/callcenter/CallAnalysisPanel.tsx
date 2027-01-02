@@ -259,7 +259,8 @@ export function CallAnalysisPanel({ job, canReview, onChanged, onSeek, onRerun }
           {show(analysis.call_purpose) && <Section title={t("cc.analysis.purpose")}><p>{analysis.call_purpose}</p></Section>}
 
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={tone(analysis.resolution_status)} className="capitalize">{t("cc.analysis.resolution")}: {analysis.resolution_status.replace(/_/g, " ")}</Badge>
+            {/* An analysis can come without a resolution; the page must still open. */}
+            {analysis.resolution_status ? <Badge variant={tone(analysis.resolution_status)} className="capitalize">{t("cc.analysis.resolution")}: {analysis.resolution_status.replace(/_/g, " ")}</Badge> : null}
             {analysis.sentiment !== "unknown" && <Badge variant="outline" className="capitalize">{t("cc.analysis.sentiment")}: {analysis.sentiment}</Badge>}
             {analysis.follow_up_required?.required != null && (
               <Badge variant={analysis.follow_up_required.required ? "destructive" : "outline"}>
