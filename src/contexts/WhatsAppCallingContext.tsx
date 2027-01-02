@@ -53,8 +53,8 @@ export const useWhatsAppCalling = (): Ctx => {
   return ctx;
 };
 
-const POLL_VISIBLE = 2000;
-const POLL_HIDDEN = 4000;
+/** How often the calls in progress are asked for, by what this agent is doing: on a call or one is ringing; waiting for calls; away or offline. */
+const POLL = { call: 2000, ready: 4000, rest: 15_000 } as const; // the server takes an agent for gone after 45 seconds
 const ICE_WAIT_MS = 3000;
 
 const waitForIce = (pc: RTCPeerConnection) =>
@@ -173,8 +173,10 @@ export function WhatsAppCallingProvider({ children }: { children: ReactNode }) {
     }
   }, [finish, patch]);
 
+  const pace: keyof typeof POLL = (session && session.phase !== "ended") || live?.ringing.length || live?.active.length ? "call" : live?.me.effective === "available" ? "ready" : "rest";
+  useEffect(() => { if (!enabled) setLive(null); }, [enabled]);
   useEffect(() => {
-    if (!enabled) { setLive(null); return; }
+    if (!enabled) return;
     let stopped = false;
     let timer: number | undefined;
     let failures = 0;
@@ -182,11 +184,11 @@ export function WhatsAppCallingProvider({ children }: { children: ReactNode }) {
       const res = await whatsappCallsApi.live();
       if (stopped) return;
       if (res.success && res.data) { failures = 0; await apply(res.data); } else { failures = Math.min(failures + 1, 5); }
-      timer = window.setTimeout(tick, failures ? Math.min(15000, 2000 * 2 ** failures) : document.hidden ? POLL_HIDDEN : POLL_VISIBLE);
+      timer = window.setTimeout(tick, failures ? Math.min(15000, 2000 * 2 ** failures) : POLL[pace]);
     };
-    void tick();
+    void tick(); // also at once when the pace changes, such as when a call starts
     return () => { stopped = true; if (timer) window.clearTimeout(timer); };
-  }, [enabled, apply]);
+  }, [enabled, apply, pace]);
 
   const refreshReadiness = useCallback(async (force = false) => {
     const res = await whatsappCallsApi.readiness(force);

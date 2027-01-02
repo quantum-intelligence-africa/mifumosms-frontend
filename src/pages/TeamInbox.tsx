@@ -1,5 +1,6 @@
 // SENDA Team Inbox: one connected WhatsApp number, one shared inbox, many employees. Everything shown comes from the server (no sample data);
 // the server decides what each signed-in employee may see and do, the buttons here only reflect that.
+import { pollsPaused } from "@/lib/pollPause";
 import { SendPanel } from "@/components/team-inbox/SendPanel";
 import { tr } from "@/i18n/waCampaigns";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
@@ -73,7 +74,10 @@ const TEXT = {
   },
 } as const;
 
+/** How often the change feed is asked: quickly while something happens or the agent is working, more slowly as the page goes quiet. */
 const POLL_MS = 3000;
+const QUIET_AFTER = [[60_000, POLL_MS], [5 * 60_000, 6000], [Infinity, 12_000]] as const;
+const DETAIL_EVERY = 60_000; // what changes with the clock (the 24-hour window) and not by an event
 const STATUS_TONE: Record<ThreadStatus, string> = {
   open: "bg-emerald-100 text-emerald-800", pending: "bg-amber-100 text-amber-800", resolved: "bg-slate-100 text-slate-700", archived: "bg-slate-100 text-slate-500",
 };
@@ -259,6 +263,10 @@ const TeamInbox = () => {
     let stopped = false;
     let failures = 0;
     let wait = 0;
+    let inFlight = false; // one ask at a time: a slow answer must not stack new asks behind it
+    let lastAsk = 0;
+    let lastActivity = Date.now();
+    let lastDetail = Date.now();
     const healAfterOutage = () => {
       // Events may have come and gone while the connection was down: re-read everything on screen instead of waiting for the next event.
       void loadCounts();
@@ -271,37 +279,58 @@ const TeamInbox = () => {
       setLastOk(new Date());
       if (failures > 0) { failures = 0; wait = 0; healAfterOutage(); }
     };
-    const tick = async () => {
-      if (stopped || document.hidden) return;
+    const tick = async (now = false) => {
+      if (stopped || document.hidden || inFlight || pollsPaused()) return;
+      const quiet = Date.now() - lastActivity;
+      if (!now && Date.now() - lastAsk < QUIET_AFTER.find(([limit]) => quiet < limit)![1] - 500) return;
       if (wait > 0) { wait -= 1; return; }
+      inFlight = true;
+      lastAsk = Date.now();
       try {
         if (lastEvent.current === null) {
           const first = await teamInboxApi.events();
           if (first.success && first.data) { lastEvent.current = first.data.last_id; ok(); } else failed();
           return;
         }
-        const res = await teamInboxApi.events(lastEvent.current, document.hasFocus() ? activeRef.current : null);
+        const asked = activeRef.current;
+        const res = await teamInboxApi.events(lastEvent.current, document.hasFocus() ? activeRef.current : null, activeRef.current);
+        if (stopped) return;
         if (!res.success || !res.data) { failed(); return; }
         ok();
         const { events, last_id } = res.data;
         lastEvent.current = last_id;
         if (events.length) {
+          lastActivity = Date.now();
           void loadCounts();
           void loadList(1);
           const id = activeRef.current;
           if (id && events.some((e) => e.thread_id === id && e.type === "message_in")) void teamInboxApi.markRead(id); // it is on screen
           if (id && events.some((e) => e.thread_id === id)) { void refreshActive(id); void teamInboxApi.notes(id).then((n) => { if (n.success && n.data) setNotes(n.data.results); }); }
-        } else if (activeRef.current) {
-          const d = await teamInboxApi.detail(activeRef.current); // typing indicators are not events
+        } else if (activeRef.current && (res.data.typing === undefined || Date.now() - lastDetail > DETAIL_EVERY)) {
+          lastDetail = Date.now();
+          const d = await teamInboxApi.detail(activeRef.current);
           if (d.success && d.data && activeRef.current === d.data.thread.id) setDetail(d.data);
         }
-      } catch { failed(); }
+        const typing = res.data.typing;
+        if (typing && asked === activeRef.current) {
+          if (typing.length) lastActivity = Date.now();
+          setDetail((d) => (!d || (d.typing ?? []).join() === typing.join() ? d : { ...d, typing }));
+        }
+      } catch { failed(); } finally { inFlight = false; }
     };
     const handle = window.setInterval(() => void tick(), POLL_MS);
-    const onVisible = () => { if (!document.hidden) void tick(); };
+    const onVisible = () => { if (!document.hidden) void tick(Date.now() - lastAsk > POLL_MS); };
+    // The agent is back at work: ask at once if the page had slowed down.
+    const onWork = () => { const was = Date.now() - lastActivity; lastActivity = Date.now(); if (was > QUIET_AFTER[0][0]) void tick(Date.now() - lastAsk > POLL_MS); };
     document.addEventListener("visibilitychange", onVisible);
-    void tick();
-    return () => { stopped = true; window.clearInterval(handle); document.removeEventListener("visibilitychange", onVisible); };
+    for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, onWork, { passive: true });
+    void tick(true);
+    return () => {
+      stopped = true;
+      window.clearInterval(handle);
+      document.removeEventListener("visibilitychange", onVisible);
+      for (const ev of ["pointerdown", "keydown"]) document.removeEventListener(ev, onWork);
+    };
   }, [loadCounts, loadList, refreshActive]);
 
   const loadOlder = async () => {

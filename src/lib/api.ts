@@ -1,4 +1,5 @@
 // API Configuration and Client for Mifumo SMS
+import { notePollAnswer } from "@/lib/pollPause";
 import { API_CONFIG } from '@/config/api';
 import { logger } from '@/utils/logger';
 import { emitAuthenticationError, isAuthenticationError } from '@/utils/authErrorHandler';
@@ -1304,6 +1305,7 @@ class ApiClient {
         const text = await response.text();
         data = text ? JSON.parse(text) : null;
       }
+      if (!response.ok) notePollAnswer(response.status, data);
 
       // Log error response data for debugging
       // Skip logging for login 400 errors (expected for unverified accounts requiring SMS activation)

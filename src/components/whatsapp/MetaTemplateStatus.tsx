@@ -152,7 +152,7 @@ export function MetaTemplateStatus({ waAccountId }: MetaTemplateStatusProps) {
   );
   useEffect(() => {
     if (!hasPending) return;
-    return visibleInterval(() => void sync(), 30_000);
+    return visibleInterval(sync, 30_000);
   }, [hasPending, sync]);
 
   // ── Counts for the filter chips ───────────────────────────────────────────

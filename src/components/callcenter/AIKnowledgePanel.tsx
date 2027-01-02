@@ -69,7 +69,7 @@ export function AIKnowledgePanel({ config, canEdit }: Props) {
   const waiting = !!data && data.summary.processing > 0;
   useEffect(() => {
     if (!waiting) return;
-    return visibleInterval(() => void load(), 3000);
+    return visibleInterval(load, 3000);
   }, [waiting, load]);
 
   const reset = () => { setTitle(""); setText(""); setUrl(""); setPairs([{ q: "", a: "" }]); if (fileRef.current) fileRef.current.value = ""; };

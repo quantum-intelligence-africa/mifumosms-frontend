@@ -121,7 +121,7 @@ export default function History() {
   const working = analysisData?.recordings[0]?.analysis?.status;
   useEffect(() => {
     if (!analysisFor || (working !== "pending" && working !== "processing")) return;
-    return visibleInterval(() => void loadAnalysis(analysisFor.id), 5000);
+    return visibleInterval(() => loadAnalysis(analysisFor.id), 5000);
   }, [analysisFor, working, loadAnalysis]);
 
   useEffect(() => {

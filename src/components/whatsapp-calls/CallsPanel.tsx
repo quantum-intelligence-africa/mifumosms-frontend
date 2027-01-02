@@ -1,6 +1,7 @@
 // The "Calls" tab of the WhatsApp workspace: my availability, whether this number can take calls, the call history, and (for owners, admins and
 // supervisors) who is on what. Everything comes from the server; nothing is sample data.
-import { useCallback, useEffect, useState } from "react";
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, MessageSquare, Phone, PhoneIncoming, PhoneMissed, PhoneOutgoing, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,16 +67,20 @@ export function CallsPanel({ canSeeTeam, onOpenThread }: { canSeeTeam: boolean; 
   }, [filter]);
 
   useEffect(() => { setState("loading"); void load(1); }, [load]);
-  // a call finishing (or arriving) elsewhere changes the history: re-read it quietly while this tab is open
-  useEffect(() => { const h = window.setInterval(() => void load(1), 8000); return () => window.clearInterval(h); }, [load]);
+  // A call finishing (or arriving) elsewhere changes the history: re-read it quietly, at once for a call this browser knows about and otherwise
+  // every half minute.
+  const liveKey = [...(live?.ringing ?? []), ...(live?.active ?? [])].map((c) => `${c.id}:${c.status}`).join();
+  const seenKey = useRef(liveKey);
+  useEffect(() => { if (seenKey.current !== liveKey) { seenKey.current = liveKey; void load(1); } }, [liveKey, load]);
+  useEffect(() => visibleInterval(() => load(1), 30_000), [load]);
 
   useEffect(() => {
     if (tab !== "team" || !canSeeTeam) return;
     let stopped = false;
     const pull = async () => { const res = await whatsappCallsApi.summary(); if (!stopped && res.success && res.data) setSummary(res.data); };
     void pull();
-    const h = window.setInterval(pull, 4000);
-    return () => { stopped = true; window.clearInterval(h); };
+    const stop = visibleInterval(pull, 8000);
+    return () => { stopped = true; stop(); };
   }, [tab, canSeeTeam]);
 
   const enable = async () => {

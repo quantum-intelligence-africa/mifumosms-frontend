@@ -1,6 +1,7 @@
 // Outbound voice campaigns (tenant): list, create an announcement, import recipients, launch, and monitor live outcomes.
 // Backend: senda-voice voice/views_campaigns.py. Config-heavy work (IVR/AI flows) reuses the IVR builder; this page covers
 // the announcement end-to-end plus live monitoring for every mode.
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Megaphone, Plus, Play, Pause, Square, Upload, RefreshCw, Download, Trash2, PhoneOutgoing } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,6 @@ export default function VoiceCampaigns() {
   const [paste, setPaste] = useState("");
   const [msgDraft, setMsgDraft] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
     const res = await voiceApi.get<Campaign[]>("/voice/campaigns/");
@@ -76,13 +76,12 @@ export default function VoiceCampaigns() {
   }, []);
 
   // Poll the selected campaign while it is active.
+  const selId = sel?.id;
+  const selActive = !!sel && ACTIVE.has(sel.status);
   useEffect(() => {
-    if (pollRef.current) clearInterval(pollRef.current);
-    if (sel && ACTIVE.has(sel.status)) {
-      pollRef.current = setInterval(() => { if (document.hidden) return; void openCampaign(sel.id); void load(); }, 5000);
-    }
-    return () => { if (pollRef.current) clearInterval(pollRef.current); };
-  }, [sel, openCampaign, load]);
+    if (!selId || !selActive) return undefined;
+    return visibleInterval(() => Promise.all([openCampaign(selId), load()]), 10_000);
+  }, [selId, selActive, openCampaign, load]);
 
   const create = async () => {
     if (!form.name.trim()) { toast({ title: "Enter a campaign name.", variant: "destructive" }); return; }

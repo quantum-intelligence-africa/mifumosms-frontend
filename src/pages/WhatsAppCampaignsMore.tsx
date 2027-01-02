@@ -31,8 +31,8 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 // ---------------------------------------------------------------------------------------------------------------------------- analytics
 export function AnalyticsPanel() {
   const [days, setDays] = useState("30");
-  const overview = useQuery({ queryKey: ["wa-campaigns", "overview"], queryFn: async () => (await waCampaignsApi.overview()).data, refetchInterval: 15000 });
-  const data = useQuery({ queryKey: ["wa-campaigns", "analytics", days], queryFn: async () => (await waCampaignsApi.analytics(Number(days))).data, refetchInterval: 30000 });
+  const overview = useQuery({ queryKey: ["wa-campaigns", "overview"], queryFn: async () => (await waCampaignsApi.overview()).data, refetchInterval: 60_000 });
+  const data = useQuery({ queryKey: ["wa-campaigns", "analytics", days], queryFn: async () => (await waCampaignsApi.analytics(Number(days))).data, refetchInterval: 120_000 });
   const o = overview.data, a = data.data;
   if (!o || !a) return <p className="p-6 text-sm text-muted-foreground">{tr("Loading…")}</p>;
   const table = (title: string, rows: Analytics["by_template"]) => rows.length > 0 && (

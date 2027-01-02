@@ -1,5 +1,6 @@
 // The voice-call control in a conversation header. It is a real WhatsApp call, never a phone call: it is only offered when the number can take
 // calls and the customer has allowed them; otherwise it says why, and offers to ask the customer for permission.
+import { visibleInterval } from "@/hooks/useVisibilityInterval";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Phone, PhoneCall } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,9 +36,10 @@ export function CallButton({ threadId, name, phone, windowOpen }: { threadId: st
     if (!enabled) return;
     setPerm(null);
     void load();
-    const h = window.setInterval(() => void load(), 8000); // the customer's answer arrives by webhook: pick it up quietly
-    return () => window.clearInterval(h);
   }, [enabled, load]);
+  // The customer's answer arrives by webhook: look for it every few seconds while it is awaited, and otherwise only now and then.
+  const awaited = perm?.status === "requested";
+  useEffect(() => (enabled ? visibleInterval(load, awaited ? 8000 : 60_000) : undefined), [enabled, load, awaited]);
 
   if (!enabled) return null;
   const onCall = !!session && session.phase !== "ended";

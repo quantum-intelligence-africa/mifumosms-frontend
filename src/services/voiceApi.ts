@@ -2,6 +2,7 @@
 // Deliberately separate from `src/lib/api.ts`'s ApiClient: that class's request
 // internals are private and hardwired to one base URL, so a second backend gets
 // its own small client instead of being bolted onto it.
+import { notePollAnswer } from '@/lib/pollPause';
 import { appLanguage } from '@/utils/appLocale';
 import { apiClient, type ApiResponse } from '@/lib/api';
 
@@ -115,6 +116,7 @@ class VoiceApiClient {
       if (response.ok) {
         return { success: true, data, status: response.status };
       }
+      notePollAnswer(response.status, data);
 
       return {
         success: false,

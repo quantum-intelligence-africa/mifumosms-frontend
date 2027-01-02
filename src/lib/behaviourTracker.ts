@@ -83,7 +83,7 @@ const SID_KEY = "senda_sid";
 const OPTOUT_KEY = "senda_analytics_opt_out";
 const TOKEN_KEY = "access_token";
 
-const FLUSH_INTERVAL_MS = 10_000;
+const FLUSH_INTERVAL_MS = 30_000;
 const IDLE_MS = 30_000; // no interaction for this long => not "engaged"
 const SESSION_IDLE_MS = 30 * 60_000; // back after this long => a new visit
 const MAX_QUEUE = 300;

@@ -200,7 +200,7 @@ export default function Tickets() {
   const analysisRunning = missed.some((m) => m.voicemail?.analysis && (m.voicemail.analysis.status === "pending" || m.voicemail.analysis.status === "processing"));
   useEffect(() => {
     if (!analysisRunning) return undefined;
-    return visibleInterval(() => void load(), 6000);
+    return visibleInterval(load, 6000);
   }, [analysisRunning, load]);
 
   const startCreate = (phone = "", callId?: string) => {

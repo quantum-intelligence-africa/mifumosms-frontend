@@ -150,9 +150,10 @@ export const teamInboxApi = {
   typing: (id: string) => post<unknown>(`/threads/${id}/typing/`),
   // The change feed. Without `after` it only reports where the feed is now; with it, everything newer.
   /** `viewing` is the conversation this browser has on screen: the server then sends this browser no notification about it. */
-  events: (after?: number, viewing?: string | null) => {
+  /** `open` is the conversation that is open: the answer then also says who is typing in it (`typing`), so it is not read again to know that. */
+  events: (after?: number, viewing?: string | null, open?: string | null) => {
     const device = viewing ? pushDeviceId() : "";
-    return apiClient.call<{ last_id: number; events: InboxEventRow[] }>(`${BASE}/events/${qs({ after, ...(device ? { viewing: viewing!, device } : {}) })}`);
+    return apiClient.call<{ last_id: number; events: InboxEventRow[]; typing?: string[] }>(`${BASE}/events/${qs({ after, typing_for: open || undefined, ...(device ? { viewing: viewing!, device } : {}) })}`);
   },
   mute: (id: string, muted: boolean) => post<{ muted: boolean }>(`/threads/${id}/mute/`, { muted }),
   members: () => apiClient.call<{ results: Array<Person & { role: string }> }>(`${BASE}/members/`),
